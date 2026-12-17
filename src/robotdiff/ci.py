@@ -144,12 +144,19 @@ def resolve_base_ref(base_ref: str | None, *, cwd: Path) -> str:
         if isinstance(pr, dict):
             base = pr.get("base")
             if isinstance(base, dict) and isinstance(base.get("sha"), str) and base["sha"]:
-                if _git_ref_exists(base["sha"], cwd=cwd):
-                    return str(base["sha"])
-                if isinstance(base.get("ref"), str) and _git_ref_exists(
-                    f"origin/{base['ref']}", cwd=cwd
-                ):
-                    return f"origin/{base['ref']}"
+                base_sha = str(base["sha"])
+                if not _git_ref_exists(base_sha, cwd=cwd):
+                    _run_git(["fetch", "--depth=1", "origin", base_sha], cwd=cwd, check=False)
+                if _git_ref_exists(base_sha, cwd=cwd):
+                    return base_sha
+                if isinstance(base.get("ref"), str) and base["ref"]:
+                    base_branch = str(base["ref"])
+                    if not _git_ref_exists(f"origin/{base_branch}", cwd=cwd):
+                        _run_git(
+                            ["fetch", "--depth=1", "origin", base_branch], cwd=cwd, check=False
+                        )
+                    if _git_ref_exists(f"origin/{base_branch}", cwd=cwd):
+                        return f"origin/{base_branch}"
         before = event.get("before")
         if (
             isinstance(before, str)
