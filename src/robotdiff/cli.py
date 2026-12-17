@@ -14,8 +14,9 @@ from rich.console import Console
 from robotdiff.diff_engine import diff_models
 from robotdiff.exceptions import RobotDiffError
 from robotdiff.formatters import OutputFormat, format_report, render_terminal
+from robotdiff.html_renderer import render_html_diff
 from robotdiff.parsers.loader import load_robot
-from robotdiff.renderer import render_ghost_diff
+from robotdiff.renderer import RenderViews, render_ghost_diff
 
 app = typer.Typer(
     name="robotdiff",
@@ -160,7 +161,7 @@ def diff(
         Path | None,
         typer.Option(
             "--render",
-            help="Render a 1600x900 3D ghost-diff PNG image to FILE.",
+            help="Render a 3D ghost-diff PNG image to FILE.",
         ),
     ] = None,
     render_svg: Annotated[
@@ -170,6 +171,21 @@ def diff(
             help="Render a 3D ghost-diff SVG vector image to FILE.",
         ),
     ] = None,
+    render_html: Annotated[
+        Path | None,
+        typer.Option(
+            "--render-html",
+            help="Export a standalone interactive 3D HTML ghost-diff viewer to FILE.",
+        ),
+    ] = None,
+    views: Annotated[
+        RenderViews,
+        typer.Option(
+            "--views",
+            case_sensitive=False,
+            help="Camera layout for --render / --render-svg (iso or quad).",
+        ),
+    ] = RenderViews.ISO,
     fail_on_regression: Annotated[
         bool,
         typer.Option(
@@ -204,9 +220,11 @@ def diff(
         sys.stdout.write(format_report(report, fmt))
 
     if render is not None:
-        render_ghost_diff(old_model, new_model, render, report=report, fmt="png")
+        render_ghost_diff(old_model, new_model, render, report=report, fmt="png", views=views)
     if render_svg is not None:
-        render_ghost_diff(old_model, new_model, render_svg, report=report, fmt="svg")
+        render_ghost_diff(old_model, new_model, render_svg, report=report, fmt="svg", views=views)
+    if render_html is not None:
+        render_html_diff(old_model, new_model, render_html, report=report)
 
     if fail_on_regression and report.has_errors:
         raise typer.Exit(code=1)

@@ -1,11 +1,13 @@
 """robotdiff: zero-ROS semantic, kinematic, and physical diff tool for robot models."""
 
+from robotdiff.collision import CollisionPair, SelfCollisionResult, check_self_collisions
 from robotdiff.diff_engine import (
     DiffReport,
     GravityTorqueDiff,
     JointDiff,
     LinkDiff,
     Regression,
+    SelfCollisionDiff,
     Severity,
     diff_models,
     validate_model,
@@ -24,6 +26,7 @@ from robotdiff.formatters import (
     format_terminal,
     render_terminal,
 )
+from robotdiff.html_renderer import render_html_diff
 from robotdiff.kinematics import JointGravityLoad, KinematicsSummary, compute_kinematics
 from robotdiff.models import (
     Geometry,
@@ -43,9 +46,10 @@ from robotdiff.parsers import (
     parse_urdf,
     parse_xacro,
 )
-from robotdiff.renderer import render_ghost_diff
+from robotdiff.renderer import RenderViews, render_ghost_diff
 
 __all__ = [
+    "CollisionPair",
     "DiffReport",
     "Geometry",
     "GeometryKind",
@@ -61,12 +65,16 @@ __all__ = [
     "ParseError",
     "ParseWarning",
     "Regression",
+    "RenderViews",
     "RobotDiffError",
     "RobotModel",
+    "SelfCollisionDiff",
+    "SelfCollisionResult",
     "Severity",
     "SourceFormat",
     "UnsupportedFormatError",
     "XacroExpansionError",
+    "check_self_collisions",
     "compute_kinematics",
     "detect_format",
     "diff_models",
@@ -80,6 +88,7 @@ __all__ = [
     "parse_urdf",
     "parse_xacro",
     "render_ghost_diff",
+    "render_html_diff",
     "render_terminal",
     "validate_model",
 ]
