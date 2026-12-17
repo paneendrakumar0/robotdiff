@@ -20,6 +20,7 @@ from robotdiff.models import (
     Link,
     ParseWarning,
     RobotModel,
+    SensorMount,
     SourceFormat,
 )
 from robotdiff.parsers._xml_utils import (
@@ -73,6 +74,7 @@ class _MjcfContext:
     warnings: list[ParseWarning] = field(default_factory=list)
     links: dict[str, Link] = field(default_factory=dict)
     joints: dict[str, Joint] = field(default_factory=dict)
+    sensors: list[SensorMount] = field(default_factory=list)
 
 
 def parse_mjcf(path: str | Path) -> RobotModel:
@@ -135,20 +137,27 @@ def parse_mjcf_element(root: etree._Element, *, source_path: Path | None = None)
 
     world_vis: list[Geometry] = []
     world_col: list[Geometry] = []
+    world_sensors: list[SensorMount] = []
     top_bodies: list[etree._Element] = []
     for wb in worldbodies:
         vis_part, col_part, _ = _parse_geoms(wb, owner_name="world", childclass=None, ctx=ctx)
         world_vis.extend(vis_part)
         world_col.extend(col_part)
+        world_sensors.extend(_parse_body_sensors(wb, owner_name="world", ctx=ctx))
         top_bodies.extend(child for child in wb if local_tag(child) == "body")
 
     has_top_joints = len(top_bodies) == 1 and any(
         local_tag(c) in ("joint", "freejoint") for c in top_bodies[0]
     )
-    need_world_link = bool(world_vis or world_col) or len(top_bodies) != 1 or has_top_joints
+    need_world_link = (
+        bool(world_vis or world_col or world_sensors)
+        or len(top_bodies) != 1
+        or has_top_joints
+    )
 
     if need_world_link:
         ctx.links["world"] = Link(name="world", visuals=world_vis, collisions=world_col)
+        ctx.sensors.extend(world_sensors)
         for body_elem in top_bodies:
             _parse_body_tree(body_elem, parent_name="world", inherited_class=None, ctx=ctx)
     elif len(top_bodies) == 1:
@@ -162,6 +171,7 @@ def parse_mjcf_element(root: etree._Element, *, source_path: Path | None = None)
         root_link=determine_root_link(ctx.links, ctx.joints),
         source_path=source_path,
         warnings=ctx.warnings,
+        sensors=ctx.sensors,
     )
 
 
@@ -607,6 +617,7 @@ def _parse_body_tree(
         collisions=collisions,
         has_inertial=has_inertial,
     )
+    ctx.sensors.extend(_parse_body_sensors(body_elem, owner_name=body_name, ctx=ctx))
 
     if parent_name is not None:
         _attach_body_joints(
@@ -621,6 +632,43 @@ def _parse_body_tree(
 
     for child_body in body_elem.findall("body"):
         _parse_body_tree(child_body, parent_name=body_name, inherited_class=childclass, ctx=ctx)
+
+
+def _parse_body_sensors(
+    container: etree._Element,
+    *,
+    owner_name: str,
+    ctx: _MjcfContext,
+) -> list[SensorMount]:
+    out: list[SensorMount] = []
+    cam_idx = 0
+    site_idx = 0
+    for child in container:
+        if not isinstance(child.tag, str):
+            continue
+        tag = local_tag(child)
+        if tag not in ("camera", "site"):
+            continue
+        pos, rot = _parse_pose(
+            dict(child.attrib), elem=child, compiler=ctx.compiler, file_path=ctx.file_path
+        )
+        rpy = rotation_matrix_to_rpy(rot)
+        if tag == "camera":
+            name = child.get("name") or f"{owner_name}_camera_{cam_idx}"
+            cam_idx += 1
+        else:
+            name = child.get("name") or f"{owner_name}_site_{site_idx}"
+            site_idx += 1
+        out.append(
+            SensorMount(
+                name=name.strip(),
+                kind=tag,
+                parent_link=owner_name,
+                origin_xyz=pos,
+                origin_rpy=rpy,
+            )
+        )
+    return out
 
 
 def _attach_body_joints(

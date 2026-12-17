@@ -17,6 +17,7 @@ from robotdiff.models import (
     Link,
     ParseWarning,
     RobotModel,
+    SensorMount,
     SourceFormat,
 )
 from robotdiff.parsers._xml_utils import (
@@ -81,6 +82,7 @@ def parse_urdf_element(
     materials = _parse_materials(root, file_path=source_path)
     links: dict[str, Link] = {}
     joints: dict[str, Joint] = {}
+    sensors: list[SensorMount] = []
 
     for elem in root.findall("link"):
         link = _parse_link(
@@ -97,6 +99,15 @@ def parse_urdf_element(
                 line=elem.sourceline,
             )
         links[link.name] = link
+        for idx, sensor_elem in enumerate(elem.findall("sensor")):
+            sensors.append(
+                _parse_urdf_sensor(
+                    sensor_elem,
+                    parent_link=link.name,
+                    fallback_name=f"{link.name}_sensor_{idx}",
+                    file_path=source_path,
+                )
+            )
 
     for elem in root.findall("joint"):
         joint = _parse_joint(elem, links=links, file_path=source_path)
@@ -109,6 +120,15 @@ def parse_urdf_element(
         joints[joint.name] = joint
 
     root_link = determine_root_link(links, joints)
+    _parse_gazebo_sensors(
+        root,
+        links=links,
+        joints=joints,
+        root_link=root_link,
+        sensors=sensors,
+        warnings=warnings,
+        file_path=source_path,
+    )
 
     return RobotModel(
         name=robot_name,
@@ -118,6 +138,7 @@ def parse_urdf_element(
         root_link=root_link,
         source_path=source_path,
         warnings=warnings,
+        sensors=sensors,
     )
 
 
@@ -568,3 +589,82 @@ def determine_root_link(links: dict[str, Link], joints: dict[str, Joint]) -> str
         return len(seen)
 
     return max(roots, key=_subtree_size)
+
+
+def _parse_gazebo_sensors(
+    root: etree._Element,
+    *,
+    links: dict[str, Link],
+    joints: dict[str, Joint],
+    root_link: str | None,
+    sensors: list[SensorMount],
+    warnings: list[ParseWarning],
+    file_path: Path | None,
+) -> None:
+    for g_elem in root.findall("gazebo"):
+        sensor_elems = g_elem.findall("sensor")
+        if not sensor_elems:
+            continue
+        raw_ref = (g_elem.get("reference") or "").strip()
+        if not raw_ref:
+            parent_link = root_link or ""
+        elif raw_ref in links:
+            parent_link = raw_ref
+        elif raw_ref in joints:
+            parent_link = joints[raw_ref].child
+        else:
+            warnings.append(
+                ParseWarning(
+                    message=f"<gazebo reference='{raw_ref}'> does not match any link or joint",
+                    line=g_elem.sourceline,
+                    code="unknown_sensor_parent",
+                )
+            )
+            continue
+
+        if not parent_link:
+            continue
+
+        for idx, s_elem in enumerate(sensor_elems):
+            sensors.append(
+                _parse_urdf_sensor(
+                    s_elem,
+                    parent_link=parent_link,
+                    fallback_name=f"{parent_link}_sensor_{idx}",
+                    file_path=file_path,
+                )
+            )
+
+
+def _parse_urdf_sensor(
+    sensor_elem: etree._Element,
+    *,
+    parent_link: str,
+    fallback_name: str,
+    file_path: Path | None,
+) -> SensorMount:
+    name = (sensor_elem.get("name") or fallback_name).strip() or fallback_name
+    kind = (sensor_elem.get("type") or "sensor").strip().lower() or "sensor"
+
+    xyz = np.zeros(3, dtype=np.float64)
+    rpy = np.zeros(3, dtype=np.float64)
+    if sensor_elem.find("origin") is not None:
+        xyz, rpy = parse_urdf_origin(sensor_elem, file_path=file_path)
+    elif (pose_elem := sensor_elem.find("pose")) is not None and (pose_elem.text or "").strip():
+        vals = parse_float_vector(
+            pose_elem.text or "",
+            expected_len=6,
+            field_name="sensor/pose",
+            elem=pose_elem,
+            file_path=file_path,
+        )
+        xyz = np.array(vals[:3], dtype=np.float64)
+        rpy = np.array(vals[3:], dtype=np.float64)
+
+    return SensorMount(
+        name=name,
+        kind=kind,
+        parent_link=parent_link,
+        origin_xyz=xyz,
+        origin_rpy=rpy,
+    )

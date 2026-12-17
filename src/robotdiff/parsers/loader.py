@@ -12,11 +12,14 @@ from robotdiff.parsers._xml_utils import local_tag, parse_xml_file
 from robotdiff.parsers.mjcf_parser import parse_mjcf_element
 from robotdiff.parsers.sdf_parser import parse_sdf_element
 from robotdiff.parsers.urdf_parser import parse_urdf_element
+from robotdiff.parsers.usd_parser import parse_usd
 from robotdiff.parsers.xacro_parser import parse_xacro
+
+_USD_EXTENSIONS = (".usda", ".usd", ".usdc")
 
 
 def detect_format(path: str | Path) -> SourceFormat:
-    """Detect whether a robot description file is URDF, Xacro, MJCF, or SDF."""
+    """Detect whether a robot description file is URDF, Xacro, MJCF, SDF, or OpenUSD."""
     file_path = Path(path)
     if not file_path.exists():
         raise ParseError("File does not exist", file_path=file_path)
@@ -24,19 +27,24 @@ def detect_format(path: str | Path) -> SourceFormat:
     name_lower = file_path.name.lower()
     if name_lower.endswith(".xacro"):
         return SourceFormat.XACRO
+    if name_lower.endswith(_USD_EXTENSIONS):
+        return SourceFormat.USD
 
     root = parse_xml_file(file_path)
     return _detect_format_from_root(root, file_path)
 
 
 def load_robot(path: str | Path, *, use_xacro_cli: bool = True) -> RobotModel:
-    """Load a robot description file (URDF, Xacro, MJCF, or SDF) with auto-detection."""
+    """Load a robot description (URDF, Xacro, MJCF, SDF, or OpenUSD) with auto-detection."""
     file_path = Path(path)
     if not file_path.exists():
         raise ParseError("File does not exist", file_path=file_path)
 
-    if file_path.name.lower().endswith(".xacro"):
+    name_lower = file_path.name.lower()
+    if name_lower.endswith(".xacro"):
         return parse_xacro(file_path, use_cli=use_xacro_cli)
+    if name_lower.endswith(_USD_EXTENSIONS):
+        return parse_usd(file_path)
 
     root = parse_xml_file(file_path)
     fmt = _detect_format_from_root(root, file_path)
