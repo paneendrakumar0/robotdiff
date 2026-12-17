@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Literal
@@ -97,6 +98,24 @@ class JointDiff:
 
 
 @dataclass(slots=True)
+class GravityTorqueDiff:
+    """Per-joint static gravity load and effort utilization comparison."""
+
+    joint_name: str
+    joint_type: str
+    unit: str
+    torque_old: float | None
+    torque_new: float | None
+    torque_delta: float | None
+    effort_old: float | None
+    effort_new: float | None
+    utilization_old_pct: float | None
+    utilization_new_pct: float | None
+    downstream_mass_old_kg: float
+    downstream_mass_new_kg: float
+
+
+@dataclass(slots=True)
 class DiffReport:
     """Complete semantic, physical, kinematic, and regression diff report."""
 
@@ -126,6 +145,8 @@ class DiffReport:
     dof_old: int
     dof_new: int
     dof_delta: int
+    joint_positions: dict[str, float] = field(default_factory=dict)
+    gravity_diffs: list[GravityTorqueDiff] = field(default_factory=list)
     added_links: list[Link] = field(default_factory=list)
     removed_links: list[Link] = field(default_factory=list)
     modified_links: list[LinkDiff] = field(default_factory=list)
@@ -154,10 +175,16 @@ class DiffReport:
         return sum(1 for r in self.regressions if r.severity == Severity.WARNING)
 
 
-def diff_models(old_model: RobotModel, new_model: RobotModel) -> DiffReport:
+def diff_models(
+    old_model: RobotModel,
+    new_model: RobotModel,
+    *,
+    joint_positions: Mapping[str, float] | None = None,
+) -> DiffReport:
     """Compute a comprehensive physical, kinematic, and structural diff between two RobotModels."""
-    old_kin = compute_kinematics(old_model)
-    new_kin = compute_kinematics(new_model)
+    pose_map = {str(k): float(v) for k, v in joint_positions.items()} if joint_positions else {}
+    old_kin = compute_kinematics(old_model, joint_positions=pose_map or None)
+    new_kin = compute_kinematics(new_model, joint_positions=pose_map or None)
 
     mass_old = old_kin.total_mass_kg
     mass_new = new_kin.total_mass_kg
@@ -210,6 +237,7 @@ def diff_models(old_model: RobotModel, new_model: RobotModel) -> DiffReport:
             else:
                 unchanged_joints_count += 1
 
+    gravity_diffs = _diff_gravity_loads(old_kin, new_kin)
     regressions = validate_model(new_model, kinematics=new_kin)
 
     return DiffReport(
@@ -239,6 +267,8 @@ def diff_models(old_model: RobotModel, new_model: RobotModel) -> DiffReport:
         dof_old=old_kin.dof_count,
         dof_new=new_kin.dof_count,
         dof_delta=new_kin.dof_count - old_kin.dof_count,
+        joint_positions=pose_map,
+        gravity_diffs=gravity_diffs,
         added_links=added_links,
         removed_links=removed_links,
         modified_links=modified_links,
@@ -251,6 +281,49 @@ def diff_models(old_model: RobotModel, new_model: RobotModel) -> DiffReport:
         old_warnings=list(old_model.warnings),
         new_warnings=list(new_model.warnings),
     )
+
+
+def _diff_gravity_loads(
+    old_kin: KinematicsSummary,
+    new_kin: KinematicsSummary,
+) -> list[GravityTorqueDiff]:
+    ordered_names = list(new_kin.gravity_loads)
+    for jname in old_kin.gravity_loads:
+        if jname not in new_kin.gravity_loads:
+            ordered_names.append(jname)
+
+    diffs: list[GravityTorqueDiff] = []
+    for jname in ordered_names:
+        old_l = old_kin.gravity_loads.get(jname)
+        new_l = new_kin.gravity_loads.get(jname)
+        m_old = old_l.downstream_mass_kg if old_l is not None else 0.0
+        m_new = new_l.downstream_mass_kg if new_l is not None else 0.0
+        if m_old <= _TOL and m_new <= _TOL:
+            continue
+
+        ref_l = new_l or old_l
+        assert ref_l is not None
+        t_old = old_l.torque_nm if old_l is not None else None
+        t_new = new_l.torque_nm if new_l is not None else None
+        t_delta = (t_new - t_old) if (t_old is not None and t_new is not None) else None
+
+        diffs.append(
+            GravityTorqueDiff(
+                joint_name=jname,
+                joint_type=str(ref_l.joint_type),
+                unit=ref_l.unit,
+                torque_old=t_old,
+                torque_new=t_new,
+                torque_delta=t_delta,
+                effort_old=old_l.effort_limit if old_l is not None else None,
+                effort_new=new_l.effort_limit if new_l is not None else None,
+                utilization_old_pct=old_l.utilization_pct if old_l is not None else None,
+                utilization_new_pct=new_l.utilization_pct if new_l is not None else None,
+                downstream_mass_old_kg=m_old,
+                downstream_mass_new_kg=m_new,
+            )
+        )
+    return diffs
 
 
 def validate_model(
@@ -397,6 +470,41 @@ def validate_model(
                     target_kind="joint",
                 )
             )
+
+    for load in kin.gravity_loads.values():
+        if (
+            load.effort_limit is not None
+            and load.effort_limit > _TOL
+            and load.utilization_pct is not None
+        ):
+            if load.utilization_pct > 100.0:
+                regressions.append(
+                    Regression(
+                        severity=Severity.ERROR,
+                        code="gravity_torque_exceeds_effort_limit",
+                        message=(
+                            f"Joint '{load.joint_name}' static gravity load "
+                            f"({abs(load.torque_nm):.3f} {load.unit}) exceeds effort limit "
+                            f"({load.effort_limit:.3f} {load.unit}, {load.utilization_pct:.1f}%)"
+                        ),
+                        target=load.joint_name,
+                        target_kind="joint",
+                    )
+                )
+            elif load.utilization_pct > 85.0:
+                regressions.append(
+                    Regression(
+                        severity=Severity.WARNING,
+                        code="high_gravity_torque_utilization",
+                        message=(
+                            f"Joint '{load.joint_name}' static gravity load is at "
+                            f"{load.utilization_pct:.1f}% of effort limit "
+                            f"({abs(load.torque_nm):.3f} / {load.effort_limit:.3f} {load.unit})"
+                        ),
+                        target=load.joint_name,
+                        target_kind="joint",
+                    )
+                )
 
     return regressions
 

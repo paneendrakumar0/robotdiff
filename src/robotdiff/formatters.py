@@ -55,10 +55,15 @@ def render_terminal(report: DiffReport, *, console: Console | None = None) -> No
         status_label = "[bold green]PASS (no physical regressions)[/]"
         border_style = "green"
 
+    pose_line = (
+        f"\nPose: [cyan]{', '.join(f'{k}={v:.4g}' for k, v in report.joint_positions.items())}[/]"
+        if report.joint_positions
+        else ""
+    )
     banner_body = (
         f"[bold cyan]{report.old_name}[/] ([dim]{report.old_format}[/])  ->  "
         f"[bold cyan]{report.new_name}[/] ([dim]{report.new_format}[/])\n"
-        f"Status: {status_label}\n"
+        f"Status: {status_label}{pose_line}\n"
         f"Links: [green]+{len(report.added_links)}[/] "
         f"[red]-{len(report.removed_links)}[/] "
         f"[yellow]~{len(report.modified_links)}[/] "
@@ -222,6 +227,32 @@ def render_terminal(report: DiffReport, *, console: Console | None = None) -> No
             )
         con.print(joint_table)
 
+    # Static Gravity Torque Table
+    if report.gravity_diffs:
+        grav_table = Table(
+            title="Static Gravity Torque & Effort Utilization",
+            box=box.ROUNDED,
+            show_header=True,
+            header_style="bold cyan",
+        )
+        grav_table.add_column("Joint", style="bold", no_wrap=True)
+        grav_table.add_column("Old Load", justify="right")
+        grav_table.add_column("New Load", justify="right")
+        grav_table.add_column("Delta", justify="right")
+        grav_table.add_column("Effort Limit", justify="right")
+        grav_table.add_column("Utilization", justify="right", no_wrap=True)
+
+        for gd in report.gravity_diffs:
+            old_s = f"{gd.torque_old:.3f} {gd.unit}" if gd.torque_old is not None else "-"
+            new_s = f"{gd.torque_new:.3f} {gd.unit}" if gd.torque_new is not None else "-"
+            delta_s = (
+                f"{gd.torque_delta:+.3f} {gd.unit}" if gd.torque_delta is not None else "-"
+            )
+            eff_s = f"{gd.effort_new:.2f} {gd.unit}" if gd.effort_new is not None else "-"
+            util_s = _fmt_utilization_rich(gd.utilization_old_pct, gd.utilization_new_pct)
+            grav_table.add_row(gd.joint_name, old_s, new_s, delta_s, eff_s, util_s)
+        con.print(grav_table)
+
     # Regressions Table
     if report.regressions:
         reg_table = Table(
@@ -274,6 +305,9 @@ def format_markdown(report: DiffReport) -> str:
     lines.append(
         f"**Formats:** `{report.old_format}` -> `{report.new_format}` | **Status:** {badge}"
     )
+    if report.joint_positions:
+        pose_desc = ", ".join(f"`{k}={v:.4g}`" for k, v in report.joint_positions.items())
+        lines.append(f"**Pose:** {pose_desc}")
     lines.append("")
 
     lines.append("### Summary")
@@ -305,6 +339,30 @@ def format_markdown(report: DiffReport) -> str:
     )
     lines.append(f"| **DOFs** | {report.dof_old} | {report.dof_new} | {report.dof_delta:+d} |")
     lines.append("")
+
+    if report.gravity_diffs:
+        lines.append("### Static Gravity Torque")
+        lines.append("")
+        lines.append("| Joint | Old | New | Delta | Effort Limit | Utilization |")
+        lines.append("| :--- | ---: | ---: | ---: | ---: | ---: |")
+        for gd in report.gravity_diffs:
+            old_s = f"{gd.torque_old:.3f} {gd.unit}" if gd.torque_old is not None else "-"
+            new_s = f"{gd.torque_new:.3f} {gd.unit}" if gd.torque_new is not None else "-"
+            delta_s = (
+                f"{gd.torque_delta:+.3f} {gd.unit}" if gd.torque_delta is not None else "-"
+            )
+            eff_s = f"{gd.effort_new:.2f} {gd.unit}" if gd.effort_new is not None else "-"
+            if gd.utilization_new_pct is not None:
+                if gd.utilization_old_pct is not None:
+                    util_s = f"{gd.utilization_old_pct:.1f}% -> {gd.utilization_new_pct:.1f}%"
+                else:
+                    util_s = f"{gd.utilization_new_pct:.1f}%"
+            else:
+                util_s = "-"
+            lines.append(
+                f"| `{gd.joint_name}` | {old_s} | {new_s} | {delta_s} | {eff_s} | {util_s} |"
+            )
+        lines.append("")
 
     if report.regressions:
         alert_kind = "CAUTION" if report.has_errors else "WARNING"
@@ -485,6 +543,24 @@ def format_json(report: DiffReport) -> str:
                 for d in report.modified_joints
             ],
         },
+        "joint_positions": report.joint_positions,
+        "gravity_torques": [
+            {
+                "joint_name": g.joint_name,
+                "joint_type": g.joint_type,
+                "unit": g.unit,
+                "torque_old": g.torque_old,
+                "torque_new": g.torque_new,
+                "torque_delta": g.torque_delta,
+                "effort_old": g.effort_old,
+                "effort_new": g.effort_new,
+                "utilization_old_pct": g.utilization_old_pct,
+                "utilization_new_pct": g.utilization_new_pct,
+                "downstream_mass_old_kg": g.downstream_mass_old_kg,
+                "downstream_mass_new_kg": g.downstream_mass_new_kg,
+            }
+            for g in report.gravity_diffs
+        ],
         "regressions": [
             {
                 "severity": str(r.severity),
@@ -507,6 +583,17 @@ def format_json(report: DiffReport) -> str:
         },
     }
     return json.dumps(payload, indent=2) + "\n"
+
+
+def _fmt_utilization_rich(old_pct: float | None, new_pct: float | None) -> str:
+    if new_pct is None:
+        return "-"
+    txt = f"{old_pct:.1f}% -> {new_pct:.1f}%" if old_pct is not None else f"{new_pct:.1f}%"
+    if new_pct > 100.0:
+        return f"[bold red]{txt}[/]"
+    if new_pct > 85.0:
+        return f"[yellow]{txt}[/]"
+    return f"[green]{txt}[/]"
 
 
 def _fmt_vec3(vec: NDArray[np.float64], precision: int = 4, *, signed: bool = False) -> str:

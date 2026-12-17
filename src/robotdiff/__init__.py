@@ -2,6 +2,7 @@
 
 from robotdiff.diff_engine import (
     DiffReport,
+    GravityTorqueDiff,
     JointDiff,
     LinkDiff,
     Regression,
@@ -23,7 +24,7 @@ from robotdiff.formatters import (
     format_terminal,
     render_terminal,
 )
-from robotdiff.kinematics import KinematicsSummary, compute_kinematics
+from robotdiff.kinematics import JointGravityLoad, KinematicsSummary, compute_kinematics
 from robotdiff.models import (
     Geometry,
     GeometryKind,
@@ -38,6 +39,7 @@ from robotdiff.parsers import (
     detect_format,
     load_robot,
     parse_mjcf,
+    parse_sdf,
     parse_urdf,
     parse_xacro,
 )
@@ -47,8 +49,10 @@ __all__ = [
     "DiffReport",
     "Geometry",
     "GeometryKind",
+    "GravityTorqueDiff",
     "Joint",
     "JointDiff",
+    "JointGravityLoad",
     "JointType",
     "KinematicsSummary",
     "Link",
@@ -72,6 +76,7 @@ __all__ = [
     "format_terminal",
     "load_robot",
     "parse_mjcf",
+    "parse_sdf",
     "parse_urdf",
     "parse_xacro",
     "render_ghost_diff",

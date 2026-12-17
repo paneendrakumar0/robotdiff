@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
@@ -79,6 +80,7 @@ def render_ghost_diff(
     output_path: str | Path,
     *,
     report: DiffReport | None = None,
+    joint_positions: Mapping[str, float] | None = None,
     fmt: Literal["png", "svg"] | None = None,
     width_px: int = 1600,
     height_px: int = 900,
@@ -87,7 +89,11 @@ def render_ghost_diff(
     """Render a 3D ghost diff comparing old_model and new_model to PNG or SVG."""
     out_path = Path(output_path)
     out_fmt = fmt or ("svg" if out_path.suffix.lower() == ".svg" else "png")
-    diff_rep = report if report is not None else diff_models(old_model, new_model)
+    diff_rep = (
+        report
+        if report is not None
+        else diff_models(old_model, new_model, joint_positions=joint_positions)
+    )
 
     if backend == "pyrender" and out_fmt == "png" and _try_pyrender_available():
         return _render_with_matplotlib(
