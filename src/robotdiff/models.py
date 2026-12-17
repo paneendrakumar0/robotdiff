@@ -18,6 +18,7 @@ class SourceFormat(StrEnum):
     XACRO = "xacro"
     MJCF = "mjcf"
     SDF = "sdf"
+    USD = "usd"
 
 
 class GeometryKind(StrEnum):
@@ -31,7 +32,7 @@ class GeometryKind(StrEnum):
 
 
 class JointType(StrEnum):
-    """Normalized kinematic joint types across URDF, MJCF, and SDF."""
+    """Normalized kinematic joint types across URDF, MJCF, SDF, and OpenUSD."""
 
     REVOLUTE = "revolute"
     CONTINUOUS = "continuous"
@@ -74,6 +75,14 @@ def _to_tuple3(value: Any, name: str) -> tuple[float, float, float]:
     return (float(arr[0]), float(arr[1]), float(arr[2]))
 
 
+def _opt_array_equal(a: NDArray[Any] | None, b: NDArray[Any] | None) -> bool:
+    if a is None and b is None:
+        return True
+    if a is None or b is None:
+        return False
+    return bool(np.array_equal(a, b))
+
+
 @dataclass(slots=True)
 class ParseWarning:
     """Non-fatal issue discovered while parsing a robot description."""
@@ -100,6 +109,9 @@ class Geometry:
     mesh_exists: bool | None = None
     mesh_raw_uri: str | None = None
     material_rgba: tuple[float, float, float, float] | None = None
+    mesh_vertices: NDArray[np.float64] | None = None
+    mesh_faces: NDArray[np.int64] | None = None
+    source_line: int | None = None
 
     def __post_init__(self) -> None:
         self.kind = GeometryKind(self.kind)
@@ -122,6 +134,16 @@ class Geometry:
                 float(rgba[2]),
                 float(rgba[3]),
             )
+        if self.mesh_vertices is not None:
+            verts = np.asarray(self.mesh_vertices, dtype=np.float64)
+            if verts.ndim != 2 or verts.shape[1] != 3:
+                raise ValueError(f"mesh_vertices must have shape (N, 3), got {verts.shape}")
+            self.mesh_vertices = verts.copy()
+        if self.mesh_faces is not None:
+            faces = np.asarray(self.mesh_faces, dtype=np.int64)
+            if faces.ndim != 2 or faces.shape[1] != 3:
+                raise ValueError(f"mesh_faces must have shape (M, 3), got {faces.shape}")
+            self.mesh_faces = faces.copy()
 
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, Geometry):
@@ -139,6 +161,8 @@ class Geometry:
             and self.mesh_exists == other.mesh_exists
             and self.mesh_raw_uri == other.mesh_raw_uri
             and self.material_rgba == other.material_rgba
+            and _opt_array_equal(self.mesh_vertices, other.mesh_vertices)
+            and _opt_array_equal(self.mesh_faces, other.mesh_faces)
         )
 
 
@@ -155,6 +179,7 @@ class Link:
     visuals: list[Geometry] = field(default_factory=list)
     collisions: list[Geometry] = field(default_factory=list)
     has_inertial: bool = False
+    source_line: int | None = None
 
     def __post_init__(self) -> None:
         self.mass = float(self.mass)
@@ -198,6 +223,7 @@ class Joint:
     mimic_joint: str | None = None
     mimic_multiplier: float = 1.0
     mimic_offset: float = 0.0
+    source_line: int | None = None
 
     def __post_init__(self) -> None:
         self.joint_type = JointType(self.joint_type)
@@ -251,6 +277,34 @@ class Joint:
 
 
 @dataclass(slots=True)
+class SensorMount:
+    """Sensor, camera, or reference site attached to a robot link."""
+
+    name: str
+    kind: str
+    parent_link: str
+    origin_xyz: NDArray[np.float64] = field(default_factory=lambda: np.zeros(3, dtype=np.float64))
+    origin_rpy: NDArray[np.float64] = field(default_factory=lambda: np.zeros(3, dtype=np.float64))
+    source_line: int | None = None
+
+    def __post_init__(self) -> None:
+        self.kind = str(self.kind).strip().lower() or "sensor"
+        self.origin_xyz = _to_vec3(self.origin_xyz, "origin_xyz")
+        self.origin_rpy = _to_vec3(self.origin_rpy, "origin_rpy")
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, SensorMount):
+            return NotImplemented
+        return (
+            self.name == other.name
+            and self.kind == other.kind
+            and self.parent_link == other.parent_link
+            and np.array_equal(self.origin_xyz, other.origin_xyz)
+            and np.array_equal(self.origin_rpy, other.origin_rpy)
+        )
+
+
+@dataclass(slots=True)
 class RobotModel:
     """Unified intermediate representation of a parsed robot model."""
 
@@ -261,6 +315,7 @@ class RobotModel:
     root_link: str | None = None
     source_path: Path | None = None
     warnings: list[ParseWarning] = field(default_factory=list)
+    sensors: list[SensorMount] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         self.source_format = SourceFormat(self.source_format)

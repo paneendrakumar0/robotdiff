@@ -14,6 +14,7 @@ from numpy.typing import ArrayLike, NDArray
 from scipy.spatial.transform import Rotation
 
 from robotdiff.models import Geometry, GeometryKind, Joint, JointType, RobotModel
+from robotdiff.parsers._xml_utils import rotation_matrix_to_rpy
 
 GRAVITY_VECTOR = np.array([0.0, 0.0, -9.80665], dtype=np.float64)
 
@@ -32,6 +33,20 @@ class JointGravityLoad:
 
 
 @dataclass(slots=True)
+class SensorPose:
+    """Evaluated mount and world-frame pose for a mounted robot sensor or site."""
+
+    name: str
+    kind: str
+    parent_link: str
+    mount_xyz: NDArray[np.float64]
+    mount_rpy: NDArray[np.float64]
+    world_transform: NDArray[np.float64]
+    world_xyz: NDArray[np.float64]
+    world_rpy: NDArray[np.float64]
+
+
+@dataclass(slots=True)
 class KinematicsSummary:
     """Computed physical and kinematic properties of a robot at a configuration."""
 
@@ -47,6 +62,7 @@ class KinematicsSummary:
     reach_mm: float
     dof_count: int
     gravity_loads: dict[str, JointGravityLoad] = field(default_factory=dict)
+    sensor_poses: dict[str, SensorPose] = field(default_factory=dict)
     unreachable_links: list[str] = field(default_factory=list)
     cycle_joints: list[str] = field(default_factory=list)
     runtime_warnings: list[str] = field(default_factory=list)
@@ -88,16 +104,31 @@ def geometry_to_trimesh(geom: Geometry) -> trimesh.Trimesh | None:
         return trimesh.creation.cylinder(radius=geom.radius, height=geom.length)
     if geom.kind == GeometryKind.CAPSULE and geom.radius is not None and geom.length is not None:
         return trimesh.creation.capsule(radius=geom.radius, height=geom.length)
-    if geom.kind == GeometryKind.MESH and geom.mesh_exists and geom.mesh_path is not None:
-        mesh_file = Path(geom.mesh_path)
-        if mesh_file.is_file():
-            loaded = trimesh.load(str(mesh_file), force="mesh")
-            if isinstance(loaded, trimesh.Trimesh):
-                mesh = loaded.copy()
-                scale_arr = np.asarray(geom.scale, dtype=np.float64)
-                if not np.allclose(scale_arr, 1.0):
-                    mesh.apply_scale(scale_arr)
-                return mesh
+    if geom.kind == GeometryKind.MESH:
+        if (
+            geom.mesh_vertices is not None
+            and geom.mesh_faces is not None
+            and len(geom.mesh_faces) > 0
+        ):
+            mesh = trimesh.Trimesh(
+                vertices=geom.mesh_vertices.copy(),
+                faces=geom.mesh_faces.copy(),
+                process=False,
+            )
+            scale_arr = np.asarray(geom.scale, dtype=np.float64)
+            if not np.allclose(scale_arr, 1.0):
+                mesh.apply_scale(scale_arr)
+            return mesh
+        if geom.mesh_exists and geom.mesh_path is not None:
+            mesh_file = Path(geom.mesh_path)
+            if mesh_file.is_file():
+                loaded = trimesh.load(str(mesh_file), force="mesh")
+                if isinstance(loaded, trimesh.Trimesh):
+                    mesh = loaded.copy()
+                    scale_arr = np.asarray(geom.scale, dtype=np.float64)
+                    if not np.allclose(scale_arr, 1.0):
+                        mesh.apply_scale(scale_arr)
+                    return mesh
     return None
 
 
@@ -129,9 +160,7 @@ def compute_kinematics(
         if joint.parent in children_joints:
             children_joints[joint.parent].append(joint)
 
-    link_transforms: dict[str, NDArray[np.float64]] = {
-        model.root_link: np.eye(4, dtype=np.float64)
-    }
+    link_transforms: dict[str, NDArray[np.float64]] = {model.root_link: np.eye(4, dtype=np.float64)}
     joint_origin_transforms: dict[str, NDArray[np.float64]] = {}
     tree_children: dict[str, list[str]] = {name: [] for name in model.links}
     cycle_joints: list[str] = []
@@ -240,6 +269,29 @@ def compute_kinematics(
         link_com_world=link_com_world,
     )
 
+    sensor_poses: dict[str, SensorPose] = {}
+    for sensor in model.sensors:
+        if sensor.parent_link not in link_transforms:
+            continue
+        t_world = link_transforms[sensor.parent_link] @ se3_from_xyz_rpy(
+            sensor.origin_xyz, sensor.origin_rpy
+        )
+        key = (
+            sensor.name
+            if sensor.name not in sensor_poses
+            else f"{sensor.parent_link}:{sensor.name}"
+        )
+        sensor_poses[key] = SensorPose(
+            name=sensor.name,
+            kind=sensor.kind,
+            parent_link=sensor.parent_link,
+            mount_xyz=sensor.origin_xyz.copy(),
+            mount_rpy=sensor.origin_rpy.copy(),
+            world_transform=t_world,
+            world_xyz=t_world[:3, 3].copy(),
+            world_rpy=rotation_matrix_to_rpy(t_world[:3, :3]),
+        )
+
     return KinematicsSummary(
         link_transforms=link_transforms,
         link_com_world=link_com_world,
@@ -253,6 +305,7 @@ def compute_kinematics(
         reach_mm=float(max_reach_m * 1000.0),
         dof_count=dof_count,
         gravity_loads=gravity_loads,
+        sensor_poses=sensor_poses,
         unreachable_links=unreachable_links,
         cycle_joints=cycle_joints,
         runtime_warnings=runtime_warnings,
@@ -296,8 +349,7 @@ def _compute_gravity_loads(
         if joint.joint_type == JointType.PRISMATIC:
             unit = "N"
             tau = sum(
-                float(np.dot(model.links[ln].mass * GRAVITY_VECTOR, axis_world))
-                for ln in desc
+                float(np.dot(model.links[ln].mass * GRAVITY_VECTOR, axis_world)) for ln in desc
             )
         else:
             unit = "Nm"
@@ -368,10 +420,7 @@ def _geometry_bounds_and_reach(
         half_l = abs(geom.length) * 0.5
         # Analytical AABB of rotated cylinder along local Z
         half_extents = np.array(
-            [
-                half_l * abs(rot[k, 2]) + r * math.hypot(rot[k, 0], rot[k, 1])
-                for k in range(3)
-            ],
+            [half_l * abs(rot[k, 2]) + r * math.hypot(rot[k, 0], rot[k, 1]) for k in range(3)],
             dtype=np.float64,
         )
         g_min = center - half_extents
@@ -400,7 +449,9 @@ def _geometry_bounds_and_reach(
         )
         return g_min, g_max, reach
 
-    if geom.kind == GeometryKind.MESH and geom.mesh_exists and geom.mesh_path is not None:
+    if geom.kind == GeometryKind.MESH and (
+        (geom.mesh_exists and geom.mesh_path is not None) or geom.mesh_vertices is not None
+    ):
         try:
             mesh = geometry_to_trimesh(geom)
             if mesh is not None and len(mesh.vertices) > 0:
@@ -410,9 +461,7 @@ def _geometry_bounds_and_reach(
                 dists = np.linalg.norm(verts_world - base_pos, axis=1)
                 return g_min, g_max, float(dists.max())
         except Exception as exc:
-            runtime_warnings.append(
-                f"Failed to load mesh '{geom.mesh_path}' with trimesh: {exc}"
-            )
+            runtime_warnings.append(f"Failed to load mesh '{geom.mesh_path}' with trimesh: {exc}")
 
     reach = float(np.linalg.norm(center - base_pos))
     return center.copy(), center.copy(), reach

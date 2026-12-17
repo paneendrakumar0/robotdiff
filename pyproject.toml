@@ -1,7 +1,7 @@
 [project]
 name = "robotdiff"
-version = "1.0.1"
-description = "Zero-ROS CLI and GitHub Action for semantic physical, kinematic, and 3D ghost diffs between URDF, Xacro, MJCF, and SDF robot models."
+version = "1.3.1"
+description = "Zero-ROS CLI and GitHub Action for semantic physical, kinematic, and 3D ghost diffs across URDF, Xacro, MJCF, SDF, and OpenUSD models."
 readme = "README.md"
 license = { text = "MIT" }
 authors = [
@@ -14,6 +14,8 @@ keywords = [
     "xacro",
     "mujoco",
     "mjcf",
+    "sdf",
+    "openusd",
     "ros2",
     "diff",
     "kinematics",
@@ -49,6 +51,8 @@ Issues = "https://github.com/paneendrakumar0/robotdiff/issues"
 [project.scripts]
 robotdiff = "robotdiff.cli:app"
 robotdiff-ci = "robotdiff.ci:app"
+robotdiff-hook = "robotdiff.hooks:app"
+robotdiff-mcp = "robotdiff.mcp_server:main"
 
 [build-system]
 requires = ["uv_build>=0.13.17,<0.14.0"]

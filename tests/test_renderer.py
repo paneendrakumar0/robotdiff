@@ -187,6 +187,9 @@ def test_render_quad_view_and_cli_views_flag(tmp_path: Path) -> None:
 
 
 def test_render_html_viewer_and_cli_flag(tmp_path: Path) -> None:
+    import json
+    import re
+
     html_out = tmp_path / "viewer.html"
     res = runner.invoke(
         app,
@@ -204,6 +207,27 @@ def test_render_html_viewer_and_cli_flag(tmp_path: Path) -> None:
     assert "OrbitControls" in content
     assert 'id="chk-old"' in content
     assert 'id="btn-collision"' in content
+    assert 'id="joint-sliders"' in content
+    assert 'id="btn-reset-pose"' in content
+    assert 'id="btn-animate-sweep"' in content
+    assert 'id="ee-hud-readout"' in content
     assert '"link2"' in content
     assert '"link3"' in content
+
+    match = re.search(r'<script id="robotdiff-data"[^>]*>(.*?)</script>', content, re.S)
+    assert match is not None
+    payload = json.loads(match.group(1))
+    ktree = payload["kinematic_tree"]
+    assert ktree["old"]["root_link"] == "base_link"
+    assert ktree["new"]["ee_link"] == "link3"
+    slider_names = [s["name"] for s in ktree["slider_joints"]]
+    assert slider_names == ["shoulder_joint", "elbow_joint", "wrist_joint"]
+    link3_visual = next(
+        m
+        for m in payload["meshes"]
+        if m["link"] == "link3" and m["role"] == "new" and m["geom_mode"] == "visual"
+    )
+    # Link-local vertices center near link3 origin rather than world offset (z > 0.9m).
+    max_z = max(link3_visual["pos"][2::3])
+    assert max_z < 0.25
 

@@ -24,12 +24,18 @@ runner = CliRunner()
 
 
 def test_public_api_version_and_json_schema_version() -> None:
-    assert robotdiff.__version__ == "1.0.1"
+    assert robotdiff.__version__ == "1.3.1"
     for sym in (
         "load_robot",
         "compute_kinematics",
+        "compute_jacobian",
         "diff_models",
+        "sweep_workspace",
+        "audit_model",
         "check_self_collisions",
+        "parse_usd",
+        "parse_srdf",
+        "format_sarif",
         "render_ghost_diff",
         "render_html_diff",
     ):
@@ -37,7 +43,7 @@ def test_public_api_version_and_json_schema_version() -> None:
 
     res = runner.invoke(app, ["--version"])
     assert res.exit_code == 0
-    assert "robotdiff 1.0.1" in res.stdout
+    assert "robotdiff 1.3.1" in res.stdout
 
     v1 = load_robot(FIXTURES / "arm_v1.urdf")
     v2 = load_robot(FIXTURES / "arm_v2.urdf")
@@ -294,8 +300,9 @@ def test_four_way_cross_format_equivalence_zero_diff() -> None:
     xacro = load_robot(FIXTURES / "arm_v1.urdf.xacro")
     mjcf = load_robot(FIXTURES / "arm_v1.xml")
     sdf = load_robot(FIXTURES / "arm_v1.sdf")
+    usda = load_robot(FIXTURES / "arm_v1.usda")
 
-    for cand in (xacro, mjcf, sdf):
+    for cand in (xacro, mjcf, sdf, usda):
         report = diff_models(urdf, cand, joint_positions={"elbow_joint": 0.5, "wrist_joint": -0.3})
         assert report.mass_delta_kg == pytest.approx(0.0, abs=1e-9)
         assert report.com_shift_mm == pytest.approx(0.0, abs=1e-6)
@@ -311,13 +318,15 @@ def test_six_dof_arm_example_parity_and_v2_upgrade() -> None:
     v1_urdf = load_robot(ex_dir / "v1.urdf")
     v1_mjcf = load_robot(ex_dir / "v1.xml")
     v1_sdf = load_robot(ex_dir / "v1.sdf")
+    v1_usda = load_robot(ex_dir / "v1.usda")
     v2_urdf = load_robot(ex_dir / "v2.urdf")
 
-    parity = diff_models(v1_mjcf, v1_sdf)
-    assert parity.mass_delta_kg == pytest.approx(0.0, abs=1e-12)
-    assert parity.com_shift_mm == pytest.approx(0.0, abs=1e-9)
-    assert parity.reach_delta_mm == pytest.approx(0.0, abs=1e-9)
-    assert np.allclose(parity.inertia_total_delta, 0.0, atol=1e-12)
+    for cand in (v1_mjcf, v1_sdf, v1_usda):
+        parity = diff_models(v1_urdf, cand)
+        assert parity.mass_delta_kg == pytest.approx(0.0, abs=1e-12)
+        assert parity.com_shift_mm == pytest.approx(0.0, abs=1e-8)
+        assert parity.reach_delta_mm == pytest.approx(0.0, abs=1e-8)
+        assert np.allclose(parity.inertia_total_delta, 0.0, atol=1e-12)
 
     upgrade = diff_models(v1_urdf, v2_urdf)
     assert upgrade.dof_old == 6

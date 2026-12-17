@@ -1,21 +1,38 @@
 """robotdiff: zero-ROS semantic, kinematic, and physical diff tool for robot models."""
 
+from robotdiff.analysis import (
+    JacobianDiff,
+    JacobianMetrics,
+    JointSweepPeak,
+    JointSweepPeakDiff,
+    WorkspaceSweepDiff,
+    WorkspaceSweepSummary,
+    compute_jacobian,
+    diff_jacobians,
+    diff_workspace_sweeps,
+    find_default_ee_link,
+    sweep_workspace,
+)
 from robotdiff.collision import CollisionPair, SelfCollisionResult, check_self_collisions
 from robotdiff.config import (
     BudgetConfig,
     ChecksConfig,
     RobotDiffConfig,
+    audit_policy,
     evaluate_policy,
     load_config,
 )
 from robotdiff.diff_engine import (
+    AuditReport,
     DiffReport,
     GravityTorqueDiff,
     JointDiff,
     LinkDiff,
     Regression,
     SelfCollisionDiff,
+    SensorDiff,
     Severity,
+    audit_model,
     diff_models,
     validate_model,
 )
@@ -27,15 +44,22 @@ from robotdiff.exceptions import (
 )
 from robotdiff.formatters import (
     OutputFormat,
+    build_sarif_document,
     format_json,
     format_markdown,
     format_report,
+    format_sarif,
     format_terminal,
     render_terminal,
 )
 from robotdiff.git_refs import resolve_robot_input
 from robotdiff.html_renderer import render_html_diff
-from robotdiff.kinematics import JointGravityLoad, KinematicsSummary, compute_kinematics
+from robotdiff.kinematics import (
+    JointGravityLoad,
+    KinematicsSummary,
+    SensorPose,
+    compute_kinematics,
+)
 from robotdiff.models import (
     Geometry,
     GeometryKind,
@@ -44,6 +68,7 @@ from robotdiff.models import (
     Link,
     ParseWarning,
     RobotModel,
+    SensorMount,
     SourceFormat,
 )
 from robotdiff.parsers import (
@@ -52,14 +77,29 @@ from robotdiff.parsers import (
     parse_mjcf,
     parse_sdf,
     parse_urdf,
+    parse_usd,
+    parse_usd_string,
     parse_xacro,
 )
 from robotdiff.renderer import RenderViews, render_ghost_diff
+from robotdiff.srdf import (
+    SrdfDiffResult,
+    SrdfDisableCollision,
+    SrdfGroup,
+    SrdfGroupState,
+    SrdfModel,
+    diff_srdf,
+    find_sibling_srdf,
+    parse_srdf,
+    parse_srdf_string,
+    validate_srdf,
+)
 
-__version__ = "1.0.1"
+__version__ = "1.3.1"
 
 __all__ = [
     "__version__",
+    "AuditReport",
     "BudgetConfig",
     "ChecksConfig",
     "CollisionPair",
@@ -67,9 +107,13 @@ __all__ = [
     "Geometry",
     "GeometryKind",
     "GravityTorqueDiff",
+    "JacobianDiff",
+    "JacobianMetrics",
     "Joint",
     "JointDiff",
     "JointGravityLoad",
+    "JointSweepPeak",
+    "JointSweepPeakDiff",
     "JointType",
     "KinematicsSummary",
     "Link",
@@ -84,28 +128,54 @@ __all__ = [
     "RobotModel",
     "SelfCollisionDiff",
     "SelfCollisionResult",
+    "SensorDiff",
+    "SensorMount",
+    "SensorPose",
     "Severity",
     "SourceFormat",
+    "SrdfDiffResult",
+    "SrdfDisableCollision",
+    "SrdfGroup",
+    "SrdfGroupState",
+    "SrdfModel",
     "UnsupportedFormatError",
+    "WorkspaceSweepDiff",
+    "WorkspaceSweepSummary",
     "XacroExpansionError",
+    "audit_model",
+    "audit_policy",
+    "build_sarif_document",
     "check_self_collisions",
+    "compute_jacobian",
     "compute_kinematics",
     "detect_format",
+    "diff_jacobians",
     "diff_models",
+    "diff_srdf",
+    "diff_workspace_sweeps",
     "evaluate_policy",
+    "find_default_ee_link",
+    "find_sibling_srdf",
     "format_json",
     "format_markdown",
     "format_report",
+    "format_sarif",
     "format_terminal",
     "load_config",
     "load_robot",
     "parse_mjcf",
     "parse_sdf",
+    "parse_srdf",
+    "parse_srdf_string",
     "parse_urdf",
+    "parse_usd",
+    "parse_usd_string",
     "parse_xacro",
     "render_ghost_diff",
     "render_html_diff",
     "render_terminal",
     "resolve_robot_input",
+    "sweep_workspace",
     "validate_model",
+    "validate_srdf",
 ]

@@ -26,9 +26,13 @@ ASSET_EXTENSIONS = {
     ".sdf",
     ".xml",
     ".mjcf",
+    ".usda",
+    ".usd",
+    ".usdc",
+    ".srdf",
 }
 _URI_PATTERN = re.compile(
-    r"""(?:(?:filename|file|meshdir)\s*=\s*["']([^"']+)["']|<uri>\s*([^<]+?)\s*</uri>)"""
+    r"""(?:(?:filename|file|meshdir)\s*=\s*["']([^"']+)["']|<uri>\s*([^<]+?)\s*</uri>|@([^@\n]+)@)"""
 )
 _WIN_DRIVE_RE = re.compile(r"^[A-Za-z]:[/\\]")
 
@@ -114,7 +118,7 @@ def materialize_snapshot(
     text = raw.decode("utf-8", errors="ignore")
     referenced_names: set[str] = set()
     for match in _URI_PATTERN.finditer(text):
-        uri = (match.group(1) or match.group(2) or "").strip()
+        uri = (match.group(1) or match.group(2) or match.group(3) or "").strip()
         if uri.startswith(("package://", "model://")):
             uri = uri.split("://", 1)[1]
         if uri:

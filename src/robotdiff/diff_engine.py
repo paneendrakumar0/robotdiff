@@ -13,8 +13,24 @@ import numpy as np
 from numpy.typing import NDArray
 from scipy.spatial.transform import Rotation
 
-from robotdiff.collision import CollisionPair, check_self_collisions
-from robotdiff.kinematics import KinematicsSummary, compute_kinematics
+from robotdiff.analysis import (
+    JacobianDiff,
+    JacobianMetrics,
+    JointSweepPeak,
+    WorkspaceSweepDiff,
+    WorkspaceSweepSummary,
+    compute_jacobian,
+    diff_jacobians,
+    diff_workspace_sweeps,
+    sweep_workspace,
+)
+from robotdiff.collision import CollisionPair, SelfCollisionResult, check_self_collisions
+from robotdiff.kinematics import (
+    JointGravityLoad,
+    KinematicsSummary,
+    SensorPose,
+    compute_kinematics,
+)
 from robotdiff.models import (
     Geometry,
     GeometryKind,
@@ -24,6 +40,7 @@ from robotdiff.models import (
     ParseWarning,
     RobotModel,
 )
+from robotdiff.srdf import SrdfDiffResult, SrdfModel, diff_srdf, validate_srdf
 
 _TOL = 1e-9
 
@@ -43,7 +60,9 @@ class Regression:
     code: str
     message: str
     target: str | None = None
-    target_kind: Literal["link", "joint", "model"] | None = None
+    target_kind: Literal["link", "joint", "model", "sensor", "srdf"] | None = None
+    source_line: int | None = None
+    source_uri: str | None = None
 
 
 @dataclass(slots=True)
@@ -129,6 +148,22 @@ class SelfCollisionDiff:
 
 
 @dataclass(slots=True)
+class SensorDiff:
+    """Comparison of a mounted sensor/camera/site pose across old and new models."""
+
+    name: str
+    kind: str
+    status: Literal["added", "removed", "modified", "unchanged"]
+    parent_old: str | None = None
+    parent_new: str | None = None
+    world_xyz_old: NDArray[np.float64] | None = None
+    world_xyz_new: NDArray[np.float64] | None = None
+    world_shift_mm: float | None = None
+    world_rotation_deg: float | None = None
+    mount_changed: bool = False
+
+
+@dataclass(slots=True)
 class DiffReport:
     """Complete semantic, physical, kinematic, and regression diff report."""
 
@@ -161,6 +196,10 @@ class DiffReport:
     joint_positions: dict[str, float] = field(default_factory=dict)
     gravity_diffs: list[GravityTorqueDiff] = field(default_factory=list)
     collision_diff: SelfCollisionDiff | None = None
+    sensor_diffs: list[SensorDiff] = field(default_factory=list)
+    srdf_diff: SrdfDiffResult | None = None
+    jacobian_diff: JacobianDiff | None = None
+    sweep_diff: WorkspaceSweepDiff | None = None
     added_links: list[Link] = field(default_factory=list)
     removed_links: list[Link] = field(default_factory=list)
     modified_links: list[LinkDiff] = field(default_factory=list)
@@ -172,6 +211,54 @@ class DiffReport:
     regressions: list[Regression] = field(default_factory=list)
     old_warnings: list[ParseWarning] = field(default_factory=list)
     new_warnings: list[ParseWarning] = field(default_factory=list)
+    old_source_path: str | None = None
+    new_source_path: str | None = None
+    policy_source: str | None = None
+
+    @property
+    def has_errors(self) -> bool:
+        """Return True if any Severity.ERROR regression is present."""
+        return any(r.severity == Severity.ERROR for r in self.regressions)
+
+    @property
+    def error_count(self) -> int:
+        """Return count of Severity.ERROR regressions."""
+        return sum(1 for r in self.regressions if r.severity == Severity.ERROR)
+
+    @property
+    def warning_count(self) -> int:
+        """Return count of Severity.WARNING regressions."""
+        return sum(1 for r in self.regressions if r.severity == Severity.WARNING)
+
+
+@dataclass(slots=True)
+class AuditReport:
+    """Standalone single-robot health, kinematics, collision, sensor, and SRDF audit report."""
+
+    model_name: str
+    source_format: str
+    kinematics: KinematicsSummary
+    collision_result: SelfCollisionResult
+    mass_total_kg: float
+    com_world_m: NDArray[np.float64]
+    reach_mm: float
+    inertia_total: NDArray[np.float64]
+    principal_inertia: NDArray[np.float64]
+    dof_count: int
+    link_count: int
+    joint_count: int
+    links: list[Link] = field(default_factory=list)
+    joints: list[Joint] = field(default_factory=list)
+    gravity_loads: list[JointGravityLoad] = field(default_factory=list)
+    sensors: list[SensorPose] = field(default_factory=list)
+    srdf_model: SrdfModel | None = None
+    srdf_stale_references: list[Regression] = field(default_factory=list)
+    jacobian_metrics: JacobianMetrics | None = None
+    sweep_summary: WorkspaceSweepSummary | None = None
+    joint_positions: dict[str, float] = field(default_factory=dict)
+    regressions: list[Regression] = field(default_factory=list)
+    warnings: list[ParseWarning] = field(default_factory=list)
+    source_path: str | None = None
     policy_source: str | None = None
 
     @property
@@ -202,6 +289,11 @@ def diff_models(
     ignore_links: Iterable[str] = (),
     ignore_collision_pairs: Iterable[tuple[str, str]] = (),
     fail_on_new_self_collision: bool = True,
+    srdf_old: SrdfModel | None = None,
+    srdf_new: SrdfModel | None = None,
+    ee_link: str | None = None,
+    sweep_samples: int = 0,
+    sweep_seed: int = 42,
 ) -> DiffReport:
     """Compute a comprehensive physical, kinematic, and structural diff between two RobotModels."""
     pose_map = {str(k): float(v) for k, v in joint_positions.items()} if joint_positions else {}
@@ -276,8 +368,62 @@ def diff_models(
         ignore_collision_pairs=ignore_pair_list,
         fail_on_new_self_collision=fail_on_new_self_collision,
     )
+    sensor_diffs, sensor_regs = _diff_sensors(
+        old_kin=old_kin,
+        new_kin=new_kin,
+        ignore_links=ignore_patterns,
+    )
+
+    jacobian_diff, jac_warn_tuples = diff_jacobians(
+        old_model,
+        new_model,
+        ee_link=ee_link,
+        joint_positions=pose_map or None,
+        old_kinematics=old_kin,
+        new_kinematics=new_kin,
+    )
+    jac_regs = [
+        Regression(
+            severity=Severity.WARNING,
+            code=code,
+            message=msg,
+            target=target,
+            target_kind="link",
+        )
+        for code, target, msg in jac_warn_tuples
+    ]
+
+    sweep_diff: WorkspaceSweepDiff | None = None
+    sweep_regs: list[Regression] = []
+    if sweep_samples > 0:
+        sweep_diff = diff_workspace_sweeps(
+            old_model,
+            new_model,
+            samples=sweep_samples,
+            seed=sweep_seed,
+            ee_link=ee_link,
+            ignore_links=ignore_patterns,
+        )
+        sweep_regs = _collect_sweep_regressions(sweep_diff.new_summary.joint_peaks)
+
+    srdf_diff: SrdfDiffResult | None = None
+    srdf_regs: list[Regression] = []
+    if srdf_old is not None or srdf_new is not None:
+        srdf_diff = diff_srdf(
+            srdf_old,
+            srdf_new,
+            old_model=old_model,
+            new_model=new_model,
+        )
+        srdf_regs = list(srdf_diff.stale_references)
+
     regressions = validate_model(new_model, kinematics=new_kin, ignore_links=ignore_patterns)
     regressions.extend(collision_regs)
+    regressions.extend(sensor_regs)
+    regressions.extend(jac_regs)
+    regressions.extend(sweep_regs)
+    regressions.extend(srdf_regs)
+    attach_source_locations(regressions, new_model)
 
     return DiffReport(
         old_name=old_model.name,
@@ -309,6 +455,10 @@ def diff_models(
         joint_positions=pose_map,
         gravity_diffs=gravity_diffs,
         collision_diff=collision_diff,
+        sensor_diffs=sensor_diffs,
+        srdf_diff=srdf_diff,
+        jacobian_diff=jacobian_diff,
+        sweep_diff=sweep_diff,
         added_links=added_links,
         removed_links=removed_links,
         modified_links=modified_links,
@@ -320,7 +470,240 @@ def diff_models(
         regressions=regressions,
         old_warnings=list(old_model.warnings),
         new_warnings=list(new_model.warnings),
+        old_source_path=str(old_model.source_path) if old_model.source_path else None,
+        new_source_path=str(new_model.source_path) if new_model.source_path else None,
     )
+
+
+def _collect_sweep_regressions(joint_peaks: Mapping[str, JointSweepPeak]) -> list[Regression]:
+    regs: list[Regression] = []
+    for peak in joint_peaks.values():
+        util = peak.peak_utilization_pct
+        if util is None or peak.effort_limit is None or peak.effort_limit <= _TOL:
+            continue
+        if util > 100.0:
+            regs.append(
+                Regression(
+                    severity=Severity.ERROR,
+                    code="sweep_torque_exceeds_effort_limit",
+                    message=(
+                        f"Swept worst-case static torque on joint '{peak.joint_name}' "
+                        f"({peak.peak_abs_torque:.3f} {peak.unit}) exceeds effort limit "
+                        f"({peak.effort_limit:.3f} {peak.unit}, {util:.1f}%)"
+                    ),
+                    target=peak.joint_name,
+                    target_kind="joint",
+                )
+            )
+        elif util > 85.0:
+            regs.append(
+                Regression(
+                    severity=Severity.WARNING,
+                    code="sweep_high_torque_utilization",
+                    message=(
+                        f"Swept worst-case static torque on joint '{peak.joint_name}' reaches "
+                        f"{util:.1f}% of effort limit "
+                        f"({peak.peak_abs_torque:.3f} / {peak.effort_limit:.3f} {peak.unit})"
+                    ),
+                    target=peak.joint_name,
+                    target_kind="joint",
+                )
+            )
+    return regs
+
+
+def audit_model(
+    model: RobotModel,
+    *,
+    joint_positions: Mapping[str, float] | None = None,
+    ignore_links: Iterable[str] = (),
+    ignore_collision_pairs: Iterable[tuple[str, str]] = (),
+    fail_on_self_collision: bool = True,
+    srdf: SrdfModel | None = None,
+    ee_link: str | None = None,
+    sweep_samples: int = 0,
+    sweep_seed: int = 42,
+) -> AuditReport:
+    """Run standalone physical, kinematic, gravity, collision, sensor, and SRDF audit checks."""
+    pose_map = {str(k): float(v) for k, v in joint_positions.items()} if joint_positions else {}
+    ignore_patterns = [str(p) for p in ignore_links]
+    ignore_pair_list = [(str(a), str(b)) for a, b in ignore_collision_pairs]
+
+    kin = compute_kinematics(model, joint_positions=pose_map or None)
+    col_res = check_self_collisions(
+        model,
+        kinematics=kin,
+        ignore_links=ignore_patterns,
+        ignore_pairs=ignore_pair_list,
+    )
+
+    regressions = validate_model(model, kinematics=kin, ignore_links=ignore_patterns)
+    col_sev = Severity.ERROR if fail_on_self_collision else Severity.WARNING
+    for pair in col_res.colliding_pairs:
+        regressions.append(
+            Regression(
+                severity=col_sev,
+                code="self_collision",
+                message=f"Self-collision between links '{pair.link_a}' and '{pair.link_b}'",
+                target=f"{pair.link_a}:{pair.link_b}",
+                target_kind="model",
+            )
+        )
+
+    jac_metrics = compute_jacobian(
+        model,
+        ee_link=ee_link,
+        joint_positions=pose_map or None,
+        kinematics=kin,
+    )
+
+    sweep_summary: WorkspaceSweepSummary | None = None
+    if sweep_samples > 0:
+        sweep_summary = sweep_workspace(
+            model,
+            samples=sweep_samples,
+            seed=sweep_seed,
+            ee_link=ee_link,
+            ignore_links=ignore_patterns,
+        )
+        regressions.extend(_collect_sweep_regressions(sweep_summary.joint_peaks))
+
+    srdf_stale: list[Regression] = []
+    if srdf is not None:
+        srdf_stale = validate_srdf(srdf, model)
+        regressions.extend(srdf_stale)
+    attach_source_locations(regressions, model)
+
+    gravity_loads = [
+        load for load in kin.gravity_loads.values() if load.downstream_mass_kg > _TOL
+    ]
+
+    return AuditReport(
+        model_name=model.name,
+        source_format=str(model.source_format),
+        kinematics=kin,
+        collision_result=col_res,
+        mass_total_kg=kin.total_mass_kg,
+        com_world_m=kin.com_world_m,
+        reach_mm=kin.reach_mm,
+        inertia_total=kin.inertia_total_3x3,
+        principal_inertia=kin.principal_inertia,
+        dof_count=kin.dof_count,
+        link_count=len(model.links),
+        joint_count=len(model.joints),
+        links=list(model.links.values()),
+        joints=list(model.joints.values()),
+        gravity_loads=gravity_loads,
+        sensors=list(kin.sensor_poses.values()),
+        srdf_model=srdf,
+        srdf_stale_references=srdf_stale,
+        jacobian_metrics=jac_metrics,
+        sweep_summary=sweep_summary,
+        joint_positions=pose_map,
+        regressions=regressions,
+        warnings=list(model.warnings),
+        source_path=str(model.source_path) if model.source_path else None,
+    )
+
+
+def _diff_sensors(
+    *,
+    old_kin: KinematicsSummary,
+    new_kin: KinematicsSummary,
+    ignore_links: list[str],
+) -> tuple[list[SensorDiff], list[Regression]]:
+    diffs: list[SensorDiff] = []
+    regs: list[Regression] = []
+
+    ordered_names = list(new_kin.sensor_poses)
+    for name in old_kin.sensor_poses:
+        if name not in new_kin.sensor_poses:
+            ordered_names.append(name)
+
+    for key in ordered_names:
+        old_s = old_kin.sensor_poses.get(key)
+        new_s = new_kin.sensor_poses.get(key)
+        if old_s is not None and _is_link_ignored(old_s.parent_link, ignore_links):
+            old_s = None
+        if new_s is not None and _is_link_ignored(new_s.parent_link, ignore_links):
+            new_s = None
+        if old_s is None and new_s is None:
+            continue
+
+        if old_s is None and new_s is not None:
+            diffs.append(
+                SensorDiff(
+                    name=new_s.name,
+                    kind=new_s.kind,
+                    status="added",
+                    parent_new=new_s.parent_link,
+                    world_xyz_new=new_s.world_xyz.copy(),
+                )
+            )
+            continue
+
+        if old_s is not None and new_s is None:
+            diffs.append(
+                SensorDiff(
+                    name=old_s.name,
+                    kind=old_s.kind,
+                    status="removed",
+                    parent_old=old_s.parent_link,
+                    world_xyz_old=old_s.world_xyz.copy(),
+                )
+            )
+            continue
+
+        assert old_s is not None and new_s is not None
+        mount_shift_mm = float(np.linalg.norm(new_s.mount_xyz - old_s.mount_xyz) * 1000.0)
+        mount_rot_deg = _rpy_angle_deg(old_s.mount_rpy, new_s.mount_rpy)
+        mount_changed = (
+            old_s.parent_link != new_s.parent_link
+            or mount_shift_mm > 1e-3
+            or mount_rot_deg > 1e-3
+        )
+
+        world_shift_mm = float(np.linalg.norm(new_s.world_xyz - old_s.world_xyz) * 1000.0)
+        rel_rot = old_s.world_transform[:3, :3].T @ new_s.world_transform[:3, :3]
+        world_rot_deg = float(math.degrees(Rotation.from_matrix(rel_rot).magnitude()))
+
+        if world_shift_mm > 1e-2 or world_rot_deg > 1e-2:
+            status: Literal["added", "removed", "modified", "unchanged"] = "modified"
+            if not mount_changed:
+                regs.append(
+                    Regression(
+                        severity=Severity.WARNING,
+                        code="sensor_frame_shifted",
+                        message=(
+                            f"Sensor '{new_s.name}' ({new_s.kind}) world pose shifted by "
+                            f"{world_shift_mm:.2f} mm / {world_rot_deg:.2f} deg "
+                            f"without mount change on '{new_s.parent_link}'"
+                        ),
+                        target=new_s.name,
+                        target_kind="sensor",
+                    )
+                )
+        elif mount_changed or old_s.kind != new_s.kind:
+            status = "modified"
+        else:
+            status = "unchanged"
+
+        diffs.append(
+            SensorDiff(
+                name=new_s.name,
+                kind=new_s.kind,
+                status=status,
+                parent_old=old_s.parent_link,
+                parent_new=new_s.parent_link,
+                world_xyz_old=old_s.world_xyz.copy(),
+                world_xyz_new=new_s.world_xyz.copy(),
+                world_shift_mm=world_shift_mm,
+                world_rotation_deg=world_rot_deg,
+                mount_changed=mount_changed,
+            )
+        )
+
+    return diffs, regs
 
 
 def _diff_self_collisions(
@@ -624,7 +1007,77 @@ def validate_model(
                     )
                 )
 
+    attach_source_locations(regressions, model)
     return regressions
+
+
+def attach_source_locations(
+    regressions: Iterable[Regression],
+    model: RobotModel,
+    *,
+    default_uri: str | None = None,
+) -> None:
+    """Populate source_line and source_uri on regressions using parsed element line metadata."""
+    fallback_uri = (
+        default_uri
+        if default_uri is not None
+        else (str(model.source_path) if model.source_path is not None else None)
+    )
+    sensor_by_name = {s.name: s for s in model.sensors}
+    root_line: int | None = None
+    if model.root_link and model.root_link in model.links:
+        root_line = model.links[model.root_link].source_line
+    if root_line is None:
+        for lnk in model.links.values():
+            if lnk.source_line is not None:
+                root_line = lnk.source_line
+                break
+
+    for reg in regressions:
+        if reg.source_uri is None and fallback_uri is not None:
+            reg.source_uri = fallback_uri
+        if reg.source_line is not None:
+            continue
+
+        line: int | None = None
+        target = reg.target or ""
+        kind = reg.target_kind
+
+        if kind == "link" and target in model.links:
+            link = model.links[target]
+            if reg.code == "missing_mesh":
+                for geom in (*link.visuals, *link.collisions):
+                    if geom.kind == GeometryKind.MESH and geom.mesh_exists is False:
+                        uri = geom.mesh_raw_uri or geom.mesh_path or ""
+                        if not uri or uri in reg.message:
+                            line = geom.source_line
+                            break
+            if line is None:
+                line = link.source_line
+        elif kind == "joint" and target in model.joints:
+            line = model.joints[target].source_line
+        elif kind == "sensor" and target in sensor_by_name:
+            sm = sensor_by_name[target]
+            line = sm.source_line
+            if line is None and sm.parent_link in model.links:
+                line = model.links[sm.parent_link].source_line
+        elif kind == "model":
+            if ":" in target and reg.code in (
+                "new_self_collision",
+                "existing_self_collision",
+                "self_collision",
+            ):
+                part_a, part_b = target.split(":", 1)
+                lnk_b = model.links.get(part_b)
+                lnk_a = model.links.get(part_a)
+                line = (lnk_b.source_line if lnk_b and lnk_b.source_line else None) or (
+                    lnk_a.source_line if lnk_a else None
+                )
+            if line is None:
+                line = root_line
+
+        if line is not None:
+            reg.source_line = line
 
 
 def _validate_link_inertia(link: Link, regressions: list[Regression]) -> None:

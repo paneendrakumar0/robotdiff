@@ -2,6 +2,38 @@
 
 All notable changes to `robotdiff` are documented in this file.
 
+## [1.3.1] - 2026-12-17
+
+### Added & Fixed
+- Added `examples/six_dof_arm/v1.usda` providing full 5-format parity (`URDF`, `MJCF`, `SDF`, `OpenUSD`) on the flagship 6-DOF robot arm alongside regenerated `docs/demo_diff.png` and `docs/demo_quad.png`.
+- Updated `README.md` with 5-format comparison, GitHub Action SARIF Code Scanning snippet, `.pre-commit-config.yaml` hook config, and `robotdiff-mcp` stdio setup.
+- Tightened `action.yml` Marketplace description under 125 characters covering OpenUSD support.
+
+## [1.3.0] - 2026-12-17
+
+### Added
+- **Source Line Tracking & SARIF 2.1.0 Formatter (`formatters.py`, parsers, `cli.py`, `ci.py`, `action.yml`):** Recorded `source_line` metadata on `Link`, `Joint`, `SensorMount`, `Geometry`, and SRDF entries across URDF, MJCF, SDF, OpenUSD, and SRDF parsers. Added `--format sarif` (`format_sarif` / `build_sarif_document`) outputting SARIF 2.1.0 diagnostics with `ruleId`, `message`, `%SRCROOT%` file URI, and exact `startLine`. Added sanitized `--sarif-output` in `robotdiff.ci` and `sarif-output` input in `action.yml` for `github/codeql-action/upload-sarif@v3` inline PR annotations.
+- **Pre-commit Hook Support (`.pre-commit-hooks.yaml`, `src/robotdiff/hooks.py`):** Added `robotdiff-audit` and `robotdiff-head-diff` pre-commit hooks backed by `robotdiff-hook` (`audit` and `head-diff`), automatically ignoring non-robot XML files such as ROS `package.xml` and launch XMLs.
+- **Built-in Stdio MCP Server (`src/robotdiff/mcp_server.py`):** Added a zero-extra-dependency stdio JSON-RPC 2.0 MCP server (`robotdiff-mcp`) supporting `initialize`, `notifications/initialized`, `ping`, `tools/list`, and `tools/call` for `audit_robot`, `diff_robots`, `render_robot_diff`, and `check_srdf_consistency`.
+- **Tests:** Added `tests/test_sarif_and_hooks.py` and `tests/test_mcp_server.py`.
+
+## [1.2.0] - 2026-12-17
+
+### Added
+- **Geometric Jacobian, Manipulability & Singularity Diffing (`src/robotdiff/analysis.py`):** Auto-detects serial end-effector links (or accepts `--ee-link NAME`), computes the $6 \times n$ world-frame geometric Jacobian $J(q)$, translational and full 6-DOF Yoshikawa manipulability $w = \sqrt{\det(J J^T)}$, condition number $\kappa(J)$, and $\sigma_{\min}$. Flags `singularity_regression` (`Severity.WARNING`) when $\sigma_{\min}$ drops below `1e-3` or drops by more than 50%.
+- **Seeded Monte Carlo Workspace & Worst-Case Torque Sweep (`--sweep N`, `sweep_samples`):** Opt-in deterministic sweep (`seed=42`) sampling joint configurations across joint limits to compute workspace convex-hull volume (`ConvexHull`), bounding-box volume, max reach, and per-joint worst-case static gravity torque + peak pose, flagging `sweep_torque_exceeds_effort_limit` (`Severity.ERROR`) or `sweep_high_torque_utilization` (`Severity.WARNING`). Also configurable via `.robotdiff.yml` `sweep_samples`.
+- **Interactive Joint Sliders in 3D HTML Viewer (`src/robotdiff/html_renderer.py`):** Embeds `kinematic_tree` (`old`, `new`, `slider_joints`) with link-local meshes, a real-time **Joint Controls** sidebar for every shared actuated joint, **Reset to Zero Pose** and **Animate Sweep** controls, live Three.js FK articulation for both red/green ghost arms and CoM markers, and a live end-effector position delta HUD readout.
+- **Tests:** Added `tests/test_analysis.py` (analytical & central finite-difference Jacobian verification, Yoshikawa manipulability, singularity warning, deterministic sweep volume/torque checks) and extended `tests/test_renderer.py`.
+
+## [1.1.0] - 2026-12-17
+
+### Added
+- **OpenUSD Support (`src/robotdiff/parsers/usd_parser.py`):** Pure-Python parser for ASCII OpenUSD (`.usda`) articulations following OpenUSD Physics / REP-0158 conventions (`Xform` hierarchies, `xformOp:*`, `PhysicsMassAPI`, `Cube`/`Sphere`/`Cylinder`/`Capsule`/`Mesh` shapes with inline vertices/faces, `Physics*Joint` + `drive:*` limits/damping, `Camera` sensors), plus optional binary `.usd`/`.usdc` fallback via `pxr.Usd` (`usd-core`) with actionable `UnsupportedFormatError` guidance when absent. Registered in `loader.py` and `robotdiff.ci` for 5-way cross-format diffing.
+- **Single-Robot Health Audit Mode (`robotdiff OLD`):** Made `NEW` optional on the CLI; passing a single robot runs `audit_model` / `audit_policy` (`validate_model`, FK kinematics, static gravity torques, self-collision check, sensor world poses, optional SRDF checks, and `.robotdiff.yml` gravity utilization gates) with full terminal, Markdown, JSON (`"mode": "audit"`), PNG/SVG, and interactive HTML output.
+- **Sensor Frame Shift Tracking (`SensorMount`, `SensorPose`, `SensorDiff`):** Extracts camera, IMU, lidar, and site frames from URDF (`<gazebo><sensor>` / `<link><sensor>`), SDF (`<sensor>`), MJCF (`<camera>` / `<site>`), and OpenUSD (`Camera`), computes world-frame translation/rotation deltas, and emits `sensor_frame_shifted` warnings when an upstream change moves a sensor without editing its mount.
+- **MoveIt SRDF Diffing (`src/robotdiff/srdf.py`, `--srdf`):** Parses and diffs planning groups, named `<group_state>` configurations, and `<disable_collisions>` pairs across explicit `--srdf` paths or auto-detected sibling `.srdf` files, flagging `stale_srdf_reference` errors whenever renamed or removed links/joints leave stale SRDF references.
+- **Fixtures & Tests:** Added `tests/fixtures/arm_v1.usda`, `arm_v1.srdf`, `arm_v2.srdf`, `arm_sensors_v1.urdf`, `arm_sensors_v2.urdf`, `tests/test_usd_parser.py`, and `tests/test_audit_and_srdf.py`.
+
 ## [1.0.1] - 2026-12-17
 
 ### Fixed

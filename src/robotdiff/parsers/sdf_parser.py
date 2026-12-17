@@ -20,6 +20,7 @@ from robotdiff.models import (
     Link,
     ParseWarning,
     RobotModel,
+    SensorMount,
     SourceFormat,
 )
 from robotdiff.parsers._xml_utils import (
@@ -175,6 +176,7 @@ def parse_sdf_element(root: etree._Element, *, source_path: Path | None = None) 
     )
 
     links: dict[str, Link] = {}
+    sensors: list[SensorMount] = []
     if "world" in link_poses and "world" not in link_elems:
         links["world"] = Link(name="world")
 
@@ -185,6 +187,7 @@ def parse_sdf_element(root: etree._Element, *, source_path: Path | None = None) 
             frame_transforms=frame_transforms,
             base_dir=base_dir,
             warnings=warnings,
+            sensors=sensors,
             file_path=source_path,
         )
 
@@ -217,6 +220,7 @@ def parse_sdf_element(root: etree._Element, *, source_path: Path | None = None) 
             velocity=velocity,
             damping=damping,
             friction=friction,
+            source_line=jspec.elem.sourceline,
         )
 
     return RobotModel(
@@ -227,6 +231,7 @@ def parse_sdf_element(root: etree._Element, *, source_path: Path | None = None) 
         root_link=determine_root_link(links, joints),
         source_path=source_path,
         warnings=warnings,
+        sensors=sensors,
     )
 
 
@@ -375,6 +380,7 @@ def _parse_link(
     frame_transforms: dict[str, NDArray[np.float64]],
     base_dir: Path | None,
     warnings: list[ParseWarning],
+    sensors: list[SensorMount],
     file_path: Path | None,
 ) -> Link:
     mass = 0.0
@@ -435,6 +441,26 @@ def _parse_link(
         for col in elem.findall("collision")
     ]
 
+    for idx, sensor_elem in enumerate(elem.findall("sensor")):
+        sname = (sensor_elem.get("name") or f"{link_name}_sensor_{idx}").strip()
+        skind = (sensor_elem.get("type") or "sensor").strip().lower() or "sensor"
+        spose = _parse_pose_element(
+            sensor_elem.find("pose"), default_relative=link_name, file_path=file_path
+        )
+        s_xyz, s_rpy, _ = _local_pose_in_link(
+            spose, link_name=link_name, frame_transforms=frame_transforms, file_path=file_path
+        )
+        sensors.append(
+            SensorMount(
+                name=sname,
+                kind=skind,
+                parent_link=link_name,
+                origin_xyz=s_xyz,
+                origin_rpy=s_rpy,
+                source_line=sensor_elem.sourceline,
+            )
+        )
+
     return Link(
         name=link_name,
         mass=mass,
@@ -443,6 +469,7 @@ def _parse_link(
         visuals=visuals,
         collisions=collisions,
         has_inertial=has_inertial,
+        source_line=elem.sourceline,
     )
 
 
@@ -577,6 +604,7 @@ def _parse_geom_container(
             mesh_exists=exists,
             mesh_raw_uri=raw_uri,
             material_rgba=rgba,
+            source_line=shape.sourceline,
         )
 
     raise ParseError(

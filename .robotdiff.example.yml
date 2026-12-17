@@ -31,3 +31,6 @@ poses:
   folded:
     shoulder_joint: 0.25
     elbow_joint: 1.57
+
+# Optional seeded Monte Carlo workspace & worst-case torque sweep (0 disables)
+sweep_samples: 0

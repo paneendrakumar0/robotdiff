@@ -1,0 +1,434 @@
+#usda 1.0
+(
+    defaultPrim = "six_dof_arm"
+    metersPerUnit = 1.0
+    upAxis = "Z"
+)
+
+def Xform "six_dof_arm" (
+    prepend apiSchemas = ["PhysicsArticulationRootAPI"]
+)
+{
+    def Xform "base_link" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+    )
+    {
+        double3 xformOp:translate = (0, 0, 0)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        float physics:mass = 6
+        point3f physics:centerOfMass = (0, 0, 0.05)
+        float3 physics:diagonalInertia = (0.04, 0.04, 0.06)
+
+        def Xform "visuals"
+        {
+            def Cube "vis_0"
+            {
+                double size = 1.0
+                double3 xformOp:translate = (0, 0, 0.01)
+                float3 xformOp:scale = (0.24, 0.24, 0.02)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+            def Cylinder "vis_1"
+            {
+                double radius = 0.11
+                double height = 0.1
+                uniform token axis = "Z"
+                double3 xformOp:translate = (0, 0, 0.05)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+        }
+
+        def Xform "collisions" (
+            prepend apiSchemas = ["PhysicsCollisionAPI"]
+        )
+        {
+            uniform token purpose = "guide"
+            def Cylinder "col_0"
+            {
+                double radius = 0.12
+                double height = 0.1
+                uniform token axis = "Z"
+                double3 xformOp:translate = (0, 0, 0.05)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+        }
+    }
+
+    def Xform "shoulder_link" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+    )
+    {
+        double3 xformOp:translate = (0, 0, 0.1)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        float physics:mass = 3.8
+        point3f physics:centerOfMass = (0, 0.02, 0.09)
+        float3 physics:diagonalInertia = (0.018, 0.016, 0.016)
+
+        def Xform "visuals"
+        {
+            def Cylinder "vis_0"
+            {
+                double radius = 0.075
+                double height = 0.14
+                uniform token axis = "Z"
+                double3 xformOp:translate = (0, 0, 0.07)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+            def Cylinder "vis_1"
+            {
+                double radius = 0.062
+                double height = 0.16
+                uniform token axis = "Z"
+                double3 xformOp:translate = (0, 0.04, 0.11)
+                quatf xformOp:orient = (0.707106781187, 0.707106781187, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+            }
+        }
+
+        def Xform "collisions" (
+            prepend apiSchemas = ["PhysicsCollisionAPI"]
+        )
+        {
+            uniform token purpose = "guide"
+            def Cylinder "col_0"
+            {
+                double radius = 0.075
+                double height = 0.14
+                uniform token axis = "Z"
+                double3 xformOp:translate = (0, 0, 0.07)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+        }
+    }
+
+    def Xform "upper_arm_link" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+    )
+    {
+        double3 xformOp:translate = (0, 0.12, 0.21)
+        quatf xformOp:orient = (0.978030914724, 0, 0.208459899846, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        float physics:mass = 5.2
+        point3f physics:centerOfMass = (0, 0, 0.21)
+        float3 physics:diagonalInertia = (0.095, 0.095, 0.014)
+
+        def Xform "visuals"
+        {
+            def Cylinder "vis_0"
+            {
+                double radius = 0.052
+                double height = 0.42
+                uniform token axis = "Z"
+                double3 xformOp:translate = (0, 0, 0.21)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+            def Cylinder "vis_1"
+            {
+                double radius = 0.054
+                double height = 0.12
+                uniform token axis = "Z"
+                double3 xformOp:translate = (0, -0.05, 0.42)
+                quatf xformOp:orient = (0.707106781187, 0.707106781187, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+            }
+        }
+
+        def Xform "collisions" (
+            prepend apiSchemas = ["PhysicsCollisionAPI"]
+        )
+        {
+            uniform token purpose = "guide"
+            def Cylinder "col_0"
+            {
+                double radius = 0.052
+                double height = 0.42
+                uniform token axis = "Z"
+                double3 xformOp:translate = (0, 0, 0.21)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+        }
+    }
+
+    def Xform "forearm_link" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+    )
+    {
+        double3 xformOp:translate = (0.171259390285, 0.01, 0.593497354931)
+        quatf xformOp:orient = (0.999387562523, 0, 0.0349928546043, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        float physics:mass = 2.8
+        point3f physics:centerOfMass = (0.18, 0, 0)
+        float3 physics:diagonalInertia = (0.008, 0.045, 0.045)
+
+        def Xform "visuals"
+        {
+            def Cylinder "vis_0"
+            {
+                double radius = 0.042
+                double height = 0.36
+                uniform token axis = "Z"
+                double3 xformOp:translate = (0.18, 0, 0)
+                quatf xformOp:orient = (0.707106781187, 0, 0.707106781187, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+            }
+        }
+
+        def Xform "collisions" (
+            prepend apiSchemas = ["PhysicsCollisionAPI"]
+        )
+        {
+            uniform token purpose = "guide"
+            def Cylinder "col_0"
+            {
+                double radius = 0.042
+                double height = 0.36
+                uniform token axis = "Z"
+                double3 xformOp:translate = (0.18, 0, 0)
+                quatf xformOp:orient = (0.707106781187, 0, 0.707106781187, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+            }
+        }
+    }
+
+    def Xform "wrist1_link" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+    )
+    {
+        double3 xformOp:translate = (0.530377750376, 0.01, 0.56831792989)
+        quatf xformOp:orient = (0.999387562523, 0, 0.0349928546043, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        float physics:mass = 1.1
+        point3f physics:centerOfMass = (0, 0.03, 0)
+        float3 physics:diagonalInertia = (0.003, 0.002, 0.003)
+
+        def Xform "visuals"
+        {
+            def Cylinder "vis_0"
+            {
+                double radius = 0.04
+                double height = 0.11
+                uniform token axis = "Z"
+                double3 xformOp:translate = (0, 0.042, 0)
+                quatf xformOp:orient = (0.707106781187, 0.707106781187, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+            }
+        }
+
+        def Xform "collisions" (
+            prepend apiSchemas = ["PhysicsCollisionAPI"]
+        )
+        {
+            uniform token purpose = "guide"
+            def Cylinder "col_0"
+            {
+                double radius = 0.04
+                double height = 0.11
+                uniform token axis = "Z"
+                double3 xformOp:translate = (0, 0.042, 0)
+                quatf xformOp:orient = (0.707106781187, 0.707106781187, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+            }
+        }
+    }
+
+    def Xform "wrist2_link" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+    )
+    {
+        double3 xformOp:translate = (0.530377750376, 0.105, 0.56831792989)
+        quatf xformOp:orient = (1, 0, -3.81044397485e-17, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        float physics:mass = 0.9
+        point3f physics:centerOfMass = (0, 0, -0.045)
+        float3 physics:diagonalInertia = (0.002, 0.002, 0.0015)
+
+        def Xform "visuals"
+        {
+            def Cylinder "vis_0"
+            {
+                double radius = 0.038
+                double height = 0.09
+                uniform token axis = "Z"
+                double3 xformOp:translate = (0, 0, -0.045)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+        }
+
+        def Xform "collisions" (
+            prepend apiSchemas = ["PhysicsCollisionAPI"]
+        )
+        {
+            uniform token purpose = "guide"
+            def Cylinder "col_0"
+            {
+                double radius = 0.038
+                double height = 0.09
+                uniform token axis = "Z"
+                double3 xformOp:translate = (0, 0, -0.045)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+        }
+    }
+
+    def Xform "ee_gripper_link" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+    )
+    {
+        double3 xformOp:translate = (0.530377750376, 0.105, 0.47831792989)
+        quatf xformOp:orient = (1, 0, -3.81044397485e-17, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        float physics:mass = 0.8
+        point3f physics:centerOfMass = (0, 0, -0.04)
+        float3 physics:diagonalInertia = (0.0025, 0.002, 0.0022)
+
+        def Xform "visuals"
+        {
+            def Cube "vis_0"
+            {
+                double size = 1.0
+                double3 xformOp:translate = (0, 0, -0.0175)
+                float3 xformOp:scale = (0.095, 0.055, 0.035)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+            def Cube "vis_1"
+            {
+                double size = 1.0
+                double3 xformOp:translate = (0.036, 0, -0.075)
+                float3 xformOp:scale = (0.016, 0.03, 0.085)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+            def Cube "vis_2"
+            {
+                double size = 1.0
+                double3 xformOp:translate = (-0.036, 0, -0.075)
+                float3 xformOp:scale = (0.016, 0.03, 0.085)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+        }
+
+        def Xform "collisions" (
+            prepend apiSchemas = ["PhysicsCollisionAPI"]
+        )
+        {
+            uniform token purpose = "guide"
+            def Cube "col_0"
+            {
+                double size = 1.0
+                double3 xformOp:translate = (0, 0, -0.055)
+                float3 xformOp:scale = (0.095, 0.06, 0.11)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+        }
+    }
+
+    def PhysicsRevoluteJoint "j1_shoulder_pan" (
+        prepend apiSchemas = ["PhysicsDriveAPI:angular"]
+    )
+    {
+        rel physics:body0 = </six_dof_arm/base_link>
+        rel physics:body1 = </six_dof_arm/shoulder_link>
+        point3f physics:localPos0 = (0, 0, 0.1)
+        quatf physics:localRot0 = (1, 0, 0, 0)
+        point3f physics:localPos1 = (0, 0, 0)
+        quatf physics:localRot1 = (1, 0, 0, 0)
+        uniform token physics:axis = "Z"
+        float physics:lowerLimit = -179.999847961
+        float physics:upperLimit = 179.999847961
+        float drive:angular:physics:maxForce = 150
+        float drive:angular:physics:damping = 0.8
+        float physxJoint:jointFriction = 0.2
+    }
+
+    def PhysicsRevoluteJoint "j2_shoulder_lift" (
+        prepend apiSchemas = ["PhysicsDriveAPI:angular"]
+    )
+    {
+        rel physics:body0 = </six_dof_arm/shoulder_link>
+        rel physics:body1 = </six_dof_arm/upper_arm_link>
+        point3f physics:localPos0 = (0, 0.12, 0.11)
+        quatf physics:localRot0 = (0.978030914724, 0, 0.208459899846, 0)
+        point3f physics:localPos1 = (0, 0, 0)
+        quatf physics:localRot1 = (1, 0, 0, 0)
+        uniform token physics:axis = "Y"
+        float physics:lowerLimit = -134.988856533
+        float physics:upperLimit = 134.988856533
+        float drive:angular:physics:maxForce = 150
+        float drive:angular:physics:damping = 0.8
+        float physxJoint:jointFriction = 0.2
+    }
+
+    def PhysicsRevoluteJoint "j3_elbow" (
+        prepend apiSchemas = ["PhysicsDriveAPI:angular"]
+    )
+    {
+        rel physics:body0 = </six_dof_arm/upper_arm_link>
+        rel physics:body1 = </six_dof_arm/forearm_link>
+        point3f physics:localPos0 = (0, -0.11, 0.42)
+        quatf physics:localRot0 = (0.984726538905, 0, -0.174108137594, 0)
+        point3f physics:localPos1 = (0, 0, 0)
+        quatf physics:localRot1 = (1, 0, 0, 0)
+        uniform token physics:axis = "Y"
+        float physics:lowerLimit = -148.969026734
+        float physics:upperLimit = 148.969026734
+        float drive:angular:physics:maxForce = 120
+        float drive:angular:physics:damping = 0.5
+        float physxJoint:jointFriction = 0.1
+    }
+
+    def PhysicsRevoluteJoint "j4_wrist1" (
+        prepend apiSchemas = ["PhysicsDriveAPI:angular"]
+    )
+    {
+        rel physics:body0 = </six_dof_arm/forearm_link>
+        rel physics:body1 = </six_dof_arm/wrist1_link>
+        point3f physics:localPos0 = (0.36, 0, 0)
+        quatf physics:localRot0 = (1, 0, 0, 0)
+        point3f physics:localPos1 = (0, 0, 0)
+        quatf physics:localRot1 = (1, 0, 0, 0)
+        uniform token physics:axis = "Y"
+        float physics:lowerLimit = -179.999847961
+        float physics:upperLimit = 179.999847961
+        float drive:angular:physics:maxForce = 45
+        float drive:angular:physics:damping = 0.2
+        float physxJoint:jointFriction = 0.05
+    }
+
+    def PhysicsRevoluteJoint "j5_wrist2" (
+        prepend apiSchemas = ["PhysicsDriveAPI:angular"]
+    )
+    {
+        rel physics:body0 = </six_dof_arm/wrist1_link>
+        rel physics:body1 = </six_dof_arm/wrist2_link>
+        point3f physics:localPos0 = (0, 0.095, 0)
+        quatf physics:localRot0 = (0.999387562523, 0, -0.0349928546043, 0)
+        point3f physics:localPos1 = (0, 0, 0)
+        quatf physics:localRot1 = (1, 0, 0, 0)
+        uniform token physics:axis = "Z"
+        float physics:lowerLimit = -179.999847961
+        float physics:upperLimit = 179.999847961
+        float drive:angular:physics:maxForce = 30
+        float drive:angular:physics:damping = 0.15
+        float physxJoint:jointFriction = 0.04
+    }
+
+    def PhysicsRevoluteJoint "j6_wrist3" (
+        prepend apiSchemas = ["PhysicsDriveAPI:angular"]
+    )
+    {
+        rel physics:body0 = </six_dof_arm/wrist2_link>
+        rel physics:body1 = </six_dof_arm/ee_gripper_link>
+        point3f physics:localPos0 = (0, 0, -0.09)
+        quatf physics:localRot0 = (1, 0, 0, 0)
+        point3f physics:localPos1 = (0, 0, 0)
+        quatf physics:localRot1 = (1, 0, 0, 0)
+        uniform token physics:axis = "Z"
+        float physics:lowerLimit = -179.999847961
+        float physics:upperLimit = 179.999847961
+        float drive:angular:physics:maxForce = 25
+        float drive:angular:physics:damping = 0.1
+        float physxJoint:jointFriction = 0.02
+    }
+
+}
