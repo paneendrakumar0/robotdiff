@@ -2,6 +2,14 @@
 
 All notable changes to `robotdiff` are documented in this file.
 
+## [1.2.0] - 2026-12-17
+
+### Added
+- **Geometric Jacobian, Manipulability & Singularity Diffing (`src/robotdiff/analysis.py`):** Auto-detects serial end-effector links (or accepts `--ee-link NAME`), computes the $6 \times n$ world-frame geometric Jacobian $J(q)$, translational and full 6-DOF Yoshikawa manipulability $w = \sqrt{\det(J J^T)}$, condition number $\kappa(J)$, and $\sigma_{\min}$. Flags `singularity_regression` (`Severity.WARNING`) when $\sigma_{\min}$ drops below `1e-3` or drops by more than 50%.
+- **Seeded Monte Carlo Workspace & Worst-Case Torque Sweep (`--sweep N`, `sweep_samples`):** Opt-in deterministic sweep (`seed=42`) sampling joint configurations across joint limits to compute workspace convex-hull volume (`ConvexHull`), bounding-box volume, max reach, and per-joint worst-case static gravity torque + peak pose, flagging `sweep_torque_exceeds_effort_limit` (`Severity.ERROR`) or `sweep_high_torque_utilization` (`Severity.WARNING`). Also configurable via `.robotdiff.yml` `sweep_samples`.
+- **Interactive Joint Sliders in 3D HTML Viewer (`src/robotdiff/html_renderer.py`):** Embeds `kinematic_tree` (`old`, `new`, `slider_joints`) with link-local meshes, a real-time **Joint Controls** sidebar for every shared actuated joint, **Reset to Zero Pose** and **Animate Sweep** controls, live Three.js FK articulation for both red/green ghost arms and CoM markers, and a live end-effector position delta HUD readout.
+- **Tests:** Added `tests/test_analysis.py` (analytical & central finite-difference Jacobian verification, Yoshikawa manipulability, singularity warning, deterministic sweep volume/torque checks) and extended `tests/test_renderer.py`.
+
 ## [1.1.0] - 2026-12-17
 
 ### Added
