@@ -15,6 +15,7 @@ from robotdiff.diff_engine import (
     DiffReport,
     Regression,
     Severity,
+    attach_source_locations,
     audit_model,
     diff_models,
 )
@@ -410,9 +411,12 @@ def evaluate_policy(
                             message=f"[pose '{pose_name}'] {reg.message}",
                             target=reg.target,
                             target_kind=reg.target_kind,
+                            source_line=reg.source_line,
+                            source_uri=reg.source_uri,
                         )
                     )
 
+    attach_source_locations(report.regressions, new_model)
     return report
 
 
@@ -508,7 +512,10 @@ def audit_policy(
                             message=f"[pose '{pose_name}'] {reg.message}",
                             target=reg.target,
                             target_kind=reg.target_kind,
+                            source_line=reg.source_line,
+                            source_uri=reg.source_uri,
                         )
                     )
 
+    attach_source_locations(report.regressions, model)
     return report

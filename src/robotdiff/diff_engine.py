@@ -61,6 +61,8 @@ class Regression:
     message: str
     target: str | None = None
     target_kind: Literal["link", "joint", "model", "sensor", "srdf"] | None = None
+    source_line: int | None = None
+    source_uri: str | None = None
 
 
 @dataclass(slots=True)
@@ -209,6 +211,8 @@ class DiffReport:
     regressions: list[Regression] = field(default_factory=list)
     old_warnings: list[ParseWarning] = field(default_factory=list)
     new_warnings: list[ParseWarning] = field(default_factory=list)
+    old_source_path: str | None = None
+    new_source_path: str | None = None
     policy_source: str | None = None
 
     @property
@@ -254,6 +258,7 @@ class AuditReport:
     joint_positions: dict[str, float] = field(default_factory=dict)
     regressions: list[Regression] = field(default_factory=list)
     warnings: list[ParseWarning] = field(default_factory=list)
+    source_path: str | None = None
     policy_source: str | None = None
 
     @property
@@ -418,6 +423,7 @@ def diff_models(
     regressions.extend(jac_regs)
     regressions.extend(sweep_regs)
     regressions.extend(srdf_regs)
+    attach_source_locations(regressions, new_model)
 
     return DiffReport(
         old_name=old_model.name,
@@ -464,6 +470,8 @@ def diff_models(
         regressions=regressions,
         old_warnings=list(old_model.warnings),
         new_warnings=list(new_model.warnings),
+        old_source_path=str(old_model.source_path) if old_model.source_path else None,
+        new_source_path=str(new_model.source_path) if new_model.source_path else None,
     )
 
 
@@ -564,6 +572,7 @@ def audit_model(
     if srdf is not None:
         srdf_stale = validate_srdf(srdf, model)
         regressions.extend(srdf_stale)
+    attach_source_locations(regressions, model)
 
     gravity_loads = [
         load for load in kin.gravity_loads.values() if load.downstream_mass_kg > _TOL
@@ -593,6 +602,7 @@ def audit_model(
         joint_positions=pose_map,
         regressions=regressions,
         warnings=list(model.warnings),
+        source_path=str(model.source_path) if model.source_path else None,
     )
 
 
@@ -997,7 +1007,77 @@ def validate_model(
                     )
                 )
 
+    attach_source_locations(regressions, model)
     return regressions
+
+
+def attach_source_locations(
+    regressions: Iterable[Regression],
+    model: RobotModel,
+    *,
+    default_uri: str | None = None,
+) -> None:
+    """Populate source_line and source_uri on regressions using parsed element line metadata."""
+    fallback_uri = (
+        default_uri
+        if default_uri is not None
+        else (str(model.source_path) if model.source_path is not None else None)
+    )
+    sensor_by_name = {s.name: s for s in model.sensors}
+    root_line: int | None = None
+    if model.root_link and model.root_link in model.links:
+        root_line = model.links[model.root_link].source_line
+    if root_line is None:
+        for lnk in model.links.values():
+            if lnk.source_line is not None:
+                root_line = lnk.source_line
+                break
+
+    for reg in regressions:
+        if reg.source_uri is None and fallback_uri is not None:
+            reg.source_uri = fallback_uri
+        if reg.source_line is not None:
+            continue
+
+        line: int | None = None
+        target = reg.target or ""
+        kind = reg.target_kind
+
+        if kind == "link" and target in model.links:
+            link = model.links[target]
+            if reg.code == "missing_mesh":
+                for geom in (*link.visuals, *link.collisions):
+                    if geom.kind == GeometryKind.MESH and geom.mesh_exists is False:
+                        uri = geom.mesh_raw_uri or geom.mesh_path or ""
+                        if not uri or uri in reg.message:
+                            line = geom.source_line
+                            break
+            if line is None:
+                line = link.source_line
+        elif kind == "joint" and target in model.joints:
+            line = model.joints[target].source_line
+        elif kind == "sensor" and target in sensor_by_name:
+            sm = sensor_by_name[target]
+            line = sm.source_line
+            if line is None and sm.parent_link in model.links:
+                line = model.links[sm.parent_link].source_line
+        elif kind == "model":
+            if ":" in target and reg.code in (
+                "new_self_collision",
+                "existing_self_collision",
+                "self_collision",
+            ):
+                part_a, part_b = target.split(":", 1)
+                lnk_b = model.links.get(part_b)
+                lnk_a = model.links.get(part_a)
+                line = (lnk_b.source_line if lnk_b and lnk_b.source_line else None) or (
+                    lnk_a.source_line if lnk_a else None
+                )
+            if line is None:
+                line = root_line
+
+        if line is not None:
+            reg.source_line = line
 
 
 def _validate_link_inertia(link: Link, regressions: list[Regression]) -> None:

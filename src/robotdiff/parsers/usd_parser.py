@@ -1002,6 +1002,7 @@ def _parse_usd_link(
                         parent_link=link_name,
                         origin_xyz=child_mat[:3, 3],
                         origin_rpy=rotation_matrix_to_rpy(child_mat[:3, :3]),
+                        source_line=child.line,
                     )
                 )
 
@@ -1029,6 +1030,7 @@ def _parse_usd_link(
         visuals=visuals,
         collisions=collisions,
         has_inertial=has_inertial,
+        source_line=link_prim.line,
     )
 
 
@@ -1162,6 +1164,7 @@ def _parse_usd_shape(
             mesh_exists=exists,
             mesh_raw_uri=raw_uri,
             material_rgba=rgba,
+            source_line=shape_prim.line,
         )
 
     raise ParseError(
@@ -1379,6 +1382,7 @@ def _parse_usd_joint(
         velocity=None,
         damping=damping,
         friction=friction,
+        source_line=jp.line,
     )
 
 

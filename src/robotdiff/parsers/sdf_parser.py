@@ -220,6 +220,7 @@ def parse_sdf_element(root: etree._Element, *, source_path: Path | None = None) 
             velocity=velocity,
             damping=damping,
             friction=friction,
+            source_line=jspec.elem.sourceline,
         )
 
     return RobotModel(
@@ -456,6 +457,7 @@ def _parse_link(
                 parent_link=link_name,
                 origin_xyz=s_xyz,
                 origin_rpy=s_rpy,
+                source_line=sensor_elem.sourceline,
             )
         )
 
@@ -467,6 +469,7 @@ def _parse_link(
         visuals=visuals,
         collisions=collisions,
         has_inertial=has_inertial,
+        source_line=elem.sourceline,
     )
 
 
@@ -601,6 +604,7 @@ def _parse_geom_container(
             mesh_exists=exists,
             mesh_raw_uri=raw_uri,
             material_rgba=rgba,
+            source_line=shape.sourceline,
         )
 
     raise ParseError(

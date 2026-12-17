@@ -616,6 +616,7 @@ def _parse_body_tree(
         visuals=visuals,
         collisions=collisions,
         has_inertial=has_inertial,
+        source_line=body_elem.sourceline,
     )
     ctx.sensors.extend(_parse_body_sensors(body_elem, owner_name=body_name, ctx=ctx))
 
@@ -666,6 +667,7 @@ def _parse_body_sensors(
                 parent_link=owner_name,
                 origin_xyz=pos,
                 origin_rpy=rpy,
+                source_line=child.sourceline,
             )
         )
     return out
@@ -697,6 +699,7 @@ def _attach_body_joints(
             child=body_name,
             origin_xyz=body_pos,
             origin_rpy=body_rpy,
+            source_line=body_elem.sourceline,
         )
         return
 
@@ -1050,6 +1053,7 @@ def _parse_single_geom(
             mesh_exists=exists,
             mesh_raw_uri=asset.raw_file,
             material_rgba=rgba,
+            source_line=geom_elem.sourceline,
         )
 
     raise ParseError(
@@ -1126,6 +1130,7 @@ def _parse_mjcf_joint(
             origin_xyz=origin_xyz,
             origin_rpy=origin_rpy,
             axis=np.array([0.0, 0.0, 1.0], dtype=np.float64),
+            source_line=elem.sourceline,
         )
 
     attrs = _effective_attrs(
@@ -1248,4 +1253,5 @@ def _parse_mjcf_joint(
         damping=damping,
         friction=friction,
         default_q=default_q,
+        source_line=elem.sourceline,
     )

@@ -111,6 +111,7 @@ class Geometry:
     material_rgba: tuple[float, float, float, float] | None = None
     mesh_vertices: NDArray[np.float64] | None = None
     mesh_faces: NDArray[np.int64] | None = None
+    source_line: int | None = None
 
     def __post_init__(self) -> None:
         self.kind = GeometryKind(self.kind)
@@ -178,6 +179,7 @@ class Link:
     visuals: list[Geometry] = field(default_factory=list)
     collisions: list[Geometry] = field(default_factory=list)
     has_inertial: bool = False
+    source_line: int | None = None
 
     def __post_init__(self) -> None:
         self.mass = float(self.mass)
@@ -221,6 +223,7 @@ class Joint:
     mimic_joint: str | None = None
     mimic_multiplier: float = 1.0
     mimic_offset: float = 0.0
+    source_line: int | None = None
 
     def __post_init__(self) -> None:
         self.joint_type = JointType(self.joint_type)
@@ -282,6 +285,7 @@ class SensorMount:
     parent_link: str
     origin_xyz: NDArray[np.float64] = field(default_factory=lambda: np.zeros(3, dtype=np.float64))
     origin_rpy: NDArray[np.float64] = field(default_factory=lambda: np.zeros(3, dtype=np.float64))
+    source_line: int | None = None
 
     def __post_init__(self) -> None:
         self.kind = str(self.kind).strip().lower() or "sensor"

@@ -32,6 +32,7 @@ class SrdfGroup:
     joints: list[str] = field(default_factory=list)
     chains: list[tuple[str, str]] = field(default_factory=list)
     subgroups: list[str] = field(default_factory=list)
+    source_line: int | None = None
 
 
 @dataclass(slots=True)
@@ -41,6 +42,7 @@ class SrdfGroupState:
     name: str
     group: str
     joint_values: dict[str, float] = field(default_factory=dict)
+    source_line: int | None = None
 
     @property
     def state_key(self) -> tuple[str, str]:
@@ -54,6 +56,7 @@ class SrdfDisableCollision:
     link1: str
     link2: str
     reason: str | None = None
+    source_line: int | None = None
 
     @property
     def pair_key(self) -> tuple[str, str]:
@@ -68,6 +71,7 @@ class SrdfVirtualJoint:
     joint_type: str
     parent_frame: str
     child_link: str
+    source_line: int | None = None
 
 
 @dataclass(slots=True)
@@ -78,6 +82,7 @@ class SrdfEndEffector:
     parent_link: str
     group: str
     parent_group: str | None = None
+    source_line: int | None = None
 
 
 @dataclass(slots=True)
@@ -211,6 +216,7 @@ def parse_srdf_element(root: etree._Element, *, source_path: Path | None = None)
             joints=joints,
             chains=chains,
             subgroups=subgroups,
+            source_line=elem.sourceline,
         )
 
     for elem in root.findall("group_state"):
@@ -223,7 +229,12 @@ def parse_srdf_element(root: etree._Element, *, source_path: Path | None = None)
             joint_values[jname] = parse_float(
                 raw_val, field_name="joint@value", elem=j_elem, file_path=source_path
             )
-        state = SrdfGroupState(name=sname, group=group_name, joint_values=joint_values)
+        state = SrdfGroupState(
+            name=sname,
+            group=group_name,
+            joint_values=joint_values,
+            source_line=elem.sourceline,
+        )
         group_states[state.state_key] = state
 
     for elem in root.findall("disable_collisions"):
@@ -231,7 +242,10 @@ def parse_srdf_element(root: etree._Element, *, source_path: Path | None = None)
         link2 = require_attr(elem, "link2", file_path=source_path)
         reason = elem.get("reason")
         dc = SrdfDisableCollision(
-            link1=link1, link2=link2, reason=reason.strip() if reason else None
+            link1=link1,
+            link2=link2,
+            reason=reason.strip() if reason else None,
+            source_line=elem.sourceline,
         )
         disabled_collisions[dc.pair_key] = dc
 
@@ -241,7 +255,11 @@ def parse_srdf_element(root: etree._Element, *, source_path: Path | None = None)
         pframe = require_attr(elem, "parent_frame", file_path=source_path)
         clink = require_attr(elem, "child_link", file_path=source_path)
         virtual_joints[vname] = SrdfVirtualJoint(
-            name=vname, joint_type=vtype, parent_frame=pframe, child_link=clink
+            name=vname,
+            joint_type=vtype,
+            parent_frame=pframe,
+            child_link=clink,
+            source_line=elem.sourceline,
         )
 
     for elem in root.findall("end_effector"):
@@ -254,6 +272,7 @@ def parse_srdf_element(root: etree._Element, *, source_path: Path | None = None)
             parent_link=plink,
             group=egroup,
             parent_group=pgroup.strip() if pgroup else None,
+            source_line=elem.sourceline,
         )
 
     for elem in root.findall("passive_joint"):
@@ -277,8 +296,15 @@ def validate_srdf(srdf: SrdfModel, model: RobotModel) -> list[Regression]:
 
     regs: list[Regression] = []
     seen: set[tuple[str, str, str]] = set()
+    srdf_uri = str(srdf.source_path) if srdf.source_path is not None else None
 
-    def _add_stale(ref_kind: str, ref_name: str, context: str) -> None:
+    def _add_stale(
+        ref_kind: str,
+        ref_name: str,
+        context: str,
+        *,
+        line: int | None = None,
+    ) -> None:
         key = (ref_kind, ref_name, context)
         if key in seen:
             return
@@ -293,6 +319,8 @@ def validate_srdf(srdf: SrdfModel, model: RobotModel) -> list[Regression]:
                 ),
                 target=ref_name,
                 target_kind="srdf",
+                source_line=line,
+                source_uri=srdf_uri,
             )
         )
 
@@ -302,20 +330,35 @@ def validate_srdf(srdf: SrdfModel, model: RobotModel) -> list[Regression]:
     for group in srdf.groups.values():
         for link_name in group.links:
             if link_name not in valid_links:
-                _add_stale("link", link_name, f"group '{group.name}'")
+                _add_stale("link", link_name, f"group '{group.name}'", line=group.source_line)
         for joint_name in group.joints:
             if joint_name not in valid_joints:
-                _add_stale("joint", joint_name, f"group '{group.name}'")
+                _add_stale("joint", joint_name, f"group '{group.name}'", line=group.source_line)
         for base_link, tip_link in group.chains:
             if base_link not in valid_links:
-                _add_stale("link", base_link, f"group '{group.name}' chain base_link")
+                _add_stale(
+                    "link",
+                    base_link,
+                    f"group '{group.name}' chain base_link",
+                    line=group.source_line,
+                )
             if tip_link not in valid_links:
-                _add_stale("link", tip_link, f"group '{group.name}' chain tip_link")
+                _add_stale(
+                    "link",
+                    tip_link,
+                    f"group '{group.name}' chain tip_link",
+                    line=group.source_line,
+                )
 
     for state in srdf.group_states.values():
         for joint_name in state.joint_values:
             if joint_name not in valid_joints:
-                _add_stale("joint", joint_name, f"group_state '{state.group}.{state.name}'")
+                _add_stale(
+                    "joint",
+                    joint_name,
+                    f"group_state '{state.group}.{state.name}'",
+                    line=state.source_line,
+                )
 
     for dc in srdf.disabled_collisions.values():
         for link_name in (dc.link1, dc.link2):
@@ -324,15 +367,26 @@ def validate_srdf(srdf: SrdfModel, model: RobotModel) -> list[Regression]:
                     "link",
                     link_name,
                     f"disable_collisions ({dc.link1}, {dc.link2})",
+                    line=dc.source_line,
                 )
 
     for vj in srdf.virtual_joints.values():
         if vj.child_link not in valid_links:
-            _add_stale("link", vj.child_link, f"virtual_joint '{vj.name}'")
+            _add_stale(
+                "link",
+                vj.child_link,
+                f"virtual_joint '{vj.name}'",
+                line=vj.source_line,
+            )
 
     for ee in srdf.end_effectors.values():
         if ee.parent_link not in valid_links:
-            _add_stale("link", ee.parent_link, f"end_effector '{ee.name}'")
+            _add_stale(
+                "link",
+                ee.parent_link,
+                f"end_effector '{ee.name}'",
+                line=ee.source_line,
+            )
 
     for jname in srdf.passive_joints:
         if jname not in valid_joints:
