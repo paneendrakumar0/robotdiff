@@ -6,7 +6,6 @@ import fnmatch
 import json
 import os
 import re
-import subprocess
 import tempfile
 import urllib.error
 import urllib.request
@@ -16,8 +15,24 @@ from typing import Annotated, Any, Literal
 
 import typer
 
+from robotdiff.config import evaluate_policy, load_config
 from robotdiff.diff_engine import DiffReport, diff_models, validate_model
 from robotdiff.formatters import format_markdown
+from robotdiff.git_refs import (
+    git_ls_tree as _git_ls_tree,
+)
+from robotdiff.git_refs import (
+    git_ref_exists as _git_ref_exists,
+)
+from robotdiff.git_refs import (
+    git_show_bytes as _git_show_bytes,
+)
+from robotdiff.git_refs import (
+    materialize_snapshot as _materialize_snapshot,
+)
+from robotdiff.git_refs import (
+    run_git as _run_git,
+)
 from robotdiff.kinematics import compute_kinematics
 from robotdiff.models import RobotModel
 from robotdiff.parsers.loader import load_robot
@@ -25,20 +40,6 @@ from robotdiff.renderer import render_ghost_diff
 
 COMMENT_MARKER = "<!-- robotdiff-pr-comment -->"
 _EMPTY_TREE_SHA = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
-
-_ASSET_EXTENSIONS = {
-    ".stl",
-    ".obj",
-    ".dae",
-    ".ply",
-    ".glb",
-    ".gltf",
-    ".xacro",
-    ".urdf",
-    ".xml",
-    ".mjcf",
-}
-_URI_PATTERN = re.compile(r"""(?:filename|file|meshdir)\s*=\s*["']([^"']+)["']""")
 
 app = typer.Typer(
     name="robotdiff-ci",
@@ -78,48 +79,11 @@ class RobotDiffEntry:
     image_url: str | None = None
 
 
-def _run_git(
-    args: list[str],
-    *,
-    cwd: Path,
-    env: dict[str, str] | None = None,
-    check: bool = True,
-) -> subprocess.CompletedProcess[bytes]:
-    run_env = os.environ.copy()
-    if env:
-        run_env.update(env)
-    return subprocess.run(
-        ["git", *args],
-        cwd=str(cwd),
-        env=run_env,
-        capture_output=True,
-        check=check,
-    )
-
-
-def _git_ref_exists(ref: str, *, cwd: Path) -> bool:
-    proc = _run_git(["rev-parse", "--verify", "--quiet", ref], cwd=cwd, check=False)
-    return proc.returncode == 0
-
-
-def _git_show_bytes(ref: str, rel_path: str, *, cwd: Path) -> bytes | None:
-    proc = _run_git(["show", f"{ref}:{rel_path}"], cwd=cwd, check=False)
-    if proc.returncode != 0:
-        return None
-    return proc.stdout
-
-
-def _git_ls_tree(ref: str, *, cwd: Path) -> list[str]:
-    proc = _run_git(["ls-tree", "-r", "--name-only", "-z", ref], cwd=cwd, check=False)
-    if proc.returncode != 0:
-        return []
-    return [tok.decode("utf-8", errors="replace") for tok in proc.stdout.split(b"\x00") if tok]
-
-
-def _is_mjcf_bytes(data: bytes | None) -> bool:
+def _is_robot_xml_bytes(data: bytes | None) -> bool:
     if not data:
         return False
-    return "<mujoco" in data.decode("utf-8", errors="ignore").lower()
+    text = data.decode("utf-8", errors="ignore").lower()
+    return "<mujoco" in text or "<sdf" in text
 
 
 def _matches_any_glob(path_str: str, patterns: list[str]) -> bool:
@@ -255,69 +219,15 @@ def _should_include_change(
 
     target_path = change.new_path or change.old_path or ""
     lower = target_path.lower()
-    if lower.endswith((".urdf", ".xacro")):
+    if lower.endswith((".urdf", ".xacro", ".sdf")):
         return True
     if lower.endswith((".xml", ".mjcf")):
-        if change.new_path is not None:
-            content = _git_show_bytes(head_ref, change.new_path, cwd=cwd)
-            if _is_mjcf_bytes(content):
-                return True
-        if change.old_path is not None:
-            content = _git_show_bytes(base_ref, change.old_path, cwd=cwd)
-            if _is_mjcf_bytes(content):
-                return True
+        return any(
+            path_val is not None
+            and _is_robot_xml_bytes(_git_show_bytes(ref, path_val, cwd=cwd))
+            for ref, path_val in ((head_ref, change.new_path), (base_ref, change.old_path))
+        )
     return False
-
-
-def _materialize_snapshot(
-    ref: str,
-    robot_rel_path: str,
-    dest_dir: Path,
-    *,
-    repo_root: Path,
-    tree_files: list[str],
-) -> Path:
-    """Extract the target robot file and sibling/referenced relative assets into dest_dir."""
-    raw = _git_show_bytes(ref, robot_rel_path, cwd=repo_root)
-    if raw is None:
-        raise FileNotFoundError(f"Could not read '{robot_rel_path}' from git ref '{ref}'")
-
-    target_out = dest_dir / robot_rel_path
-    target_out.parent.mkdir(parents=True, exist_ok=True)
-    target_out.write_bytes(raw)
-
-    robot_posix = PurePosixPath(robot_rel_path)
-    scope_dir = robot_posix.parent.parent if len(robot_posix.parts) >= 2 else robot_posix.parent
-    scope_prefix = "" if str(scope_dir) == "." else f"{scope_dir.as_posix()}/"
-
-    text = raw.decode("utf-8", errors="ignore")
-    referenced_names: set[str] = set()
-    for match in _URI_PATTERN.finditer(text):
-        uri = match.group(1).strip()
-        if uri.startswith("package://"):
-            uri = uri[len("package://") :]
-        referenced_names.add(PurePosixPath(uri).name)
-        referenced_names.add(uri.lstrip("./"))
-
-    for tree_path in tree_files:
-        if tree_path == robot_rel_path:
-            continue
-        p = PurePosixPath(tree_path)
-        in_scope = (not scope_prefix or tree_path.startswith(scope_prefix)) and (
-            p.suffix.lower() in _ASSET_EXTENSIONS or p.name == "package.xml"
-        )
-        is_referenced = p.name in referenced_names or any(
-            tree_path.endswith(ref_item) for ref_item in referenced_names if ref_item
-        )
-        if not (in_scope or is_referenced):
-            continue
-        blob = _git_show_bytes(ref, tree_path, cwd=repo_root)
-        if blob is not None:
-            out_file = dest_dir / tree_path
-            out_file.parent.mkdir(parents=True, exist_ok=True)
-            out_file.write_bytes(blob)
-
-    return target_out
 
 
 def _build_added_report(new_model: RobotModel) -> DiffReport:
@@ -344,11 +254,14 @@ def run_ci(
     head_ref: str = "HEAD",
     files: str = "",
     output_dir: Path = Path(".robotdiff-out"),
+    config: Path | None = None,
     fail_on_regression: bool = False,
     comment_on_pr: bool = False,
     upload_images_branch: str = "",
 ) -> tuple[list[RobotDiffEntry], Path, bool]:
     """Run robotdiff over changed git files, generate artifacts, and optionally comment on PR."""
+    cfg_path = config if config is None or config.is_absolute() else (repo_root / config)
+    cfg = load_config(cfg_path, search_dir=repo_root, stop_at=repo_root)
     resolved_base = resolve_base_ref(base_ref, cwd=repo_root)
     globs = _parse_file_patterns(files)
     changes = detect_changed_robot_files(
@@ -394,11 +307,15 @@ def run_ci(
                 new_model = load_robot(new_file)
 
             if old_model is not None and new_model is not None:
-                report = diff_models(old_model, new_model)
+                report = evaluate_policy(old_model, new_model, config=cfg)
             elif new_model is not None:
                 old_model = RobotModel(name="none", source_format=new_model.source_format)
                 report = _build_added_report(new_model)
-                report.regressions = validate_model(new_model, kinematics=report.new_kinematics)
+                report.regressions = validate_model(
+                    new_model,
+                    kinematics=report.new_kinematics,
+                    ignore_links=cfg.checks.ignore_links,
+                )
             elif old_model is not None:
                 new_model = RobotModel(name="deleted", source_format=old_model.source_format)
                 report = _build_deleted_report(old_model)
@@ -703,6 +620,13 @@ def main(
         Path,
         typer.Option("--output-dir", help="Directory for rendered PNG/SVG/Markdown artifacts."),
     ] = Path(".robotdiff-out"),
+    config: Annotated[
+        Path | None,
+        typer.Option(
+            "--config",
+            help="Optional path to .robotdiff.yml policy configuration.",
+        ),
+    ] = None,
     fail_on_regression: Annotated[
         bool,
         typer.Option(
@@ -732,6 +656,7 @@ def main(
         head_ref=head_ref,
         files=files,
         output_dir=output_dir,
+        config=config,
         fail_on_regression=fail_on_regression,
         comment_on_pr=comment_on_pr,
         upload_images_branch=upload_images_branch,

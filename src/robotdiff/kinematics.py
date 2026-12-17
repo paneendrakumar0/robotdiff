@@ -15,6 +15,21 @@ from scipy.spatial.transform import Rotation
 
 from robotdiff.models import Geometry, GeometryKind, Joint, JointType, RobotModel
 
+GRAVITY_VECTOR = np.array([0.0, 0.0, -9.80665], dtype=np.float64)
+
+
+@dataclass(slots=True)
+class JointGravityLoad:
+    """Static gravity torque (Nm) or force (N) at a 1-DOF actuated joint."""
+
+    joint_name: str
+    joint_type: JointType
+    torque_nm: float
+    unit: str
+    downstream_mass_kg: float
+    effort_limit: float | None
+    utilization_pct: float | None
+
 
 @dataclass(slots=True)
 class KinematicsSummary:
@@ -31,6 +46,7 @@ class KinematicsSummary:
     reach_m: float
     reach_mm: float
     dof_count: int
+    gravity_loads: dict[str, JointGravityLoad] = field(default_factory=dict)
     unreachable_links: list[str] = field(default_factory=list)
     cycle_joints: list[str] = field(default_factory=list)
     runtime_warnings: list[str] = field(default_factory=list)
@@ -116,6 +132,8 @@ def compute_kinematics(
     link_transforms: dict[str, NDArray[np.float64]] = {
         model.root_link: np.eye(4, dtype=np.float64)
     }
+    joint_origin_transforms: dict[str, NDArray[np.float64]] = {}
+    tree_children: dict[str, list[str]] = {name: [] for name in model.links}
     cycle_joints: list[str] = []
     traversed_joints: list[Joint] = []
 
@@ -127,14 +145,27 @@ def compute_kinematics(
             if joint.child in link_transforms:
                 cycle_joints.append(joint.name)
                 continue
-            q = 0.0
             if joint_positions is not None and joint.name in joint_positions:
                 q = float(joint_positions[joint.name])
+            elif joint.mimic_joint is not None:
+                master_q = (
+                    float(joint_positions[joint.mimic_joint])
+                    if joint_positions is not None and joint.mimic_joint in joint_positions
+                    else (
+                        model.joints[joint.mimic_joint].default_q
+                        if joint.mimic_joint in model.joints
+                        else 0.0
+                    )
+                )
+                q = joint.mimic_multiplier * master_q + joint.mimic_offset
             else:
                 q = joint.default_q
             t_origin = se3_from_xyz_rpy(joint.origin_xyz, joint.origin_rpy)
+            t_joint_origin = t_parent @ t_origin
             t_motion = _joint_motion_transform(joint, q)
-            link_transforms[joint.child] = t_parent @ t_origin @ t_motion
+            joint_origin_transforms[joint.name] = t_joint_origin
+            link_transforms[joint.child] = t_joint_origin @ t_motion
+            tree_children[parent_name].append(joint.child)
             traversed_joints.append(joint)
             queue.append(joint.child)
 
@@ -201,6 +232,14 @@ def compute_kinematics(
         bbox_min = base_pos.copy()
         bbox_max = base_pos.copy()
 
+    gravity_loads = _compute_gravity_loads(
+        model=model,
+        traversed_joints=traversed_joints,
+        tree_children=tree_children,
+        joint_origin_transforms=joint_origin_transforms,
+        link_com_world=link_com_world,
+    )
+
     return KinematicsSummary(
         link_transforms=link_transforms,
         link_com_world=link_com_world,
@@ -213,10 +252,81 @@ def compute_kinematics(
         reach_m=float(max_reach_m),
         reach_mm=float(max_reach_m * 1000.0),
         dof_count=dof_count,
+        gravity_loads=gravity_loads,
         unreachable_links=unreachable_links,
         cycle_joints=cycle_joints,
         runtime_warnings=runtime_warnings,
     )
+
+
+def _compute_gravity_loads(
+    *,
+    model: RobotModel,
+    traversed_joints: list[Joint],
+    tree_children: dict[str, list[str]],
+    joint_origin_transforms: dict[str, NDArray[np.float64]],
+    link_com_world: dict[str, NDArray[np.float64]],
+) -> dict[str, JointGravityLoad]:
+    descendant_cache: dict[str, list[str]] = {}
+
+    def _subtree(link_name: str) -> list[str]:
+        if link_name in descendant_cache:
+            return descendant_cache[link_name]
+        nodes = [link_name]
+        for child_name in tree_children.get(link_name, ()):
+            nodes.extend(_subtree(child_name))
+        descendant_cache[link_name] = nodes
+        return nodes
+
+    loads: dict[str, JointGravityLoad] = {}
+    for joint in traversed_joints:
+        if joint.joint_type not in (JointType.REVOLUTE, JointType.CONTINUOUS, JointType.PRISMATIC):
+            continue
+        axis_norm = float(np.linalg.norm(joint.axis))
+        if axis_norm < 1e-12:
+            continue
+
+        t_joint = joint_origin_transforms[joint.name]
+        p_j = t_joint[:3, 3]
+        axis_world = t_joint[:3, :3] @ (joint.axis / axis_norm)
+
+        desc = _subtree(joint.child)
+        downstream_mass = sum(model.links[ln].mass for ln in desc)
+
+        if joint.joint_type == JointType.PRISMATIC:
+            unit = "N"
+            tau = sum(
+                float(np.dot(model.links[ln].mass * GRAVITY_VECTOR, axis_world))
+                for ln in desc
+            )
+        else:
+            unit = "Nm"
+            tau = sum(
+                float(
+                    np.dot(
+                        np.cross(link_com_world[ln] - p_j, model.links[ln].mass * GRAVITY_VECTOR),
+                        axis_world,
+                    )
+                )
+                for ln in desc
+            )
+
+        util = (
+            (abs(tau) / joint.effort * 100.0)
+            if (joint.effort is not None and joint.effort > 0.0)
+            else None
+        )
+        loads[joint.name] = JointGravityLoad(
+            joint_name=joint.name,
+            joint_type=joint.joint_type,
+            torque_nm=float(tau),
+            unit=unit,
+            downstream_mass_kg=float(downstream_mass),
+            effort_limit=joint.effort,
+            utilization_pct=float(util) if util is not None else None,
+        )
+
+    return loads
 
 
 def _geometry_bounds_and_reach(

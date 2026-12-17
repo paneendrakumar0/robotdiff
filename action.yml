@@ -1,5 +1,5 @@
 name: "RobotDiff — 3D & Physical PR Diff"
-description: "Zero-ROS 3D ghost diffs, CoM shifts, inertia checks, and sticky PR comments for URDF, Xacro, and MJCF."
+description: "Zero-ROS 3D ghost diffs, CoM shifts, inertia checks, and sticky PR comments for URDF, Xacro, MJCF, and SDF."
 author: "Paneendra Kumar"
 branding:
   icon: "git-pull-request"
@@ -20,6 +20,10 @@ inputs:
     default: "true"
   upload-images-branch:
     description: "Optional git branch (e.g. robotdiff-assets) for inline PNG renders in PR comments."
+    required: false
+    default: ""
+  config:
+    description: "Optional path to a .robotdiff.yml policy config file."
     required: false
     default: ""
   github-token:
@@ -44,6 +48,7 @@ runs:
         INPUT_FAIL_ON_REGRESSION: ${{ inputs.fail-on-regression }}
         INPUT_COMMENT_ON_PR: ${{ inputs.comment-on-pr }}
         INPUT_UPLOAD_IMAGES_BRANCH: ${{ inputs.upload-images-branch }}
+        INPUT_CONFIG: ${{ inputs.config }}
       run: |
         args=(
           --output-dir ".robotdiff-out"
@@ -61,6 +66,9 @@ runs:
         fi
         if [[ -n "${INPUT_UPLOAD_IMAGES_BRANCH}" ]]; then
           args+=(--upload-images-branch "${INPUT_UPLOAD_IMAGES_BRANCH}")
+        fi
+        if [[ -n "${INPUT_CONFIG}" ]]; then
+          args+=(--config "${INPUT_CONFIG}")
         fi
 
         uv run --project "${{ github.action_path }}" python -m robotdiff.ci "${args[@]}"

@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Mapping
 from dataclasses import dataclass
+from enum import StrEnum
 from pathlib import Path
 from typing import Literal
 
@@ -22,6 +24,13 @@ from numpy.typing import NDArray
 from robotdiff.diff_engine import DiffReport, diff_models
 from robotdiff.kinematics import KinematicsSummary, geometry_to_trimesh, se3_from_xyz_rpy
 from robotdiff.models import Geometry, GeometryKind, Link, RobotModel
+
+
+class RenderViews(StrEnum):
+    """Supported camera layout presets for ghost-diff renders."""
+
+    ISO = "iso"
+    QUAD = "quad"
 
 _SLATE_HEX = "#64748B"
 _SLATE_EDGE = "#1E293B"
@@ -79,15 +88,28 @@ def render_ghost_diff(
     output_path: str | Path,
     *,
     report: DiffReport | None = None,
+    joint_positions: Mapping[str, float] | None = None,
     fmt: Literal["png", "svg"] | None = None,
-    width_px: int = 1600,
-    height_px: int = 900,
+    views: RenderViews | str = RenderViews.ISO,
+    width_px: int | None = None,
+    height_px: int | None = None,
     backend: Literal["auto", "matplotlib", "pyrender"] = "auto",
 ) -> Path:
     """Render a 3D ghost diff comparing old_model and new_model to PNG or SVG."""
     out_path = Path(output_path)
     out_fmt = fmt or ("svg" if out_path.suffix.lower() == ".svg" else "png")
-    diff_rep = report if report is not None else diff_models(old_model, new_model)
+    view_mode = RenderViews(views)
+    resolved_w = (
+        width_px if width_px is not None else (1800 if view_mode == RenderViews.QUAD else 1600)
+    )
+    resolved_h = (
+        height_px if height_px is not None else (1100 if view_mode == RenderViews.QUAD else 900)
+    )
+    diff_rep = (
+        report
+        if report is not None
+        else diff_models(old_model, new_model, joint_positions=joint_positions)
+    )
 
     if backend == "pyrender" and out_fmt == "png" and _try_pyrender_available():
         return _render_with_matplotlib(
@@ -96,8 +118,9 @@ def render_ghost_diff(
             diff_rep,
             out_path,
             out_fmt=out_fmt,
-            width_px=width_px,
-            height_px=height_px,
+            view_mode=view_mode,
+            width_px=resolved_w,
+            height_px=resolved_h,
         )
 
     return _render_with_matplotlib(
@@ -106,8 +129,9 @@ def render_ghost_diff(
         diff_rep,
         out_path,
         out_fmt=out_fmt,
-        width_px=width_px,
-        height_px=height_px,
+        view_mode=view_mode,
+        width_px=resolved_w,
+        height_px=resolved_h,
     )
 
 
@@ -327,6 +351,7 @@ def _render_with_matplotlib(
     output_path: Path,
     *,
     out_fmt: Literal["png", "svg"],
+    view_mode: RenderViews,
     width_px: int,
     height_px: int,
 ) -> Path:
@@ -338,20 +363,169 @@ def _render_with_matplotlib(
         FigureCanvasAgg(fig)
 
     items, _, _ = _collect_scene_items(old_model, new_model, report)
+    xlim, ylim, zlim, dims = _compute_scene_bounds(items, report)
 
-    ax = fig.add_axes([0.02, 0.02, 0.96, 0.83], projection="3d", facecolor=_BG_HEX)
-    ax.view_init(elev=22, azim=-52)
-    ax.set_proj_type("ortho")
+    if view_mode == RenderViews.QUAD:
+        specs = [
+            (
+                "Isometric",
+                [0.020, 0.468, 0.470, 0.395],
+                (0.015, 0.512, 0.478, 0.476),
+                22.0,
+                -52.0,
+                "iso",
+            ),
+            (
+                "Top (XY)",
+                [0.510, 0.468, 0.470, 0.395],
+                (0.507, 0.512, 0.478, 0.476),
+                90.0,
+                -90.0,
+                "xy",
+            ),
+            (
+                "Front (XZ)",
+                [0.020, 0.055, 0.470, 0.395],
+                (0.015, 0.008, 0.478, 0.486),
+                0.0,
+                -90.0,
+                "xz",
+            ),
+            (
+                "Side (YZ)",
+                [0.510, 0.055, 0.470, 0.395],
+                (0.507, 0.008, 0.478, 0.486),
+                0.0,
+                0.0,
+                "yz",
+            ),
+        ]
+        bg_ax = fig.add_axes([0.0, 0.048, 1.0, 0.822], facecolor="none", zorder=0)
+        bg_ax.set_xlim(0.0, 1.0)
+        bg_ax.set_ylim(0.0, 1.0)
+        bg_ax.axis("off")
+        for label, rect, (x0, y0, w, h), elev, azim, plane in specs:
+            bg_ax.add_patch(
+                FancyBboxPatch(
+                    (x0, y0),
+                    w,
+                    h,
+                    boxstyle="round,pad=0.0,rounding_size=0.008",
+                    facecolor=_PANEL_HEX,
+                    edgecolor="#E2E8F0",
+                    linewidth=1.1,
+                )
+            )
+            bg_ax.text(
+                x0 + 0.016,
+                y0 + h - 0.036,
+                label,
+                fontsize=10.0,
+                fontweight="bold",
+                color=_TEXT_HEX,
+                va="center",
+                bbox={
+                    "boxstyle": "round,pad=0.28",
+                    "facecolor": "#F1F5F9",
+                    "edgecolor": "#CBD5E1",
+                    "linewidth": 0.9,
+                },
+            )
+            ax = fig.add_axes(rect, projection="3d", facecolor="none", zorder=2)
+            _populate_axis(
+                ax,
+                items=items,
+                report=report,
+                xlim=xlim,
+                ylim=ylim,
+                zlim=zlim,
+                dims=dims,
+                elev=elev,
+                azim=azim,
+                plane=plane,
+                compact=True,
+                zoom=1.12,
+            )
+        _draw_header_and_callouts(fig, report, header_y=0.878, header_h=0.122)
+        _draw_legend(fig, horizontal=True)
+    else:
+        ax = fig.add_axes([0.02, 0.02, 0.96, 0.83], projection="3d", facecolor=_BG_HEX)
+        _populate_axis(
+            ax,
+            items=items,
+            report=report,
+            xlim=xlim,
+            ylim=ylim,
+            zlim=zlim,
+            dims=dims,
+            elev=22.0,
+            azim=-52.0,
+            plane="iso",
+            compact=False,
+            zoom=1.18,
+        )
+        _draw_header_and_callouts(fig, report, header_y=0.86, header_h=0.14)
+        _draw_legend(fig, horizontal=False)
 
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(str(output_path), format=out_fmt, dpi=dpi, facecolor=_BG_HEX)
+    return output_path
+
+
+def _compute_scene_bounds(
+    items: list[_MeshItem],
+    report: DiffReport,
+) -> tuple[
+    tuple[float, float],
+    tuple[float, float],
+    tuple[float, float],
+    tuple[float, float, float],
+]:
     all_points: list[NDArray[np.float64]] = [
         report.com_old_m.reshape(1, 3),
         report.com_new_m.reshape(1, 3),
     ]
-    all_tris: list[NDArray[np.float64]] = []
-    all_face_colors: list[NDArray[np.float64]] = []
-
     for item in items:
         all_points.append(item.vertices)
+
+    pts = np.vstack(all_points)
+    p_min = pts.min(axis=0)
+    p_max = pts.max(axis=0)
+    spans = np.maximum(p_max - p_min, 0.20)
+    pad = spans * 0.18 + 0.04
+
+    x_min, x_max = float(p_min[0] - pad[0]), float(p_max[0] + pad[0])
+    y_min, y_max = float(p_min[1] - pad[1]), float(p_max[1] + pad[1])
+    z_ground = min(0.0, float(p_min[2]))
+    z_max = float(p_max[2] + pad[2])
+
+    dx = max(x_max - x_min, 0.30)
+    dy = max(y_max - y_min, 0.30)
+    dz = max(z_max - z_ground, 0.25)
+    return (x_min, x_min + dx), (y_min, y_min + dy), (z_ground, z_ground + dz), (dx, dy, dz)
+
+
+def _populate_axis(
+    ax: object,
+    *,
+    items: list[_MeshItem],
+    report: DiffReport,
+    xlim: tuple[float, float],
+    ylim: tuple[float, float],
+    zlim: tuple[float, float],
+    dims: tuple[float, float, float],
+    elev: float,
+    azim: float,
+    plane: Literal["iso", "xy", "xz", "yz"],
+    compact: bool,
+    zoom: float,
+) -> None:
+    ax.view_init(elev=elev, azim=azim)
+    ax.set_proj_type("ortho")
+
+    all_tris: list[NDArray[np.float64]] = []
+    all_face_colors: list[NDArray[np.float64]] = []
+    for item in items:
         all_tris.append(item.vertices[item.faces])
         all_face_colors.append(_shade_faces(item))
         if len(item.feature_edges) > 0 and item.edge_rgba is not None:
@@ -376,37 +550,19 @@ def _render_with_matplotlib(
         )
         ax.add_collection3d(poly)
 
-    pts = np.vstack(all_points)
-    p_min = pts.min(axis=0)
-    p_max = pts.max(axis=0)
-    spans = np.maximum(p_max - p_min, 0.20)
-    pad = spans * 0.18 + 0.04
-
-    x_min, x_max = float(p_min[0] - pad[0]), float(p_max[0] + pad[0])
-    y_min, y_max = float(p_min[1] - pad[1]), float(p_max[1] + pad[1])
-    z_ground = min(0.0, float(p_min[2]))
-    z_max = float(p_max[2] + pad[2])
-
-    # Keep true 1:1:1 world aspect ratio without wasting empty sky height.
-    dx = max(x_max - x_min, 0.30)
-    dy = max(y_max - y_min, 0.30)
-    dz = max(z_max - z_ground, 0.25)
-    xlim = (x_min, x_min + dx)
-    ylim = (y_min, y_min + dy)
-    zlim = (z_ground, z_ground + dz)
-
-    _draw_ground_grid(ax, xlim=xlim, ylim=ylim, z_level=z_ground)
+    _draw_ground_grid(ax, xlim=xlim, ylim=ylim, z_level=zlim[0])
 
     com_old = report.com_old_m
     com_new = report.com_new_m
+    marker_size = 90 if compact else 110
     ax.scatter(
         [com_old[0]],
         [com_old[1]],
         [com_old[2]],
         color=_CRIMSON_HEX,
         edgecolor="#FFFFFF",
-        linewidth=1.6,
-        s=110,
+        linewidth=1.5,
+        s=marker_size,
         depthshade=False,
         zorder=10,
     )
@@ -416,8 +572,8 @@ def _render_with_matplotlib(
         [com_new[2]],
         color=_EMERALD_HEX,
         edgecolor="#FFFFFF",
-        linewidth=1.6,
-        s=110,
+        linewidth=1.5,
+        s=marker_size,
         depthshade=False,
         zorder=11,
     )
@@ -427,8 +583,8 @@ def _render_with_matplotlib(
             (float(com_old[0]), float(com_new[0])),
             (float(com_old[1]), float(com_new[1])),
             (float(com_old[2]), float(com_new[2])),
-            mutation_scale=16,
-            lw=2.4,
+            mutation_scale=14 if compact else 16,
+            lw=2.1 if compact else 2.4,
             arrowstyle="-|>",
             color="#0F172A",
             zorder=12,
@@ -438,26 +594,40 @@ def _render_with_matplotlib(
     ax.set_xlim(xlim)
     ax.set_ylim(ylim)
     ax.set_zlim(zlim)
-    ax.set_box_aspect((dx, dy, dz), zoom=1.18)
+    ax.set_box_aspect(dims, zoom=zoom)
 
-    ax.set_xlabel("X (m)", fontsize=9.5, color=_MUTED_HEX, labelpad=8)
-    ax.set_ylabel("Y (m)", fontsize=9.5, color=_MUTED_HEX, labelpad=8)
-    ax.set_zlabel("Z (m)", fontsize=9.5, color=_MUTED_HEX, labelpad=8)
+    pad = 8
+    zpad = 13 if compact else 8
     ax.xaxis.set_major_locator(MaxNLocator(nbins=5))
     ax.yaxis.set_major_locator(MaxNLocator(nbins=3))
-    ax.zaxis.set_major_locator(MaxNLocator(nbins=5))
-    ax.tick_params(colors=_MUTED_HEX, labelsize=8.5)
+    ax.zaxis.set_major_locator(MaxNLocator(nbins=4 if compact else 5))
+    ax.tick_params(colors=_MUTED_HEX, labelsize=8.0 if compact else 8.5, pad=2)
+
+    if plane == "xy":
+        ax.set_xlabel("X (m)", fontsize=8.5, color=_MUTED_HEX, labelpad=pad)
+        ax.set_ylabel("Y (m)", fontsize=8.5, color=_MUTED_HEX, labelpad=10)
+        ax.set_zlabel("")
+        ax.set_zticks([])
+    elif plane == "xz":
+        ax.set_xlabel("X (m)", fontsize=8.5, color=_MUTED_HEX, labelpad=pad)
+        ax.set_zlabel("Z (m)", fontsize=8.5, color=_MUTED_HEX, labelpad=zpad)
+        ax.set_ylabel("")
+        ax.set_yticks([])
+    elif plane == "yz":
+        ax.set_ylabel("Y (m)", fontsize=8.5, color=_MUTED_HEX, labelpad=pad)
+        ax.set_zlabel("Z (m)", fontsize=8.5, color=_MUTED_HEX, labelpad=zpad)
+        ax.set_xlabel("")
+        ax.set_xticks([])
+    else:
+        fs = 9.0 if compact else 9.5
+        ax.set_xlabel("X (m)", fontsize=fs, color=_MUTED_HEX, labelpad=pad)
+        ax.set_ylabel("Y (m)", fontsize=fs, color=_MUTED_HEX, labelpad=pad)
+        ax.set_zlabel("Z (m)", fontsize=fs, color=_MUTED_HEX, labelpad=pad)
+
     for pane in (ax.xaxis.pane, ax.yaxis.pane, ax.zaxis.pane):
         pane.fill = False
         pane.set_edgecolor("#E2E8F0")
     ax.grid(False)
-
-    _draw_header_and_callouts(fig, report)
-    _draw_legend(fig)
-
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(str(output_path), format=out_fmt, dpi=dpi, facecolor=_BG_HEX)
-    return output_path
 
 
 def _draw_ground_grid(
@@ -483,8 +653,14 @@ def _draw_ground_grid(
         ax.plot([xlim[0], xlim[1]], [y, y], [z_level, z_level], color=_GRID_HEX, lw=0.6, alpha=0.55)
 
 
-def _draw_header_and_callouts(fig: Figure, report: DiffReport) -> None:
-    header_ax = fig.add_axes([0.0, 0.86, 1.0, 0.14], facecolor=_PANEL_HEX)
+def _draw_header_and_callouts(
+    fig: Figure,
+    report: DiffReport,
+    *,
+    header_y: float = 0.86,
+    header_h: float = 0.14,
+) -> None:
+    header_ax = fig.add_axes([0.0, header_y, 1.0, header_h], facecolor=_PANEL_HEX)
     header_ax.set_xlim(0.0, 1.0)
     header_ax.set_ylim(0.0, 1.0)
     header_ax.axis("off")
@@ -563,7 +739,7 @@ def _draw_header_and_callouts(fig: Figure, report: DiffReport) -> None:
         x_cursor += pill_w + gap
 
 
-def _draw_legend(fig: Figure) -> None:
+def _draw_legend(fig: Figure, *, horizontal: bool = False) -> None:
     handles = [
         Patch(facecolor=_SLATE_HEX, edgecolor=_SLATE_EDGE, alpha=0.85, label="Unchanged Link"),
         Patch(
@@ -600,14 +776,27 @@ def _draw_legend(fig: Figure) -> None:
         ),
         Line2D([0], [0], color="#0F172A", lw=2.2, marker=">", markersize=6, label="CoM Shift"),
     ]
-    fig.legend(
-        handles=handles,
-        loc="lower left",
-        bbox_to_anchor=(0.025, 0.03),
-        frameon=True,
-        facecolor=_PANEL_HEX,
-        edgecolor="#CBD5E1",
-        framealpha=0.96,
-        fontsize=9.5,
-        ncol=1,
-    )
+    if horizontal:
+        fig.legend(
+            handles=handles,
+            loc="lower center",
+            bbox_to_anchor=(0.5, 0.008),
+            frameon=True,
+            facecolor=_PANEL_HEX,
+            edgecolor="#CBD5E1",
+            framealpha=0.96,
+            fontsize=9.5,
+            ncol=6,
+        )
+    else:
+        fig.legend(
+            handles=handles,
+            loc="lower left",
+            bbox_to_anchor=(0.025, 0.03),
+            frameon=True,
+            facecolor=_PANEL_HEX,
+            edgecolor="#CBD5E1",
+            framealpha=0.96,
+            fontsize=9.5,
+            ncol=1,
+        )

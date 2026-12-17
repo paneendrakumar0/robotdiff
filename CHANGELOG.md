@@ -1,0 +1,49 @@
+# Changelog
+
+All notable changes to `robotdiff` are documented in this file.
+
+## [1.0.0] - 2026-12-17
+
+### Added
+- Stable public Python API (`robotdiff.__version__ = "1.0.0"`, `load_robot`, `compute_kinematics`, `diff_models`, `check_self_collisions`, `render_ghost_diff`, `render_html_diff`, `evaluate_policy`) and CLI `--version` / `-V` flag.
+- `"schema_version": "1.0"` top-level field on JSON diff output (`format_json`).
+- MuJoCo MJCF `<include file="..."/>` expansion with circular-include detection and `includedir` support.
+- URDF `<mimic>` joint parsing, dependent FK evaluation, and diff tracking.
+- Fixed zero-mass virtual sensor frame handling in model validation.
+- Flagship 6-DOF articulated robot arm examples across URDF, MJCF, and SDF under `examples/six_dof_arm/` with isometric and quad demo renders in `docs/`.
+- Hardening test suite (`tests/test_edge_cases.py`), `.github/workflows/release.yml` for PyPI Trusted Publishing, and `CONTRIBUTING.md`.
+
+## [0.4.0] - 2026-12-17
+
+### Added
+- Git-native `ref:path` resolution (`src/robotdiff/git_refs.py`) enabling `robotdiff HEAD~1:robots/arm.urdf robots/arm.urdf` and `robotdiff main:arm.urdf feature:arm.urdf`, extracting sibling relative meshes and Xacro includes while distinguishing Windows drive letters and `file://` URIs.
+- Policy gate configuration via `.robotdiff.yml` and `--config` (`src/robotdiff/config.py`) supporting `budgets` (`max_mass_delta_kg`, `max_mass_delta_pct`, `max_com_shift_mm`, `max_reach_delta_mm`, `max_gravity_torque_utilization_pct`), `checks` (`fail_on_new_self_collision`, `ignore_links`, `ignore_collision_pairs`), and named `poses`.
+- `.robotdiff.example.yml` reference template and `config` input in `action.yml`.
+- Unit tests in `tests/test_git_refs.py` and `tests/test_config.py`.
+
+## [0.3.0] - 2026-12-17
+
+### Added
+- Pure-Python self-collision and minimum clearance detector (`src/robotdiff/collision.py`) using convex GJK across boxes, spheres, cylinders, capsules, and mesh convex hulls with automatic adjacent-link and fixed-joint cluster exclusion.
+- Self-collision diffing in `diff_models` reporting `new_self_collision` (`Severity.ERROR`), `existing_self_collision` (`Severity.WARNING`), resolved pairs, and clearance changes across terminal, Markdown, and JSON formatters.
+- Multi-view quad PNG/SVG layout (`--views iso|quad`) producing `1800x1100` 2x2 Isometric, Top (XY), Front (XZ), and Side (YZ) views.
+- Standalone interactive Three.js 3D HTML viewer (`src/robotdiff/html_renderer.py`, `--render-html diff.html`) with mesh decimation/capping, visual vs. collision toggles, opacity control, CoM markers, and click-to-inspect link metrics.
+- Unit and CLI tests in `tests/test_collision.py` and `tests/test_renderer.py`.
+
+## [0.2.0] - 2026-12-17
+
+### Added
+- Gazebo SDF parser (`src/robotdiff/parsers/sdf_parser.py`) supporting SDF 1.6 through 1.10 (`<sdf><model>`, `<pose relative_to>`, `<inertial>`, `<visual>`, `<collision>`, `model://` meshes, and `revolute`, `continuous`, `prismatic`, `fixed`, `ball`, `universal` joints) with auto-detection in `loader.py` and `robotdiff.ci`.
+- Non-zero joint pose evaluation via `--pose` and `--pose-file` (JSON or YAML) wired into kinematics, diffing, and 3D rendering.
+- Static gravity torque/force computation (`g = [0, 0, -9.80665]`) and effort utilization percentage reporting across terminal, Markdown, and JSON formatters.
+- Gravity effort regression checks: `high_gravity_torque_utilization` (`Severity.WARNING` > 85%) and `gravity_torque_exceeds_effort_limit` (`Severity.ERROR` > 100%).
+- SDF fixture (`tests/fixtures/arm_v1.sdf`) and unit tests in `tests/test_sdf_and_gravity.py`.
+
+## [0.1.0] - 2026-12-17
+
+### Added
+- Unified robot IR (`RobotModel`, `Link`, `Geometry`, `Joint`) with zero-ROS parsers for URDF, Xacro (CLI + AST-safe fallback), and MuJoCo MJCF.
+- $SE(3)$ forward kinematics, world Center of Mass, Parallel Axis Theorem $3 \times 3$ inertia tensor, workspace reach, and physical regression checks.
+- Rich terminal, GitHub-flavored Markdown, and JSON report formatters.
+- Headless `1600x900` 3D ghost-diff PNG and SVG renderer (`trimesh` + `matplotlib`).
+- Composite GitHub Action (`action.yml`) and `robotdiff.ci` bot posting sticky PR comments with optional orphan-branch image hosting.

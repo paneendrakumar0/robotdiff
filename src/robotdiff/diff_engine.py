@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import fnmatch
 import math
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Literal
@@ -11,6 +13,7 @@ import numpy as np
 from numpy.typing import NDArray
 from scipy.spatial.transform import Rotation
 
+from robotdiff.collision import CollisionPair, check_self_collisions
 from robotdiff.kinematics import KinematicsSummary, compute_kinematics
 from robotdiff.models import (
     Geometry,
@@ -97,6 +100,35 @@ class JointDiff:
 
 
 @dataclass(slots=True)
+class GravityTorqueDiff:
+    """Per-joint static gravity load and effort utilization comparison."""
+
+    joint_name: str
+    joint_type: str
+    unit: str
+    torque_old: float | None
+    torque_new: float | None
+    torque_delta: float | None
+    effort_old: float | None
+    effort_new: float | None
+    utilization_old_pct: float | None
+    utilization_new_pct: float | None
+    downstream_mass_old_kg: float
+    downstream_mass_new_kg: float
+
+
+@dataclass(slots=True)
+class SelfCollisionDiff:
+    """Comparison of non-adjacent link self-collisions between old and new models."""
+
+    new_pairs: list[CollisionPair] = field(default_factory=list)
+    resolved_pairs: list[CollisionPair] = field(default_factory=list)
+    existing_pairs: list[CollisionPair] = field(default_factory=list)
+    old_min_clearance_m: float | None = None
+    new_min_clearance_m: float | None = None
+
+
+@dataclass(slots=True)
 class DiffReport:
     """Complete semantic, physical, kinematic, and regression diff report."""
 
@@ -126,6 +158,9 @@ class DiffReport:
     dof_old: int
     dof_new: int
     dof_delta: int
+    joint_positions: dict[str, float] = field(default_factory=dict)
+    gravity_diffs: list[GravityTorqueDiff] = field(default_factory=list)
+    collision_diff: SelfCollisionDiff | None = None
     added_links: list[Link] = field(default_factory=list)
     removed_links: list[Link] = field(default_factory=list)
     modified_links: list[LinkDiff] = field(default_factory=list)
@@ -154,10 +189,26 @@ class DiffReport:
         return sum(1 for r in self.regressions if r.severity == Severity.WARNING)
 
 
-def diff_models(old_model: RobotModel, new_model: RobotModel) -> DiffReport:
+def _is_link_ignored(name: str, patterns: list[str]) -> bool:
+    return any(fnmatch.fnmatchcase(name, pat) for pat in patterns)
+
+
+def diff_models(
+    old_model: RobotModel,
+    new_model: RobotModel,
+    *,
+    joint_positions: Mapping[str, float] | None = None,
+    ignore_links: Iterable[str] = (),
+    ignore_collision_pairs: Iterable[tuple[str, str]] = (),
+    fail_on_new_self_collision: bool = True,
+) -> DiffReport:
     """Compute a comprehensive physical, kinematic, and structural diff between two RobotModels."""
-    old_kin = compute_kinematics(old_model)
-    new_kin = compute_kinematics(new_model)
+    pose_map = {str(k): float(v) for k, v in joint_positions.items()} if joint_positions else {}
+    ignore_patterns = [str(p) for p in ignore_links]
+    ignore_pair_list = [(str(a), str(b)) for a, b in ignore_collision_pairs]
+
+    old_kin = compute_kinematics(old_model, joint_positions=pose_map or None)
+    new_kin = compute_kinematics(new_model, joint_positions=pose_map or None)
 
     mass_old = old_kin.total_mass_kg
     mass_new = new_kin.total_mass_kg
@@ -180,9 +231,13 @@ def diff_models(old_model: RobotModel, new_model: RobotModel) -> DiffReport:
     unchanged_links_count = 0
 
     for name, link in new_model.links.items():
+        if _is_link_ignored(name, ignore_patterns):
+            continue
         if name not in old_model.links:
             added_links.append(link)
     for name, link in old_model.links.items():
+        if _is_link_ignored(name, ignore_patterns):
+            continue
         if name not in new_model.links:
             removed_links.append(link)
         else:
@@ -210,7 +265,18 @@ def diff_models(old_model: RobotModel, new_model: RobotModel) -> DiffReport:
             else:
                 unchanged_joints_count += 1
 
-    regressions = validate_model(new_model, kinematics=new_kin)
+    gravity_diffs = _diff_gravity_loads(old_kin, new_kin)
+    collision_diff, collision_regs = _diff_self_collisions(
+        old_model,
+        new_model,
+        old_kin=old_kin,
+        new_kin=new_kin,
+        ignore_links=ignore_patterns,
+        ignore_collision_pairs=ignore_pair_list,
+        fail_on_new_self_collision=fail_on_new_self_collision,
+    )
+    regressions = validate_model(new_model, kinematics=new_kin, ignore_links=ignore_patterns)
+    regressions.extend(collision_regs)
 
     return DiffReport(
         old_name=old_model.name,
@@ -239,6 +305,9 @@ def diff_models(old_model: RobotModel, new_model: RobotModel) -> DiffReport:
         dof_old=old_kin.dof_count,
         dof_new=new_kin.dof_count,
         dof_delta=new_kin.dof_count - old_kin.dof_count,
+        joint_positions=pose_map,
+        gravity_diffs=gravity_diffs,
+        collision_diff=collision_diff,
         added_links=added_links,
         removed_links=removed_links,
         modified_links=modified_links,
@@ -253,13 +322,125 @@ def diff_models(old_model: RobotModel, new_model: RobotModel) -> DiffReport:
     )
 
 
+def _diff_self_collisions(
+    old_model: RobotModel,
+    new_model: RobotModel,
+    *,
+    old_kin: KinematicsSummary,
+    new_kin: KinematicsSummary,
+    ignore_links: list[str],
+    ignore_collision_pairs: list[tuple[str, str]],
+    fail_on_new_self_collision: bool,
+) -> tuple[SelfCollisionDiff, list[Regression]]:
+    old_res = check_self_collisions(
+        old_model,
+        kinematics=old_kin,
+        ignore_links=ignore_links,
+        ignore_pairs=ignore_collision_pairs,
+    )
+    new_res = check_self_collisions(
+        new_model,
+        kinematics=new_kin,
+        ignore_links=ignore_links,
+        ignore_pairs=ignore_collision_pairs,
+    )
+
+    old_map = {p.pair_key: p for p in old_res.colliding_pairs}
+    new_map = {p.pair_key: p for p in new_res.colliding_pairs}
+
+    new_pairs = [new_map[k] for k in sorted(new_map) if k not in old_map]
+    resolved_pairs = [old_map[k] for k in sorted(old_map) if k not in new_map]
+    existing_pairs = [new_map[k] for k in sorted(new_map) if k in old_map]
+
+    regs: list[Regression] = []
+    new_sev = Severity.ERROR if fail_on_new_self_collision else Severity.WARNING
+    for pair in new_pairs:
+        regs.append(
+            Regression(
+                severity=new_sev,
+                code="new_self_collision",
+                message=(
+                    f"New self-collision between links '{pair.link_a}' and '{pair.link_b}'"
+                ),
+                target=f"{pair.link_a}:{pair.link_b}",
+                target_kind="model",
+            )
+        )
+    for pair in existing_pairs:
+        regs.append(
+            Regression(
+                severity=Severity.WARNING,
+                code="existing_self_collision",
+                message=(
+                    f"Pre-existing self-collision between links '{pair.link_a}' and '{pair.link_b}'"
+                ),
+                target=f"{pair.link_a}:{pair.link_b}",
+                target_kind="model",
+            )
+        )
+
+    diff = SelfCollisionDiff(
+        new_pairs=new_pairs,
+        resolved_pairs=resolved_pairs,
+        existing_pairs=existing_pairs,
+        old_min_clearance_m=old_res.min_clearance_m,
+        new_min_clearance_m=new_res.min_clearance_m,
+    )
+    return diff, regs
+
+
+def _diff_gravity_loads(
+    old_kin: KinematicsSummary,
+    new_kin: KinematicsSummary,
+) -> list[GravityTorqueDiff]:
+    ordered_names = list(new_kin.gravity_loads)
+    for jname in old_kin.gravity_loads:
+        if jname not in new_kin.gravity_loads:
+            ordered_names.append(jname)
+
+    diffs: list[GravityTorqueDiff] = []
+    for jname in ordered_names:
+        old_l = old_kin.gravity_loads.get(jname)
+        new_l = new_kin.gravity_loads.get(jname)
+        m_old = old_l.downstream_mass_kg if old_l is not None else 0.0
+        m_new = new_l.downstream_mass_kg if new_l is not None else 0.0
+        if m_old <= _TOL and m_new <= _TOL:
+            continue
+
+        ref_l = new_l or old_l
+        assert ref_l is not None
+        t_old = old_l.torque_nm if old_l is not None else None
+        t_new = new_l.torque_nm if new_l is not None else None
+        t_delta = (t_new - t_old) if (t_old is not None and t_new is not None) else None
+
+        diffs.append(
+            GravityTorqueDiff(
+                joint_name=jname,
+                joint_type=str(ref_l.joint_type),
+                unit=ref_l.unit,
+                torque_old=t_old,
+                torque_new=t_new,
+                torque_delta=t_delta,
+                effort_old=old_l.effort_limit if old_l is not None else None,
+                effort_new=new_l.effort_limit if new_l is not None else None,
+                utilization_old_pct=old_l.utilization_pct if old_l is not None else None,
+                utilization_new_pct=new_l.utilization_pct if new_l is not None else None,
+                downstream_mass_old_kg=m_old,
+                downstream_mass_new_kg=m_new,
+            )
+        )
+    return diffs
+
+
 def validate_model(
     model: RobotModel,
     *,
     kinematics: KinematicsSummary | None = None,
+    ignore_links: Iterable[str] = (),
 ) -> list[Regression]:
     """Run physical and structural regression checks on a single RobotModel."""
     kin = kinematics if kinematics is not None else compute_kinematics(model)
+    ignore_patterns = [str(p) for p in ignore_links]
     regressions: list[Regression] = []
 
     if not model.links:
@@ -275,6 +456,8 @@ def validate_model(
         return regressions
 
     for link_name in kin.unreachable_links:
+        if _is_link_ignored(link_name, ignore_patterns):
+            continue
         regressions.append(
             Regression(
                 severity=Severity.ERROR,
@@ -305,6 +488,8 @@ def validate_model(
 
     seen_missing_meshes: set[tuple[str, str]] = set()
     for link_name, link in model.links.items():
+        if _is_link_ignored(link_name, ignore_patterns):
+            continue
         if link.mass < -_TOL:
             regressions.append(
                 Regression(
@@ -329,7 +514,12 @@ def validate_model(
                 )
             )
 
-        if link.mass > _TOL or link.has_inertial:
+        is_virtual_zero_frame = (
+            link_name not in moving_links
+            and abs(link.mass) <= _TOL
+            and bool(np.allclose(link.inertia_local_3x3, 0.0, atol=_TOL))
+        )
+        if not is_virtual_zero_frame and (link.mass > _TOL or link.has_inertial):
             _validate_link_inertia(link, regressions)
 
         for geom in (*link.visuals, *link.collisions):
@@ -397,6 +587,41 @@ def validate_model(
                     target_kind="joint",
                 )
             )
+
+    for load in kin.gravity_loads.values():
+        if (
+            load.effort_limit is not None
+            and load.effort_limit > _TOL
+            and load.utilization_pct is not None
+        ):
+            if load.utilization_pct > 100.0:
+                regressions.append(
+                    Regression(
+                        severity=Severity.ERROR,
+                        code="gravity_torque_exceeds_effort_limit",
+                        message=(
+                            f"Joint '{load.joint_name}' static gravity load "
+                            f"({abs(load.torque_nm):.3f} {load.unit}) exceeds effort limit "
+                            f"({load.effort_limit:.3f} {load.unit}, {load.utilization_pct:.1f}%)"
+                        ),
+                        target=load.joint_name,
+                        target_kind="joint",
+                    )
+                )
+            elif load.utilization_pct > 85.0:
+                regressions.append(
+                    Regression(
+                        severity=Severity.WARNING,
+                        code="high_gravity_torque_utilization",
+                        message=(
+                            f"Joint '{load.joint_name}' static gravity load is at "
+                            f"{load.utilization_pct:.1f}% of effort limit "
+                            f"({abs(load.torque_nm):.3f} / {load.effort_limit:.3f} {load.unit})"
+                        ),
+                        target=load.joint_name,
+                        target_kind="joint",
+                    )
+                )
 
     return regressions
 
@@ -580,6 +805,12 @@ def _diff_joint(old: Joint, new: Joint) -> JointDiff | None:
         changed_fields.append("damping")
     if not _opt_float_close(old.friction, new.friction):
         changed_fields.append("friction")
+    if (
+        old.mimic_joint != new.mimic_joint
+        or not math.isclose(old.mimic_multiplier, new.mimic_multiplier, abs_tol=_TOL)
+        or not math.isclose(old.mimic_offset, new.mimic_offset, abs_tol=_TOL)
+    ):
+        changed_fields.append("mimic")
 
     if not changed_fields:
         return None

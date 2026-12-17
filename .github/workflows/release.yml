@@ -1,0 +1,57 @@
+name: Release
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  verify-dist:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Lint and test
+        run: |
+          uv run ruff check .
+          uv run pytest -v
+
+      - name: Build sdist and wheel
+        run: uv build
+
+      - name: Verify installed wheel in isolated environment
+        run: |
+          uvx --from dist/robotdiff-*.whl robotdiff --version
+          uvx --from dist/robotdiff-*.whl robotdiff examples/six_dof_arm/v1.urdf examples/six_dof_arm/v2.urdf --fail-on-regression
+
+      - name: Upload distribution artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-packages
+          path: dist/
+
+  publish-pypi:
+    needs: verify-dist
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/robotdiff
+    permissions:
+      id-token: write
+    steps:
+      - name: Download distribution artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: dist-packages
+          path: dist/
+
+      - name: Publish package to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1

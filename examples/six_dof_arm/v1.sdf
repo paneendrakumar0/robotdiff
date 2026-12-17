@@ -1,0 +1,209 @@
+<?xml version="1.0"?>
+<sdf version="1.8">
+  <model name="six_dof_arm">
+    <link name="base_link">
+      <pose>0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0.05 0 0 0</pose>
+        <mass>6.0</mass>
+        <inertia><ixx>0.040</ixx><iyy>0.040</iyy><izz>0.060</izz></inertia>
+      </inertial>
+      <visual name="v_plate">
+        <pose>0 0 0.01 0 0 0</pose>
+        <geometry><box><size>0.24 0.24 0.02</size></box></geometry>
+      </visual>
+      <visual name="v_base">
+        <pose>0 0 0.05 0 0 0</pose>
+        <geometry><cylinder><radius>0.11</radius><length>0.10</length></cylinder></geometry>
+      </visual>
+      <collision name="c_base">
+        <pose>0 0 0.05 0 0 0</pose>
+        <geometry><cylinder><radius>0.12</radius><length>0.10</length></cylinder></geometry>
+      </collision>
+    </link>
+
+    <link name="shoulder_link">
+      <pose relative_to="j1_shoulder_pan">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0.02 0.09 0 0 0</pose>
+        <mass>3.8</mass>
+        <inertia><ixx>0.018</ixx><iyy>0.016</iyy><izz>0.016</izz></inertia>
+      </inertial>
+      <visual name="v_turret">
+        <pose>0 0 0.07 0 0 0</pose>
+        <geometry><cylinder><radius>0.075</radius><length>0.14</length></cylinder></geometry>
+      </visual>
+      <visual name="v_hub">
+        <pose>0 0.04 0.11 1.5707963267948966 0 0</pose>
+        <geometry><cylinder><radius>0.062</radius><length>0.16</length></cylinder></geometry>
+      </visual>
+      <collision name="c_turret">
+        <pose>0 0 0.07 0 0 0</pose>
+        <geometry><cylinder><radius>0.075</radius><length>0.14</length></cylinder></geometry>
+      </collision>
+    </link>
+
+    <joint name="j1_shoulder_pan" type="revolute">
+      <pose relative_to="base_link">0 0 0.10 0 0 0</pose>
+      <parent>base_link</parent>
+      <child>shoulder_link</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit><lower>-3.14159</lower><upper>3.14159</upper><effort>150.0</effort><velocity>3.14</velocity></limit>
+        <dynamics><damping>0.8</damping><friction>0.2</friction></dynamics>
+      </axis>
+    </joint>
+
+    <link name="upper_arm_link">
+      <pose relative_to="j2_shoulder_lift">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0.21 0 0 0</pose>
+        <mass>5.2</mass>
+        <inertia><ixx>0.095</ixx><iyy>0.095</iyy><izz>0.014</izz></inertia>
+      </inertial>
+      <visual name="v_arm">
+        <pose>0 0 0.21 0 0 0</pose>
+        <geometry><cylinder><radius>0.052</radius><length>0.42</length></cylinder></geometry>
+      </visual>
+      <visual name="v_elbow_hub">
+        <pose>0 -0.05 0.42 1.5707963267948966 0 0</pose>
+        <geometry><cylinder><radius>0.054</radius><length>0.12</length></cylinder></geometry>
+      </visual>
+      <collision name="c_arm">
+        <pose>0 0 0.21 0 0 0</pose>
+        <geometry><cylinder><radius>0.052</radius><length>0.42</length></cylinder></geometry>
+      </collision>
+    </link>
+
+    <joint name="j2_shoulder_lift" type="revolute">
+      <pose relative_to="shoulder_link">0 0.12 0.11 0 0.42 0</pose>
+      <parent>shoulder_link</parent>
+      <child>upper_arm_link</child>
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit><lower>-2.356</lower><upper>2.356</upper><effort>150.0</effort><velocity>3.14</velocity></limit>
+        <dynamics><damping>0.8</damping><friction>0.2</friction></dynamics>
+      </axis>
+    </joint>
+
+    <link name="forearm_link">
+      <pose relative_to="j3_elbow">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0.18 0 0 0 0 0</pose>
+        <mass>2.8</mass>
+        <inertia><ixx>0.008</ixx><iyy>0.045</iyy><izz>0.045</izz></inertia>
+      </inertial>
+      <visual name="v_fore">
+        <pose>0.18 0 0 0 1.5707963267948966 0</pose>
+        <geometry><cylinder><radius>0.042</radius><length>0.36</length></cylinder></geometry>
+      </visual>
+      <collision name="c_fore">
+        <pose>0.18 0 0 0 1.5707963267948966 0</pose>
+        <geometry><cylinder><radius>0.042</radius><length>0.36</length></cylinder></geometry>
+      </collision>
+    </link>
+
+    <joint name="j3_elbow" type="revolute">
+      <pose relative_to="upper_arm_link">0 -0.11 0.42 0 -0.35 0</pose>
+      <parent>upper_arm_link</parent>
+      <child>forearm_link</child>
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit><lower>-2.6</lower><upper>2.6</upper><effort>120.0</effort><velocity>3.14</velocity></limit>
+        <dynamics><damping>0.5</damping><friction>0.1</friction></dynamics>
+      </axis>
+    </joint>
+
+    <link name="wrist1_link">
+      <pose relative_to="j4_wrist1">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0.03 0 0 0 0</pose>
+        <mass>1.1</mass>
+        <inertia><ixx>0.003</ixx><iyy>0.002</iyy><izz>0.003</izz></inertia>
+      </inertial>
+      <visual name="v_w1">
+        <pose>0 0.042 0 1.5707963267948966 0 0</pose>
+        <geometry><cylinder><radius>0.040</radius><length>0.11</length></cylinder></geometry>
+      </visual>
+      <collision name="c_w1">
+        <pose>0 0.042 0 1.5707963267948966 0 0</pose>
+        <geometry><cylinder><radius>0.040</radius><length>0.11</length></cylinder></geometry>
+      </collision>
+    </link>
+
+    <joint name="j4_wrist1" type="revolute">
+      <pose relative_to="forearm_link">0.36 0 0 0 0 0</pose>
+      <parent>forearm_link</parent>
+      <child>wrist1_link</child>
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit><lower>-3.14159</lower><upper>3.14159</upper><effort>45.0</effort><velocity>4.0</velocity></limit>
+        <dynamics><damping>0.2</damping><friction>0.05</friction></dynamics>
+      </axis>
+    </joint>
+
+    <link name="wrist2_link">
+      <pose relative_to="j5_wrist2">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 -0.045 0 0 0</pose>
+        <mass>0.9</mass>
+        <inertia><ixx>0.002</ixx><iyy>0.002</iyy><izz>0.0015</izz></inertia>
+      </inertial>
+      <visual name="v_w2">
+        <pose>0 0 -0.045 0 0 0</pose>
+        <geometry><cylinder><radius>0.038</radius><length>0.09</length></cylinder></geometry>
+      </visual>
+      <collision name="c_w2">
+        <pose>0 0 -0.045 0 0 0</pose>
+        <geometry><cylinder><radius>0.038</radius><length>0.09</length></cylinder></geometry>
+      </collision>
+    </link>
+
+    <joint name="j5_wrist2" type="revolute">
+      <pose relative_to="wrist1_link">0 0.095 0 0 -0.07 0</pose>
+      <parent>wrist1_link</parent>
+      <child>wrist2_link</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit><lower>-3.14159</lower><upper>3.14159</upper><effort>30.0</effort><velocity>4.0</velocity></limit>
+        <dynamics><damping>0.15</damping><friction>0.04</friction></dynamics>
+      </axis>
+    </joint>
+
+    <link name="ee_gripper_link">
+      <pose relative_to="j6_wrist3">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 -0.04 0 0 0</pose>
+        <mass>0.8</mass>
+        <inertia><ixx>0.0025</ixx><iyy>0.0020</iyy><izz>0.0022</izz></inertia>
+      </inertial>
+      <visual name="v_palm">
+        <pose>0 0 -0.0175 0 0 0</pose>
+        <geometry><box><size>0.095 0.055 0.035</size></box></geometry>
+      </visual>
+      <visual name="v_fl">
+        <pose>0.036 0 -0.075 0 0 0</pose>
+        <geometry><box><size>0.016 0.030 0.085</size></box></geometry>
+      </visual>
+      <visual name="v_fr">
+        <pose>-0.036 0 -0.075 0 0 0</pose>
+        <geometry><box><size>0.016 0.030 0.085</size></box></geometry>
+      </visual>
+      <collision name="c_grip">
+        <pose>0 0 -0.055 0 0 0</pose>
+        <geometry><box><size>0.095 0.060 0.11</size></box></geometry>
+      </collision>
+    </link>
+
+    <joint name="j6_wrist3" type="revolute">
+      <pose relative_to="wrist2_link">0 0 -0.09 0 0 0</pose>
+      <parent>wrist2_link</parent>
+      <child>ee_gripper_link</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit><lower>-3.14159</lower><upper>3.14159</upper><effort>25.0</effort><velocity>5.0</velocity></limit>
+        <dynamics><damping>0.1</damping><friction>0.02</friction></dynamics>
+      </axis>
+    </joint>
+  </model>
+</sdf>

@@ -1,0 +1,196 @@
+<?xml version="1.0"?>
+<robot name="six_dof_arm">
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0 0 0.05" rpy="0 0 0"/>
+      <mass value="6.0"/>
+      <inertia ixx="0.040" ixy="0" ixz="0" iyy="0.040" iyz="0" izz="0.060"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0.01" rpy="0 0 0"/>
+      <geometry><box size="0.24 0.24 0.02"/></geometry>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0.05" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.11" length="0.10"/></geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.05" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.12" length="0.10"/></geometry>
+    </collision>
+  </link>
+
+  <link name="shoulder_link">
+    <inertial>
+      <origin xyz="0 0.02 0.09" rpy="0 0 0"/>
+      <mass value="3.8"/>
+      <inertia ixx="0.018" ixy="0" ixz="0" iyy="0.016" iyz="0" izz="0.016"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0.07" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.075" length="0.14"/></geometry>
+    </visual>
+    <visual>
+      <origin xyz="0 0.04 0.11" rpy="1.5707963267948966 0 0"/>
+      <geometry><cylinder radius="0.062" length="0.16"/></geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.07" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.075" length="0.14"/></geometry>
+    </collision>
+  </link>
+
+  <joint name="j1_shoulder_pan" type="revolute">
+    <parent link="base_link"/>
+    <child link="shoulder_link"/>
+    <origin xyz="0 0 0.10" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.14159" upper="3.14159" effort="150.0" velocity="3.14"/>
+    <dynamics damping="0.8" friction="0.2"/>
+  </joint>
+
+  <link name="upper_arm_link">
+    <inertial>
+      <origin xyz="0 0 0.21" rpy="0 0 0"/>
+      <mass value="5.2"/>
+      <inertia ixx="0.095" ixy="0" ixz="0" iyy="0.095" iyz="0" izz="0.014"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0.21" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.052" length="0.42"/></geometry>
+    </visual>
+    <visual>
+      <origin xyz="0 -0.05 0.42" rpy="1.5707963267948966 0 0"/>
+      <geometry><cylinder radius="0.054" length="0.12"/></geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.21" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.052" length="0.42"/></geometry>
+    </collision>
+  </link>
+
+  <joint name="j2_shoulder_lift" type="revolute">
+    <parent link="shoulder_link"/>
+    <child link="upper_arm_link"/>
+    <origin xyz="0 0.12 0.11" rpy="0 0.42 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.356" upper="2.356" effort="150.0" velocity="3.14"/>
+    <dynamics damping="0.8" friction="0.2"/>
+  </joint>
+
+  <link name="forearm_link">
+    <inertial>
+      <origin xyz="0.24 0 0" rpy="0 0 0"/>
+      <mass value="3.6"/>
+      <inertia ixx="0.011" ixy="0" ixz="0" iyy="0.088" iyz="0" izz="0.088"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.25 0 0" rpy="0 1.5707963267948966 0"/>
+      <geometry><cylinder radius="0.046" length="0.50"/></geometry>
+    </visual>
+    <visual>
+      <origin xyz="0.12 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.20 0.095 0.095"/></geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.25 0 0" rpy="0 1.5707963267948966 0"/>
+      <geometry><cylinder radius="0.048" length="0.50"/></geometry>
+    </collision>
+  </link>
+
+  <joint name="j3_elbow" type="revolute">
+    <parent link="upper_arm_link"/>
+    <child link="forearm_link"/>
+    <origin xyz="0 -0.11 0.42" rpy="0 -0.35 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.6" upper="2.6" effort="120.0" velocity="3.14"/>
+    <dynamics damping="0.6" friction="0.12"/>
+  </joint>
+
+  <link name="wrist1_link">
+    <inertial>
+      <origin xyz="0 0.03 0" rpy="0 0 0"/>
+      <mass value="1.1"/>
+      <inertia ixx="0.003" ixy="0" ixz="0" iyy="0.002" iyz="0" izz="0.003"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0.042 0" rpy="1.5707963267948966 0 0"/>
+      <geometry><cylinder radius="0.040" length="0.11"/></geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0.042 0" rpy="1.5707963267948966 0 0"/>
+      <geometry><cylinder radius="0.040" length="0.11"/></geometry>
+    </collision>
+  </link>
+
+  <joint name="j4_wrist1" type="revolute">
+    <parent link="forearm_link"/>
+    <child link="wrist1_link"/>
+    <origin xyz="0.50 0 0" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-3.14159" upper="3.14159" effort="55.0" velocity="4.0"/>
+    <dynamics damping="0.25" friction="0.05"/>
+  </joint>
+
+  <link name="wrist2_link">
+    <inertial>
+      <origin xyz="0 0 -0.045" rpy="0 0 0"/>
+      <mass value="0.9"/>
+      <inertia ixx="0.002" ixy="0" ixz="0" iyy="0.002" iyz="0" izz="0.0015"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 -0.045" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.038" length="0.09"/></geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 -0.045" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.038" length="0.09"/></geometry>
+    </collision>
+  </link>
+
+  <joint name="j5_wrist2" type="revolute">
+    <parent link="wrist1_link"/>
+    <child link="wrist2_link"/>
+    <origin xyz="0 0.095 0" rpy="0 -0.07 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.14159" upper="3.14159" effort="30.0" velocity="4.0"/>
+    <dynamics damping="0.15" friction="0.04"/>
+  </joint>
+
+  <link name="ee_gripper_link">
+    <inertial>
+      <origin xyz="0.015 0 -0.03" rpy="0 0 0"/>
+      <mass value="2.2"/>
+      <inertia ixx="0.0070" ixy="0" ixz="0" iyy="0.0065" iyz="0" izz="0.0075"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 -0.02" rpy="0 0 0"/>
+      <geometry><box size="0.125 0.065 0.040"/></geometry>
+    </visual>
+    <visual>
+      <origin xyz="0.052 0 -0.085" rpy="0 0 0"/>
+      <geometry><box size="0.018 0.035 0.100"/></geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.052 0 -0.085" rpy="0 0 0"/>
+      <geometry><box size="0.018 0.035 0.100"/></geometry>
+    </visual>
+    <visual>
+      <origin xyz="0.055 0 0.022" rpy="0 0 0"/>
+      <geometry><box size="0.050 0.130 0.044"/></geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.01 0 -0.045" rpy="0 0 0"/>
+      <geometry><box size="0.135 0.130 0.15"/></geometry>
+    </collision>
+  </link>
+
+  <joint name="j6_wrist3" type="revolute">
+    <parent link="wrist2_link"/>
+    <child link="ee_gripper_link"/>
+    <origin xyz="0 0 -0.09" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.14159" upper="3.14159" effort="25.0" velocity="5.0"/>
+    <dynamics damping="0.1" friction="0.02"/>
+  </joint>
+</robot>

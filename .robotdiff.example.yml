@@ -1,0 +1,33 @@
+# Example policy configuration for robotdiff (save as .robotdiff.yml in your repository root)
+
+budgets:
+  # Fail if total robot mass changes by more than this amount (kg or %)
+  max_mass_delta_kg: 1.5
+  max_mass_delta_pct: 15.0
+  # Fail if world-frame Center of Mass shifts further than 50 mm
+  max_com_shift_mm: 50.0
+  # Fail if maximum workspace reach changes by more than 100 mm
+  max_reach_delta_mm: 100.0
+  # Note: default physical checks warn > 85% and error > 100%.
+  # Set a tighter engineering margin below to fail CI above this threshold.
+  max_gravity_torque_utilization_pct: 80.0
+
+checks:
+  # Fail CI when a PR introduces a new non-adjacent self-collision
+  fail_on_new_self_collision: true
+  # Link name globs excluded from validation and structural diffing
+  ignore_links:
+    - "*_optical_frame"
+    - "camera_*"
+  # Non-adjacent link pairs intentionally allowed to contact or overlap
+  ignore_collision_pairs:
+    - ["base_link", "cable_carrier"]
+
+# Additional named joint configurations (rad for revolute, m for prismatic)
+poses:
+  extended:
+    elbow_joint: 0.0
+    wrist_joint: 0.0
+  folded:
+    shoulder_joint: 0.25
+    elbow_joint: 1.57

@@ -503,6 +503,19 @@ def _parse_joint(
         damping = parse_optional_float_attr(dynamics_elem, "damping", file_path=file_path)
         friction = parse_optional_float_attr(dynamics_elem, "friction", file_path=file_path)
 
+    mimic_joint: str | None = None
+    mimic_multiplier = 1.0
+    mimic_offset = 0.0
+    mimic_elem = elem.find("mimic")
+    if mimic_elem is not None:
+        mimic_joint = require_attr(mimic_elem, "joint", file_path=file_path)
+        mult_val = parse_optional_float_attr(mimic_elem, "multiplier", file_path=file_path)
+        off_val = parse_optional_float_attr(mimic_elem, "offset", file_path=file_path)
+        if mult_val is not None:
+            mimic_multiplier = mult_val
+        if off_val is not None:
+            mimic_offset = off_val
+
     return Joint(
         name=name,
         joint_type=joint_type,
@@ -517,6 +530,9 @@ def _parse_joint(
         velocity=velocity,
         damping=damping,
         friction=friction,
+        mimic_joint=mimic_joint,
+        mimic_multiplier=mimic_multiplier,
+        mimic_offset=mimic_offset,
     )
 
 

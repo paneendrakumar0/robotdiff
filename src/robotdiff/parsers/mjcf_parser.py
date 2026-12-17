@@ -100,6 +100,13 @@ def parse_mjcf_element(root: etree._Element, *, source_path: Path | None = None)
 
     robot_name = root.get("model", "unnamed_robot").strip() or "unnamed_robot"
     base_dir = source_path.resolve().parent if source_path is not None else None
+    include_stack = {source_path.resolve()} if source_path is not None else set()
+    _expand_mjcf_includes(
+        root,
+        current_dir=base_dir,
+        include_stack=include_stack,
+        file_path=source_path,
+    )
     warnings: list[ParseWarning] = []
 
     compiler = _parse_compiler(root, base_dir=base_dir, file_path=source_path, warnings=warnings)
@@ -107,8 +114,8 @@ def parse_mjcf_element(root: etree._Element, *, source_path: Path | None = None)
     meshes, materials = _parse_assets(root, compiler=compiler, file_path=source_path)
     actuator_efforts = _parse_actuator_efforts(root, defaults=defaults, file_path=source_path)
 
-    worldbody = root.find("worldbody")
-    if worldbody is None:
+    worldbodies = root.findall("worldbody")
+    if not worldbodies:
         raise ParseError(
             "MJCF file is missing <worldbody> element",
             file_path=source_path,
@@ -126,8 +133,14 @@ def parse_mjcf_element(root: etree._Element, *, source_path: Path | None = None)
         warnings=warnings,
     )
 
-    world_vis, world_col, _ = _parse_geoms(worldbody, owner_name="world", childclass=None, ctx=ctx)
-    top_bodies = [child for child in worldbody if local_tag(child) == "body"]
+    world_vis: list[Geometry] = []
+    world_col: list[Geometry] = []
+    top_bodies: list[etree._Element] = []
+    for wb in worldbodies:
+        vis_part, col_part, _ = _parse_geoms(wb, owner_name="world", childclass=None, ctx=ctx)
+        world_vis.extend(vis_part)
+        world_col.extend(col_part)
+        top_bodies.extend(child for child in wb if local_tag(child) == "body")
 
     has_top_joints = len(top_bodies) == 1 and any(
         local_tag(c) in ("joint", "freejoint") for c in top_bodies[0]
@@ -150,6 +163,92 @@ def parse_mjcf_element(root: etree._Element, *, source_path: Path | None = None)
         source_path=source_path,
         warnings=ctx.warnings,
     )
+
+
+def _expand_mjcf_includes(
+    container: etree._Element,
+    *,
+    current_dir: Path | None,
+    include_stack: set[Path],
+    file_path: Path | None,
+) -> None:
+    """Recursively expand MuJoCo <include file='...'/> elements in document order."""
+    include_base = current_dir
+    comp_elem = container.find("compiler")
+    if (
+        comp_elem is not None
+        and comp_elem.get("includedir") is not None
+        and current_dir is not None
+    ):
+        raw_incdir = Path(comp_elem.get("includedir", "").strip())
+        include_base = (
+            raw_incdir if raw_incdir.is_absolute() else (current_dir / raw_incdir)
+        ).resolve()
+
+    idx = 0
+    while idx < len(container):
+        child = container[idx]
+        if not isinstance(child.tag, str):
+            idx += 1
+            continue
+        if local_tag(child) == "include":
+            raw_file = require_attr(child, "file", file_path=file_path)
+            if include_base is None:
+                raise ParseError(
+                    f"MJCF <include file='{raw_file}'> requires a file-backed model path",
+                    file_path=file_path,
+                    line=child.sourceline,
+                )
+            inc_candidate = Path(raw_file.strip())
+            inc_path = (
+                inc_candidate if inc_candidate.is_absolute() else (include_base / inc_candidate)
+            ).resolve()
+            if not inc_path.is_file():
+                raise ParseError(
+                    f"MJCF include file not found: '{raw_file}'",
+                    file_path=file_path,
+                    line=child.sourceline,
+                )
+            if inc_path in include_stack:
+                raise ParseError(
+                    f"Circular MJCF <include> detected for '{raw_file}'",
+                    file_path=file_path,
+                    line=child.sourceline,
+                )
+
+            inc_root = parse_xml_file(inc_path)
+            if local_tag(inc_root) not in ("mujoco", "mujocoinclude"):
+                raise ParseError(
+                    f"Expected <mujoco> or <mujocoinclude> root in included file '{raw_file}', "
+                    f"found <{local_tag(inc_root)}>",
+                    file_path=inc_path,
+                    line=inc_root.sourceline,
+                )
+            include_stack.add(inc_path)
+            try:
+                _expand_mjcf_includes(
+                    inc_root,
+                    current_dir=inc_path.parent,
+                    include_stack=include_stack,
+                    file_path=inc_path,
+                )
+            finally:
+                include_stack.discard(inc_path)
+
+            spliced = [sub for sub in inc_root if isinstance(sub.tag, str)]
+            container.remove(child)
+            for offset, sub in enumerate(spliced):
+                container.insert(idx + offset, sub)
+            idx += len(spliced)
+            continue
+
+        _expand_mjcf_includes(
+            child,
+            current_dir=current_dir,
+            include_stack=include_stack,
+            file_path=file_path,
+        )
+        idx += 1
 
 
 def _parse_compiler(

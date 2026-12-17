@@ -228,8 +228,9 @@ def resolve_mesh_path(
             local_path = (base_dir / local_path).resolve()
         return str(local_path), local_path.is_file()
 
-    if uri.startswith("package://"):
-        remainder = uri[len("package://") :]
+    if uri.startswith(("package://", "model://")):
+        scheme = "package://" if uri.startswith("package://") else "model://"
+        remainder = uri[len(scheme) :]
         parts = remainder.split("/", 1)
         if len(parts) != 2 or not parts[0] or not parts[1]:
             return uri, False
@@ -242,16 +243,22 @@ def resolve_mesh_path(
                 if current.name == pkg_name:
                     candidates.append(current / rel_path)
                 candidates.append(current / pkg_name / rel_path)
-                if _package_xml_matches(current, pkg_name):
+                if scheme == "package://" and _package_xml_matches(current, pkg_name):
                     candidates.append(current / rel_path)
                 if current.parent == current:
                     break
                 current = current.parent
 
-        for env_var, share_subdir in (
-            ("ROS_PACKAGE_PATH", False),
-            ("AMENT_PREFIX_PATH", True),
-        ):
+        env_vars = (
+            (("ROS_PACKAGE_PATH", False), ("AMENT_PREFIX_PATH", True))
+            if scheme == "package://"
+            else (
+                ("GAZEBO_MODEL_PATH", False),
+                ("GZ_SIM_RESOURCE_PATH", False),
+                ("IGN_GAZEBO_RESOURCE_PATH", False),
+            )
+        )
+        for env_var, share_subdir in env_vars:
             env_val = os.environ.get(env_var, "")
             for entry in env_val.split(os.pathsep):
                 if not entry:

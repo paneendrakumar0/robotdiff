@@ -10,12 +10,13 @@ from robotdiff.exceptions import ParseError, UnsupportedFormatError
 from robotdiff.models import RobotModel, SourceFormat
 from robotdiff.parsers._xml_utils import local_tag, parse_xml_file
 from robotdiff.parsers.mjcf_parser import parse_mjcf_element
+from robotdiff.parsers.sdf_parser import parse_sdf_element
 from robotdiff.parsers.urdf_parser import parse_urdf_element
 from robotdiff.parsers.xacro_parser import parse_xacro
 
 
 def detect_format(path: str | Path) -> SourceFormat:
-    """Detect whether a robot description file is URDF, Xacro, or MJCF."""
+    """Detect whether a robot description file is URDF, Xacro, MJCF, or SDF."""
     file_path = Path(path)
     if not file_path.exists():
         raise ParseError("File does not exist", file_path=file_path)
@@ -29,7 +30,7 @@ def detect_format(path: str | Path) -> SourceFormat:
 
 
 def load_robot(path: str | Path, *, use_xacro_cli: bool = True) -> RobotModel:
-    """Load a robot description file (URDF, Xacro, or MJCF) with automatic format detection."""
+    """Load a robot description file (URDF, Xacro, MJCF, or SDF) with auto-detection."""
     file_path = Path(path)
     if not file_path.exists():
         raise ParseError("File does not exist", file_path=file_path)
@@ -43,6 +44,8 @@ def load_robot(path: str | Path, *, use_xacro_cli: bool = True) -> RobotModel:
         return parse_xacro(file_path, use_cli=use_xacro_cli)
     if fmt == SourceFormat.MJCF:
         return parse_mjcf_element(root, source_path=file_path)
+    if fmt == SourceFormat.SDF:
+        return parse_sdf_element(root, source_path=file_path)
     return parse_urdf_element(root, source_path=file_path)
 
 
@@ -50,13 +53,16 @@ def _detect_format_from_root(root: etree._Element, file_path: Path) -> SourceFor
     tag = local_tag(root)
     if tag == "mujoco":
         return SourceFormat.MJCF
+    if tag == "sdf":
+        return SourceFormat.SDF
     if tag == "robot":
         if _contains_xacro_markup(root):
             return SourceFormat.XACRO
         return SourceFormat.URDF
 
     raise UnsupportedFormatError(
-        f"Unrecognized root XML element <{tag}>; expected <robot> (URDF/Xacro) or <mujoco> (MJCF)",
+        f"Unrecognized root XML element <{tag}>; expected <robot> (URDF/Xacro), "
+        "<mujoco> (MJCF), or <sdf> (SDF)",
         file_path=file_path,
         line=root.sourceline,
     )

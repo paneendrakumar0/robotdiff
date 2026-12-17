@@ -1,0 +1,68 @@
+<mujoco model="six_dof_arm">
+  <compiler angle="radian" eulerseq="xyz"/>
+  <default>
+    <geom contype="0" conaffinity="0"/>
+  </default>
+  <worldbody>
+    <body name="base_link" pos="0 0 0">
+      <inertial pos="0 0 0.05" mass="6.0" diaginertia="0.040 0.040 0.060"/>
+      <geom type="box" pos="0 0 0.01" size="0.12 0.12 0.01" contype="0" conaffinity="0"/>
+      <geom type="cylinder" pos="0 0 0.05" size="0.11 0.05" contype="0" conaffinity="0"/>
+      <geom type="cylinder" pos="0 0 0.05" size="0.12 0.05" group="3" contype="1" conaffinity="1"/>
+
+      <body name="shoulder_link" pos="0 0 0.10">
+        <joint name="j1_shoulder_pan" type="hinge" axis="0 0 1" range="-3.14159 3.14159" damping="0.8" frictionloss="0.2"/>
+        <inertial pos="0 0.02 0.09" mass="3.8" diaginertia="0.018 0.016 0.016"/>
+        <geom type="cylinder" pos="0 0 0.07" size="0.075 0.07" contype="0" conaffinity="0"/>
+        <geom type="cylinder" pos="0 0.04 0.11" euler="1.5707963267948966 0 0" size="0.062 0.08" contype="0" conaffinity="0"/>
+        <geom type="cylinder" pos="0 0 0.07" size="0.075 0.07" group="3" contype="1" conaffinity="1"/>
+
+        <body name="upper_arm_link" pos="0 0.12 0.11" euler="0 0.42 0">
+          <joint name="j2_shoulder_lift" type="hinge" axis="0 1 0" range="-2.356 2.356" damping="0.8" frictionloss="0.2"/>
+          <inertial pos="0 0 0.21" mass="5.2" diaginertia="0.095 0.095 0.014"/>
+          <geom type="cylinder" pos="0 0 0.21" size="0.052 0.21" contype="0" conaffinity="0"/>
+          <geom type="cylinder" pos="0 -0.05 0.42" euler="1.5707963267948966 0 0" size="0.054 0.06" contype="0" conaffinity="0"/>
+          <geom type="cylinder" pos="0 0 0.21" size="0.052 0.21" group="3" contype="1" conaffinity="1"/>
+
+          <body name="forearm_link" pos="0 -0.11 0.42" euler="0 -0.35 0">
+            <joint name="j3_elbow" type="hinge" axis="0 1 0" range="-2.6 2.6" damping="0.5" frictionloss="0.1"/>
+            <inertial pos="0.18 0 0" mass="2.8" diaginertia="0.008 0.045 0.045"/>
+            <geom type="cylinder" pos="0.18 0 0" euler="0 1.5707963267948966 0" size="0.042 0.18" contype="0" conaffinity="0"/>
+            <geom type="cylinder" pos="0.18 0 0" euler="0 1.5707963267948966 0" size="0.042 0.18" group="3" contype="1" conaffinity="1"/>
+
+            <body name="wrist1_link" pos="0.36 0 0">
+              <joint name="j4_wrist1" type="hinge" axis="0 1 0" range="-3.14159 3.14159" damping="0.2" frictionloss="0.05"/>
+              <inertial pos="0 0.03 0" mass="1.1" diaginertia="0.003 0.002 0.003"/>
+              <geom type="cylinder" pos="0 0.042 0" euler="1.5707963267948966 0 0" size="0.040 0.055" contype="0" conaffinity="0"/>
+              <geom type="cylinder" pos="0 0.042 0" euler="1.5707963267948966 0 0" size="0.040 0.055" group="3" contype="1" conaffinity="1"/>
+
+              <body name="wrist2_link" pos="0 0.095 0" euler="0 -0.07 0">
+                <joint name="j5_wrist2" type="hinge" axis="0 0 1" range="-3.14159 3.14159" damping="0.15" frictionloss="0.04"/>
+                <inertial pos="0 0 -0.045" mass="0.9" diaginertia="0.002 0.002 0.0015"/>
+                <geom type="cylinder" pos="0 0 -0.045" size="0.038 0.045" contype="0" conaffinity="0"/>
+                <geom type="cylinder" pos="0 0 -0.045" size="0.038 0.045" group="3" contype="1" conaffinity="1"/>
+
+                <body name="ee_gripper_link" pos="0 0 -0.09">
+                  <joint name="j6_wrist3" type="hinge" axis="0 0 1" range="-3.14159 3.14159" damping="0.1" frictionloss="0.02"/>
+                  <inertial pos="0 0 -0.04" mass="0.8" diaginertia="0.0025 0.0020 0.0022"/>
+                  <geom type="box" pos="0 0 -0.0175" size="0.0475 0.0275 0.0175" contype="0" conaffinity="0"/>
+                  <geom type="box" pos="0.036 0 -0.075" size="0.008 0.015 0.0425" contype="0" conaffinity="0"/>
+                  <geom type="box" pos="-0.036 0 -0.075" size="0.008 0.015 0.0425" contype="0" conaffinity="0"/>
+                  <geom type="box" pos="0 0 -0.055" size="0.0475 0.030 0.055" group="3" contype="1" conaffinity="1"/>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <motor joint="j1_shoulder_pan" ctrlrange="-150 150"/>
+    <motor joint="j2_shoulder_lift" ctrlrange="-150 150"/>
+    <motor joint="j3_elbow" ctrlrange="-120 120"/>
+    <motor joint="j4_wrist1" ctrlrange="-45 45"/>
+    <motor joint="j5_wrist2" ctrlrange="-30 30"/>
+    <motor joint="j6_wrist3" ctrlrange="-25 25"/>
+  </actuator>
+</mujoco>
