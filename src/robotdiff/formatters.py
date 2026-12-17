@@ -133,6 +133,20 @@ def render_terminal(report: DiffReport, *, console: Console | None = None) -> No
         str(report.dof_new),
         _colorize_delta(f"{report.dof_delta:+d}", float(report.dof_delta)),
     )
+    if report.collision_diff is not None and (
+        report.collision_diff.old_min_clearance_m is not None
+        or report.collision_diff.new_min_clearance_m is not None
+    ):
+        old_clr = report.collision_diff.old_min_clearance_m
+        new_clr = report.collision_diff.new_min_clearance_m
+        old_s = _fmt_clearance_mm(old_clr)
+        new_s = _fmt_clearance_mm(new_clr)
+        if old_clr is not None and new_clr is not None:
+            delta_mm = (new_clr - old_clr) * 1000.0
+            delta_s = _colorize_delta(f"{delta_mm:+.2f} mm", delta_mm)
+        else:
+            delta_s = "-"
+        kin_table.add_row("Min Link Clearance", old_s, new_s, delta_s)
     con.print(kin_table)
 
     # Links Table
@@ -253,6 +267,30 @@ def render_terminal(report: DiffReport, *, console: Console | None = None) -> No
             grav_table.add_row(gd.joint_name, old_s, new_s, delta_s, eff_s, util_s)
         con.print(grav_table)
 
+    # Self-Collision Table
+    if report.collision_diff is not None and (
+        report.collision_diff.new_pairs
+        or report.collision_diff.resolved_pairs
+        or report.collision_diff.existing_pairs
+    ):
+        col_table = Table(
+            title="Self-Collision Check",
+            box=box.ROUNDED,
+            show_header=True,
+            header_style="bold red",
+        )
+        col_table.add_column("Status", no_wrap=True)
+        col_table.add_column("Link A", style="bold")
+        col_table.add_column("Link B", style="bold")
+
+        for pair in report.collision_diff.new_pairs:
+            col_table.add_row("[bold red]NEW COLLISION[/]", pair.link_a, pair.link_b)
+        for pair in report.collision_diff.resolved_pairs:
+            col_table.add_row("[green]RESOLVED[/]", pair.link_a, pair.link_b)
+        for pair in report.collision_diff.existing_pairs:
+            col_table.add_row("[yellow]PRE-EXISTING[/]", pair.link_a, pair.link_b)
+        con.print(col_table)
+
     # Regressions Table
     if report.regressions:
         reg_table = Table(
@@ -338,6 +376,19 @@ def format_markdown(report: DiffReport) -> str:
         f"`{_fmt_vec3(report.principal_inertia_delta, 5, signed=True)}` |"
     )
     lines.append(f"| **DOFs** | {report.dof_old} | {report.dof_new} | {report.dof_delta:+d} |")
+    if report.collision_diff is not None and (
+        report.collision_diff.old_min_clearance_m is not None
+        or report.collision_diff.new_min_clearance_m is not None
+    ):
+        old_clr = report.collision_diff.old_min_clearance_m
+        new_clr = report.collision_diff.new_min_clearance_m
+        old_s = _fmt_clearance_mm(old_clr)
+        new_s = _fmt_clearance_mm(new_clr)
+        if old_clr is not None and new_clr is not None:
+            delta_s = f"{(new_clr - old_clr) * 1000.0:+.2f} mm"
+        else:
+            delta_s = "-"
+        lines.append(f"| **Min Link Clearance** | {old_s} | {new_s} | {delta_s} |")
     lines.append("")
 
     if report.gravity_diffs:
@@ -362,6 +413,23 @@ def format_markdown(report: DiffReport) -> str:
             lines.append(
                 f"| `{gd.joint_name}` | {old_s} | {new_s} | {delta_s} | {eff_s} | {util_s} |"
             )
+        lines.append("")
+
+    if report.collision_diff is not None and (
+        report.collision_diff.new_pairs
+        or report.collision_diff.resolved_pairs
+        or report.collision_diff.existing_pairs
+    ):
+        lines.append("### Self-Collision Check")
+        lines.append("")
+        lines.append("| Status | Link A | Link B |")
+        lines.append("| :--- | :--- | :--- |")
+        for pair in report.collision_diff.new_pairs:
+            lines.append(f"| NEW COLLISION | `{pair.link_a}` | `{pair.link_b}` |")
+        for pair in report.collision_diff.resolved_pairs:
+            lines.append(f"| RESOLVED | `{pair.link_a}` | `{pair.link_b}` |")
+        for pair in report.collision_diff.existing_pairs:
+            lines.append(f"| PRE-EXISTING | `{pair.link_a}` | `{pair.link_b}` |")
         lines.append("")
 
     if report.regressions:
@@ -561,6 +629,46 @@ def format_json(report: DiffReport) -> str:
             }
             for g in report.gravity_diffs
         ],
+        "self_collisions": (
+            None
+            if report.collision_diff is None
+            else {
+                "new_pairs": [
+                    {
+                        "link_a": p.link_a,
+                        "link_b": p.link_b,
+                        "min_distance_mm": p.min_distance_m * 1000.0,
+                    }
+                    for p in report.collision_diff.new_pairs
+                ],
+                "resolved_pairs": [
+                    {
+                        "link_a": p.link_a,
+                        "link_b": p.link_b,
+                        "min_distance_mm": p.min_distance_m * 1000.0,
+                    }
+                    for p in report.collision_diff.resolved_pairs
+                ],
+                "existing_pairs": [
+                    {
+                        "link_a": p.link_a,
+                        "link_b": p.link_b,
+                        "min_distance_mm": p.min_distance_m * 1000.0,
+                    }
+                    for p in report.collision_diff.existing_pairs
+                ],
+                "old_min_clearance_mm": (
+                    report.collision_diff.old_min_clearance_m * 1000.0
+                    if report.collision_diff.old_min_clearance_m is not None
+                    else None
+                ),
+                "new_min_clearance_mm": (
+                    report.collision_diff.new_min_clearance_m * 1000.0
+                    if report.collision_diff.new_min_clearance_m is not None
+                    else None
+                ),
+            }
+        ),
         "regressions": [
             {
                 "severity": str(r.severity),
@@ -583,6 +691,14 @@ def format_json(report: DiffReport) -> str:
         },
     }
     return json.dumps(payload, indent=2) + "\n"
+
+
+def _fmt_clearance_mm(clearance_m: float | None) -> str:
+    if clearance_m is None:
+        return "-"
+    if clearance_m <= 1e-9:
+        return "0.00 mm (COLLISION)"
+    return f"{clearance_m * 1000.0:.2f} mm"
 
 
 def _fmt_utilization_rich(old_pct: float | None, new_pct: float | None) -> str:

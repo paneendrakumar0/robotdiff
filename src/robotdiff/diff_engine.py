@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+import fnmatch
 import math
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Literal
@@ -12,6 +13,7 @@ import numpy as np
 from numpy.typing import NDArray
 from scipy.spatial.transform import Rotation
 
+from robotdiff.collision import CollisionPair, check_self_collisions
 from robotdiff.kinematics import KinematicsSummary, compute_kinematics
 from robotdiff.models import (
     Geometry,
@@ -116,6 +118,17 @@ class GravityTorqueDiff:
 
 
 @dataclass(slots=True)
+class SelfCollisionDiff:
+    """Comparison of non-adjacent link self-collisions between old and new models."""
+
+    new_pairs: list[CollisionPair] = field(default_factory=list)
+    resolved_pairs: list[CollisionPair] = field(default_factory=list)
+    existing_pairs: list[CollisionPair] = field(default_factory=list)
+    old_min_clearance_m: float | None = None
+    new_min_clearance_m: float | None = None
+
+
+@dataclass(slots=True)
 class DiffReport:
     """Complete semantic, physical, kinematic, and regression diff report."""
 
@@ -147,6 +160,7 @@ class DiffReport:
     dof_delta: int
     joint_positions: dict[str, float] = field(default_factory=dict)
     gravity_diffs: list[GravityTorqueDiff] = field(default_factory=list)
+    collision_diff: SelfCollisionDiff | None = None
     added_links: list[Link] = field(default_factory=list)
     removed_links: list[Link] = field(default_factory=list)
     modified_links: list[LinkDiff] = field(default_factory=list)
@@ -175,14 +189,24 @@ class DiffReport:
         return sum(1 for r in self.regressions if r.severity == Severity.WARNING)
 
 
+def _is_link_ignored(name: str, patterns: list[str]) -> bool:
+    return any(fnmatch.fnmatchcase(name, pat) for pat in patterns)
+
+
 def diff_models(
     old_model: RobotModel,
     new_model: RobotModel,
     *,
     joint_positions: Mapping[str, float] | None = None,
+    ignore_links: Iterable[str] = (),
+    ignore_collision_pairs: Iterable[tuple[str, str]] = (),
+    fail_on_new_self_collision: bool = True,
 ) -> DiffReport:
     """Compute a comprehensive physical, kinematic, and structural diff between two RobotModels."""
     pose_map = {str(k): float(v) for k, v in joint_positions.items()} if joint_positions else {}
+    ignore_patterns = [str(p) for p in ignore_links]
+    ignore_pair_list = [(str(a), str(b)) for a, b in ignore_collision_pairs]
+
     old_kin = compute_kinematics(old_model, joint_positions=pose_map or None)
     new_kin = compute_kinematics(new_model, joint_positions=pose_map or None)
 
@@ -207,9 +231,13 @@ def diff_models(
     unchanged_links_count = 0
 
     for name, link in new_model.links.items():
+        if _is_link_ignored(name, ignore_patterns):
+            continue
         if name not in old_model.links:
             added_links.append(link)
     for name, link in old_model.links.items():
+        if _is_link_ignored(name, ignore_patterns):
+            continue
         if name not in new_model.links:
             removed_links.append(link)
         else:
@@ -238,7 +266,17 @@ def diff_models(
                 unchanged_joints_count += 1
 
     gravity_diffs = _diff_gravity_loads(old_kin, new_kin)
-    regressions = validate_model(new_model, kinematics=new_kin)
+    collision_diff, collision_regs = _diff_self_collisions(
+        old_model,
+        new_model,
+        old_kin=old_kin,
+        new_kin=new_kin,
+        ignore_links=ignore_patterns,
+        ignore_collision_pairs=ignore_pair_list,
+        fail_on_new_self_collision=fail_on_new_self_collision,
+    )
+    regressions = validate_model(new_model, kinematics=new_kin, ignore_links=ignore_patterns)
+    regressions.extend(collision_regs)
 
     return DiffReport(
         old_name=old_model.name,
@@ -269,6 +307,7 @@ def diff_models(
         dof_delta=new_kin.dof_count - old_kin.dof_count,
         joint_positions=pose_map,
         gravity_diffs=gravity_diffs,
+        collision_diff=collision_diff,
         added_links=added_links,
         removed_links=removed_links,
         modified_links=modified_links,
@@ -281,6 +320,73 @@ def diff_models(
         old_warnings=list(old_model.warnings),
         new_warnings=list(new_model.warnings),
     )
+
+
+def _diff_self_collisions(
+    old_model: RobotModel,
+    new_model: RobotModel,
+    *,
+    old_kin: KinematicsSummary,
+    new_kin: KinematicsSummary,
+    ignore_links: list[str],
+    ignore_collision_pairs: list[tuple[str, str]],
+    fail_on_new_self_collision: bool,
+) -> tuple[SelfCollisionDiff, list[Regression]]:
+    old_res = check_self_collisions(
+        old_model,
+        kinematics=old_kin,
+        ignore_links=ignore_links,
+        ignore_pairs=ignore_collision_pairs,
+    )
+    new_res = check_self_collisions(
+        new_model,
+        kinematics=new_kin,
+        ignore_links=ignore_links,
+        ignore_pairs=ignore_collision_pairs,
+    )
+
+    old_map = {p.pair_key: p for p in old_res.colliding_pairs}
+    new_map = {p.pair_key: p for p in new_res.colliding_pairs}
+
+    new_pairs = [new_map[k] for k in sorted(new_map) if k not in old_map]
+    resolved_pairs = [old_map[k] for k in sorted(old_map) if k not in new_map]
+    existing_pairs = [new_map[k] for k in sorted(new_map) if k in old_map]
+
+    regs: list[Regression] = []
+    new_sev = Severity.ERROR if fail_on_new_self_collision else Severity.WARNING
+    for pair in new_pairs:
+        regs.append(
+            Regression(
+                severity=new_sev,
+                code="new_self_collision",
+                message=(
+                    f"New self-collision between links '{pair.link_a}' and '{pair.link_b}'"
+                ),
+                target=f"{pair.link_a}:{pair.link_b}",
+                target_kind="model",
+            )
+        )
+    for pair in existing_pairs:
+        regs.append(
+            Regression(
+                severity=Severity.WARNING,
+                code="existing_self_collision",
+                message=(
+                    f"Pre-existing self-collision between links '{pair.link_a}' and '{pair.link_b}'"
+                ),
+                target=f"{pair.link_a}:{pair.link_b}",
+                target_kind="model",
+            )
+        )
+
+    diff = SelfCollisionDiff(
+        new_pairs=new_pairs,
+        resolved_pairs=resolved_pairs,
+        existing_pairs=existing_pairs,
+        old_min_clearance_m=old_res.min_clearance_m,
+        new_min_clearance_m=new_res.min_clearance_m,
+    )
+    return diff, regs
 
 
 def _diff_gravity_loads(
@@ -330,9 +436,11 @@ def validate_model(
     model: RobotModel,
     *,
     kinematics: KinematicsSummary | None = None,
+    ignore_links: Iterable[str] = (),
 ) -> list[Regression]:
     """Run physical and structural regression checks on a single RobotModel."""
     kin = kinematics if kinematics is not None else compute_kinematics(model)
+    ignore_patterns = [str(p) for p in ignore_links]
     regressions: list[Regression] = []
 
     if not model.links:
@@ -348,6 +456,8 @@ def validate_model(
         return regressions
 
     for link_name in kin.unreachable_links:
+        if _is_link_ignored(link_name, ignore_patterns):
+            continue
         regressions.append(
             Regression(
                 severity=Severity.ERROR,
@@ -378,6 +488,8 @@ def validate_model(
 
     seen_missing_meshes: set[tuple[str, str]] = set()
     for link_name, link in model.links.items():
+        if _is_link_ignored(link_name, ignore_patterns):
+            continue
         if link.mass < -_TOL:
             regressions.append(
                 Regression(
