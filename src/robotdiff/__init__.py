@@ -56,7 +56,7 @@ from robotdiff.parsers import (
 )
 from robotdiff.renderer import RenderViews, render_ghost_diff
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 
 __all__ = [
     "__version__",

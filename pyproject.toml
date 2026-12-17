@@ -1,6 +1,6 @@
 [project]
 name = "robotdiff"
-version = "1.0.0"
+version = "1.0.1"
 description = "Zero-ROS CLI and GitHub Action for semantic physical, kinematic, and 3D ghost diffs between URDF, Xacro, MJCF, and SDF robot models."
 readme = "README.md"
 license = { text = "MIT" }

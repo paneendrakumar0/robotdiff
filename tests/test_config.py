@@ -171,7 +171,10 @@ def test_auto_discovery_and_ci_integration(tmp_path: Path) -> None:
     assert should_fail is True
     assert len(entries) == 1
     assert any(r.code == "policy_budget_exceeded" for r in entries[0].report.regressions)
-    assert "policy_budget_exceeded" in comment_path.read_text(encoding="utf-8")
+    md = comment_path.read_text(encoding="utf-8")
+    assert "policy_budget_exceeded" in md
+    assert "Policy (`.robotdiff.yml`): FAIL" in md
+    assert "Self-collisions: PASS" in md
 
 
 def test_invalid_config_raises_robotdiff_error(tmp_path: Path) -> None:

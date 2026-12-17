@@ -143,3 +143,6 @@ def test_windows_drive_and_file_url_not_misread_as_git_ref(tmp_path: Path) -> No
 
         with pytest.raises(RobotDiffError, match="not found in git ref"):
             resolve_robot_input("main:robots/does_not_exist.urdf", cwd=repo, stack=stack)
+
+        with pytest.raises(RobotDiffError, match="could not be resolved"):
+            resolve_robot_input("no_such_branch:robots/arm.urdf", cwd=repo, stack=stack)

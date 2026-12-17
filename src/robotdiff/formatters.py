@@ -343,6 +343,23 @@ def format_markdown(report: DiffReport) -> str:
     lines.append(
         f"**Formats:** `{report.old_format}` -> `{report.new_format}` | **Status:** {badge}"
     )
+    check_parts: list[str] = []
+    if report.collision_diff is not None:
+        cd = report.collision_diff
+        if cd.new_pairs:
+            check_parts.append(f"Self-collisions: FAIL ({len(cd.new_pairs)} new)")
+        elif cd.existing_pairs:
+            check_parts.append(f"Self-collisions: WARN ({len(cd.existing_pairs)} pre-existing)")
+        elif cd.resolved_pairs:
+            check_parts.append(f"Self-collisions: PASS ({len(cd.resolved_pairs)} resolved)")
+        else:
+            check_parts.append("Self-collisions: PASS (0 pairs)")
+    if report.policy_source:
+        breached = any(r.code == "policy_budget_exceeded" for r in report.regressions)
+        pol_state = "FAIL (budget exceeded)" if breached else "PASS"
+        check_parts.append(f"Policy (`{report.policy_source}`): {pol_state}")
+    if check_parts:
+        lines.append(f"**Checks:** {' | '.join(check_parts)}")
     if report.joint_positions:
         pose_desc = ", ".join(f"`{k}={v:.4g}`" for k, v in report.joint_positions.items())
         lines.append(f"**Pose:** {pose_desc}")
@@ -528,6 +545,7 @@ def format_json(report: DiffReport) -> str:
         "new_name": report.new_name,
         "old_format": report.old_format,
         "new_format": report.new_format,
+        "policy_source": report.policy_source,
         "has_errors": report.has_errors,
         "error_count": report.error_count,
         "warning_count": report.warning_count,
