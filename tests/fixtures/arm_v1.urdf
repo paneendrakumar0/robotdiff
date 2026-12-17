@@ -60,20 +60,20 @@
 
   <link name="link2">
     <inertial>
-      <origin xyz="0.20 0 0" rpy="0 0 0"/>
-      <mass value="2.4"/>
-      <inertia ixx="0.00144" ixy="0.0" ixz="0.0" iyy="0.03272" iyz="0.0" izz="0.03272"/>
+      <origin xyz="0.24 0 0" rpy="0 0 0"/>
+      <mass value="2.88"/>
+      <inertia ixx="0.001728" ixy="0.0" ixz="0.0" iyy="0.05616" iyz="0.0" izz="0.05616"/>
     </inertial>
     <visual>
-      <origin xyz="0.20 0 0" rpy="0 0 0"/>
+      <origin xyz="0.24 0 0" rpy="0 0 0"/>
       <geometry>
-        <box size="0.40 0.06 0.06"/>
+        <box size="0.48 0.06 0.06"/>
       </geometry>
     </visual>
     <collision>
-      <origin xyz="0.20 0 0" rpy="0 0 0"/>
+      <origin xyz="0.24 0 0" rpy="0 0 0"/>
       <geometry>
-        <box size="0.40 0.06 0.06"/>
+        <box size="0.48 0.06 0.06"/>
       </geometry>
     </collision>
   </link>
@@ -81,7 +81,7 @@
   <joint name="wrist_joint" type="revolute">
     <parent link="link2"/>
     <child link="link3"/>
-    <origin xyz="0.40 0 0" rpy="0 0 0"/>
+    <origin xyz="0.48 0 0" rpy="0 0 0"/>
     <axis xyz="0 1 0"/>
     <limit lower="-2.0" upper="2.0" effort="15.0" velocity="3.0"/>
     <dynamics damping="0.1" friction="0.02"/>
@@ -90,8 +90,8 @@
   <link name="link3">
     <inertial>
       <origin xyz="0.15 0 0" rpy="0 0 0"/>
-      <mass value="1.2"/>
-      <inertia ixx="0.00032" ixy="0.0" ixz="0.0" iyy="0.00916" iyz="0.0" izz="0.00916"/>
+      <mass value="2.0"/>
+      <inertia ixx="0.000533333" ixy="0.0" ixz="0.0" iyy="0.015266667" iyz="0.0" izz="0.015266667"/>
     </inertial>
     <visual>
       <origin xyz="0.15 0 0" rpy="0 0 0"/>

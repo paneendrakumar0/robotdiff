@@ -1,0 +1,24 @@
+name: RobotDiff PR
+
+on:
+  pull_request:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  robotdiff:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run RobotDiff 3D & Physical Diff
+        uses: paneendrakumar0/robotdiff@v0.1.0
+        with:
+          fail-on-regression: "true"
+          comment-on-pr: "true"
+          upload-images-branch: "robotdiff-assets"
