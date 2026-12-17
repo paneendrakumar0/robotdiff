@@ -2,6 +2,14 @@
 
 All notable changes to `robotdiff` are documented in this file.
 
+## [0.4.0] - 2026-12-17
+
+### Added
+- Git-native `ref:path` resolution (`src/robotdiff/git_refs.py`) enabling `robotdiff HEAD~1:robots/arm.urdf robots/arm.urdf` and `robotdiff main:arm.urdf feature:arm.urdf`, extracting sibling relative meshes and Xacro includes while distinguishing Windows drive letters and `file://` URIs.
+- Policy gate configuration via `.robotdiff.yml` and `--config` (`src/robotdiff/config.py`) supporting `budgets` (`max_mass_delta_kg`, `max_mass_delta_pct`, `max_com_shift_mm`, `max_reach_delta_mm`, `max_gravity_torque_utilization_pct`), `checks` (`fail_on_new_self_collision`, `ignore_links`, `ignore_collision_pairs`), and named `poses`.
+- `.robotdiff.example.yml` reference template and `config` input in `action.yml`.
+- Unit tests in `tests/test_git_refs.py` and `tests/test_config.py`.
+
 ## [0.3.0] - 2026-12-17
 
 ### Added
