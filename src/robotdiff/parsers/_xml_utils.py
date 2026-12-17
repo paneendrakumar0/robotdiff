@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import os
+import warnings
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
@@ -148,7 +149,13 @@ def rpy_to_rotation_matrix(rpy: ArrayLike) -> NDArray[np.float64]:
 def rotation_matrix_to_rpy(rot: ArrayLike) -> NDArray[np.float64]:
     """Convert a 3x3 rotation matrix into URDF extrinsic roll-pitch-yaw radians."""
     mat = np.asarray(rot, dtype=np.float64)
-    return Rotation.from_matrix(mat).as_euler("xyz", degrees=False).astype(np.float64)
+    with warnings.catch_warnings():
+        warnings.filterwarnings(
+            "ignore",
+            message="Gimbal lock detected",
+            category=UserWarning,
+        )
+        return Rotation.from_matrix(mat).as_euler("xyz", degrees=False).astype(np.float64)
 
 
 def parse_urdf_origin(

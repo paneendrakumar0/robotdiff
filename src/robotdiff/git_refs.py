@@ -182,8 +182,12 @@ def resolve_robot_input(
         return resolved_local, raw
 
     repo_root = git_repo_root(base_cwd)
-    if repo_root is None or not git_ref_exists(ref, cwd=repo_root):
+    if repo_root is None:
         return resolved_local, raw
+    if not git_ref_exists(ref, cwd=repo_root):
+        raise RobotDiffError(
+            f"Path '{raw}' does not exist locally and git ref '{ref}' could not be resolved"
+        )
 
     rel_norm = posixpath.normpath(rel_raw.replace("\\", "/")).lstrip("./")
     candidates: list[str] = []

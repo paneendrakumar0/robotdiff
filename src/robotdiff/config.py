@@ -331,6 +331,8 @@ def evaluate_policy(
         ignore_collision_pairs=cfg.checks.ignore_collision_pairs,
         fail_on_new_self_collision=cfg.checks.fail_on_new_self_collision,
     )
+    if cfg.source_path is not None:
+        report.policy_source = cfg.source_path.name
     apply_budget_checks(report, cfg)
 
     if evaluate_extra_poses and cfg.poses and not joint_positions:

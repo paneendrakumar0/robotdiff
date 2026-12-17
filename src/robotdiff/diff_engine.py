@@ -172,6 +172,7 @@ class DiffReport:
     regressions: list[Regression] = field(default_factory=list)
     old_warnings: list[ParseWarning] = field(default_factory=list)
     new_warnings: list[ParseWarning] = field(default_factory=list)
+    policy_source: str | None = None
 
     @property
     def has_errors(self) -> bool:

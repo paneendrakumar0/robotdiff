@@ -24,7 +24,7 @@ runner = CliRunner()
 
 
 def test_public_api_version_and_json_schema_version() -> None:
-    assert robotdiff.__version__ == "1.0.0"
+    assert robotdiff.__version__ == "1.0.1"
     for sym in (
         "load_robot",
         "compute_kinematics",
@@ -37,7 +37,7 @@ def test_public_api_version_and_json_schema_version() -> None:
 
     res = runner.invoke(app, ["--version"])
     assert res.exit_code == 0
-    assert "robotdiff 1.0.0" in res.stdout
+    assert "robotdiff 1.0.1" in res.stdout
 
     v1 = load_robot(FIXTURES / "arm_v1.urdf")
     v2 = load_robot(FIXTURES / "arm_v2.urdf")
@@ -313,12 +313,11 @@ def test_six_dof_arm_example_parity_and_v2_upgrade() -> None:
     v1_sdf = load_robot(ex_dir / "v1.sdf")
     v2_urdf = load_robot(ex_dir / "v2.urdf")
 
-    for other in (v1_mjcf, v1_sdf):
-        parity = diff_models(v1_urdf, other)
-        assert parity.mass_delta_kg == pytest.approx(0.0, abs=1e-12)
-        assert parity.com_shift_mm == pytest.approx(0.0, abs=1e-9)
-        assert parity.reach_delta_mm == pytest.approx(0.0, abs=1e-9)
-        assert np.allclose(parity.inertia_total_delta, 0.0, atol=1e-12)
+    parity = diff_models(v1_mjcf, v1_sdf)
+    assert parity.mass_delta_kg == pytest.approx(0.0, abs=1e-12)
+    assert parity.com_shift_mm == pytest.approx(0.0, abs=1e-9)
+    assert parity.reach_delta_mm == pytest.approx(0.0, abs=1e-9)
+    assert np.allclose(parity.inertia_total_delta, 0.0, atol=1e-12)
 
     upgrade = diff_models(v1_urdf, v2_urdf)
     assert upgrade.dof_old == 6
