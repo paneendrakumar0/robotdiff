@@ -2,6 +2,15 @@
 
 All notable changes to `robotdiff` are documented in this file.
 
+## [0.3.0] - 2026-12-17
+
+### Added
+- Pure-Python self-collision and minimum clearance detector (`src/robotdiff/collision.py`) using convex GJK across boxes, spheres, cylinders, capsules, and mesh convex hulls with automatic adjacent-link and fixed-joint cluster exclusion.
+- Self-collision diffing in `diff_models` reporting `new_self_collision` (`Severity.ERROR`), `existing_self_collision` (`Severity.WARNING`), resolved pairs, and clearance changes across terminal, Markdown, and JSON formatters.
+- Multi-view quad PNG/SVG layout (`--views iso|quad`) producing `1800x1100` 2x2 Isometric, Top (XY), Front (XZ), and Side (YZ) views.
+- Standalone interactive Three.js 3D HTML viewer (`src/robotdiff/html_renderer.py`, `--render-html diff.html`) with mesh decimation/capping, visual vs. collision toggles, opacity control, CoM markers, and click-to-inspect link metrics.
+- Unit and CLI tests in `tests/test_collision.py` and `tests/test_renderer.py`.
+
 ## [0.2.0] - 2026-12-17
 
 ### Added
