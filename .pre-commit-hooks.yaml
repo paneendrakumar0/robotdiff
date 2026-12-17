@@ -1,0 +1,15 @@
+- id: robotdiff-audit
+  name: RobotDiff physical & structural audit
+  description: Audit modified URDF, Xacro, SDF, MJCF, and OpenUSD files for physical regressions.
+  entry: robotdiff-hook audit
+  language: python
+  files: \.(urdf|xacro|sdf|mjcf|xml|usda|usd|usdc)$
+  pass_filenames: true
+
+- id: robotdiff-head-diff
+  name: RobotDiff HEAD policy diff
+  description: Diff modified robot descriptions against HEAD and enforce .robotdiff.yml budgets.
+  entry: robotdiff-hook head-diff
+  language: python
+  files: \.(urdf|xacro|sdf|mjcf|xml|usda|usd|usdc)$
+  pass_filenames: true

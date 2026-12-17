@@ -51,6 +51,8 @@ Issues = "https://github.com/paneendrakumar0/robotdiff/issues"
 [project.scripts]
 robotdiff = "robotdiff.cli:app"
 robotdiff-ci = "robotdiff.ci:app"
+robotdiff-hook = "robotdiff.hooks:app"
+robotdiff-mcp = "robotdiff.mcp_server:main"
 
 [build-system]
 requires = ["uv_build>=0.13.17,<0.14.0"]
