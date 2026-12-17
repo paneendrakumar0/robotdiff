@@ -1,0 +1,613 @@
+"""Headless 3D ghost-diff renderer producing 1600x900 PNG and SVG visualizations."""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Literal
+
+import numpy as np
+import trimesh
+from matplotlib.backends.backend_agg import FigureCanvasAgg
+from matplotlib.backends.backend_svg import FigureCanvasSVG
+from matplotlib.figure import Figure
+from matplotlib.lines import Line2D
+from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Patch
+from matplotlib.ticker import MaxNLocator
+from mpl_toolkits.mplot3d import proj3d
+from mpl_toolkits.mplot3d.art3d import Line3DCollection, Poly3DCollection
+from numpy.typing import NDArray
+
+from robotdiff.diff_engine import DiffReport, diff_models
+from robotdiff.kinematics import KinematicsSummary, geometry_to_trimesh, se3_from_xyz_rpy
+from robotdiff.models import Geometry, GeometryKind, Link, RobotModel
+
+_SLATE_HEX = "#64748B"
+_SLATE_EDGE = "#1E293B"
+_CRIMSON_HEX = "#EF4444"
+_CRIMSON_EDGE = "#B91C1C"
+_EMERALD_HEX = "#10B981"
+_EMERALD_EDGE = "#047857"
+_BG_HEX = "#F8FAFC"
+_PANEL_HEX = "#FFFFFF"
+_GRID_HEX = "#CBD5E1"
+_TEXT_HEX = "#0F172A"
+_MUTED_HEX = "#475569"
+
+_LIGHT_KEY = np.array([0.45, -0.55, 0.70], dtype=np.float64)
+_LIGHT_KEY /= np.linalg.norm(_LIGHT_KEY)
+_LIGHT_FILL = np.array([-0.50, 0.45, 0.35], dtype=np.float64)
+_LIGHT_FILL /= np.linalg.norm(_LIGHT_FILL)
+
+
+@dataclass(slots=True)
+class _MeshItem:
+    vertices: NDArray[np.float64]
+    faces: NDArray[np.int64]
+    face_normals: NDArray[np.float64]
+    feature_edges: NDArray[np.float64]  # shape (E, 2, 3)
+    base_rgb: tuple[float, float, float]
+    edge_rgba: tuple[float, float, float, float] | None
+    alpha: float
+    linewidth: float = 0.0
+
+
+class _Arrow3D(FancyArrowPatch):
+    """3D projected arrow for CoM shift visualization."""
+
+    def __init__(
+        self,
+        xs: tuple[float, float],
+        ys: tuple[float, float],
+        zs: tuple[float, float],
+        **kwargs: object,
+    ) -> None:
+        super().__init__((0, 0), (0, 0), **kwargs)
+        self._verts3d = (xs, ys, zs)
+
+    def do_3d_projection(self, renderer: object = None) -> float:
+        xs3d, ys3d, zs3d = self._verts3d
+        xs, ys, zs = proj3d.proj_transform(xs3d, ys3d, zs3d, self.axes.M)
+        self.set_positions((xs[0], ys[0]), (xs[1], ys[1]))
+        return float(np.min(zs))
+
+
+def render_ghost_diff(
+    old_model: RobotModel,
+    new_model: RobotModel,
+    output_path: str | Path,
+    *,
+    report: DiffReport | None = None,
+    fmt: Literal["png", "svg"] | None = None,
+    width_px: int = 1600,
+    height_px: int = 900,
+    backend: Literal["auto", "matplotlib", "pyrender"] = "auto",
+) -> Path:
+    """Render a 3D ghost diff comparing old_model and new_model to PNG or SVG."""
+    out_path = Path(output_path)
+    out_fmt = fmt or ("svg" if out_path.suffix.lower() == ".svg" else "png")
+    diff_rep = report if report is not None else diff_models(old_model, new_model)
+
+    if backend == "pyrender" and out_fmt == "png" and _try_pyrender_available():
+        return _render_with_matplotlib(
+            old_model,
+            new_model,
+            diff_rep,
+            out_path,
+            out_fmt=out_fmt,
+            width_px=width_px,
+            height_px=height_px,
+        )
+
+    return _render_with_matplotlib(
+        old_model,
+        new_model,
+        diff_rep,
+        out_path,
+        out_fmt=out_fmt,
+        width_px=width_px,
+        height_px=height_px,
+    )
+
+
+def _try_pyrender_available() -> bool:
+    try:
+        import pyrender  # noqa: F401
+    except Exception:
+        return False
+    return True
+
+
+def _hex_to_rgb(hex_color: str) -> tuple[float, float, float]:
+    h = hex_color.lstrip("#")
+    return (int(h[0:2], 16) / 255.0, int(h[2:4], 16) / 255.0, int(h[4:6], 16) / 255.0)
+
+
+def _extract_sharp_edges(mesh: trimesh.Trimesh, angle_deg: float = 25.0) -> NDArray[np.int64]:
+    """Return vertex-index pairs for sharp/creased edges so flat faces lack diagonal seams."""
+    if len(mesh.faces) == 0 or len(mesh.face_adjacency) == 0:
+        return np.empty((0, 2), dtype=np.int64)
+    adj_angles = mesh.face_adjacency_angles
+    mask = adj_angles >= math.radians(angle_deg)
+    if not np.any(mask):
+        return np.empty((0, 2), dtype=np.int64)
+    return np.asarray(mesh.face_adjacency_edges[mask], dtype=np.int64)
+
+
+def _build_geometry_mesh(geom: Geometry) -> tuple[trimesh.Trimesh, bool]:
+    """Return a local trimesh and whether sharp crease edges should be stroked."""
+    if geom.kind == GeometryKind.BOX:
+        mesh = geometry_to_trimesh(geom)
+        if mesh is not None:
+            return mesh, True
+    elif geom.kind == GeometryKind.CYLINDER and geom.radius and geom.length:
+        return trimesh.creation.cylinder(radius=geom.radius, height=geom.length, sections=28), True
+    elif geom.kind == GeometryKind.SPHERE and geom.radius:
+        return trimesh.creation.icosphere(subdivisions=2, radius=geom.radius), False
+    elif geom.kind == GeometryKind.CAPSULE and geom.radius and geom.length:
+        return (
+            trimesh.creation.capsule(radius=geom.radius, height=geom.length, count=(16, 16)),
+            False,
+        )
+    elif geom.kind == GeometryKind.MESH:
+        try:
+            mesh = geometry_to_trimesh(geom)
+            if mesh is not None and len(mesh.faces) > 0:
+                return mesh, False
+        except Exception:
+            pass
+        sx, sy, sz = (abs(v) * 0.08 or 0.08 for v in geom.scale)
+        return trimesh.creation.box(extents=(sx, sy, sz)), True
+
+    return trimesh.creation.box(extents=(0.05, 0.05, 0.05)), True
+
+
+def _collect_link_meshes(
+    link: Link,
+    t_link: NDArray[np.float64],
+    *,
+    color_hex: str,
+    edge_hex: str,
+    alpha: float,
+    linewidth: float,
+) -> list[_MeshItem]:
+    geoms = link.visuals if link.visuals else link.collisions
+    base_rgb = _hex_to_rgb(color_hex)
+    er, eg, eb = _hex_to_rgb(edge_hex)
+    items: list[_MeshItem] = []
+
+    for geom in geoms:
+        mesh, show_edges = _build_geometry_mesh(geom)
+        t_geom = t_link @ se3_from_xyz_rpy(geom.origin_xyz, geom.origin_rpy)
+        rot = t_geom[:3, :3]
+        trans = t_geom[:3, 3]
+        verts_world = (rot @ mesh.vertices.T).T + trans
+        normals_world = (rot @ mesh.face_normals.T).T
+        norms = np.linalg.norm(normals_world, axis=1, keepdims=True)
+        norms = np.where(norms > 1e-12, norms, 1.0)
+        normals_world = normals_world / norms
+
+        if show_edges:
+            edge_idx = _extract_sharp_edges(mesh, angle_deg=30.0)
+            feature_edges = (
+                verts_world[edge_idx]
+                if len(edge_idx) > 0
+                else np.empty((0, 2, 3), dtype=np.float64)
+            )
+            edge_rgba: tuple[float, float, float, float] | None = (
+                er,
+                eg,
+                eb,
+                min(1.0, alpha + 0.30),
+            )
+        else:
+            feature_edges = np.empty((0, 2, 3), dtype=np.float64)
+            edge_rgba = None
+
+        items.append(
+            _MeshItem(
+                vertices=verts_world,
+                faces=np.asarray(mesh.faces, dtype=np.int64),
+                face_normals=normals_world,
+                feature_edges=feature_edges,
+                base_rgb=base_rgb,
+                edge_rgba=edge_rgba,
+                alpha=alpha,
+                linewidth=linewidth if show_edges else 0.0,
+            )
+        )
+    return items
+
+
+def _collect_scene_items(
+    old_model: RobotModel,
+    new_model: RobotModel,
+    report: DiffReport,
+) -> tuple[list[_MeshItem], KinematicsSummary, KinematicsSummary]:
+    old_kin = report.old_kinematics
+    new_kin = report.new_kinematics
+    modified_names = {ld.name for ld in report.modified_links}
+    items: list[_MeshItem] = []
+
+    for name, link in old_model.links.items():
+        if name not in old_kin.link_transforms:
+            continue
+        t_old = old_kin.link_transforms[name]
+        if name not in new_model.links:
+            items.extend(
+                _collect_link_meshes(
+                    link,
+                    t_old,
+                    color_hex=_CRIMSON_HEX,
+                    edge_hex=_CRIMSON_EDGE,
+                    alpha=0.40,
+                    linewidth=1.1,
+                )
+            )
+            continue
+
+        t_new = new_kin.link_transforms.get(name)
+        pose_changed = t_new is None or not np.allclose(t_old, t_new, atol=1e-6)
+        if name in modified_names or pose_changed:
+            items.extend(
+                _collect_link_meshes(
+                    link,
+                    t_old,
+                    color_hex=_CRIMSON_HEX,
+                    edge_hex=_CRIMSON_EDGE,
+                    alpha=0.40,
+                    linewidth=1.1,
+                )
+            )
+        else:
+            items.extend(
+                _collect_link_meshes(
+                    link,
+                    t_old,
+                    color_hex=_SLATE_HEX,
+                    edge_hex=_SLATE_EDGE,
+                    alpha=0.85,
+                    linewidth=1.0,
+                )
+            )
+
+    for name, link in new_model.links.items():
+        if name not in new_kin.link_transforms:
+            continue
+        t_new = new_kin.link_transforms[name]
+        if name not in old_model.links:
+            items.extend(
+                _collect_link_meshes(
+                    link,
+                    t_new,
+                    color_hex=_EMERALD_HEX,
+                    edge_hex=_EMERALD_EDGE,
+                    alpha=0.55,
+                    linewidth=1.2,
+                )
+            )
+            continue
+
+        t_old = old_kin.link_transforms.get(name)
+        pose_changed = t_old is None or not np.allclose(t_old, t_new, atol=1e-6)
+        if name in modified_names or pose_changed:
+            items.extend(
+                _collect_link_meshes(
+                    link,
+                    t_new,
+                    color_hex=_EMERALD_HEX,
+                    edge_hex=_EMERALD_EDGE,
+                    alpha=0.55,
+                    linewidth=1.2,
+                )
+            )
+
+    return items, old_kin, new_kin
+
+
+def _shade_faces(item: _MeshItem) -> NDArray[np.float64]:
+    key_dot = np.clip(item.face_normals @ _LIGHT_KEY, 0.0, 1.0)
+    fill_dot = np.clip(item.face_normals @ _LIGHT_FILL, 0.0, 1.0)
+    intensity = np.clip(0.45 + 0.50 * key_dot + 0.18 * fill_dot, 0.0, 1.05)
+
+    n_faces = len(item.faces)
+    rgba = np.empty((n_faces, 4), dtype=np.float64)
+    rgba[:, 0] = np.clip(item.base_rgb[0] * intensity, 0.0, 1.0)
+    rgba[:, 1] = np.clip(item.base_rgb[1] * intensity, 0.0, 1.0)
+    rgba[:, 2] = np.clip(item.base_rgb[2] * intensity, 0.0, 1.0)
+    rgba[:, 3] = item.alpha
+    return rgba
+
+
+def _render_with_matplotlib(
+    old_model: RobotModel,
+    new_model: RobotModel,
+    report: DiffReport,
+    output_path: Path,
+    *,
+    out_fmt: Literal["png", "svg"],
+    width_px: int,
+    height_px: int,
+) -> Path:
+    dpi = 100
+    fig = Figure(figsize=(width_px / dpi, height_px / dpi), dpi=dpi, facecolor=_BG_HEX)
+    if out_fmt == "svg":
+        FigureCanvasSVG(fig)
+    else:
+        FigureCanvasAgg(fig)
+
+    items, _, _ = _collect_scene_items(old_model, new_model, report)
+
+    ax = fig.add_axes([0.02, 0.02, 0.96, 0.83], projection="3d", facecolor=_BG_HEX)
+    ax.view_init(elev=22, azim=-52)
+    ax.set_proj_type("ortho")
+
+    all_points: list[NDArray[np.float64]] = [
+        report.com_old_m.reshape(1, 3),
+        report.com_new_m.reshape(1, 3),
+    ]
+    all_tris: list[NDArray[np.float64]] = []
+    all_face_colors: list[NDArray[np.float64]] = []
+
+    for item in items:
+        all_points.append(item.vertices)
+        all_tris.append(item.vertices[item.faces])
+        all_face_colors.append(_shade_faces(item))
+        if len(item.feature_edges) > 0 and item.edge_rgba is not None:
+            edge_coll = Line3DCollection(
+                item.feature_edges,
+                colors=[item.edge_rgba],
+                linewidths=item.linewidth,
+                zorder=3,
+            )
+            ax.add_collection3d(edge_coll)
+
+    if all_tris:
+        merged_tris = np.concatenate(all_tris, axis=0)
+        merged_colors = np.concatenate(all_face_colors, axis=0)
+        poly = Poly3DCollection(
+            merged_tris,
+            facecolors=merged_colors,
+            edgecolors="none",
+            antialiased=True,
+            zsort="average",
+            zorder=2,
+        )
+        ax.add_collection3d(poly)
+
+    pts = np.vstack(all_points)
+    p_min = pts.min(axis=0)
+    p_max = pts.max(axis=0)
+    spans = np.maximum(p_max - p_min, 0.20)
+    pad = spans * 0.18 + 0.04
+
+    x_min, x_max = float(p_min[0] - pad[0]), float(p_max[0] + pad[0])
+    y_min, y_max = float(p_min[1] - pad[1]), float(p_max[1] + pad[1])
+    z_ground = min(0.0, float(p_min[2]))
+    z_max = float(p_max[2] + pad[2])
+
+    # Keep true 1:1:1 world aspect ratio without wasting empty sky height.
+    dx = max(x_max - x_min, 0.30)
+    dy = max(y_max - y_min, 0.30)
+    dz = max(z_max - z_ground, 0.25)
+    xlim = (x_min, x_min + dx)
+    ylim = (y_min, y_min + dy)
+    zlim = (z_ground, z_ground + dz)
+
+    _draw_ground_grid(ax, xlim=xlim, ylim=ylim, z_level=z_ground)
+
+    com_old = report.com_old_m
+    com_new = report.com_new_m
+    ax.scatter(
+        [com_old[0]],
+        [com_old[1]],
+        [com_old[2]],
+        color=_CRIMSON_HEX,
+        edgecolor="#FFFFFF",
+        linewidth=1.6,
+        s=110,
+        depthshade=False,
+        zorder=10,
+    )
+    ax.scatter(
+        [com_new[0]],
+        [com_new[1]],
+        [com_new[2]],
+        color=_EMERALD_HEX,
+        edgecolor="#FFFFFF",
+        linewidth=1.6,
+        s=110,
+        depthshade=False,
+        zorder=11,
+    )
+
+    if report.com_shift_mm > 0.5:
+        arrow = _Arrow3D(
+            (float(com_old[0]), float(com_new[0])),
+            (float(com_old[1]), float(com_new[1])),
+            (float(com_old[2]), float(com_new[2])),
+            mutation_scale=16,
+            lw=2.4,
+            arrowstyle="-|>",
+            color="#0F172A",
+            zorder=12,
+        )
+        ax.add_artist(arrow)
+
+    ax.set_xlim(xlim)
+    ax.set_ylim(ylim)
+    ax.set_zlim(zlim)
+    ax.set_box_aspect((dx, dy, dz), zoom=1.18)
+
+    ax.set_xlabel("X (m)", fontsize=9.5, color=_MUTED_HEX, labelpad=8)
+    ax.set_ylabel("Y (m)", fontsize=9.5, color=_MUTED_HEX, labelpad=8)
+    ax.set_zlabel("Z (m)", fontsize=9.5, color=_MUTED_HEX, labelpad=8)
+    ax.xaxis.set_major_locator(MaxNLocator(nbins=5))
+    ax.yaxis.set_major_locator(MaxNLocator(nbins=3))
+    ax.zaxis.set_major_locator(MaxNLocator(nbins=5))
+    ax.tick_params(colors=_MUTED_HEX, labelsize=8.5)
+    for pane in (ax.xaxis.pane, ax.yaxis.pane, ax.zaxis.pane):
+        pane.fill = False
+        pane.set_edgecolor("#E2E8F0")
+    ax.grid(False)
+
+    _draw_header_and_callouts(fig, report)
+    _draw_legend(fig)
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(str(output_path), format=out_fmt, dpi=dpi, facecolor=_BG_HEX)
+    return output_path
+
+
+def _draw_ground_grid(
+    ax: object,
+    *,
+    xlim: tuple[float, float],
+    ylim: tuple[float, float],
+    z_level: float,
+) -> None:
+    span = max(xlim[1] - xlim[0], ylim[1] - ylim[0])
+    raw_step = span / 8.0
+    mag = 10.0 ** math.floor(math.log10(max(raw_step, 1e-6)))
+    step = next((f * mag for f in (1.0, 2.0, 5.0, 10.0) if f * mag >= raw_step), mag)
+
+    x_start = math.ceil(xlim[0] / step) * step
+    y_start = math.ceil(ylim[0] / step) * step
+    xs = np.arange(x_start, xlim[1] + step * 0.1, step)
+    ys = np.arange(y_start, ylim[1] + step * 0.1, step)
+
+    for x in xs:
+        ax.plot([x, x], [ylim[0], ylim[1]], [z_level, z_level], color=_GRID_HEX, lw=0.6, alpha=0.55)
+    for y in ys:
+        ax.plot([xlim[0], xlim[1]], [y, y], [z_level, z_level], color=_GRID_HEX, lw=0.6, alpha=0.55)
+
+
+def _draw_header_and_callouts(fig: Figure, report: DiffReport) -> None:
+    header_ax = fig.add_axes([0.0, 0.86, 1.0, 0.14], facecolor=_PANEL_HEX)
+    header_ax.set_xlim(0.0, 1.0)
+    header_ax.set_ylim(0.0, 1.0)
+    header_ax.axis("off")
+
+    header_ax.add_patch(
+        FancyBboxPatch(
+            (0.0, 0.0),
+            1.0,
+            1.0,
+            boxstyle="square,pad=0",
+            facecolor=_PANEL_HEX,
+            edgecolor="#E2E8F0",
+            linewidth=1.0,
+        )
+    )
+    header_ax.plot([0.0, 1.0], [0.01, 0.01], color="#CBD5E1", lw=1.2)
+
+    title = (
+        f"robotdiff  |  {report.old_name} ({report.old_format})  ->  "
+        f"{report.new_name} ({report.new_format})"
+    )
+    header_ax.text(
+        0.025,
+        0.74,
+        title,
+        fontsize=15,
+        fontweight="bold",
+        color=_TEXT_HEX,
+        va="center",
+    )
+
+    mass_pct = f" ({report.mass_delta_pct:+.1f}%)" if report.mass_delta_pct is not None else ""
+    if report.has_errors:
+        reg_text = f"Regressions: {report.error_count} ERR, {report.warning_count} WARN"
+        reg_bg, reg_fg, reg_edge = "#FEE2E2", "#991B1B", "#FCA5A5"
+    elif report.warning_count > 0:
+        reg_text = f"Warnings: {report.warning_count}"
+        reg_bg, reg_fg, reg_edge = "#FEF3C7", "#92400E", "#FCD34D"
+    else:
+        reg_text = "Regressions: None"
+        reg_bg, reg_fg, reg_edge = "#D1FAE5", "#065F46", "#6EE7B7"
+
+    pills = [
+        (f"Mass: {report.mass_delta_kg:+.2f} kg{mass_pct}", "#F1F5F9", _TEXT_HEX, "#CBD5E1"),
+        (f"CoM Shift: {report.com_shift_mm:.1f} mm", "#F1F5F9", _TEXT_HEX, "#CBD5E1"),
+        (f"Reach: {report.reach_delta_mm:+.1f} mm", "#F1F5F9", _TEXT_HEX, "#CBD5E1"),
+        (f"DOFs: {report.dof_old} -> {report.dof_new}", "#F1F5F9", _TEXT_HEX, "#CBD5E1"),
+        (reg_text, reg_bg, reg_fg, reg_edge),
+    ]
+
+    x_cursor = 0.025
+    gap = 0.012
+    for text, bg, fg, edge in pills:
+        pill_w = max(0.11, 0.022 + len(text) * 0.0066)
+        header_ax.add_patch(
+            FancyBboxPatch(
+                (x_cursor, 0.14),
+                pill_w,
+                0.38,
+                boxstyle="round,pad=0.0,rounding_size=0.012",
+                facecolor=bg,
+                edgecolor=edge,
+                linewidth=1.1,
+            )
+        )
+        header_ax.text(
+            x_cursor + pill_w * 0.5,
+            0.33,
+            text,
+            fontsize=10.5,
+            fontweight="bold",
+            color=fg,
+            ha="center",
+            va="center",
+        )
+        x_cursor += pill_w + gap
+
+
+def _draw_legend(fig: Figure) -> None:
+    handles = [
+        Patch(facecolor=_SLATE_HEX, edgecolor=_SLATE_EDGE, alpha=0.85, label="Unchanged Link"),
+        Patch(
+            facecolor=_CRIMSON_HEX,
+            edgecolor=_CRIMSON_EDGE,
+            alpha=0.55,
+            label="Old / Removed Geometry",
+        ),
+        Patch(
+            facecolor=_EMERALD_HEX,
+            edgecolor=_EMERALD_EDGE,
+            alpha=0.65,
+            label="New / Added Geometry",
+        ),
+        Line2D(
+            [0],
+            [0],
+            marker="o",
+            color="none",
+            markerfacecolor=_CRIMSON_HEX,
+            markeredgecolor="#FFFFFF",
+            markersize=9,
+            label="Old CoM",
+        ),
+        Line2D(
+            [0],
+            [0],
+            marker="o",
+            color="none",
+            markerfacecolor=_EMERALD_HEX,
+            markeredgecolor="#FFFFFF",
+            markersize=9,
+            label="New CoM",
+        ),
+        Line2D([0], [0], color="#0F172A", lw=2.2, marker=">", markersize=6, label="CoM Shift"),
+    ]
+    fig.legend(
+        handles=handles,
+        loc="lower left",
+        bbox_to_anchor=(0.025, 0.03),
+        frameon=True,
+        facecolor=_PANEL_HEX,
+        edgecolor="#CBD5E1",
+        framealpha=0.96,
+        fontsize=9.5,
+        ncol=1,
+    )

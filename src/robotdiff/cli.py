@@ -13,6 +13,7 @@ from robotdiff.diff_engine import diff_models
 from robotdiff.exceptions import RobotDiffError
 from robotdiff.formatters import OutputFormat, format_report, render_terminal
 from robotdiff.parsers.loader import load_robot
+from robotdiff.renderer import render_ghost_diff
 
 app = typer.Typer(
     name="robotdiff",
@@ -51,6 +52,20 @@ def diff(
             help="Write output report to FILE instead of stdout.",
         ),
     ] = None,
+    render: Annotated[
+        Path | None,
+        typer.Option(
+            "--render",
+            help="Render a 1600x900 3D ghost-diff PNG image to FILE.",
+        ),
+    ] = None,
+    render_svg: Annotated[
+        Path | None,
+        typer.Option(
+            "--render-svg",
+            help="Render a 3D ghost-diff SVG vector image to FILE.",
+        ),
+    ] = None,
     fail_on_regression: Annotated[
         bool,
         typer.Option(
@@ -78,6 +93,11 @@ def diff(
         render_terminal(report, console=Console())
     else:
         sys.stdout.write(format_report(report, fmt))
+
+    if render is not None:
+        render_ghost_diff(old_model, new_model, render, report=report, fmt="png")
+    if render_svg is not None:
+        render_ghost_diff(old_model, new_model, render_svg, report=report, fmt="svg")
 
     if fail_on_regression and report.has_errors:
         raise typer.Exit(code=1)

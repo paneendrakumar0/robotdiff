@@ -41,6 +41,7 @@ from robotdiff.parsers import (
     parse_urdf,
     parse_xacro,
 )
+from robotdiff.renderer import render_ghost_diff
 
 __all__ = [
     "DiffReport",
@@ -73,6 +74,7 @@ __all__ = [
     "parse_mjcf",
     "parse_urdf",
     "parse_xacro",
+    "render_ghost_diff",
     "render_terminal",
     "validate_model",
 ]
