@@ -2,6 +2,14 @@
 
 All notable changes to `robotdiff` are documented in this file.
 
+## [1.3.0] - 2026-12-17
+
+### Added
+- **Source Line Tracking & SARIF 2.1.0 Formatter (`formatters.py`, parsers, `cli.py`, `ci.py`, `action.yml`):** Recorded `source_line` metadata on `Link`, `Joint`, `SensorMount`, `Geometry`, and SRDF entries across URDF, MJCF, SDF, OpenUSD, and SRDF parsers. Added `--format sarif` (`format_sarif` / `build_sarif_document`) outputting SARIF 2.1.0 diagnostics with `ruleId`, `message`, `%SRCROOT%` file URI, and exact `startLine`. Added sanitized `--sarif-output` in `robotdiff.ci` and `sarif-output` input in `action.yml` for `github/codeql-action/upload-sarif@v3` inline PR annotations.
+- **Pre-commit Hook Support (`.pre-commit-hooks.yaml`, `src/robotdiff/hooks.py`):** Added `robotdiff-audit` and `robotdiff-head-diff` pre-commit hooks backed by `robotdiff-hook` (`audit` and `head-diff`), automatically ignoring non-robot XML files such as ROS `package.xml` and launch XMLs.
+- **Built-in Stdio MCP Server (`src/robotdiff/mcp_server.py`):** Added a zero-extra-dependency stdio JSON-RPC 2.0 MCP server (`robotdiff-mcp`) supporting `initialize`, `notifications/initialized`, `ping`, `tools/list`, and `tools/call` for `audit_robot`, `diff_robots`, `render_robot_diff`, and `check_srdf_consistency`.
+- **Tests:** Added `tests/test_sarif_and_hooks.py` and `tests/test_mcp_server.py`.
+
 ## [1.2.0] - 2026-12-17
 
 ### Added

@@ -24,7 +24,7 @@ runner = CliRunner()
 
 
 def test_public_api_version_and_json_schema_version() -> None:
-    assert robotdiff.__version__ == "1.2.0"
+    assert robotdiff.__version__ == "1.3.0"
     for sym in (
         "load_robot",
         "compute_kinematics",
@@ -35,6 +35,7 @@ def test_public_api_version_and_json_schema_version() -> None:
         "check_self_collisions",
         "parse_usd",
         "parse_srdf",
+        "format_sarif",
         "render_ghost_diff",
         "render_html_diff",
     ):
@@ -42,7 +43,7 @@ def test_public_api_version_and_json_schema_version() -> None:
 
     res = runner.invoke(app, ["--version"])
     assert res.exit_code == 0
-    assert "robotdiff 1.2.0" in res.stdout
+    assert "robotdiff 1.3.0" in res.stdout
 
     v1 = load_robot(FIXTURES / "arm_v1.urdf")
     v2 = load_robot(FIXTURES / "arm_v2.urdf")
