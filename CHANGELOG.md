@@ -2,6 +2,17 @@
 
 All notable changes to `robotdiff` are documented in this file.
 
+## [1.0.0] - 2026-12-17
+
+### Added
+- Stable public Python API (`robotdiff.__version__ = "1.0.0"`, `load_robot`, `compute_kinematics`, `diff_models`, `check_self_collisions`, `render_ghost_diff`, `render_html_diff`, `evaluate_policy`) and CLI `--version` / `-V` flag.
+- `"schema_version": "1.0"` top-level field on JSON diff output (`format_json`).
+- MuJoCo MJCF `<include file="..."/>` expansion with circular-include detection and `includedir` support.
+- URDF `<mimic>` joint parsing, dependent FK evaluation, and diff tracking.
+- Fixed zero-mass virtual sensor frame handling in model validation.
+- Flagship 6-DOF articulated robot arm examples across URDF, MJCF, and SDF under `examples/six_dof_arm/` with isometric and quad demo renders in `docs/`.
+- Hardening test suite (`tests/test_edge_cases.py`), `.github/workflows/release.yml` for PyPI Trusted Publishing, and `CONTRIBUTING.md`.
+
 ## [0.4.0] - 2026-12-17
 
 ### Added
