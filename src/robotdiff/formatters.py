@@ -16,6 +16,12 @@ from rich.panel import Panel
 from rich.table import Table
 from rich.text import Text
 
+from robotdiff.analysis import (
+    JacobianDiff,
+    JacobianMetrics,
+    WorkspaceSweepDiff,
+    WorkspaceSweepSummary,
+)
 from robotdiff.diff_engine import (
     AuditReport,
     DiffReport,
@@ -355,6 +361,14 @@ def render_terminal(
             srdf_table.add_row(row_label, row_desc)
         con.print(srdf_table)
 
+    # Jacobian & Manipulability Table
+    if report.jacobian_diff is not None:
+        _render_jacobian_diff_table(report.jacobian_diff, console=con)
+
+    # Workspace & Worst-Case Torque Sweep Table
+    if report.sweep_diff is not None:
+        _render_sweep_diff_tables(report.sweep_diff, console=con)
+
     # Regressions Table
     if report.regressions:
         reg_table = Table(
@@ -554,6 +568,12 @@ def format_markdown(report: DiffReport | AuditReport) -> str:
         for row_label, row_desc in _summarize_srdf_diff_rows(report.srdf_diff):
             lines.append(f"| {row_label} | {row_desc} |")
         lines.append("")
+
+    if report.jacobian_diff is not None:
+        lines.extend(_format_jacobian_diff_markdown(report.jacobian_diff))
+
+    if report.sweep_diff is not None:
+        lines.extend(_format_sweep_diff_markdown(report.sweep_diff))
 
     if report.regressions:
         alert_kind = "CAUTION" if report.has_errors else "WARNING"
@@ -794,6 +814,8 @@ def format_json(report: DiffReport | AuditReport) -> str:
         ),
         "sensors": [_sensor_diff_to_dict(sd) for sd in report.sensor_diffs],
         "srdf": _srdf_diff_to_dict(report.srdf_diff),
+        "jacobian": _jacobian_diff_to_dict(report.jacobian_diff),
+        "workspace_sweep": _sweep_diff_to_dict(report.sweep_diff),
         "regressions": [
             {
                 "severity": str(r.severity),
@@ -931,6 +953,345 @@ def _summarize_srdf_diff_rows(sd: SrdfDiffResult) -> list[tuple[str, str]]:
     ]
 
 
+def _finite_or_none(val: float | None) -> float | None:
+    if val is None or not math.isfinite(val):
+        return None
+    return float(val)
+
+
+def _fmt_cond(val: float | None) -> str:
+    if val is None:
+        return "-"
+    if not math.isfinite(val):
+        return "inf"
+    return f"{val:.2f}"
+
+
+def _fmt_sci(val: float | None) -> str:
+    if val is None:
+        return "-"
+    if abs(val) < 1e-3 and val != 0.0:
+        return f"{val:.3e}"
+    return f"{val:.4f}"
+
+
+def _render_jacobian_diff_table(jdiff: JacobianDiff, *, console: Console) -> None:
+    tbl = Table(
+        title="Jacobian & Manipulability",
+        box=box.ROUNDED,
+        show_header=True,
+        header_style="bold cyan",
+    )
+    tbl.add_column("Metric", style="bold")
+    tbl.add_column("Old", justify="right")
+    tbl.add_column("New", justify="right")
+    tbl.add_column("Delta / Ratio", justify="right")
+
+    ee_old = jdiff.old_metrics.ee_link if jdiff.old_metrics is not None else "-"
+    ee_new = jdiff.new_metrics.ee_link if jdiff.new_metrics is not None else "-"
+    dof_old = str(len(jdiff.old_metrics.active_joints)) if jdiff.old_metrics is not None else "-"
+    dof_new = str(len(jdiff.new_metrics.active_joints)) if jdiff.new_metrics is not None else "-"
+    tbl.add_row("End-Effector Link", ee_old, ee_new, "")
+    tbl.add_row("Chain Active DOFs", dof_old, dof_new, "")
+
+    w_old = _fmt_sci(jdiff.manipulability_trans_old)
+    w_new = _fmt_sci(jdiff.manipulability_trans_new)
+    if jdiff.manipulability_trans_delta_pct is not None:
+        w_delta = _colorize_delta(
+            f"{jdiff.manipulability_trans_delta_pct:+.2f}%",
+            jdiff.manipulability_trans_delta_pct,
+        )
+    else:
+        w_delta = "-"
+    tbl.add_row("Translational Manipulability (w_v)", w_old, w_new, w_delta)
+
+    if jdiff.manipulability_full_old is not None or jdiff.manipulability_full_new is not None:
+        tbl.add_row(
+            "Full 6-DOF Manipulability (w)",
+            _fmt_sci(jdiff.manipulability_full_old),
+            _fmt_sci(jdiff.manipulability_full_new),
+            "",
+        )
+
+    ratio_str = f"x{jdiff.sigma_min_ratio:.3f}" if jdiff.sigma_min_ratio is not None else "-"
+    if jdiff.sigma_min_new is not None and jdiff.sigma_min_new < 1e-3:
+        ratio_str = f"[bold red]{ratio_str}[/]"
+    elif jdiff.sigma_min_ratio is not None and jdiff.sigma_min_ratio < 0.5:
+        ratio_str = f"[yellow]{ratio_str}[/]"
+    tbl.add_row(
+        "Min Singular Value (sigma_min)",
+        _fmt_sci(jdiff.sigma_min_old),
+        _fmt_sci(jdiff.sigma_min_new),
+        ratio_str,
+    )
+    tbl.add_row(
+        "Condition Number (kappa)",
+        _fmt_cond(jdiff.condition_number_old),
+        _fmt_cond(jdiff.condition_number_new),
+        "",
+    )
+    console.print(tbl)
+
+
+def _render_sweep_diff_tables(sdiff: WorkspaceSweepDiff, *, console: Console) -> None:
+    ws_tbl = Table(
+        title=f"Workspace Sweep ({sdiff.samples} poses, seed={sdiff.seed})",
+        box=box.ROUNDED,
+        show_header=True,
+        header_style="bold cyan",
+    )
+    ws_tbl.add_column("Metric", style="bold")
+    ws_tbl.add_column("Old", justify="right")
+    ws_tbl.add_column("New", justify="right")
+    ws_tbl.add_column("Delta", justify="right")
+
+    hull_pct = (
+        f" ({sdiff.hull_volume_delta_pct:+.2f}%)"
+        if sdiff.hull_volume_delta_pct is not None
+        else ""
+    )
+    bbox_delta = sdiff.bbox_volume_new_m3 - sdiff.bbox_volume_old_m3
+    reach_delta = sdiff.max_reach_new_mm - sdiff.max_reach_old_mm
+    ws_tbl.add_row(
+        "End-Effector Link",
+        sdiff.old_summary.ee_link or "-",
+        sdiff.new_summary.ee_link or "-",
+        "",
+    )
+    ws_tbl.add_row(
+        "Convex Hull Volume",
+        f"{sdiff.hull_volume_old_m3:.4f} m^3",
+        f"{sdiff.hull_volume_new_m3:.4f} m^3",
+        _colorize_delta(
+            f"{sdiff.hull_volume_delta_m3:+.4f} m^3{hull_pct}",
+            sdiff.hull_volume_delta_m3,
+        ),
+    )
+    ws_tbl.add_row(
+        "Bounding Box Volume",
+        f"{sdiff.bbox_volume_old_m3:.4f} m^3",
+        f"{sdiff.bbox_volume_new_m3:.4f} m^3",
+        _colorize_delta(f"{bbox_delta:+.4f} m^3", bbox_delta),
+    )
+    ws_tbl.add_row(
+        "Swept Max Reach",
+        f"{sdiff.max_reach_old_mm:.1f} mm",
+        f"{sdiff.max_reach_new_mm:.1f} mm",
+        _colorize_delta(f"{reach_delta:+.1f} mm", reach_delta),
+    )
+    console.print(ws_tbl)
+
+    if sdiff.joint_peaks:
+        peak_tbl = Table(
+            title="Swept Worst-Case Gravity Torque",
+            box=box.ROUNDED,
+            show_header=True,
+            header_style="bold yellow",
+        )
+        peak_tbl.add_column("Joint", style="bold")
+        peak_tbl.add_column("Old Peak", justify="right")
+        peak_tbl.add_column("New Peak", justify="right")
+        peak_tbl.add_column("Delta", justify="right")
+        peak_tbl.add_column("Effort Limit", justify="right")
+        peak_tbl.add_column("Peak Utilization", justify="right")
+        for jp in sdiff.joint_peaks:
+            old_s = f"{jp.peak_old:.2f} {jp.unit}" if jp.peak_old is not None else "-"
+            new_s = f"{jp.peak_new:.2f} {jp.unit}" if jp.peak_new is not None else "-"
+            delta_s = (
+                _colorize_delta(f"{jp.peak_delta:+.2f} {jp.unit}", jp.peak_delta)
+                if jp.peak_delta is not None
+                else "-"
+            )
+            eff_s = f"{jp.effort_new:.1f} {jp.unit}" if jp.effort_new is not None else "-"
+            util_s = _fmt_utilization_rich(jp.utilization_old_pct, jp.utilization_new_pct)
+            peak_tbl.add_row(jp.joint_name, old_s, new_s, delta_s, eff_s, util_s)
+        console.print(peak_tbl)
+
+
+def _format_jacobian_diff_markdown(jdiff: JacobianDiff) -> list[str]:
+    ee_new = jdiff.new_metrics.ee_link if jdiff.new_metrics is not None else None
+    ee_old = jdiff.old_metrics.ee_link if jdiff.old_metrics is not None else None
+    ee_label = f" (EE: `{ee_new or ee_old}`)" if (ee_new or ee_old) else ""
+    lines: list[str] = [
+        f"### Jacobian & Manipulability{ee_label}",
+        "",
+        "| Metric | Old | New | Delta / Ratio |",
+        "| :--- | ---: | ---: | ---: |",
+    ]
+    w_pct = (
+        f"{jdiff.manipulability_trans_delta_pct:+.2f}%"
+        if jdiff.manipulability_trans_delta_pct is not None
+        else "-"
+    )
+    lines.append(
+        f"| Translational Manipulability (`w_v`) | {_fmt_sci(jdiff.manipulability_trans_old)} | "
+        f"{_fmt_sci(jdiff.manipulability_trans_new)} | {w_pct} |"
+    )
+    if jdiff.manipulability_full_old is not None or jdiff.manipulability_full_new is not None:
+        lines.append(
+            f"| Full 6-DOF Manipulability (`w`) | {_fmt_sci(jdiff.manipulability_full_old)} | "
+            f"{_fmt_sci(jdiff.manipulability_full_new)} | - |"
+        )
+    ratio_s = f"x{jdiff.sigma_min_ratio:.3f}" if jdiff.sigma_min_ratio is not None else "-"
+    lines.append(
+        f"| Min Singular Value (`sigma_min`) | {_fmt_sci(jdiff.sigma_min_old)} | "
+        f"{_fmt_sci(jdiff.sigma_min_new)} | {ratio_s} |"
+    )
+    lines.append(
+        f"| Condition Number (`kappa`) | {_fmt_cond(jdiff.condition_number_old)} | "
+        f"{_fmt_cond(jdiff.condition_number_new)} | - |"
+    )
+    lines.append("")
+    return lines
+
+
+def _format_sweep_diff_markdown(sdiff: WorkspaceSweepDiff) -> list[str]:
+    hull_pct = (
+        f" ({sdiff.hull_volume_delta_pct:+.2f}%)"
+        if sdiff.hull_volume_delta_pct is not None
+        else ""
+    )
+    bbox_delta = sdiff.bbox_volume_new_m3 - sdiff.bbox_volume_old_m3
+    reach_delta = sdiff.max_reach_new_mm - sdiff.max_reach_old_mm
+    lines: list[str] = [
+        f"### Workspace & Torque Sweep ({sdiff.samples} samples, seed={sdiff.seed})",
+        "",
+        "| Metric | Old | New | Delta |",
+        "| :--- | ---: | ---: | ---: |",
+        (
+            f"| Convex Hull Volume | {sdiff.hull_volume_old_m3:.4f} m^3 | "
+            f"{sdiff.hull_volume_new_m3:.4f} m^3 | "
+            f"{sdiff.hull_volume_delta_m3:+.4f} m^3{hull_pct} |"
+        ),
+        (
+            f"| Bounding Box Volume | {sdiff.bbox_volume_old_m3:.4f} m^3 | "
+            f"{sdiff.bbox_volume_new_m3:.4f} m^3 | {bbox_delta:+.4f} m^3 |"
+        ),
+        (
+            f"| Swept Max Reach | {sdiff.max_reach_old_mm:.1f} mm | "
+            f"{sdiff.max_reach_new_mm:.1f} mm | {reach_delta:+.1f} mm |"
+        ),
+        "",
+    ]
+    if sdiff.joint_peaks:
+        lines.extend(
+            [
+                "| Joint | Old Peak | New Peak | Delta | Effort Limit | Peak Utilization |",
+                "| :--- | ---: | ---: | ---: | ---: | ---: |",
+            ]
+        )
+        for jp in sdiff.joint_peaks:
+            old_s = f"{jp.peak_old:.2f} {jp.unit}" if jp.peak_old is not None else "-"
+            new_s = f"{jp.peak_new:.2f} {jp.unit}" if jp.peak_new is not None else "-"
+            delta_s = f"{jp.peak_delta:+.2f} {jp.unit}" if jp.peak_delta is not None else "-"
+            eff_s = f"{jp.effort_new:.1f} {jp.unit}" if jp.effort_new is not None else "-"
+            if jp.utilization_new_pct is not None and jp.utilization_old_pct is not None:
+                util_s = f"{jp.utilization_old_pct:.1f}% -> {jp.utilization_new_pct:.1f}%"
+            elif jp.utilization_new_pct is not None:
+                util_s = f"{jp.utilization_new_pct:.1f}%"
+            else:
+                util_s = "-"
+            lines.append(
+                f"| `{jp.joint_name}` | {old_s} | {new_s} | {delta_s} | {eff_s} | {util_s} |"
+            )
+        lines.append("")
+    return lines
+
+
+def _jacobian_metrics_to_dict(metrics: JacobianMetrics | None) -> dict[str, Any] | None:
+    if metrics is None:
+        return None
+    return {
+        "ee_link": metrics.ee_link,
+        "active_joints": list(metrics.active_joints),
+        "manipulability_trans": float(metrics.manipulability_trans),
+        "manipulability_full": _finite_or_none(metrics.manipulability_full),
+        "condition_number": _finite_or_none(metrics.condition_number),
+        "sigma_min": float(metrics.sigma_min),
+        "sigma_max": float(metrics.sigma_max),
+        "singular_values": [float(v) for v in metrics.singular_values],
+    }
+
+
+def _jacobian_diff_to_dict(jdiff: JacobianDiff | None) -> dict[str, Any] | None:
+    if jdiff is None:
+        return None
+    return {
+        "old": _jacobian_metrics_to_dict(jdiff.old_metrics),
+        "new": _jacobian_metrics_to_dict(jdiff.new_metrics),
+        "manipulability_trans_old": _finite_or_none(jdiff.manipulability_trans_old),
+        "manipulability_trans_new": _finite_or_none(jdiff.manipulability_trans_new),
+        "manipulability_trans_delta_pct": _finite_or_none(jdiff.manipulability_trans_delta_pct),
+        "manipulability_full_old": _finite_or_none(jdiff.manipulability_full_old),
+        "manipulability_full_new": _finite_or_none(jdiff.manipulability_full_new),
+        "condition_number_old": _finite_or_none(jdiff.condition_number_old),
+        "condition_number_new": _finite_or_none(jdiff.condition_number_new),
+        "sigma_min_old": _finite_or_none(jdiff.sigma_min_old),
+        "sigma_min_new": _finite_or_none(jdiff.sigma_min_new),
+        "sigma_min_ratio": _finite_or_none(jdiff.sigma_min_ratio),
+    }
+
+
+def _sweep_summary_to_dict(summary: WorkspaceSweepSummary | None) -> dict[str, Any] | None:
+    if summary is None:
+        return None
+    return {
+        "samples": summary.samples,
+        "seed": summary.seed,
+        "ee_link": summary.ee_link,
+        "bbox_min_m": summary.bbox_min_m.tolist(),
+        "bbox_max_m": summary.bbox_max_m.tolist(),
+        "bbox_volume_m3": float(summary.bbox_volume_m3),
+        "hull_volume_m3": float(summary.hull_volume_m3),
+        "max_reach_mm": float(summary.max_reach_mm),
+        "joint_peaks": {
+            name: {
+                "joint_type": pk.joint_type,
+                "unit": pk.unit,
+                "peak_abs_torque": float(pk.peak_abs_torque),
+                "signed_peak_torque": float(pk.signed_peak_torque),
+                "effort_limit": pk.effort_limit,
+                "peak_utilization_pct": pk.peak_utilization_pct,
+                "worst_pose": {k: float(v) for k, v in pk.worst_pose.items()},
+            }
+            for name, pk in summary.joint_peaks.items()
+        },
+    }
+
+
+def _sweep_diff_to_dict(sdiff: WorkspaceSweepDiff | None) -> dict[str, Any] | None:
+    if sdiff is None:
+        return None
+    return {
+        "samples": sdiff.samples,
+        "seed": sdiff.seed,
+        "old": _sweep_summary_to_dict(sdiff.old_summary),
+        "new": _sweep_summary_to_dict(sdiff.new_summary),
+        "hull_volume_old_m3": float(sdiff.hull_volume_old_m3),
+        "hull_volume_new_m3": float(sdiff.hull_volume_new_m3),
+        "hull_volume_delta_m3": float(sdiff.hull_volume_delta_m3),
+        "hull_volume_delta_pct": _finite_or_none(sdiff.hull_volume_delta_pct),
+        "bbox_volume_old_m3": float(sdiff.bbox_volume_old_m3),
+        "bbox_volume_new_m3": float(sdiff.bbox_volume_new_m3),
+        "max_reach_old_mm": float(sdiff.max_reach_old_mm),
+        "max_reach_new_mm": float(sdiff.max_reach_new_mm),
+        "joint_peaks": [
+            {
+                "joint_name": jp.joint_name,
+                "unit": jp.unit,
+                "peak_old": jp.peak_old,
+                "peak_new": jp.peak_new,
+                "peak_delta": jp.peak_delta,
+                "effort_new": jp.effort_new,
+                "utilization_old_pct": jp.utilization_old_pct,
+                "utilization_new_pct": jp.utilization_new_pct,
+                "worst_pose_new": {k: float(v) for k, v in jp.worst_pose_new.items()},
+            }
+            for jp in sdiff.joint_peaks
+        ],
+    }
+
+
 def _render_audit_terminal(report: AuditReport, *, console: Console) -> None:
     if report.has_errors:
         status_label = (
@@ -1060,6 +1421,64 @@ def _render_audit_terminal(report: AuditReport, *, console: Console) -> None:
         srdf_table.add_row("Reference Validity", srdf_status)
         console.print(srdf_table)
 
+    if report.jacobian_metrics is not None:
+        jm = report.jacobian_metrics
+        jac_tbl = Table(
+            title=f"Jacobian & Manipulability (EE: {jm.ee_link})",
+            box=box.ROUNDED,
+            show_header=True,
+            header_style="bold cyan",
+        )
+        jac_tbl.add_column("Metric", style="bold")
+        jac_tbl.add_column("Value", justify="right")
+        jac_tbl.add_row("Chain Active DOFs", str(len(jm.active_joints)))
+        jac_tbl.add_row("Translational Manipulability (w_v)", _fmt_sci(jm.manipulability_trans))
+        if jm.manipulability_full is not None:
+            jac_tbl.add_row("Full 6-DOF Manipulability (w)", _fmt_sci(jm.manipulability_full))
+        jac_tbl.add_row("Min Singular Value (sigma_min)", _fmt_sci(jm.sigma_min))
+        jac_tbl.add_row("Condition Number (kappa)", _fmt_cond(jm.condition_number))
+        console.print(jac_tbl)
+
+    if report.sweep_summary is not None:
+        sw = report.sweep_summary
+        sw_tbl = Table(
+            title=f"Workspace Sweep ({sw.samples} poses, seed={sw.seed})",
+            box=box.ROUNDED,
+            show_header=True,
+            header_style="bold cyan",
+        )
+        sw_tbl.add_column("Metric", style="bold")
+        sw_tbl.add_column("Value", justify="right")
+        sw_tbl.add_row("End-Effector Link", sw.ee_link or "-")
+        sw_tbl.add_row("Convex Hull Volume", f"{sw.hull_volume_m3:.4f} m^3")
+        sw_tbl.add_row("Bounding Box Volume", f"{sw.bbox_volume_m3:.4f} m^3")
+        sw_tbl.add_row("Swept Max Reach", f"{sw.max_reach_mm:.1f} mm")
+        console.print(sw_tbl)
+
+        if sw.joint_peaks:
+            pk_tbl = Table(
+                title="Swept Worst-Case Gravity Torque",
+                box=box.ROUNDED,
+                show_header=True,
+                header_style="bold yellow",
+            )
+            pk_tbl.add_column("Joint", style="bold")
+            pk_tbl.add_column("Peak Abs", justify="right")
+            pk_tbl.add_column("Signed Peak", justify="right")
+            pk_tbl.add_column("Effort Limit", justify="right")
+            pk_tbl.add_column("Peak Utilization", justify="right")
+            for pk in sw.joint_peaks.values():
+                eff_s = f"{pk.effort_limit:.1f} {pk.unit}" if pk.effort_limit is not None else "-"
+                util_s = _fmt_utilization_rich(None, pk.peak_utilization_pct)
+                pk_tbl.add_row(
+                    pk.joint_name,
+                    f"{pk.peak_abs_torque:.2f} {pk.unit}",
+                    f"{pk.signed_peak_torque:+.2f} {pk.unit}",
+                    eff_s,
+                    util_s,
+                )
+            console.print(pk_tbl)
+
     if report.regressions:
         reg_table = Table(
             title="Physical Regressions & Warnings",
@@ -1162,6 +1581,65 @@ def _format_audit_markdown(report: AuditReport) -> str:
         )
         lines.append("")
 
+    if report.jacobian_metrics is not None:
+        jm = report.jacobian_metrics
+        lines.extend(
+            [
+                f"### Jacobian & Manipulability (EE: `{jm.ee_link}`)",
+                "",
+                "| Metric | Value |",
+                "| :--- | ---: |",
+                f"| Chain Active DOFs | {len(jm.active_joints)} |",
+                f"| Translational Manipulability (`w_v`) | {_fmt_sci(jm.manipulability_trans)} |",
+            ]
+        )
+        if jm.manipulability_full is not None:
+            lines.append(
+                f"| Full 6-DOF Manipulability (`w`) | {_fmt_sci(jm.manipulability_full)} |"
+            )
+        lines.extend(
+            [
+                f"| Min Singular Value (`sigma_min`) | {_fmt_sci(jm.sigma_min)} |",
+                f"| Condition Number (`kappa`) | {_fmt_cond(jm.condition_number)} |",
+                "",
+            ]
+        )
+
+    if report.sweep_summary is not None:
+        sw = report.sweep_summary
+        lines.extend(
+            [
+                f"### Workspace & Torque Sweep ({sw.samples} samples, seed={sw.seed})",
+                "",
+                "| Metric | Value |",
+                "| :--- | ---: |",
+                f"| End-Effector Link | `{sw.ee_link or '-'}` |",
+                f"| Convex Hull Volume | {sw.hull_volume_m3:.4f} m^3 |",
+                f"| Bounding Box Volume | {sw.bbox_volume_m3:.4f} m^3 |",
+                f"| Swept Max Reach | {sw.max_reach_mm:.1f} mm |",
+                "",
+            ]
+        )
+        if sw.joint_peaks:
+            lines.extend(
+                [
+                    "| Joint | Peak Abs | Signed Peak | Effort Limit | Peak Utilization |",
+                    "| :--- | ---: | ---: | ---: | ---: |",
+                ]
+            )
+            for pk in sw.joint_peaks.values():
+                eff_s = f"{pk.effort_limit:.1f} {pk.unit}" if pk.effort_limit is not None else "-"
+                util_s = (
+                    f"{pk.peak_utilization_pct:.1f}%"
+                    if pk.peak_utilization_pct is not None
+                    else "-"
+                )
+                lines.append(
+                    f"| `{pk.joint_name}` | {pk.peak_abs_torque:.2f} {pk.unit} | "
+                    f"{pk.signed_peak_torque:+.2f} {pk.unit} | {eff_s} | {util_s} |"
+                )
+            lines.append("")
+
     if report.regressions:
         alert_kind = "CAUTION" if report.has_errors else "WARNING"
         lines.append(f"> [!{alert_kind}]")
@@ -1262,6 +1740,8 @@ def _format_audit_json(report: AuditReport) -> str:
                 "stale_references_count": len(report.srdf_stale_references),
             }
         ),
+        "jacobian": _jacobian_metrics_to_dict(report.jacobian_metrics),
+        "workspace_sweep": _sweep_summary_to_dict(report.sweep_summary),
         "regressions": [
             {
                 "severity": str(r.severity),

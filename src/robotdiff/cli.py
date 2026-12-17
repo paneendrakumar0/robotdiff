@@ -246,6 +246,24 @@ def diff(
             help="Camera layout for --render / --render-svg (iso or quad).",
         ),
     ] = RenderViews.ISO,
+    ee_link: Annotated[
+        str | None,
+        typer.Option(
+            "--ee-link",
+            help="Target end-effector link name for Jacobian, manipulability, and workspace sweep.",
+        ),
+    ] = None,
+    sweep: Annotated[
+        int | None,
+        typer.Option(
+            "--sweep",
+            min=0,
+            help=(
+                "Number of seeded Monte Carlo joint samples for workspace/torque sweep "
+                "(0 disables)."
+            ),
+        ),
+    ] = None,
     fail_on_regression: Annotated[
         bool,
         typer.Option(
@@ -293,6 +311,8 @@ def diff(
                     config=cfg,
                     joint_positions=joint_positions or None,
                     srdf=srdf_model,
+                    ee_link=ee_link,
+                    sweep_samples=sweep,
                 )
                 new_model = old_model
             else:
@@ -337,6 +357,8 @@ def diff(
                     joint_positions=joint_positions or None,
                     srdf_old=srdf_old_model,
                     srdf_new=srdf_new_model,
+                    ee_link=ee_link,
+                    sweep_samples=sweep,
                 )
         except RobotDiffError as exc:
             err_console.print(f"[bold red]Error:[/] {exc}")

@@ -13,6 +13,17 @@ import numpy as np
 from numpy.typing import NDArray
 from scipy.spatial.transform import Rotation
 
+from robotdiff.analysis import (
+    JacobianDiff,
+    JacobianMetrics,
+    JointSweepPeak,
+    WorkspaceSweepDiff,
+    WorkspaceSweepSummary,
+    compute_jacobian,
+    diff_jacobians,
+    diff_workspace_sweeps,
+    sweep_workspace,
+)
 from robotdiff.collision import CollisionPair, SelfCollisionResult, check_self_collisions
 from robotdiff.kinematics import (
     JointGravityLoad,
@@ -185,6 +196,8 @@ class DiffReport:
     collision_diff: SelfCollisionDiff | None = None
     sensor_diffs: list[SensorDiff] = field(default_factory=list)
     srdf_diff: SrdfDiffResult | None = None
+    jacobian_diff: JacobianDiff | None = None
+    sweep_diff: WorkspaceSweepDiff | None = None
     added_links: list[Link] = field(default_factory=list)
     removed_links: list[Link] = field(default_factory=list)
     modified_links: list[LinkDiff] = field(default_factory=list)
@@ -236,6 +249,8 @@ class AuditReport:
     sensors: list[SensorPose] = field(default_factory=list)
     srdf_model: SrdfModel | None = None
     srdf_stale_references: list[Regression] = field(default_factory=list)
+    jacobian_metrics: JacobianMetrics | None = None
+    sweep_summary: WorkspaceSweepSummary | None = None
     joint_positions: dict[str, float] = field(default_factory=dict)
     regressions: list[Regression] = field(default_factory=list)
     warnings: list[ParseWarning] = field(default_factory=list)
@@ -271,6 +286,9 @@ def diff_models(
     fail_on_new_self_collision: bool = True,
     srdf_old: SrdfModel | None = None,
     srdf_new: SrdfModel | None = None,
+    ee_link: str | None = None,
+    sweep_samples: int = 0,
+    sweep_seed: int = 42,
 ) -> DiffReport:
     """Compute a comprehensive physical, kinematic, and structural diff between two RobotModels."""
     pose_map = {str(k): float(v) for k, v in joint_positions.items()} if joint_positions else {}
@@ -351,6 +369,38 @@ def diff_models(
         ignore_links=ignore_patterns,
     )
 
+    jacobian_diff, jac_warn_tuples = diff_jacobians(
+        old_model,
+        new_model,
+        ee_link=ee_link,
+        joint_positions=pose_map or None,
+        old_kinematics=old_kin,
+        new_kinematics=new_kin,
+    )
+    jac_regs = [
+        Regression(
+            severity=Severity.WARNING,
+            code=code,
+            message=msg,
+            target=target,
+            target_kind="link",
+        )
+        for code, target, msg in jac_warn_tuples
+    ]
+
+    sweep_diff: WorkspaceSweepDiff | None = None
+    sweep_regs: list[Regression] = []
+    if sweep_samples > 0:
+        sweep_diff = diff_workspace_sweeps(
+            old_model,
+            new_model,
+            samples=sweep_samples,
+            seed=sweep_seed,
+            ee_link=ee_link,
+            ignore_links=ignore_patterns,
+        )
+        sweep_regs = _collect_sweep_regressions(sweep_diff.new_summary.joint_peaks)
+
     srdf_diff: SrdfDiffResult | None = None
     srdf_regs: list[Regression] = []
     if srdf_old is not None or srdf_new is not None:
@@ -365,6 +415,8 @@ def diff_models(
     regressions = validate_model(new_model, kinematics=new_kin, ignore_links=ignore_patterns)
     regressions.extend(collision_regs)
     regressions.extend(sensor_regs)
+    regressions.extend(jac_regs)
+    regressions.extend(sweep_regs)
     regressions.extend(srdf_regs)
 
     return DiffReport(
@@ -399,6 +451,8 @@ def diff_models(
         collision_diff=collision_diff,
         sensor_diffs=sensor_diffs,
         srdf_diff=srdf_diff,
+        jacobian_diff=jacobian_diff,
+        sweep_diff=sweep_diff,
         added_links=added_links,
         removed_links=removed_links,
         modified_links=modified_links,
@@ -413,6 +467,43 @@ def diff_models(
     )
 
 
+def _collect_sweep_regressions(joint_peaks: Mapping[str, JointSweepPeak]) -> list[Regression]:
+    regs: list[Regression] = []
+    for peak in joint_peaks.values():
+        util = peak.peak_utilization_pct
+        if util is None or peak.effort_limit is None or peak.effort_limit <= _TOL:
+            continue
+        if util > 100.0:
+            regs.append(
+                Regression(
+                    severity=Severity.ERROR,
+                    code="sweep_torque_exceeds_effort_limit",
+                    message=(
+                        f"Swept worst-case static torque on joint '{peak.joint_name}' "
+                        f"({peak.peak_abs_torque:.3f} {peak.unit}) exceeds effort limit "
+                        f"({peak.effort_limit:.3f} {peak.unit}, {util:.1f}%)"
+                    ),
+                    target=peak.joint_name,
+                    target_kind="joint",
+                )
+            )
+        elif util > 85.0:
+            regs.append(
+                Regression(
+                    severity=Severity.WARNING,
+                    code="sweep_high_torque_utilization",
+                    message=(
+                        f"Swept worst-case static torque on joint '{peak.joint_name}' reaches "
+                        f"{util:.1f}% of effort limit "
+                        f"({peak.peak_abs_torque:.3f} / {peak.effort_limit:.3f} {peak.unit})"
+                    ),
+                    target=peak.joint_name,
+                    target_kind="joint",
+                )
+            )
+    return regs
+
+
 def audit_model(
     model: RobotModel,
     *,
@@ -421,6 +512,9 @@ def audit_model(
     ignore_collision_pairs: Iterable[tuple[str, str]] = (),
     fail_on_self_collision: bool = True,
     srdf: SrdfModel | None = None,
+    ee_link: str | None = None,
+    sweep_samples: int = 0,
+    sweep_seed: int = 42,
 ) -> AuditReport:
     """Run standalone physical, kinematic, gravity, collision, sensor, and SRDF audit checks."""
     pose_map = {str(k): float(v) for k, v in joint_positions.items()} if joint_positions else {}
@@ -447,6 +541,24 @@ def audit_model(
                 target_kind="model",
             )
         )
+
+    jac_metrics = compute_jacobian(
+        model,
+        ee_link=ee_link,
+        joint_positions=pose_map or None,
+        kinematics=kin,
+    )
+
+    sweep_summary: WorkspaceSweepSummary | None = None
+    if sweep_samples > 0:
+        sweep_summary = sweep_workspace(
+            model,
+            samples=sweep_samples,
+            seed=sweep_seed,
+            ee_link=ee_link,
+            ignore_links=ignore_patterns,
+        )
+        regressions.extend(_collect_sweep_regressions(sweep_summary.joint_peaks))
 
     srdf_stale: list[Regression] = []
     if srdf is not None:
@@ -476,6 +588,8 @@ def audit_model(
         sensors=list(kin.sensor_poses.values()),
         srdf_model=srdf,
         srdf_stale_references=srdf_stale,
+        jacobian_metrics=jac_metrics,
+        sweep_summary=sweep_summary,
         joint_positions=pose_map,
         regressions=regressions,
         warnings=list(model.warnings),

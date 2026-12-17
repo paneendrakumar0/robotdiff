@@ -12,12 +12,14 @@ import numpy as np
 import trimesh
 from numpy.typing import NDArray
 
+from robotdiff.analysis import find_default_ee_link
 from robotdiff.diff_engine import AuditReport, DiffReport, LinkDiff, diff_models
 from robotdiff.kinematics import geometry_to_trimesh, se3_from_xyz_rpy
-from robotdiff.models import Geometry, Link, RobotModel
+from robotdiff.models import Geometry, JointType, Link, RobotModel
 
 _MAX_FACES_PER_GEOM = 6000
 _MAX_TOTAL_FACES = 45000
+_ACTUATED_1DOF = frozenset({JointType.REVOLUTE, JointType.CONTINUOUS, JointType.PRISMATIC})
 
 
 def render_html_diff(
@@ -92,6 +94,146 @@ def _escape_html(text: str) -> str:
     )
 
 
+def _upstream_path_signature(model: RobotModel, link_name: str) -> tuple[Any, ...]:
+    """Return canonical kinematic signature from link_name up to its root for slider sharing."""
+    child_to_joint = {j.child: j for j in model.joints.values()}
+    steps: list[tuple[Any, ...]] = []
+    cur = link_name
+    seen: set[str] = set()
+    while cur in child_to_joint and cur not in seen:
+        seen.add(cur)
+        j = child_to_joint[cur]
+        steps.append(
+            (
+                j.name,
+                j.parent,
+                j.joint_type.value,
+                tuple(round(float(x), 5) for x in j.origin_xyz),
+                tuple(round(float(x), 5) for x in j.origin_rpy),
+                tuple(round(float(x), 5) for x in j.axis),
+                j.mimic_joint,
+                round(float(j.mimic_multiplier), 5),
+                round(float(j.mimic_offset), 5),
+            )
+        )
+        cur = j.parent
+    steps.append((cur,))
+    return tuple(steps)
+
+
+def _serialize_kinematic_tree(
+    model: RobotModel,
+    *,
+    ee_link: str | None = None,
+    joint_positions: Mapping[str, float] | None = None,
+) -> dict[str, Any]:
+    """Serialize topological joints and link inertials for real-time JS forward kinematics."""
+    children_map: dict[str, list[Any]] = {}
+    for joint in model.joints.values():
+        children_map.setdefault(joint.parent, []).append(joint)
+
+    ordered_joints: list[dict[str, Any]] = []
+    visited_links: set[str] = set()
+
+    def _bfs(start: str) -> None:
+        if start not in model.links or start in visited_links:
+            return
+        queue = [start]
+        visited_links.add(start)
+        while queue:
+            parent = queue.pop(0)
+            for j in children_map.get(parent, []):
+                ordered_joints.append(
+                    {
+                        "name": j.name,
+                        "parent": j.parent,
+                        "child": j.child,
+                        "type": j.joint_type.value,
+                        "xyz": [round(float(v), 6) for v in j.origin_xyz],
+                        "rpy": [round(float(v), 6) for v in j.origin_rpy],
+                        "axis": [round(float(v), 6) for v in j.axis],
+                        "lower": float(j.lower) if j.lower is not None else None,
+                        "upper": float(j.upper) if j.upper is not None else None,
+                        "default_q": float(joint_positions.get(j.name, 0.0))
+                        if joint_positions
+                        else 0.0,
+                        "mimic_joint": j.mimic_joint,
+                        "mimic_multiplier": float(j.mimic_multiplier),
+                        "mimic_offset": float(j.mimic_offset),
+                    }
+                )
+                if j.child in model.links and j.child not in visited_links:
+                    visited_links.add(j.child)
+                    queue.append(j.child)
+
+    if model.root_link in model.links:
+        _bfs(model.root_link)
+    for lname in model.links:
+        if lname not in visited_links:
+            _bfs(lname)
+
+    return {
+        "root_link": model.root_link,
+        "ee_link": ee_link or find_default_ee_link(model),
+        "links": {
+            lname: {
+                "mass": round(float(link.mass), 6),
+                "com_local": [round(float(v), 6) for v in link.com_local],
+            }
+            for lname, link in model.links.items()
+        },
+        "joints": ordered_joints,
+    }
+
+
+def _build_slider_joints(
+    old_model: RobotModel,
+    new_model: RobotModel,
+    *,
+    joint_positions: Mapping[str, float] | None = None,
+) -> list[dict[str, Any]]:
+    sliders: list[dict[str, Any]] = []
+    for jname, nj in new_model.joints.items():
+        if jname not in old_model.joints:
+            continue
+        oj = old_model.joints[jname]
+        if nj.joint_type not in _ACTUATED_1DOF or nj.mimic_joint is not None:
+            continue
+        if oj.joint_type not in _ACTUATED_1DOF or oj.mimic_joint is not None:
+            continue
+        if nj.joint_type != oj.joint_type:
+            continue
+
+        is_prismatic = nj.joint_type == JointType.PRISMATIC
+        if nj.joint_type == JointType.CONTINUOUS:
+            lo, hi = -math.pi, math.pi
+        else:
+            lo = nj.lower if nj.lower is not None else oj.lower
+            hi = nj.upper if nj.upper is not None else oj.upper
+            if lo is None or hi is None or not (math.isfinite(lo) and math.isfinite(hi)):
+                lo, hi = (-0.5, 0.5) if is_prismatic else (-math.pi, math.pi)
+            elif lo >= hi:
+                mid = 0.5 * (lo + hi)
+                span = 0.5 if is_prismatic else math.pi
+                lo, hi = mid - span, mid + span
+
+        init_q = float(joint_positions.get(jname, 0.0)) if joint_positions else 0.0
+        lo = min(float(lo), init_q)
+        hi = max(float(hi), init_q)
+        sliders.append(
+            {
+                "name": jname,
+                "joint_type": nj.joint_type.value,
+                "unit": "m" if is_prismatic else "rad",
+                "min_q": round(lo, 4),
+                "max_q": round(hi, 4),
+                "step": 0.002 if is_prismatic else 0.01,
+                "initial_q": round(init_q, 4),
+            }
+        )
+    return sliders
+
+
 def _build_scene_payload(
     old_model: RobotModel,
     new_model: RobotModel,
@@ -111,7 +253,6 @@ def _build_scene_payload(
         report.com_new_m.reshape(1, 3),
     ]
 
-    # Collect link entries across old and new models with stable ordering.
     ordered_link_names: list[str] = list(new_model.links)
     for lname in old_model.links:
         if lname not in new_model.links:
@@ -127,8 +268,11 @@ def _build_scene_payload(
             t_old = old_kin.link_transforms.get(link_name, np.eye(4))
             t_new = new_kin.link_transforms.get(link_name, np.eye(4))
             same_pose = bool(np.allclose(t_old, t_new, atol=1e-6))
+            same_chain = _upstream_path_signature(old_model, link_name) == _upstream_path_signature(
+                new_model, link_name
+            )
 
-            if link_name not in changed_links and same_pose:
+            if link_name not in changed_links and same_pose and same_chain:
                 _append_link_meshes(mesh_entries, all_pts, new_link, t_new, role="unchanged")
             else:
                 _append_link_meshes(mesh_entries, all_pts, old_link, t_old, role="old")
@@ -223,6 +367,9 @@ def _build_scene_payload(
             ),
         }
 
+    jdiff = report.jacobian_diff
+    ee_old = jdiff.old_metrics.ee_link if (jdiff and jdiff.old_metrics) else None
+    ee_new = jdiff.new_metrics.ee_link if (jdiff and jdiff.new_metrics) else None
     col = report.collision_diff
     return {
         "meta": {
@@ -273,6 +420,17 @@ def _build_scene_payload(
             "center": [round(float(x), 5) for x in center],
             "radius": round(radius, 5),
             "z_ground": round(min(0.0, float(p_min[2])), 5),
+        },
+        "kinematic_tree": {
+            "old": _serialize_kinematic_tree(
+                old_model, ee_link=ee_old, joint_positions=report.joint_positions
+            ),
+            "new": _serialize_kinematic_tree(
+                new_model, ee_link=ee_new, joint_positions=report.joint_positions
+            ),
+            "slider_joints": _build_slider_joints(
+                old_model, new_model, joint_positions=report.joint_positions
+            ),
         },
         "links": links_info,
         "meshes": mesh_entries,
@@ -328,20 +486,19 @@ def _geom_to_entry(
     if len(mesh.faces) > _MAX_FACES_PER_GEOM:
         mesh = _decimate_trimesh(mesh, _MAX_FACES_PER_GEOM)
 
-    t_world = t_link @ se3_from_xyz_rpy(geom.origin_xyz, geom.origin_rpy)
+    t_geom = se3_from_xyz_rpy(geom.origin_xyz, geom.origin_rpy)
     verts = np.asarray(mesh.vertices, dtype=np.float64)
-    rot = t_world[:3, :3]
-    trans = t_world[:3, 3]
-    world_verts = (rot @ verts.T).T + trans
+    local_verts = (t_geom[:3, :3] @ verts.T).T + t_geom[:3, 3]
+    world_verts = (t_link[:3, :3] @ local_verts.T).T + t_link[:3, 3]
     faces = np.asarray(mesh.faces, dtype=np.int64)
-    if len(world_verts) == 0 or len(faces) == 0:
+    if len(local_verts) == 0 or len(faces) == 0:
         return None
 
     return {
         "link": link_name,
         "role": role,
         "geom_mode": geom_mode,
-        "pos": [round(float(v), 5) for v in world_verts.reshape(-1)],
+        "pos": [round(float(v), 5) for v in local_verts.reshape(-1)],
         "idx": [int(i) for i in faces.reshape(-1)],
         "_pts": world_verts,
     }
@@ -485,6 +642,34 @@ _HTML_TEMPLATE = """<!DOCTYPE html>
     border-radius: 6px; padding: 6px 10px; font-size: 11.5px; color: var(--muted);
     pointer-events: none;
   }
+  .hud-readout {
+    position: absolute; top: 12px; right: 14px;
+    background: rgba(15, 23, 42, 0.86); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 12px; font-size: 12px; color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    pointer-events: none; min-width: 245px; line-height: 1.45;
+  }
+  .hud-readout .hud-title {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--muted); margin-bottom: 4px;
+  }
+  .joint-sliders { display: flex; flex-direction: column; gap: 8px; }
+  .joint-row { display: flex; flex-direction: column; gap: 3px; }
+  .joint-header {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    font-size: 11.5px;
+  }
+  .joint-name { color: var(--text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+  .joint-val {
+    color: var(--green); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px; white-space: nowrap;
+  }
+  .joint-row input[type="range"] { width: 100%; margin: 0; }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+  .btn-row .btn-reset { margin-top: 0; }
+  .btn-reset.active { border-color: var(--green); color: #6ee7b7; background: #1a2d36; }
+  .btn-reset:disabled { opacity: 0.45; cursor: not-allowed; }
   .fallback-banner {
     position: absolute; inset: 0; display: none; align-items: center;
     justify-content: center; padding: 32px; text-align: center; color: var(--muted);
@@ -539,6 +724,15 @@ _HTML_TEMPLATE = """<!DOCTYPE html>
       <button class="btn-reset" id="btn-reset-cam" type="button">Reset Camera</button>
     </div>
 
+    <div class="card" id="joints-card">
+      <div class="card-title">Joint Controls</div>
+      <div class="joint-sliders" id="joint-sliders"></div>
+      <div class="btn-row">
+        <button class="btn-reset" id="btn-reset-pose" type="button">Reset to Zero Pose</button>
+        <button class="btn-reset" id="btn-animate-sweep" type="button">Animate Sweep</button>
+      </div>
+    </div>
+
     <div class="card">
       <div class="card-title">Links (Click in 3D or List)</div>
       <div class="link-list" id="link-list"></div>
@@ -559,6 +753,7 @@ _HTML_TEMPLATE = """<!DOCTYPE html>
 
   <main class="viewport-wrap">
     <div id="canvas-container"></div>
+    <div class="hud-readout" id="ee-hud-readout"></div>
     <div class="hud-hint">
       Drag to orbit | Scroll to zoom | Right-drag to pan | Click link to inspect
     </div>
@@ -726,8 +921,285 @@ _HTML_TEMPLATE = """<!DOCTYPE html>
     if (highlightCb) highlightCb(name);
   }
 
-  if (typeof THREE === "undefined" || typeof THREE.OrbitControls === "undefined") {
+  // Pure-JS 4x4 row-major forward kinematics so sliders & EE delta HUD work with or without WebGL.
+  const IDENTITY_MAT = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+  function matMul(a, b) {
+    const out = new Array(16);
+    for (let r = 0; r < 4; r++) {
+      const r4 = r * 4;
+      for (let c = 0; c < 4; c++) {
+        out[r4 + c] =
+          a[r4] * b[c] +
+          a[r4 + 1] * b[4 + c] +
+          a[r4 + 2] * b[8 + c] +
+          a[r4 + 3] * b[12 + c];
+      }
+    }
+    return out;
+  }
+  function matFromXyzRpy(xyz, rpy) {
+    const cr = Math.cos(rpy[0]), sr = Math.sin(rpy[0]);
+    const cp = Math.cos(rpy[1]), sp = Math.sin(rpy[1]);
+    const cy = Math.cos(rpy[2]), sy = Math.sin(rpy[2]);
+    return [
+      cy * cp, cy * sp * sr - sy * cr, cy * sp * cr + sy * sr, xyz[0],
+      sy * cp, sy * sp * sr + cy * cr, sy * sp * cr - cy * sr, xyz[1],
+      -sp, cp * sr, cp * cr, xyz[2],
+      0, 0, 0, 1,
+    ];
+  }
+  function normAxis(axis) {
+    const n = Math.hypot(axis[0], axis[1], axis[2]);
+    return n > 1e-12 ? [axis[0] / n, axis[1] / n, axis[2] / n] : [1, 0, 0];
+  }
+  function matRotAxis(axis, q) {
+    const [ux, uy, uz] = normAxis(axis);
+    const c = Math.cos(q), s = Math.sin(q), t = 1 - c;
+    return [
+      t * ux * ux + c, t * ux * uy - s * uz, t * ux * uz + s * uy, 0,
+      t * ux * uy + s * uz, t * uy * uy + c, t * uy * uz - s * ux, 0,
+      t * ux * uz - s * uy, t * uy * uz + s * ux, t * uz * uz + c, 0,
+      0, 0, 0, 1,
+    ];
+  }
+  function matTrans(x, y, z) {
+    return [1, 0, 0, x, 0, 1, 0, y, 0, 0, 1, z, 0, 0, 0, 1];
+  }
+  function transformPt(m, p) {
+    return [
+      m[0] * p[0] + m[1] * p[1] + m[2] * p[2] + m[3],
+      m[4] * p[0] + m[5] * p[1] + m[6] * p[2] + m[7],
+      m[8] * p[0] + m[9] * p[1] + m[10] * p[2] + m[11],
+    ];
+  }
+  function evalModelFK(tree, qMap) {
+    const transforms = {};
+    if (!tree) return { transforms: {}, com: [0, 0, 0], eeLink: null, eePos: null };
+    Object.keys(tree.links || {}).forEach((lname) => {
+      transforms[lname] = IDENTITY_MAT;
+    });
+    const defaults = {};
+    (tree.joints || []).forEach((j) => {
+      defaults[j.name] = j.default_q || 0.0;
+    });
+    (tree.joints || []).forEach((j) => {
+      let q = 0.0;
+      if (j.mimic_joint) {
+        const baseQ =
+          qMap[j.mimic_joint] !== undefined
+            ? qMap[j.mimic_joint]
+            : (defaults[j.mimic_joint] || 0.0);
+        q = j.mimic_multiplier * baseQ + j.mimic_offset;
+      } else {
+        q = qMap[j.name] !== undefined ? qMap[j.name] : (j.default_q || 0.0);
+      }
+      const tParent = transforms[j.parent] || IDENTITY_MAT;
+      const tOrigin = matFromXyzRpy(j.xyz, j.rpy);
+      let tMotion = IDENTITY_MAT;
+      if (j.type === "revolute" || j.type === "continuous") {
+        tMotion = matRotAxis(j.axis, q);
+      } else if (j.type === "prismatic") {
+        const u = normAxis(j.axis);
+        tMotion = matTrans(u[0] * q, u[1] * q, u[2] * q);
+      }
+      transforms[j.child] = matMul(matMul(tParent, tOrigin), tMotion);
+    });
+
+    let totalMass = 0.0;
+    let mx = 0.0, my = 0.0, mz = 0.0;
+    Object.entries(tree.links || {}).forEach(([lname, info]) => {
+      const m = info.mass || 0.0;
+      if (m <= 0.0) return;
+      const p = transformPt(transforms[lname] || IDENTITY_MAT, info.com_local || [0, 0, 0]);
+      mx += m * p[0];
+      my += m * p[1];
+      mz += m * p[2];
+      totalMass += m;
+    });
+    const com = totalMass > 1e-12 ? [mx / totalMass, my / totalMass, mz / totalMass] : [0, 0, 0];
+
+    let eeName = tree.ee_link;
+    if (!eeName && tree.joints && tree.joints.length) {
+      eeName = tree.joints[tree.joints.length - 1].child;
+    } else if (!eeName) {
+      eeName = tree.root_link;
+    }
+    const eeTf = eeName ? transforms[eeName] : null;
+    const eePos = eeTf ? [eeTf[3], eeTf[7], eeTf[11]] : null;
+    return { transforms, com, eeLink: eeName, eePos };
+  }
+
+  const kinTree = data.kinematic_tree || { old: null, new: null, slider_joints: [] };
+  const sliderJoints = kinTree.slider_joints || [];
+  const qState = {};
+  const sliderEls = {};
+  const sliderListEl = document.getElementById("joint-sliders");
+  const btnResetPose = document.getElementById("btn-reset-pose");
+  const btnAnimateSweep = document.getElementById("btn-animate-sweep");
+  let sweepAnimating = false;
+  let sweepPhase = 0.0;
+  let lastSweepTs = null;
+  let scenePoseUpdater = null;
+
+  function formatJointVal(val, unit) {
+    return (val >= 0 ? "+" : "") + val.toFixed(3) + " " + unit;
+  }
+
+  if (sliderJoints.length === 0) {
+    sliderListEl.innerHTML =
+      '<div style="color: var(--muted); font-size: 11.5px;">No shared actuated joints.</div>';
+    btnResetPose.disabled = true;
+    btnAnimateSweep.disabled = true;
+  } else {
+    sliderJoints.forEach((j) => {
+      qState[j.name] = j.initial_q || 0.0;
+      const row = document.createElement("div");
+      row.className = "joint-row";
+      const header = document.createElement("div");
+      header.className = "joint-header";
+      const nameSpan = document.createElement("span");
+      nameSpan.className = "joint-name";
+      nameSpan.textContent = j.name;
+      const valSpan = document.createElement("span");
+      valSpan.className = "joint-val";
+      valSpan.textContent = formatJointVal(qState[j.name], j.unit);
+      header.appendChild(nameSpan);
+      header.appendChild(valSpan);
+
+      const input = document.createElement("input");
+      input.type = "range";
+      input.id = "slider-" + j.name;
+      input.min = String(j.min_q);
+      input.max = String(j.max_q);
+      input.step = String(j.step);
+      input.value = String(qState[j.name]);
+      input.addEventListener("input", (e) => {
+        if (sweepAnimating) {
+          sweepAnimating = false;
+          btnAnimateSweep.classList.remove("active");
+          btnAnimateSweep.textContent = "Animate Sweep";
+        }
+        const v = parseFloat(e.target.value);
+        qState[j.name] = v;
+        valSpan.textContent = formatJointVal(v, j.unit);
+        applyJointPose();
+      });
+
+      row.appendChild(header);
+      row.appendChild(input);
+      sliderListEl.appendChild(row);
+      sliderEls[j.name] = { input, valSpan, spec: j };
+    });
+  }
+
+  function updateHudReadout(fkOld, fkNew) {
+    const hud = document.getElementById("ee-hud-readout");
+    if (!hud) return;
+    const comShiftMm =
+      Math.hypot(
+        fkNew.com[0] - fkOld.com[0],
+        fkNew.com[1] - fkOld.com[1],
+        fkNew.com[2] - fkOld.com[2]
+      ) * 1000.0;
+    const lines = ['<div class="hud-title">Live Pose Readout</div>'];
+    if (fkOld.eePos && fkNew.eePos) {
+      const dx = (fkNew.eePos[0] - fkOld.eePos[0]) * 1000.0;
+      const dy = (fkNew.eePos[1] - fkOld.eePos[1]) * 1000.0;
+      const dz = (fkNew.eePos[2] - fkOld.eePos[2]) * 1000.0;
+      const distMm = Math.hypot(dx, dy, dz);
+      const eeLabel = fkNew.eeLink || fkOld.eeLink || "EE";
+      lines.push("<div>EE (" + eeLabel + ")</div>");
+      lines.push(
+        "<div>pos: [" +
+          fkNew.eePos.map((v) => (v * 1000.0).toFixed(1)).join(", ") +
+          "] mm</div>"
+      );
+      lines.push(
+        "<div>delta: " +
+          distMm.toFixed(2) +
+          " mm (" +
+          (dx >= 0 ? "+" : "") +
+          dx.toFixed(1) +
+          ", " +
+          (dy >= 0 ? "+" : "") +
+          dy.toFixed(1) +
+          ", " +
+          (dz >= 0 ? "+" : "") +
+          dz.toFixed(1) +
+          ")</div>"
+      );
+    }
+    lines.push("<div>CoM shift: " + comShiftMm.toFixed(2) + " mm</div>");
+    hud.innerHTML = lines.join("");
+  }
+
+  function applyJointPose() {
+    const fkOld = evalModelFK(kinTree.old, qState);
+    const fkNew = evalModelFK(kinTree.new, qState);
+    updateHudReadout(fkOld, fkNew);
+    if (scenePoseUpdater) {
+      scenePoseUpdater(fkOld, fkNew);
+    }
+  }
+
+  btnResetPose.addEventListener("click", () => {
+    sweepAnimating = false;
+    btnAnimateSweep.classList.remove("active");
+    btnAnimateSweep.textContent = "Animate Sweep";
+    sliderJoints.forEach((j) => {
+      const qz = j.min_q <= 0.0 && 0.0 <= j.max_q ? 0.0 : Math.min(j.max_q, Math.max(j.min_q, 0.0));
+      qState[j.name] = qz;
+      const rec = sliderEls[j.name];
+      if (rec) {
+        rec.input.value = String(qz);
+        rec.valSpan.textContent = formatJointVal(qz, j.unit);
+      }
+    });
+    applyJointPose();
+  });
+
+  btnAnimateSweep.addEventListener("click", () => {
+    if (!sliderJoints.length) return;
+    sweepAnimating = !sweepAnimating;
+    lastSweepTs = null;
+    btnAnimateSweep.classList.toggle("active", sweepAnimating);
+    btnAnimateSweep.textContent = sweepAnimating ? "Stop Sweep" : "Animate Sweep";
+  });
+
+  function stepSweep(ts) {
+    if (!sweepAnimating || !sliderJoints.length) return;
+    if (lastSweepTs === null) lastSweepTs = ts;
+    const dt = Math.min((ts - lastSweepTs) * 0.001, 0.1);
+    lastSweepTs = ts;
+    sweepPhase += dt * 1.15;
+    sliderJoints.forEach((j, idx) => {
+      const mid = 0.5 * (j.min_q + j.max_q);
+      const amp = 0.5 * (j.max_q - j.min_q) * 0.85;
+      const q = mid + amp * Math.sin(sweepPhase + idx * 0.65);
+      qState[j.name] = q;
+      const rec = sliderEls[j.name];
+      if (rec) {
+        rec.input.value = String(q);
+        rec.valSpan.textContent = formatJointVal(q, j.unit);
+      }
+    });
+    applyJointPose();
+  }
+
+  // Compute initial HUD state immediately regardless of WebGL availability.
+  applyJointPose();
+
+  function startOfflineFallback() {
     document.getElementById("webgl-fallback").style.display = "flex";
+    function offlineTick(ts) {
+      stepSweep(ts);
+      requestAnimationFrame(offlineTick);
+    }
+    requestAnimationFrame(offlineTick);
+  }
+
+  if (typeof THREE === "undefined" || typeof THREE.OrbitControls === "undefined") {
+    startOfflineFallback();
     return;
   }
 
@@ -736,7 +1208,7 @@ _HTML_TEMPLATE = """<!DOCTYPE html>
   try {
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   } catch (e) {
-    document.getElementById("webgl-fallback").style.display = "flex";
+    startOfflineFallback();
     return;
   }
 
@@ -784,6 +1256,17 @@ _HTML_TEMPLATE = """<!DOCTYPE html>
     opacity: 0.5,
   };
   const meshRecords = [];
+  const linkGroups = { unchanged: {}, old: {}, new: {} };
+  function getLinkGroup(role, linkName) {
+    if (!linkGroups[role]) linkGroups[role] = {};
+    if (!linkGroups[role][linkName]) {
+      const grp = new THREE.Group();
+      grp.matrixAutoUpdate = false;
+      scene.add(grp);
+      linkGroups[role][linkName] = grp;
+    }
+    return linkGroups[role][linkName];
+  }
 
   const roleColors = { unchanged: 0x64748b, old: 0xef4444, new: 0x10b981 };
   data.meshes.forEach((m) => {
@@ -803,7 +1286,7 @@ _HTML_TEMPLATE = """<!DOCTYPE html>
     });
     const threeMesh = new THREE.Mesh(geom, mat);
     threeMesh.userData = { link: m.link, role: m.role, geom_mode: m.geom_mode };
-    scene.add(threeMesh);
+    getLinkGroup(m.role, m.link).add(threeMesh);
     meshRecords.push({ mesh: threeMesh, mat: mat, data: m, isGhost: isGhost });
   });
 
@@ -811,24 +1294,54 @@ _HTML_TEMPLATE = """<!DOCTYPE html>
   const markerR = Math.max(bounds.radius * 0.032, 0.014);
   const sphereGeom = new THREE.SphereGeometry(markerR, 20, 16);
   const oldComMesh = new THREE.Mesh(sphereGeom, new THREE.MeshBasicMaterial({ color: 0xef4444 }));
-  oldComMesh.position.set(...sum.com_old_m);
   const newComMesh = new THREE.Mesh(sphereGeom, new THREE.MeshBasicMaterial({ color: 0x10b981 }));
-  newComMesh.position.set(...sum.com_new_m);
   comGroup.add(oldComMesh, newComMesh);
+  let comArrow = null;
+  scene.add(comGroup);
 
-  if (sum.com_shift_mm > 0.5) {
-    const p0 = new THREE.Vector3(...sum.com_old_m);
-    const p1 = new THREE.Vector3(...sum.com_new_m);
+  function setGroupMatrix(grp, m) {
+    grp.matrix.set(
+      m[0], m[1], m[2], m[3],
+      m[4], m[5], m[6], m[7],
+      m[8], m[9], m[10], m[11],
+      m[12], m[13], m[14], m[15]
+    );
+    grp.updateMatrixWorld(true);
+  }
+
+  scenePoseUpdater = function (fkOld, fkNew) {
+    Object.entries(linkGroups.old).forEach(([lname, grp]) => {
+      setGroupMatrix(grp, (fkOld.transforms && fkOld.transforms[lname]) || IDENTITY_MAT);
+    });
+    Object.entries(linkGroups.new).forEach(([lname, grp]) => {
+      setGroupMatrix(grp, (fkNew.transforms && fkNew.transforms[lname]) || IDENTITY_MAT);
+    });
+    Object.entries(linkGroups.unchanged).forEach(([lname, grp]) => {
+      setGroupMatrix(
+        grp,
+        (fkNew.transforms && fkNew.transforms[lname]) ||
+          (fkOld.transforms && fkOld.transforms[lname]) ||
+          IDENTITY_MAT
+      );
+    });
+
+    oldComMesh.position.set(fkOld.com[0], fkOld.com[1], fkOld.com[2]);
+    newComMesh.position.set(fkNew.com[0], fkNew.com[1], fkNew.com[2]);
+    if (comArrow) {
+      comGroup.remove(comArrow);
+      comArrow = null;
+    }
+    const p0 = oldComMesh.position;
+    const p1 = newComMesh.position;
     const dir = p1.clone().sub(p0);
     const len = dir.length();
-    if (len > 1e-6) {
+    if (len > 0.0005) {
       const headLen = Math.min(len * 0.35, markerR * 2.5);
-      comGroup.add(
-        new THREE.ArrowHelper(dir.normalize(), p0, len, 0xf8fafc, headLen, markerR * 1.4)
-      );
+      comArrow = new THREE.ArrowHelper(dir.normalize(), p0, len, 0xf8fafc, headLen, markerR * 1.4);
+      comGroup.add(comArrow);
     }
-  }
-  scene.add(comGroup);
+  };
+  applyJointPose();
 
   function syncVisibility() {
     meshRecords.forEach((rec) => {
@@ -912,12 +1425,13 @@ _HTML_TEMPLATE = """<!DOCTYPE html>
     renderer.setSize(container.clientWidth, container.clientHeight);
   });
 
-  function animate() {
+  function animate(ts) {
     requestAnimationFrame(animate);
+    stepSweep(ts);
     controls.update();
     renderer.render(scene, camera);
   }
-  animate();
+  requestAnimationFrame(animate);
 })();
 </script>
 </body>

@@ -33,6 +33,7 @@ _POSE_SENSITIVE_CODES = frozenset(
         "gravity_torque_exceeds_effort_limit",
         "high_gravity_torque_utilization",
         "sensor_frame_shifted",
+        "singularity_regression",
         "policy_budget_exceeded",
     }
 )
@@ -66,6 +67,7 @@ class RobotDiffConfig:
     budgets: BudgetConfig = field(default_factory=BudgetConfig)
     checks: ChecksConfig = field(default_factory=ChecksConfig)
     poses: dict[str, dict[str, float]] = field(default_factory=dict)
+    sweep_samples: int = 0
     source_path: Path | None = None
 
 
@@ -209,7 +211,19 @@ def _parse_config_mapping(data: Mapping[str, Any], *, source_path: Path) -> Robo
             )
         poses[pose_name] = parsed_joints
 
-    return RobotDiffConfig(budgets=budgets, checks=checks, poses=poses, source_path=source_path)
+    raw_sweep = data.get("sweep_samples")
+    if raw_sweep is None:
+        raw_sweep = raw_checks.get("sweep_samples", 0)
+    if isinstance(raw_sweep, bool) or not isinstance(raw_sweep, int) or raw_sweep < 0:
+        raise RobotDiffError(f"'{source_path}': 'sweep_samples' must be a non-negative integer")
+
+    return RobotDiffConfig(
+        budgets=budgets,
+        checks=checks,
+        poses=poses,
+        sweep_samples=int(raw_sweep),
+        source_path=source_path,
+    )
 
 
 def _finite_float(raw: Any, field_name: str, source_path: Path) -> float:
@@ -317,6 +331,21 @@ def apply_budget_checks(report: DiffReport, config: RobotDiffConfig) -> list[Reg
                         target_kind="joint",
                     )
                 )
+        if report.sweep_diff is not None:
+            for peak in report.sweep_diff.joint_peaks:
+                if peak.utilization_new_pct is not None and peak.utilization_new_pct > limit:
+                    added.append(
+                        Regression(
+                            severity=Severity.ERROR,
+                            code="policy_budget_exceeded",
+                            message=(
+                                f"Swept peak torque utilization on joint '{peak.joint_name}' "
+                                f"({peak.utilization_new_pct:.1f}%) exceeds budget of {limit:.1f}%"
+                            ),
+                            target=peak.joint_name,
+                            target_kind="joint",
+                        )
+                    )
 
     report.regressions.extend(added)
     return added
@@ -331,9 +360,12 @@ def evaluate_policy(
     evaluate_extra_poses: bool = True,
     srdf_old: SrdfModel | None = None,
     srdf_new: SrdfModel | None = None,
+    ee_link: str | None = None,
+    sweep_samples: int | None = None,
 ) -> DiffReport:
     """Compute diff_models with configured ignores, budget gates, and extra named poses."""
     cfg = config if config is not None else RobotDiffConfig()
+    resolved_sweep = sweep_samples if sweep_samples is not None else cfg.sweep_samples
 
     report = diff_models(
         old_model,
@@ -344,6 +376,8 @@ def evaluate_policy(
         fail_on_new_self_collision=cfg.checks.fail_on_new_self_collision,
         srdf_old=srdf_old,
         srdf_new=srdf_new,
+        ee_link=ee_link,
+        sweep_samples=resolved_sweep,
     )
     if cfg.source_path is not None:
         report.policy_source = cfg.source_path.name
@@ -361,6 +395,7 @@ def evaluate_policy(
                 ignore_links=cfg.checks.ignore_links,
                 ignore_collision_pairs=cfg.checks.ignore_collision_pairs,
                 fail_on_new_self_collision=cfg.checks.fail_on_new_self_collision,
+                ee_link=ee_link,
             )
             apply_budget_checks(pose_rep, cfg)
             for reg in pose_rep.regressions:
@@ -400,6 +435,21 @@ def _check_audit_gravity_budget(report: AuditReport, config: RobotDiffConfig) ->
                     target_kind="joint",
                 )
             )
+    if report.sweep_summary is not None:
+        for peak in report.sweep_summary.joint_peaks.values():
+            if peak.peak_utilization_pct is not None and peak.peak_utilization_pct > limit:
+                added.append(
+                    Regression(
+                        severity=Severity.ERROR,
+                        code="policy_budget_exceeded",
+                        message=(
+                            f"Swept peak torque utilization on joint '{peak.joint_name}' "
+                            f"({peak.peak_utilization_pct:.1f}%) exceeds budget of {limit:.1f}%"
+                        ),
+                        target=peak.joint_name,
+                        target_kind="joint",
+                    )
+                )
     report.regressions.extend(added)
     return added
 
@@ -411,9 +461,12 @@ def audit_policy(
     joint_positions: Mapping[str, float] | None = None,
     evaluate_extra_poses: bool = True,
     srdf: SrdfModel | None = None,
+    ee_link: str | None = None,
+    sweep_samples: int | None = None,
 ) -> AuditReport:
     """Audit a single RobotModel with configured ignores, utilization gates, and extra poses."""
     cfg = config if config is not None else RobotDiffConfig()
+    resolved_sweep = sweep_samples if sweep_samples is not None else cfg.sweep_samples
 
     report = audit_model(
         model,
@@ -422,6 +475,8 @@ def audit_policy(
         ignore_collision_pairs=cfg.checks.ignore_collision_pairs,
         fail_on_self_collision=cfg.checks.fail_on_new_self_collision,
         srdf=srdf,
+        ee_link=ee_link,
+        sweep_samples=resolved_sweep,
     )
     if cfg.source_path is not None:
         report.policy_source = cfg.source_path.name
@@ -438,6 +493,7 @@ def audit_policy(
                 ignore_links=cfg.checks.ignore_links,
                 ignore_collision_pairs=cfg.checks.ignore_collision_pairs,
                 fail_on_self_collision=cfg.checks.fail_on_new_self_collision,
+                ee_link=ee_link,
             )
             _check_audit_gravity_budget(pose_rep, cfg)
             for reg in pose_rep.regressions:
