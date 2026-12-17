@@ -163,3 +163,47 @@ def test_cli_render_and_render_svg_flags(tmp_path: Path) -> None:
     assert svg_out.is_file()
     with Image.open(png_out) as img:
         assert img.size == (1600, 900)
+
+
+def test_render_quad_view_and_cli_views_flag(tmp_path: Path) -> None:
+    quad_png = tmp_path / "quad_diff.png"
+    res = runner.invoke(
+        app,
+        [
+            str(FIXTURES / "arm_v1.urdf"),
+            str(FIXTURES / "arm_v2.urdf"),
+            "--views",
+            "quad",
+            "--render",
+            str(quad_png),
+        ],
+    )
+    assert res.exit_code == 0
+    assert quad_png.is_file()
+    with Image.open(quad_png) as img:
+        assert img.size == (1800, 1100)
+        arr = np.asarray(img.convert("RGB"))
+    assert float(arr.std()) > 10.0
+
+
+def test_render_html_viewer_and_cli_flag(tmp_path: Path) -> None:
+    html_out = tmp_path / "viewer.html"
+    res = runner.invoke(
+        app,
+        [
+            str(FIXTURES / "arm_v1.urdf"),
+            str(FIXTURES / "arm_v2.urdf"),
+            "--render-html",
+            str(html_out),
+        ],
+    )
+    assert res.exit_code == 0
+    assert html_out.is_file()
+    content = html_out.read_text(encoding="utf-8")
+    assert "robotdiff-data" in content
+    assert "OrbitControls" in content
+    assert 'id="chk-old"' in content
+    assert 'id="btn-collision"' in content
+    assert '"link2"' in content
+    assert '"link3"' in content
+
