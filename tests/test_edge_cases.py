@@ -24,12 +24,15 @@ runner = CliRunner()
 
 
 def test_public_api_version_and_json_schema_version() -> None:
-    assert robotdiff.__version__ == "1.0.1"
+    assert robotdiff.__version__ == "1.1.0"
     for sym in (
         "load_robot",
         "compute_kinematics",
         "diff_models",
+        "audit_model",
         "check_self_collisions",
+        "parse_usd",
+        "parse_srdf",
         "render_ghost_diff",
         "render_html_diff",
     ):
@@ -37,7 +40,7 @@ def test_public_api_version_and_json_schema_version() -> None:
 
     res = runner.invoke(app, ["--version"])
     assert res.exit_code == 0
-    assert "robotdiff 1.0.1" in res.stdout
+    assert "robotdiff 1.1.0" in res.stdout
 
     v1 = load_robot(FIXTURES / "arm_v1.urdf")
     v2 = load_robot(FIXTURES / "arm_v2.urdf")
@@ -294,8 +297,9 @@ def test_four_way_cross_format_equivalence_zero_diff() -> None:
     xacro = load_robot(FIXTURES / "arm_v1.urdf.xacro")
     mjcf = load_robot(FIXTURES / "arm_v1.xml")
     sdf = load_robot(FIXTURES / "arm_v1.sdf")
+    usda = load_robot(FIXTURES / "arm_v1.usda")
 
-    for cand in (xacro, mjcf, sdf):
+    for cand in (xacro, mjcf, sdf, usda):
         report = diff_models(urdf, cand, joint_positions={"elbow_joint": 0.5, "wrist_joint": -0.3})
         assert report.mass_delta_kg == pytest.approx(0.0, abs=1e-9)
         assert report.com_shift_mm == pytest.approx(0.0, abs=1e-6)

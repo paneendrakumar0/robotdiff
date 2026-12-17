@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot name="arm_3dof">
+  <group name="manipulator">
+    <chain base_link="base_link" tip_link="link3"/>
+  </group>
+
+  <group_state name="home" group="manipulator">
+    <joint name="shoulder_joint" value="0.0"/>
+    <joint name="elbow_joint" value="0.0"/>
+    <joint name="wrist_joint" value="0.0"/>
+  </group_state>
+
+  <disable_collisions link1="base_link" link2="link1" reason="Adjacent"/>
+  <disable_collisions link1="link1" link2="link2" reason="Adjacent"/>
+  <disable_collisions link1="link2" link2="link3" reason="Adjacent"/>
+</robot>

@@ -2,6 +2,15 @@
 
 All notable changes to `robotdiff` are documented in this file.
 
+## [1.1.0] - 2026-12-17
+
+### Added
+- **OpenUSD Support (`src/robotdiff/parsers/usd_parser.py`):** Pure-Python parser for ASCII OpenUSD (`.usda`) articulations following OpenUSD Physics / REP-0158 conventions (`Xform` hierarchies, `xformOp:*`, `PhysicsMassAPI`, `Cube`/`Sphere`/`Cylinder`/`Capsule`/`Mesh` shapes with inline vertices/faces, `Physics*Joint` + `drive:*` limits/damping, `Camera` sensors), plus optional binary `.usd`/`.usdc` fallback via `pxr.Usd` (`usd-core`) with actionable `UnsupportedFormatError` guidance when absent. Registered in `loader.py` and `robotdiff.ci` for 5-way cross-format diffing.
+- **Single-Robot Health Audit Mode (`robotdiff OLD`):** Made `NEW` optional on the CLI; passing a single robot runs `audit_model` / `audit_policy` (`validate_model`, FK kinematics, static gravity torques, self-collision check, sensor world poses, optional SRDF checks, and `.robotdiff.yml` gravity utilization gates) with full terminal, Markdown, JSON (`"mode": "audit"`), PNG/SVG, and interactive HTML output.
+- **Sensor Frame Shift Tracking (`SensorMount`, `SensorPose`, `SensorDiff`):** Extracts camera, IMU, lidar, and site frames from URDF (`<gazebo><sensor>` / `<link><sensor>`), SDF (`<sensor>`), MJCF (`<camera>` / `<site>`), and OpenUSD (`Camera`), computes world-frame translation/rotation deltas, and emits `sensor_frame_shifted` warnings when an upstream change moves a sensor without editing its mount.
+- **MoveIt SRDF Diffing (`src/robotdiff/srdf.py`, `--srdf`):** Parses and diffs planning groups, named `<group_state>` configurations, and `<disable_collisions>` pairs across explicit `--srdf` paths or auto-detected sibling `.srdf` files, flagging `stale_srdf_reference` errors whenever renamed or removed links/joints leave stale SRDF references.
+- **Fixtures & Tests:** Added `tests/fixtures/arm_v1.usda`, `arm_v1.srdf`, `arm_v2.srdf`, `arm_sensors_v1.urdf`, `arm_sensors_v2.urdf`, `tests/test_usd_parser.py`, and `tests/test_audit_and_srdf.py`.
+
 ## [1.0.1] - 2026-12-17
 
 ### Fixed
