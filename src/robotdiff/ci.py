@@ -35,6 +35,7 @@ _ASSET_EXTENSIONS = {
     ".gltf",
     ".xacro",
     ".urdf",
+    ".sdf",
     ".xml",
     ".mjcf",
 }
@@ -116,10 +117,11 @@ def _git_ls_tree(ref: str, *, cwd: Path) -> list[str]:
     return [tok.decode("utf-8", errors="replace") for tok in proc.stdout.split(b"\x00") if tok]
 
 
-def _is_mjcf_bytes(data: bytes | None) -> bool:
+def _is_robot_xml_bytes(data: bytes | None) -> bool:
     if not data:
         return False
-    return "<mujoco" in data.decode("utf-8", errors="ignore").lower()
+    text = data.decode("utf-8", errors="ignore").lower()
+    return "<mujoco" in text or "<sdf" in text
 
 
 def _matches_any_glob(path_str: str, patterns: list[str]) -> bool:
@@ -255,17 +257,14 @@ def _should_include_change(
 
     target_path = change.new_path or change.old_path or ""
     lower = target_path.lower()
-    if lower.endswith((".urdf", ".xacro")):
+    if lower.endswith((".urdf", ".xacro", ".sdf")):
         return True
     if lower.endswith((".xml", ".mjcf")):
-        if change.new_path is not None:
-            content = _git_show_bytes(head_ref, change.new_path, cwd=cwd)
-            if _is_mjcf_bytes(content):
-                return True
-        if change.old_path is not None:
-            content = _git_show_bytes(base_ref, change.old_path, cwd=cwd)
-            if _is_mjcf_bytes(content):
-                return True
+        return any(
+            path_val is not None
+            and _is_robot_xml_bytes(_git_show_bytes(ref, path_val, cwd=cwd))
+            for ref, path_val in ((head_ref, change.new_path), (base_ref, change.old_path))
+        )
     return False
 
 

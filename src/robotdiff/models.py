@@ -17,6 +17,7 @@ class SourceFormat(StrEnum):
     URDF = "urdf"
     XACRO = "xacro"
     MJCF = "mjcf"
+    SDF = "sdf"
 
 
 class GeometryKind(StrEnum):
@@ -30,7 +31,7 @@ class GeometryKind(StrEnum):
 
 
 class JointType(StrEnum):
-    """Normalized kinematic joint types across URDF and MJCF."""
+    """Normalized kinematic joint types across URDF, MJCF, and SDF."""
 
     REVOLUTE = "revolute"
     CONTINUOUS = "continuous"
@@ -39,6 +40,7 @@ class JointType(StrEnum):
     FLOATING = "floating"
     PLANAR = "planar"
     BALL = "ball"
+    UNIVERSAL = "universal"
 
 
 _JOINT_DOF_MAP: dict[JointType, int] = {
@@ -46,6 +48,7 @@ _JOINT_DOF_MAP: dict[JointType, int] = {
     JointType.REVOLUTE: 1,
     JointType.CONTINUOUS: 1,
     JointType.PRISMATIC: 1,
+    JointType.UNIVERSAL: 2,
     JointType.PLANAR: 3,
     JointType.BALL: 3,
     JointType.FLOATING: 6,
