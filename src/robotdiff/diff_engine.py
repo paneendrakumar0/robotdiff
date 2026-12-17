@@ -514,7 +514,12 @@ def validate_model(
                 )
             )
 
-        if link.mass > _TOL or link.has_inertial:
+        is_virtual_zero_frame = (
+            link_name not in moving_links
+            and abs(link.mass) <= _TOL
+            and bool(np.allclose(link.inertia_local_3x3, 0.0, atol=_TOL))
+        )
+        if not is_virtual_zero_frame and (link.mass > _TOL or link.has_inertial):
             _validate_link_inertia(link, regressions)
 
         for geom in (*link.visuals, *link.collisions):
@@ -800,6 +805,12 @@ def _diff_joint(old: Joint, new: Joint) -> JointDiff | None:
         changed_fields.append("damping")
     if not _opt_float_close(old.friction, new.friction):
         changed_fields.append("friction")
+    if (
+        old.mimic_joint != new.mimic_joint
+        or not math.isclose(old.mimic_multiplier, new.mimic_multiplier, abs_tol=_TOL)
+        or not math.isclose(old.mimic_offset, new.mimic_offset, abs_tol=_TOL)
+    ):
+        changed_fields.append("mimic")
 
     if not changed_fields:
         return None

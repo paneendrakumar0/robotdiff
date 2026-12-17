@@ -195,6 +195,9 @@ class Joint:
     damping: float | None = None
     friction: float | None = None
     default_q: float = 0.0
+    mimic_joint: str | None = None
+    mimic_multiplier: float = 1.0
+    mimic_offset: float = 0.0
 
     def __post_init__(self) -> None:
         self.joint_type = JointType(self.joint_type)
@@ -208,10 +211,14 @@ class Joint:
         self.damping = float(self.damping) if self.damping is not None else None
         self.friction = float(self.friction) if self.friction is not None else None
         self.default_q = float(self.default_q)
+        self.mimic_multiplier = float(self.mimic_multiplier)
+        self.mimic_offset = float(self.mimic_offset)
 
     @property
     def dof(self) -> int:
-        """Return degrees of freedom contributed by this joint."""
+        """Return independent degrees of freedom contributed by this joint."""
+        if self.mimic_joint is not None:
+            return 0
         return _JOINT_DOF_MAP[JointType(self.joint_type)]
 
     @property
@@ -237,6 +244,9 @@ class Joint:
             and self.damping == other.damping
             and self.friction == other.friction
             and self.default_q == other.default_q
+            and self.mimic_joint == other.mimic_joint
+            and self.mimic_multiplier == other.mimic_multiplier
+            and self.mimic_offset == other.mimic_offset
         )
 
 

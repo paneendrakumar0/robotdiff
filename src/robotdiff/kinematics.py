@@ -147,6 +147,17 @@ def compute_kinematics(
                 continue
             if joint_positions is not None and joint.name in joint_positions:
                 q = float(joint_positions[joint.name])
+            elif joint.mimic_joint is not None:
+                master_q = (
+                    float(joint_positions[joint.mimic_joint])
+                    if joint_positions is not None and joint.mimic_joint in joint_positions
+                    else (
+                        model.joints[joint.mimic_joint].default_q
+                        if joint.mimic_joint in model.joints
+                        else 0.0
+                    )
+                )
+                q = joint.mimic_multiplier * master_q + joint.mimic_offset
             else:
                 q = joint.default_q
             t_origin = se3_from_xyz_rpy(joint.origin_xyz, joint.origin_rpy)
