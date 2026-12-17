@@ -1,0 +1,14 @@
+budgets:
+  max_mass_delta_kg: 3.0
+  max_mass_delta_pct: 20.0
+  max_com_shift_mm: 100.0
+  max_reach_delta_mm: 150.0
+  max_gravity_torque_utilization_pct: 80.0
+
+checks:
+  fail_on_new_self_collision: true
+
+poses:
+  reaching:
+    j2_shoulder_lift: 0.5
+    j3_elbow: 0.0

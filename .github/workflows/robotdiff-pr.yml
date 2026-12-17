@@ -17,8 +17,9 @@ jobs:
           fetch-depth: 0
 
       - name: Run RobotDiff 3D & Physical Diff
-        uses: paneendrakumar0/robotdiff@v0.1.0
+        uses: paneendrakumar0/robotdiff@v1
         with:
+          config: ".robotdiff.yml"
           fail-on-regression: "true"
           comment-on-pr: "true"
           upload-images-branch: "robotdiff-assets"
