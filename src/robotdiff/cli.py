@@ -2,18 +2,20 @@
 
 from __future__ import annotations
 
-import json
 import math
 import sys
+from contextlib import ExitStack
 from pathlib import Path
 from typing import Annotated
 
 import typer
+import yaml
 from rich.console import Console
 
-from robotdiff.diff_engine import diff_models
+from robotdiff.config import discover_config, evaluate_policy, load_config
 from robotdiff.exceptions import RobotDiffError
 from robotdiff.formatters import OutputFormat, format_report, render_terminal
+from robotdiff.git_refs import resolve_robot_input
 from robotdiff.html_renderer import render_html_diff
 from robotdiff.parsers.loader import load_robot
 from robotdiff.renderer import RenderViews, render_ghost_diff
@@ -64,13 +66,10 @@ def _parse_pose_mapping_text(raw_text: str, *, source: Path) -> dict[str, float]
     if not stripped:
         return {}
 
-    if stripped.startswith("{"):
-        try:
-            data = json.loads(stripped)
-        except json.JSONDecodeError as exc:
-            raise RobotDiffError(f"Invalid JSON in pose file '{source}': {exc}") from exc
-    else:
-        data = _parse_simple_yaml_mapping(stripped, source=source)
+    try:
+        data = yaml.safe_load(stripped)
+    except yaml.YAMLError as exc:
+        raise RobotDiffError(f"Invalid JSON/YAML in pose file '{source}': {exc}") from exc
 
     if not isinstance(data, dict):
         raise RobotDiffError(f"Pose file '{source}' must define a mapping of joint_name: value")
@@ -88,24 +87,6 @@ def _parse_pose_mapping_text(raw_text: str, *, source: Path) -> dict[str, float]
     return out
 
 
-def _parse_simple_yaml_mapping(text: str, *, source: Path) -> dict[str, float]:
-    mapping: dict[str, float] = {}
-    for lineno, line in enumerate(text.splitlines(), start=1):
-        clean = line.split("#", 1)[0].strip()
-        if not clean:
-            continue
-        if ":" not in clean:
-            raise RobotDiffError(f"{source}:{lineno}: expected 'joint_name: value'")
-        key, raw_val = clean.split(":", 1)
-        jname = key.strip().strip("\"'")
-        if not jname:
-            raise RobotDiffError(f"{source}:{lineno}: empty joint name")
-        mapping[jname] = _parse_finite_float(
-            raw_val.strip().strip("\"'"), label=f"{source}:{lineno}:{jname}"
-        )
-    return mapping
-
-
 def _parse_finite_float(raw: str, *, label: str) -> float:
     try:
         val = float(raw)
@@ -119,12 +100,16 @@ def _parse_finite_float(raw: str, *, label: str) -> float:
 @app.command()
 def diff(
     old: Annotated[
-        Path,
-        typer.Argument(help="Path to the baseline/old robot description file."),
+        str,
+        typer.Argument(
+            help="Path or git rev-spec (e.g. HEAD~1:robots/arm.urdf) to baseline robot file."
+        ),
     ],
     new: Annotated[
-        Path,
-        typer.Argument(help="Path to the candidate/new robot description file."),
+        str,
+        typer.Argument(
+            help="Path or git rev-spec (e.g. feature:robots/arm.urdf) to candidate robot file."
+        ),
     ],
     fmt: Annotated[
         OutputFormat,
@@ -141,6 +126,13 @@ def diff(
             "--output",
             "-o",
             help="Write output report to FILE instead of stdout.",
+        ),
+    ] = None,
+    config: Annotated[
+        Path | None,
+        typer.Option(
+            "--config",
+            help="Path to .robotdiff.yml policy config (auto-discovered by default).",
         ),
     ] = None,
     pose: Annotated[
@@ -196,35 +188,47 @@ def diff(
 ) -> None:
     """Compare two robot description files and report physical, kinematic, and structural diffs."""
     err_console = Console(stderr=True)
-    try:
-        joint_positions = parse_pose_inputs(pose, pose_file)
-        old_model = load_robot(old)
-        new_model = load_robot(new)
-    except RobotDiffError as exc:
-        err_console.print(f"[bold red]Error:[/] {exc}")
-        raise typer.Exit(code=2) from exc
+    with ExitStack() as stack:
+        try:
+            joint_positions = parse_pose_inputs(pose, pose_file)
+            old_path, _ = resolve_robot_input(old, stack=stack)
+            new_path, _ = resolve_robot_input(new, stack=stack)
+            discovered = (
+                config
+                if config is not None
+                else (discover_config(new_path.parent) or discover_config(Path.cwd()))
+            )
+            cfg = load_config(discovered)
+            old_model = load_robot(old_path)
+            new_model = load_robot(new_path)
+        except RobotDiffError as exc:
+            err_console.print(f"[bold red]Error:[/] {exc}")
+            raise typer.Exit(code=2) from exc
 
-    report = diff_models(
-        old_model,
-        new_model,
-        joint_positions=joint_positions or None,
-    )
+        report = evaluate_policy(
+            old_model,
+            new_model,
+            config=cfg,
+            joint_positions=joint_positions or None,
+        )
 
-    if output is not None:
-        rendered = format_report(report, fmt)
-        output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_text(rendered, encoding="utf-8")
-    elif fmt == OutputFormat.TERMINAL:
-        render_terminal(report, console=Console())
-    else:
-        sys.stdout.write(format_report(report, fmt))
+        if output is not None:
+            rendered = format_report(report, fmt)
+            output.parent.mkdir(parents=True, exist_ok=True)
+            output.write_text(rendered, encoding="utf-8")
+        elif fmt == OutputFormat.TERMINAL:
+            render_terminal(report, console=Console())
+        else:
+            sys.stdout.write(format_report(report, fmt))
 
-    if render is not None:
-        render_ghost_diff(old_model, new_model, render, report=report, fmt="png", views=views)
-    if render_svg is not None:
-        render_ghost_diff(old_model, new_model, render_svg, report=report, fmt="svg", views=views)
-    if render_html is not None:
-        render_html_diff(old_model, new_model, render_html, report=report)
+        if render is not None:
+            render_ghost_diff(old_model, new_model, render, report=report, fmt="png", views=views)
+        if render_svg is not None:
+            render_ghost_diff(
+                old_model, new_model, render_svg, report=report, fmt="svg", views=views
+            )
+        if render_html is not None:
+            render_html_diff(old_model, new_model, render_html, report=report)
 
     if fail_on_regression and report.has_errors:
         raise typer.Exit(code=1)
