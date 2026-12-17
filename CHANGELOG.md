@@ -2,6 +2,13 @@
 
 All notable changes to `robotdiff` are documented in this file.
 
+## [1.0.1] - 2026-12-17
+
+### Fixed
+- Silenced spurious SciPy gimbal-lock `UserWarning` in `rotation_matrix_to_rpy` for exact +/-90 degree pitch orientations across MJCF and SDF models.
+- Improved error reporting in `resolve_robot_input` when a git rev-spec branch or commit reference cannot be resolved.
+- Surfaced explicit self-collision status and `.robotdiff.yml` policy gate results in Markdown PR summaries and `format_json` (`policy_source`).
+
 ## [1.0.0] - 2026-12-17
 
 ### Added
