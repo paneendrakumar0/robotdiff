@@ -12,3 +12,5 @@ poses:
   reaching:
     j2_shoulder_lift: 0.5
     j3_elbow: 0.0
+
+sweep_samples: 100

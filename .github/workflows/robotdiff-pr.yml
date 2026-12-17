@@ -23,3 +23,4 @@ jobs:
           fail-on-regression: "true"
           comment-on-pr: "true"
           upload-images-branch: "robotdiff-assets"
+          sarif-output: ".robotdiff-out/robotdiff.sarif"
