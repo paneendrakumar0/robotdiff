@@ -2,6 +2,13 @@
 
 All notable changes to `robotdiff` are documented in this file.
 
+## [1.3.1] - 2026-12-17
+
+### Added & Fixed
+- Added `examples/six_dof_arm/v1.usda` providing full 5-format parity (`URDF`, `MJCF`, `SDF`, `OpenUSD`) on the flagship 6-DOF robot arm alongside regenerated `docs/demo_diff.png` and `docs/demo_quad.png`.
+- Updated `README.md` with 5-format comparison, GitHub Action SARIF Code Scanning snippet, `.pre-commit-config.yaml` hook config, and `robotdiff-mcp` stdio setup.
+- Tightened `action.yml` Marketplace description under 125 characters covering OpenUSD support.
+
 ## [1.3.0] - 2026-12-17
 
 ### Added
