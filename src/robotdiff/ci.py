@@ -219,8 +219,16 @@ def _should_include_change(
 
     target_path = change.new_path or change.old_path or ""
     lower = target_path.lower()
-    if lower.endswith((".urdf", ".xacro", ".sdf")):
+    if lower.endswith((".urdf", ".xacro", ".sdf", ".usda")):
         return True
+    if lower.endswith(".usd"):
+        return any(
+            path_val is not None
+            and (_git_show_bytes(ref, path_val, cwd=cwd) or b"")
+            .lstrip(b"\xef\xbb\xbf \t\r\n")
+            .startswith(b"#usda")
+            for ref, path_val in ((head_ref, change.new_path), (base_ref, change.old_path))
+        )
     if lower.endswith((".xml", ".mjcf")):
         return any(
             path_val is not None

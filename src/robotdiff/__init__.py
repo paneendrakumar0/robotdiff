@@ -5,17 +5,21 @@ from robotdiff.config import (
     BudgetConfig,
     ChecksConfig,
     RobotDiffConfig,
+    audit_policy,
     evaluate_policy,
     load_config,
 )
 from robotdiff.diff_engine import (
+    AuditReport,
     DiffReport,
     GravityTorqueDiff,
     JointDiff,
     LinkDiff,
     Regression,
     SelfCollisionDiff,
+    SensorDiff,
     Severity,
+    audit_model,
     diff_models,
     validate_model,
 )
@@ -35,7 +39,12 @@ from robotdiff.formatters import (
 )
 from robotdiff.git_refs import resolve_robot_input
 from robotdiff.html_renderer import render_html_diff
-from robotdiff.kinematics import JointGravityLoad, KinematicsSummary, compute_kinematics
+from robotdiff.kinematics import (
+    JointGravityLoad,
+    KinematicsSummary,
+    SensorPose,
+    compute_kinematics,
+)
 from robotdiff.models import (
     Geometry,
     GeometryKind,
@@ -44,6 +53,7 @@ from robotdiff.models import (
     Link,
     ParseWarning,
     RobotModel,
+    SensorMount,
     SourceFormat,
 )
 from robotdiff.parsers import (
@@ -52,14 +62,29 @@ from robotdiff.parsers import (
     parse_mjcf,
     parse_sdf,
     parse_urdf,
+    parse_usd,
+    parse_usd_string,
     parse_xacro,
 )
 from robotdiff.renderer import RenderViews, render_ghost_diff
+from robotdiff.srdf import (
+    SrdfDiffResult,
+    SrdfDisableCollision,
+    SrdfGroup,
+    SrdfGroupState,
+    SrdfModel,
+    diff_srdf,
+    find_sibling_srdf,
+    parse_srdf,
+    parse_srdf_string,
+    validate_srdf,
+)
 
 __version__ = "1.0.1"
 
 __all__ = [
     "__version__",
+    "AuditReport",
     "BudgetConfig",
     "ChecksConfig",
     "CollisionPair",
@@ -84,15 +109,27 @@ __all__ = [
     "RobotModel",
     "SelfCollisionDiff",
     "SelfCollisionResult",
+    "SensorDiff",
+    "SensorMount",
+    "SensorPose",
     "Severity",
     "SourceFormat",
+    "SrdfDiffResult",
+    "SrdfDisableCollision",
+    "SrdfGroup",
+    "SrdfGroupState",
+    "SrdfModel",
     "UnsupportedFormatError",
     "XacroExpansionError",
+    "audit_model",
+    "audit_policy",
     "check_self_collisions",
     "compute_kinematics",
     "detect_format",
     "diff_models",
+    "diff_srdf",
     "evaluate_policy",
+    "find_sibling_srdf",
     "format_json",
     "format_markdown",
     "format_report",
@@ -101,11 +138,16 @@ __all__ = [
     "load_robot",
     "parse_mjcf",
     "parse_sdf",
+    "parse_srdf",
+    "parse_srdf_string",
     "parse_urdf",
+    "parse_usd",
+    "parse_usd_string",
     "parse_xacro",
     "render_ghost_diff",
     "render_html_diff",
     "render_terminal",
     "resolve_robot_input",
     "validate_model",
+    "validate_srdf",
 ]

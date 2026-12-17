@@ -13,8 +13,13 @@ import numpy as np
 from numpy.typing import NDArray
 from scipy.spatial.transform import Rotation
 
-from robotdiff.collision import CollisionPair, check_self_collisions
-from robotdiff.kinematics import KinematicsSummary, compute_kinematics
+from robotdiff.collision import CollisionPair, SelfCollisionResult, check_self_collisions
+from robotdiff.kinematics import (
+    JointGravityLoad,
+    KinematicsSummary,
+    SensorPose,
+    compute_kinematics,
+)
 from robotdiff.models import (
     Geometry,
     GeometryKind,
@@ -24,6 +29,7 @@ from robotdiff.models import (
     ParseWarning,
     RobotModel,
 )
+from robotdiff.srdf import SrdfDiffResult, SrdfModel, diff_srdf, validate_srdf
 
 _TOL = 1e-9
 
@@ -43,7 +49,7 @@ class Regression:
     code: str
     message: str
     target: str | None = None
-    target_kind: Literal["link", "joint", "model"] | None = None
+    target_kind: Literal["link", "joint", "model", "sensor", "srdf"] | None = None
 
 
 @dataclass(slots=True)
@@ -129,6 +135,22 @@ class SelfCollisionDiff:
 
 
 @dataclass(slots=True)
+class SensorDiff:
+    """Comparison of a mounted sensor/camera/site pose across old and new models."""
+
+    name: str
+    kind: str
+    status: Literal["added", "removed", "modified", "unchanged"]
+    parent_old: str | None = None
+    parent_new: str | None = None
+    world_xyz_old: NDArray[np.float64] | None = None
+    world_xyz_new: NDArray[np.float64] | None = None
+    world_shift_mm: float | None = None
+    world_rotation_deg: float | None = None
+    mount_changed: bool = False
+
+
+@dataclass(slots=True)
 class DiffReport:
     """Complete semantic, physical, kinematic, and regression diff report."""
 
@@ -161,6 +183,8 @@ class DiffReport:
     joint_positions: dict[str, float] = field(default_factory=dict)
     gravity_diffs: list[GravityTorqueDiff] = field(default_factory=list)
     collision_diff: SelfCollisionDiff | None = None
+    sensor_diffs: list[SensorDiff] = field(default_factory=list)
+    srdf_diff: SrdfDiffResult | None = None
     added_links: list[Link] = field(default_factory=list)
     removed_links: list[Link] = field(default_factory=list)
     modified_links: list[LinkDiff] = field(default_factory=list)
@@ -172,6 +196,49 @@ class DiffReport:
     regressions: list[Regression] = field(default_factory=list)
     old_warnings: list[ParseWarning] = field(default_factory=list)
     new_warnings: list[ParseWarning] = field(default_factory=list)
+    policy_source: str | None = None
+
+    @property
+    def has_errors(self) -> bool:
+        """Return True if any Severity.ERROR regression is present."""
+        return any(r.severity == Severity.ERROR for r in self.regressions)
+
+    @property
+    def error_count(self) -> int:
+        """Return count of Severity.ERROR regressions."""
+        return sum(1 for r in self.regressions if r.severity == Severity.ERROR)
+
+    @property
+    def warning_count(self) -> int:
+        """Return count of Severity.WARNING regressions."""
+        return sum(1 for r in self.regressions if r.severity == Severity.WARNING)
+
+
+@dataclass(slots=True)
+class AuditReport:
+    """Standalone single-robot health, kinematics, collision, sensor, and SRDF audit report."""
+
+    model_name: str
+    source_format: str
+    kinematics: KinematicsSummary
+    collision_result: SelfCollisionResult
+    mass_total_kg: float
+    com_world_m: NDArray[np.float64]
+    reach_mm: float
+    inertia_total: NDArray[np.float64]
+    principal_inertia: NDArray[np.float64]
+    dof_count: int
+    link_count: int
+    joint_count: int
+    links: list[Link] = field(default_factory=list)
+    joints: list[Joint] = field(default_factory=list)
+    gravity_loads: list[JointGravityLoad] = field(default_factory=list)
+    sensors: list[SensorPose] = field(default_factory=list)
+    srdf_model: SrdfModel | None = None
+    srdf_stale_references: list[Regression] = field(default_factory=list)
+    joint_positions: dict[str, float] = field(default_factory=dict)
+    regressions: list[Regression] = field(default_factory=list)
+    warnings: list[ParseWarning] = field(default_factory=list)
     policy_source: str | None = None
 
     @property
@@ -202,6 +269,8 @@ def diff_models(
     ignore_links: Iterable[str] = (),
     ignore_collision_pairs: Iterable[tuple[str, str]] = (),
     fail_on_new_self_collision: bool = True,
+    srdf_old: SrdfModel | None = None,
+    srdf_new: SrdfModel | None = None,
 ) -> DiffReport:
     """Compute a comprehensive physical, kinematic, and structural diff between two RobotModels."""
     pose_map = {str(k): float(v) for k, v in joint_positions.items()} if joint_positions else {}
@@ -276,8 +345,27 @@ def diff_models(
         ignore_collision_pairs=ignore_pair_list,
         fail_on_new_self_collision=fail_on_new_self_collision,
     )
+    sensor_diffs, sensor_regs = _diff_sensors(
+        old_kin=old_kin,
+        new_kin=new_kin,
+        ignore_links=ignore_patterns,
+    )
+
+    srdf_diff: SrdfDiffResult | None = None
+    srdf_regs: list[Regression] = []
+    if srdf_old is not None or srdf_new is not None:
+        srdf_diff = diff_srdf(
+            srdf_old,
+            srdf_new,
+            old_model=old_model,
+            new_model=new_model,
+        )
+        srdf_regs = list(srdf_diff.stale_references)
+
     regressions = validate_model(new_model, kinematics=new_kin, ignore_links=ignore_patterns)
     regressions.extend(collision_regs)
+    regressions.extend(sensor_regs)
+    regressions.extend(srdf_regs)
 
     return DiffReport(
         old_name=old_model.name,
@@ -309,6 +397,8 @@ def diff_models(
         joint_positions=pose_map,
         gravity_diffs=gravity_diffs,
         collision_diff=collision_diff,
+        sensor_diffs=sensor_diffs,
+        srdf_diff=srdf_diff,
         added_links=added_links,
         removed_links=removed_links,
         modified_links=modified_links,
@@ -321,6 +411,175 @@ def diff_models(
         old_warnings=list(old_model.warnings),
         new_warnings=list(new_model.warnings),
     )
+
+
+def audit_model(
+    model: RobotModel,
+    *,
+    joint_positions: Mapping[str, float] | None = None,
+    ignore_links: Iterable[str] = (),
+    ignore_collision_pairs: Iterable[tuple[str, str]] = (),
+    fail_on_self_collision: bool = True,
+    srdf: SrdfModel | None = None,
+) -> AuditReport:
+    """Run standalone physical, kinematic, gravity, collision, sensor, and SRDF audit checks."""
+    pose_map = {str(k): float(v) for k, v in joint_positions.items()} if joint_positions else {}
+    ignore_patterns = [str(p) for p in ignore_links]
+    ignore_pair_list = [(str(a), str(b)) for a, b in ignore_collision_pairs]
+
+    kin = compute_kinematics(model, joint_positions=pose_map or None)
+    col_res = check_self_collisions(
+        model,
+        kinematics=kin,
+        ignore_links=ignore_patterns,
+        ignore_pairs=ignore_pair_list,
+    )
+
+    regressions = validate_model(model, kinematics=kin, ignore_links=ignore_patterns)
+    col_sev = Severity.ERROR if fail_on_self_collision else Severity.WARNING
+    for pair in col_res.colliding_pairs:
+        regressions.append(
+            Regression(
+                severity=col_sev,
+                code="self_collision",
+                message=f"Self-collision between links '{pair.link_a}' and '{pair.link_b}'",
+                target=f"{pair.link_a}:{pair.link_b}",
+                target_kind="model",
+            )
+        )
+
+    srdf_stale: list[Regression] = []
+    if srdf is not None:
+        srdf_stale = validate_srdf(srdf, model)
+        regressions.extend(srdf_stale)
+
+    gravity_loads = [
+        load for load in kin.gravity_loads.values() if load.downstream_mass_kg > _TOL
+    ]
+
+    return AuditReport(
+        model_name=model.name,
+        source_format=str(model.source_format),
+        kinematics=kin,
+        collision_result=col_res,
+        mass_total_kg=kin.total_mass_kg,
+        com_world_m=kin.com_world_m,
+        reach_mm=kin.reach_mm,
+        inertia_total=kin.inertia_total_3x3,
+        principal_inertia=kin.principal_inertia,
+        dof_count=kin.dof_count,
+        link_count=len(model.links),
+        joint_count=len(model.joints),
+        links=list(model.links.values()),
+        joints=list(model.joints.values()),
+        gravity_loads=gravity_loads,
+        sensors=list(kin.sensor_poses.values()),
+        srdf_model=srdf,
+        srdf_stale_references=srdf_stale,
+        joint_positions=pose_map,
+        regressions=regressions,
+        warnings=list(model.warnings),
+    )
+
+
+def _diff_sensors(
+    *,
+    old_kin: KinematicsSummary,
+    new_kin: KinematicsSummary,
+    ignore_links: list[str],
+) -> tuple[list[SensorDiff], list[Regression]]:
+    diffs: list[SensorDiff] = []
+    regs: list[Regression] = []
+
+    ordered_names = list(new_kin.sensor_poses)
+    for name in old_kin.sensor_poses:
+        if name not in new_kin.sensor_poses:
+            ordered_names.append(name)
+
+    for key in ordered_names:
+        old_s = old_kin.sensor_poses.get(key)
+        new_s = new_kin.sensor_poses.get(key)
+        if old_s is not None and _is_link_ignored(old_s.parent_link, ignore_links):
+            old_s = None
+        if new_s is not None and _is_link_ignored(new_s.parent_link, ignore_links):
+            new_s = None
+        if old_s is None and new_s is None:
+            continue
+
+        if old_s is None and new_s is not None:
+            diffs.append(
+                SensorDiff(
+                    name=new_s.name,
+                    kind=new_s.kind,
+                    status="added",
+                    parent_new=new_s.parent_link,
+                    world_xyz_new=new_s.world_xyz.copy(),
+                )
+            )
+            continue
+
+        if old_s is not None and new_s is None:
+            diffs.append(
+                SensorDiff(
+                    name=old_s.name,
+                    kind=old_s.kind,
+                    status="removed",
+                    parent_old=old_s.parent_link,
+                    world_xyz_old=old_s.world_xyz.copy(),
+                )
+            )
+            continue
+
+        assert old_s is not None and new_s is not None
+        mount_shift_mm = float(np.linalg.norm(new_s.mount_xyz - old_s.mount_xyz) * 1000.0)
+        mount_rot_deg = _rpy_angle_deg(old_s.mount_rpy, new_s.mount_rpy)
+        mount_changed = (
+            old_s.parent_link != new_s.parent_link
+            or mount_shift_mm > 1e-3
+            or mount_rot_deg > 1e-3
+        )
+
+        world_shift_mm = float(np.linalg.norm(new_s.world_xyz - old_s.world_xyz) * 1000.0)
+        rel_rot = old_s.world_transform[:3, :3].T @ new_s.world_transform[:3, :3]
+        world_rot_deg = float(math.degrees(Rotation.from_matrix(rel_rot).magnitude()))
+
+        if world_shift_mm > 1e-2 or world_rot_deg > 1e-2:
+            status: Literal["added", "removed", "modified", "unchanged"] = "modified"
+            if not mount_changed:
+                regs.append(
+                    Regression(
+                        severity=Severity.WARNING,
+                        code="sensor_frame_shifted",
+                        message=(
+                            f"Sensor '{new_s.name}' ({new_s.kind}) world pose shifted by "
+                            f"{world_shift_mm:.2f} mm / {world_rot_deg:.2f} deg "
+                            f"without mount change on '{new_s.parent_link}'"
+                        ),
+                        target=new_s.name,
+                        target_kind="sensor",
+                    )
+                )
+        elif mount_changed or old_s.kind != new_s.kind:
+            status = "modified"
+        else:
+            status = "unchanged"
+
+        diffs.append(
+            SensorDiff(
+                name=new_s.name,
+                kind=new_s.kind,
+                status=status,
+                parent_old=old_s.parent_link,
+                parent_new=new_s.parent_link,
+                world_xyz_old=old_s.world_xyz.copy(),
+                world_xyz_new=new_s.world_xyz.copy(),
+                world_shift_mm=world_shift_mm,
+                world_rotation_deg=world_rot_deg,
+                mount_changed=mount_changed,
+            )
+        )
+
+    return diffs, regs
 
 
 def _diff_self_collisions(

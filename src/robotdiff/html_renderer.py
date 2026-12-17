@@ -12,7 +12,7 @@ import numpy as np
 import trimesh
 from numpy.typing import NDArray
 
-from robotdiff.diff_engine import DiffReport, LinkDiff, diff_models
+from robotdiff.diff_engine import AuditReport, DiffReport, LinkDiff, diff_models
 from robotdiff.kinematics import geometry_to_trimesh, se3_from_xyz_rpy
 from robotdiff.models import Geometry, Link, RobotModel
 
@@ -25,21 +25,56 @@ def render_html_diff(
     new_model: RobotModel,
     output_path: str | Path,
     *,
-    report: DiffReport | None = None,
+    report: DiffReport | AuditReport | None = None,
     joint_positions: Mapping[str, float] | None = None,
 ) -> Path:
     """Export a standalone interactive 3D Three.js HTML viewer for old vs. new models."""
-    diff_rep = (
-        report
-        if report is not None
-        else diff_models(old_model, new_model, joint_positions=joint_positions)
-    )
+    if isinstance(report, AuditReport):
+        diff_rep = DiffReport(
+            old_name=report.model_name,
+            new_name=report.model_name,
+            old_format=report.source_format,
+            new_format=report.source_format,
+            old_kinematics=report.kinematics,
+            new_kinematics=report.kinematics,
+            mass_old_kg=report.mass_total_kg,
+            mass_new_kg=report.mass_total_kg,
+            mass_delta_kg=0.0,
+            mass_delta_pct=0.0,
+            com_old_m=report.com_world_m,
+            com_new_m=report.com_world_m,
+            com_shift_vec_m=np.zeros(3, dtype=np.float64),
+            com_shift_mm=0.0,
+            reach_old_mm=report.reach_mm,
+            reach_new_mm=report.reach_mm,
+            reach_delta_mm=0.0,
+            inertia_total_old=report.inertia_total,
+            inertia_total_new=report.inertia_total,
+            inertia_total_delta=np.zeros((3, 3), dtype=np.float64),
+            principal_inertia_old=report.principal_inertia,
+            principal_inertia_new=report.principal_inertia,
+            principal_inertia_delta=np.zeros(3, dtype=np.float64),
+            dof_old=report.dof_count,
+            dof_new=report.dof_count,
+            dof_delta=0,
+            joint_positions=dict(report.joint_positions),
+            regressions=list(report.regressions),
+        )
+        title_str = f"robotdiff audit | {report.model_name}"
+    else:
+        diff_rep = (
+            report
+            if report is not None
+            else diff_models(old_model, new_model, joint_positions=joint_positions)
+        )
+        title_str = f"robotdiff | {diff_rep.old_name} -> {diff_rep.new_name}"
+
     payload = _build_scene_payload(old_model, new_model, diff_rep)
     safe_json = json.dumps(payload, separators=(",", ":")).replace("</", "<\\/")
 
     html_doc = _HTML_TEMPLATE.replace("__ROBOTDIFF_PAYLOAD_JSON__", safe_json).replace(
         "__PAGE_TITLE__",
-        _escape_html(f"robotdiff | {diff_rep.old_name} -> {diff_rep.new_name}"),
+        _escape_html(title_str),
     )
 
     out = Path(output_path)

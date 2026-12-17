@@ -21,7 +21,7 @@ from mpl_toolkits.mplot3d import proj3d
 from mpl_toolkits.mplot3d.art3d import Line3DCollection, Poly3DCollection
 from numpy.typing import NDArray
 
-from robotdiff.diff_engine import DiffReport, diff_models
+from robotdiff.diff_engine import AuditReport, DiffReport, diff_models
 from robotdiff.kinematics import KinematicsSummary, geometry_to_trimesh, se3_from_xyz_rpy
 from robotdiff.models import Geometry, GeometryKind, Link, RobotModel
 
@@ -31,6 +31,7 @@ class RenderViews(StrEnum):
 
     ISO = "iso"
     QUAD = "quad"
+
 
 _SLATE_HEX = "#64748B"
 _SLATE_EDGE = "#1E293B"
@@ -82,12 +83,45 @@ class _Arrow3D(FancyArrowPatch):
         return float(np.min(zs))
 
 
+def _audit_to_diff_shim(audit: AuditReport) -> DiffReport:
+    return DiffReport(
+        old_name=audit.model_name,
+        new_name=audit.model_name,
+        old_format=audit.source_format,
+        new_format=audit.source_format,
+        old_kinematics=audit.kinematics,
+        new_kinematics=audit.kinematics,
+        mass_old_kg=audit.mass_total_kg,
+        mass_new_kg=audit.mass_total_kg,
+        mass_delta_kg=0.0,
+        mass_delta_pct=0.0,
+        com_old_m=audit.com_world_m,
+        com_new_m=audit.com_world_m,
+        com_shift_vec_m=np.zeros(3, dtype=np.float64),
+        com_shift_mm=0.0,
+        reach_old_mm=audit.reach_mm,
+        reach_new_mm=audit.reach_mm,
+        reach_delta_mm=0.0,
+        inertia_total_old=audit.inertia_total,
+        inertia_total_new=audit.inertia_total,
+        inertia_total_delta=np.zeros((3, 3), dtype=np.float64),
+        principal_inertia_old=audit.principal_inertia,
+        principal_inertia_new=audit.principal_inertia,
+        principal_inertia_delta=np.zeros(3, dtype=np.float64),
+        dof_old=audit.dof_count,
+        dof_new=audit.dof_count,
+        dof_delta=0,
+        joint_positions=dict(audit.joint_positions),
+        regressions=list(audit.regressions),
+    )
+
+
 def render_ghost_diff(
     old_model: RobotModel,
     new_model: RobotModel,
     output_path: str | Path,
     *,
-    report: DiffReport | None = None,
+    report: DiffReport | AuditReport | None = None,
     joint_positions: Mapping[str, float] | None = None,
     fmt: Literal["png", "svg"] | None = None,
     views: RenderViews | str = RenderViews.ISO,
@@ -95,7 +129,7 @@ def render_ghost_diff(
     height_px: int | None = None,
     backend: Literal["auto", "matplotlib", "pyrender"] = "auto",
 ) -> Path:
-    """Render a 3D ghost diff comparing old_model and new_model to PNG or SVG."""
+    """Render a 3D ghost diff (or single-model audit view) to PNG or SVG."""
     out_path = Path(output_path)
     out_fmt = fmt or ("svg" if out_path.suffix.lower() == ".svg" else "png")
     view_mode = RenderViews(views)
@@ -105,10 +139,16 @@ def render_ghost_diff(
     resolved_h = (
         height_px if height_px is not None else (1100 if view_mode == RenderViews.QUAD else 900)
     )
+
+    audit_report = report if isinstance(report, AuditReport) else None
     diff_rep = (
-        report
-        if report is not None
-        else diff_models(old_model, new_model, joint_positions=joint_positions)
+        _audit_to_diff_shim(audit_report)
+        if audit_report is not None
+        else (
+            report
+            if isinstance(report, DiffReport)
+            else diff_models(old_model, new_model, joint_positions=joint_positions)
+        )
     )
 
     if backend == "pyrender" and out_fmt == "png" and _try_pyrender_available():
@@ -121,6 +161,7 @@ def render_ghost_diff(
             view_mode=view_mode,
             width_px=resolved_w,
             height_px=resolved_h,
+            audit_report=audit_report,
         )
 
     return _render_with_matplotlib(
@@ -132,6 +173,7 @@ def render_ghost_diff(
         view_mode=view_mode,
         width_px=resolved_w,
         height_px=resolved_h,
+        audit_report=audit_report,
     )
 
 
@@ -344,6 +386,32 @@ def _shade_faces(item: _MeshItem) -> NDArray[np.float64]:
     return rgba
 
 
+def _collect_audit_items(audit: AuditReport, model: RobotModel) -> list[_MeshItem]:
+    kin = audit.kinematics
+    colliding = {
+        name
+        for pair in audit.collision_result.colliding_pairs
+        for name in (pair.link_a, pair.link_b)
+    }
+    items: list[_MeshItem] = []
+    for name, link in model.links.items():
+        t_world = kin.link_transforms.get(name)
+        if t_world is None:
+            continue
+        is_col = name in colliding
+        items.extend(
+            _collect_link_meshes(
+                link,
+                t_world,
+                color_hex=_CRIMSON_HEX if is_col else _SLATE_HEX,
+                edge_hex=_CRIMSON_EDGE if is_col else _SLATE_EDGE,
+                alpha=0.72 if is_col else 0.85,
+                linewidth=1.1 if is_col else 1.0,
+            )
+        )
+    return items
+
+
 def _render_with_matplotlib(
     old_model: RobotModel,
     new_model: RobotModel,
@@ -354,6 +422,7 @@ def _render_with_matplotlib(
     view_mode: RenderViews,
     width_px: int,
     height_px: int,
+    audit_report: AuditReport | None = None,
 ) -> Path:
     dpi = 100
     fig = Figure(figsize=(width_px / dpi, height_px / dpi), dpi=dpi, facecolor=_BG_HEX)
@@ -362,7 +431,10 @@ def _render_with_matplotlib(
     else:
         FigureCanvasAgg(fig)
 
-    items, _, _ = _collect_scene_items(old_model, new_model, report)
+    if audit_report is not None:
+        items = _collect_audit_items(audit_report, new_model)
+    else:
+        items, _, _ = _collect_scene_items(old_model, new_model, report)
     xlim, ylim, zlim, dims = _compute_scene_bounds(items, report)
 
     if view_mode == RenderViews.QUAD:
@@ -446,7 +518,9 @@ def _render_with_matplotlib(
                 compact=True,
                 zoom=1.12,
             )
-        _draw_header_and_callouts(fig, report, header_y=0.878, header_h=0.122)
+        _draw_header_and_callouts(
+            fig, report, header_y=0.878, header_h=0.122, audit_report=audit_report
+        )
         _draw_legend(fig, horizontal=True)
     else:
         ax = fig.add_axes([0.02, 0.02, 0.96, 0.83], projection="3d", facecolor=_BG_HEX)
@@ -464,7 +538,9 @@ def _render_with_matplotlib(
             compact=False,
             zoom=1.18,
         )
-        _draw_header_and_callouts(fig, report, header_y=0.86, header_h=0.14)
+        _draw_header_and_callouts(
+            fig, report, header_y=0.86, header_h=0.14, audit_report=audit_report
+        )
         _draw_legend(fig, horizontal=False)
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -659,6 +735,7 @@ def _draw_header_and_callouts(
     *,
     header_y: float = 0.86,
     header_h: float = 0.14,
+    audit_report: AuditReport | None = None,
 ) -> None:
     header_ax = fig.add_axes([0.0, header_y, 1.0, header_h], facecolor=_PANEL_HEX)
     header_ax.set_xlim(0.0, 1.0)
@@ -678,10 +755,13 @@ def _draw_header_and_callouts(
     )
     header_ax.plot([0.0, 1.0], [0.01, 0.01], color="#CBD5E1", lw=1.2)
 
-    title = (
-        f"robotdiff  |  {report.old_name} ({report.old_format})  ->  "
-        f"{report.new_name} ({report.new_format})"
-    )
+    if audit_report is not None:
+        title = f"robotdiff audit  |  {audit_report.model_name} ({audit_report.source_format})"
+    else:
+        title = (
+            f"robotdiff  |  {report.old_name} ({report.old_format})  ->  "
+            f"{report.new_name} ({report.new_format})"
+        )
     header_ax.text(
         0.025,
         0.74,
@@ -692,7 +772,6 @@ def _draw_header_and_callouts(
         va="center",
     )
 
-    mass_pct = f" ({report.mass_delta_pct:+.1f}%)" if report.mass_delta_pct is not None else ""
     if report.has_errors:
         reg_text = f"Regressions: {report.error_count} ERR, {report.warning_count} WARN"
         reg_bg, reg_fg, reg_edge = "#FEE2E2", "#991B1B", "#FCA5A5"
@@ -703,13 +782,24 @@ def _draw_header_and_callouts(
         reg_text = "Regressions: None"
         reg_bg, reg_fg, reg_edge = "#D1FAE5", "#065F46", "#6EE7B7"
 
-    pills = [
-        (f"Mass: {report.mass_delta_kg:+.2f} kg{mass_pct}", "#F1F5F9", _TEXT_HEX, "#CBD5E1"),
-        (f"CoM Shift: {report.com_shift_mm:.1f} mm", "#F1F5F9", _TEXT_HEX, "#CBD5E1"),
-        (f"Reach: {report.reach_delta_mm:+.1f} mm", "#F1F5F9", _TEXT_HEX, "#CBD5E1"),
-        (f"DOFs: {report.dof_old} -> {report.dof_new}", "#F1F5F9", _TEXT_HEX, "#CBD5E1"),
-        (reg_text, reg_bg, reg_fg, reg_edge),
-    ]
+    if audit_report is not None:
+        col_cnt = len(audit_report.collision_result.colliding_pairs)
+        pills = [
+            (f"Mass: {audit_report.mass_total_kg:.2f} kg", "#F1F5F9", _TEXT_HEX, "#CBD5E1"),
+            (f"Reach: {audit_report.reach_mm:.1f} mm", "#F1F5F9", _TEXT_HEX, "#CBD5E1"),
+            (f"DOFs: {audit_report.dof_count}", "#F1F5F9", _TEXT_HEX, "#CBD5E1"),
+            (f"Self-Collisions: {col_cnt}", "#F1F5F9", _TEXT_HEX, "#CBD5E1"),
+            (reg_text, reg_bg, reg_fg, reg_edge),
+        ]
+    else:
+        mass_pct = f" ({report.mass_delta_pct:+.1f}%)" if report.mass_delta_pct is not None else ""
+        pills = [
+            (f"Mass: {report.mass_delta_kg:+.2f} kg{mass_pct}", "#F1F5F9", _TEXT_HEX, "#CBD5E1"),
+            (f"CoM Shift: {report.com_shift_mm:.1f} mm", "#F1F5F9", _TEXT_HEX, "#CBD5E1"),
+            (f"Reach: {report.reach_delta_mm:+.1f} mm", "#F1F5F9", _TEXT_HEX, "#CBD5E1"),
+            (f"DOFs: {report.dof_old} -> {report.dof_new}", "#F1F5F9", _TEXT_HEX, "#CBD5E1"),
+            (reg_text, reg_bg, reg_fg, reg_edge),
+        ]
 
     x_cursor = 0.025
     gap = 0.012

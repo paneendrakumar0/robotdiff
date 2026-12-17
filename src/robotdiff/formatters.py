@@ -16,8 +16,17 @@ from rich.panel import Panel
 from rich.table import Table
 from rich.text import Text
 
-from robotdiff.diff_engine import DiffReport, JointDiff, LinkDiff, Regression, Severity
+from robotdiff.diff_engine import (
+    AuditReport,
+    DiffReport,
+    JointDiff,
+    LinkDiff,
+    Regression,
+    SensorDiff,
+    Severity,
+)
 from robotdiff.models import Joint, Link
+from robotdiff.srdf import SrdfDiffResult
 
 
 class OutputFormat(StrEnum):
@@ -28,8 +37,8 @@ class OutputFormat(StrEnum):
     JSON = "json"
 
 
-def format_report(report: DiffReport, fmt: OutputFormat | str) -> str:
-    """Format a DiffReport as terminal text, GitHub Markdown, or JSON."""
+def format_report(report: DiffReport | AuditReport, fmt: OutputFormat | str) -> str:
+    """Format a DiffReport or AuditReport as terminal text, GitHub Markdown, or JSON."""
     out_fmt = OutputFormat(fmt)
     if out_fmt == OutputFormat.TERMINAL:
         return format_terminal(report, color=False)
@@ -38,14 +47,20 @@ def format_report(report: DiffReport, fmt: OutputFormat | str) -> str:
     return format_json(report)
 
 
-def render_terminal(report: DiffReport, *, console: Console | None = None) -> None:
-    """Render a color-coded Rich DiffReport to a Console."""
+def render_terminal(
+    report: DiffReport | AuditReport,
+    *,
+    console: Console | None = None,
+) -> None:
+    """Render a color-coded Rich DiffReport or AuditReport to a Console."""
     con = console if console is not None else Console()
+    if isinstance(report, AuditReport):
+        _render_audit_terminal(report, console=con)
+        return
 
     if report.has_errors:
         status_label = (
-            f"[bold red]FAIL ({report.error_count} error(s), "
-            f"{report.warning_count} warning(s))[/]"
+            f"[bold red]FAIL ({report.error_count} error(s), {report.warning_count} warning(s))[/]"
         )
         border_style = "red"
     elif report.warning_count > 0:
@@ -259,9 +274,7 @@ def render_terminal(report: DiffReport, *, console: Console | None = None) -> No
         for gd in report.gravity_diffs:
             old_s = f"{gd.torque_old:.3f} {gd.unit}" if gd.torque_old is not None else "-"
             new_s = f"{gd.torque_new:.3f} {gd.unit}" if gd.torque_new is not None else "-"
-            delta_s = (
-                f"{gd.torque_delta:+.3f} {gd.unit}" if gd.torque_delta is not None else "-"
-            )
+            delta_s = f"{gd.torque_delta:+.3f} {gd.unit}" if gd.torque_delta is not None else "-"
             eff_s = f"{gd.effort_new:.2f} {gd.unit}" if gd.effort_new is not None else "-"
             util_s = _fmt_utilization_rich(gd.utilization_old_pct, gd.utilization_new_pct)
             grav_table.add_row(gd.joint_name, old_s, new_s, delta_s, eff_s, util_s)
@@ -291,6 +304,57 @@ def render_terminal(report: DiffReport, *, console: Console | None = None) -> No
             col_table.add_row("[yellow]PRE-EXISTING[/]", pair.link_a, pair.link_b)
         con.print(col_table)
 
+    # Sensor Frame Shifts Table
+    if report.sensor_diffs:
+        sen_table = Table(
+            title="Sensor & Frame Changes",
+            box=box.ROUNDED,
+            show_header=True,
+            header_style="bold cyan",
+        )
+        sen_table.add_column("Status", width=11)
+        sen_table.add_column("Sensor", style="bold")
+        sen_table.add_column("Kind")
+        sen_table.add_column("Parent Link")
+        sen_table.add_column("World Shift", justify="right")
+        sen_table.add_column("Mount Edited", justify="center")
+
+        for sd in report.sensor_diffs:
+            st_style = {
+                "added": "[green]ADDED[/]",
+                "removed": "[red]REMOVED[/]",
+                "modified": "[yellow]SHIFTED[/]",
+                "unchanged": "[dim]UNCHANGED[/]",
+            }[sd.status]
+            parent_str = (
+                f"{sd.parent_old} -> {sd.parent_new}"
+                if sd.parent_old and sd.parent_new and sd.parent_old != sd.parent_new
+                else (sd.parent_new or sd.parent_old or "-")
+            )
+            if sd.world_shift_mm is not None:
+                shift_s = f"{sd.world_shift_mm:.2f} mm"
+                if sd.world_rotation_deg is not None and sd.world_rotation_deg > 1e-3:
+                    shift_s += f" / {sd.world_rotation_deg:.2f}°"
+            else:
+                shift_s = "-"
+            mount_s = "yes" if sd.mount_changed else ("no" if sd.status == "modified" else "-")
+            sen_table.add_row(st_style, sd.name, sd.kind, parent_str, shift_s, mount_s)
+        con.print(sen_table)
+
+    # MoveIt SRDF Changes Table
+    if report.srdf_diff is not None:
+        srdf_table = Table(
+            title="MoveIt SRDF Summary",
+            box=box.ROUNDED,
+            show_header=True,
+            header_style="bold magenta",
+        )
+        srdf_table.add_column("Category", style="bold")
+        srdf_table.add_column("Details")
+        for row_label, row_desc in _summarize_srdf_diff_rows(report.srdf_diff):
+            srdf_table.add_row(row_label, row_desc)
+        con.print(srdf_table)
+
     # Regressions Table
     if report.regressions:
         reg_table = Table(
@@ -314,7 +378,12 @@ def render_terminal(report: DiffReport, *, console: Console | None = None) -> No
         con.print(Text("No physical regressions detected.", style="bold green"))
 
 
-def format_terminal(report: DiffReport, *, width: int = 110, color: bool = False) -> str:
+def format_terminal(
+    report: DiffReport | AuditReport,
+    *,
+    width: int = 110,
+    color: bool = False,
+) -> str:
     """Render terminal output into a plain or ANSI-colored string."""
     buf = StringIO()
     con = Console(
@@ -328,8 +397,10 @@ def format_terminal(report: DiffReport, *, width: int = 110, color: bool = False
     return buf.getvalue()
 
 
-def format_markdown(report: DiffReport) -> str:
-    """Format a DiffReport as GitHub-flavored Markdown for PR comments."""
+def format_markdown(report: DiffReport | AuditReport) -> str:
+    """Format a DiffReport or AuditReport as GitHub-flavored Markdown."""
+    if isinstance(report, AuditReport):
+        return _format_audit_markdown(report)
     lines: list[str] = []
     if report.has_errors:
         badge = f"FAIL ({report.error_count} error(s), {report.warning_count} warning(s))"
@@ -416,9 +487,7 @@ def format_markdown(report: DiffReport) -> str:
         for gd in report.gravity_diffs:
             old_s = f"{gd.torque_old:.3f} {gd.unit}" if gd.torque_old is not None else "-"
             new_s = f"{gd.torque_new:.3f} {gd.unit}" if gd.torque_new is not None else "-"
-            delta_s = (
-                f"{gd.torque_delta:+.3f} {gd.unit}" if gd.torque_delta is not None else "-"
-            )
+            delta_s = f"{gd.torque_delta:+.3f} {gd.unit}" if gd.torque_delta is not None else "-"
             eff_s = f"{gd.effort_new:.2f} {gd.unit}" if gd.effort_new is not None else "-"
             if gd.utilization_new_pct is not None:
                 if gd.utilization_old_pct is not None:
@@ -449,6 +518,43 @@ def format_markdown(report: DiffReport) -> str:
             lines.append(f"| PRE-EXISTING | `{pair.link_a}` | `{pair.link_b}` |")
         lines.append("")
 
+    if report.sensor_diffs:
+        lines.append("### Sensors")
+        lines.append("")
+        lines.append("| Status | Sensor | Kind | Parent | World Shift | Mount Edited |")
+        lines.append("| :--- | :--- | :--- | :--- | ---: | :---: |")
+        for sd in report.sensor_diffs:
+            parent_str = (
+                f"`{sd.parent_old}` -> `{sd.parent_new}`"
+                if sd.parent_old and sd.parent_new and sd.parent_old != sd.parent_new
+                else (
+                    f"`{sd.parent_new or sd.parent_old}`"
+                    if (sd.parent_new or sd.parent_old)
+                    else "-"
+                )
+            )
+            if sd.world_shift_mm is not None:
+                shift_s = f"{sd.world_shift_mm:.2f} mm"
+                if sd.world_rotation_deg is not None and sd.world_rotation_deg > 1e-3:
+                    shift_s += f" / {sd.world_rotation_deg:.2f}°"
+            else:
+                shift_s = "-"
+            mount_s = "yes" if sd.mount_changed else ("no" if sd.status == "modified" else "-")
+            lines.append(
+                f"| {sd.status.upper()} | `{sd.name}` | `{sd.kind}` | {parent_str} | "
+                f"{shift_s} | {mount_s} |"
+            )
+        lines.append("")
+
+    if report.srdf_diff is not None:
+        lines.append("### MoveIt SRDF")
+        lines.append("")
+        lines.append("| Category | Details |")
+        lines.append("| :--- | :--- |")
+        for row_label, row_desc in _summarize_srdf_diff_rows(report.srdf_diff):
+            lines.append(f"| {row_label} | {row_desc} |")
+        lines.append("")
+
     if report.regressions:
         alert_kind = "CAUTION" if report.has_errors else "WARNING"
         lines.append(f"> [!{alert_kind}]")
@@ -462,9 +568,7 @@ def format_markdown(report: DiffReport) -> str:
         lines.append("| :--- | :--- | :--- | :--- |")
         for reg in report.regressions:
             sev_label = "ERROR" if reg.severity == Severity.ERROR else "WARNING"
-            lines.append(
-                f"| {sev_label} | `{reg.code}` | `{reg.target or '-'}` | {reg.message} |"
-            )
+            lines.append(f"| {sev_label} | `{reg.code}` | `{reg.target or '-'}` | {reg.message} |")
         lines.append("")
 
     total_link_changes = (
@@ -486,9 +590,7 @@ def format_markdown(report: DiffReport) -> str:
                 f"| ADDED | `{link.name}` | {link.mass:.4f} kg | - | {_summarize_new_link(link)} |"
             )
         for link in report.removed_links:
-            lines.append(
-                f"| REMOVED | `{link.name}` | {link.mass:.4f} kg | - | Link removed |"
-            )
+            lines.append(f"| REMOVED | `{link.name}` | {link.mass:.4f} kg | - | Link removed |")
         for ldiff in report.modified_links:
             mass_cell = f"{ldiff.mass_old:.4f} → {ldiff.mass_new:.4f} kg"
             if abs(ldiff.mass_delta) > 1e-9:
@@ -537,8 +639,10 @@ def format_markdown(report: DiffReport) -> str:
     return "\n".join(lines) + "\n"
 
 
-def format_json(report: DiffReport) -> str:
-    """Serialize a DiffReport into deterministic JSON."""
+def format_json(report: DiffReport | AuditReport) -> str:
+    """Serialize a DiffReport or AuditReport into deterministic JSON."""
+    if isinstance(report, AuditReport):
+        return _format_audit_json(report)
     payload: dict[str, Any] = {
         "schema_version": "1.0",
         "old_name": report.old_name,
@@ -688,6 +792,8 @@ def format_json(report: DiffReport) -> str:
                 ),
             }
         ),
+        "sensors": [_sensor_diff_to_dict(sd) for sd in report.sensor_diffs],
+        "srdf": _srdf_diff_to_dict(report.srdf_diff),
         "regressions": [
             {
                 "severity": str(r.severity),
@@ -708,6 +814,468 @@ def format_json(report: DiffReport) -> str:
                 for w in report.new_warnings
             ],
         },
+    }
+    return json.dumps(payload, indent=2) + "\n"
+
+
+def _sensor_diff_to_dict(sd: SensorDiff) -> dict[str, Any]:
+    return {
+        "name": sd.name,
+        "kind": sd.kind,
+        "status": sd.status,
+        "parent_old": sd.parent_old,
+        "parent_new": sd.parent_new,
+        "world_xyz_old": sd.world_xyz_old.tolist() if sd.world_xyz_old is not None else None,
+        "world_xyz_new": sd.world_xyz_new.tolist() if sd.world_xyz_new is not None else None,
+        "world_shift_mm": sd.world_shift_mm,
+        "world_rotation_deg": sd.world_rotation_deg,
+        "mount_changed": sd.mount_changed,
+    }
+
+
+def _srdf_diff_to_dict(srdf_diff: SrdfDiffResult | None) -> dict[str, Any] | None:
+    if srdf_diff is None:
+        return None
+    return {
+        "old_robot_name": srdf_diff.old_robot_name,
+        "new_robot_name": srdf_diff.new_robot_name,
+        "groups": {
+            "added": [g.name for g in srdf_diff.added_groups],
+            "removed": [g.name for g in srdf_diff.removed_groups],
+            "modified": [
+                {
+                    "name": g.name,
+                    "added_links": g.added_links,
+                    "removed_links": g.removed_links,
+                    "added_joints": g.added_joints,
+                    "removed_joints": g.removed_joints,
+                    "added_chains": [list(c) for c in g.added_chains],
+                    "removed_chains": [list(c) for c in g.removed_chains],
+                    "added_subgroups": g.added_subgroups,
+                    "removed_subgroups": g.removed_subgroups,
+                }
+                for g in srdf_diff.modified_groups
+            ],
+        },
+        "group_states": {
+            "added": [f"{s.group}.{s.name}" for s in srdf_diff.added_group_states],
+            "removed": [f"{s.group}.{s.name}" for s in srdf_diff.removed_group_states],
+            "modified": [
+                {
+                    "group": s.group,
+                    "name": s.name,
+                    "added_joints": s.added_joints,
+                    "removed_joints": s.removed_joints,
+                    "changed_joints": {k: list(v) for k, v in s.changed_joints.items()},
+                }
+                for s in srdf_diff.modified_group_states
+            ],
+        },
+        "disabled_collisions": {
+            "added": [list(dc.pair_key) for dc in srdf_diff.added_disabled_collisions],
+            "removed": [list(dc.pair_key) for dc in srdf_diff.removed_disabled_collisions],
+        },
+        "stale_references_count": len(srdf_diff.stale_references),
+    }
+
+
+def _summarize_srdf_diff_rows(sd: SrdfDiffResult) -> list[tuple[str, str]]:
+    grp_parts: list[str] = []
+    if sd.added_groups:
+        grp_parts.append(f"+{len(sd.added_groups)} ({', '.join(g.name for g in sd.added_groups)})")
+    if sd.removed_groups:
+        grp_parts.append(
+            f"-{len(sd.removed_groups)} ({', '.join(g.name for g in sd.removed_groups)})"
+        )
+    if sd.modified_groups:
+        grp_parts.append(
+            f"~{len(sd.modified_groups)} ({', '.join(g.name for g in sd.modified_groups)})"
+        )
+    grp_desc = "; ".join(grp_parts) if grp_parts else f"unchanged ({sd.new_group_count} total)"
+
+    st_parts: list[str] = []
+    if sd.added_group_states:
+        st_parts.append(
+            f"+{len(sd.added_group_states)} "
+            f"({', '.join(f'{s.group}.{s.name}' for s in sd.added_group_states)})"
+        )
+    if sd.removed_group_states:
+        st_parts.append(
+            f"-{len(sd.removed_group_states)} "
+            f"({', '.join(f'{s.group}.{s.name}' for s in sd.removed_group_states)})"
+        )
+    if sd.modified_group_states:
+        st_parts.append(
+            f"~{len(sd.modified_group_states)} "
+            f"({', '.join(f'{s.group}.{s.name}' for s in sd.modified_group_states)})"
+        )
+    st_desc = "; ".join(st_parts) if st_parts else f"unchanged ({sd.new_state_count} total)"
+
+    dc_parts: list[str] = []
+    if sd.added_disabled_collisions:
+        dc_parts.append(f"+{len(sd.added_disabled_collisions)} added")
+    if sd.removed_disabled_collisions:
+        dc_parts.append(f"-{len(sd.removed_disabled_collisions)} removed")
+    dc_desc = "; ".join(dc_parts) if dc_parts else f"unchanged ({sd.new_disabled_count} pairs)"
+
+    stale_desc = (
+        f"FAIL ({len(sd.stale_references)} stale reference(s))"
+        if sd.stale_references
+        else "PASS (all references valid)"
+    )
+    return [
+        ("Planning Groups", grp_desc),
+        ("Group States", st_desc),
+        ("Disable Collisions", dc_desc),
+        ("Reference Validity", stale_desc),
+    ]
+
+
+def _render_audit_terminal(report: AuditReport, *, console: Console) -> None:
+    if report.has_errors:
+        status_label = (
+            f"[bold red]FAIL ({report.error_count} error(s), {report.warning_count} warning(s))[/]"
+        )
+        border_style = "red"
+    elif report.warning_count > 0:
+        status_label = f"[bold yellow]PASS WITH WARNINGS ({report.warning_count} warning(s))[/]"
+        border_style = "yellow"
+    else:
+        status_label = "[bold green]PASS (no physical regressions)[/]"
+        border_style = "green"
+
+    pose_line = (
+        f"\nPose: [cyan]{', '.join(f'{k}={v:.4g}' for k, v in report.joint_positions.items())}[/]"
+        if report.joint_positions
+        else ""
+    )
+    policy_line = f"\nPolicy: [cyan]{report.policy_source}[/]" if report.policy_source else ""
+    banner_body = (
+        f"[bold cyan]{report.model_name}[/] ([dim]{report.source_format}[/])  "
+        f"[dim](Single-Model Health Audit)[/]\n"
+        f"Status: {status_label}{pose_line}{policy_line}\n"
+        f"Links: [cyan]{report.link_count}[/]   |   Joints: [cyan]{report.joint_count}[/]   |   "
+        f"DOFs: [cyan]{report.dof_count}[/]   |   Sensors: [cyan]{len(report.sensors)}[/]"
+    )
+    console.print(Panel(banner_body, title="[bold]robotdiff Audit[/]", border_style=border_style))
+
+    summary_table = Table(
+        title="Mechanical & Kinematic Audit Summary",
+        box=box.ROUNDED,
+        show_header=True,
+        header_style="bold magenta",
+    )
+    summary_table.add_column("Metric", style="bold")
+    summary_table.add_column("Value", justify="right")
+    summary_table.add_row("Total Mass", f"{report.mass_total_kg:.4f} kg")
+    summary_table.add_row("World CoM (m)", _fmt_vec3(report.com_world_m, 4))
+    summary_table.add_row("Workspace Reach", f"{report.reach_mm:.2f} mm")
+    bbox_span = report.kinematics.bbox_max_m - report.kinematics.bbox_min_m
+    summary_table.add_row("Bounding Box Span (m)", _fmt_dims(bbox_span))
+    summary_table.add_row("Principal Inertia (kg·m²)", _fmt_vec3(report.principal_inertia, 5))
+    summary_table.add_row("DOF Count", str(report.dof_count))
+    summary_table.add_row(
+        "Min Link Clearance", _fmt_clearance_mm(report.collision_result.min_clearance_m)
+    )
+    summary_table.add_row(
+        "Self-Collision Pairs",
+        f"[red]{len(report.collision_result.colliding_pairs)}[/]"
+        if report.collision_result.colliding_pairs
+        else "[green]0[/]",
+    )
+    console.print(summary_table)
+
+    if report.gravity_loads:
+        grav_table = Table(
+            title="Static Gravity Torque & Effort Utilization",
+            box=box.ROUNDED,
+            show_header=True,
+            header_style="bold cyan",
+        )
+        grav_table.add_column("Joint", style="bold", no_wrap=True)
+        grav_table.add_column("Load", justify="right")
+        grav_table.add_column("Downstream Mass", justify="right")
+        grav_table.add_column("Effort Limit", justify="right")
+        grav_table.add_column("Utilization", justify="right", no_wrap=True)
+        for gl in report.gravity_loads:
+            eff_s = f"{gl.effort_limit:.2f} {gl.unit}" if gl.effort_limit is not None else "-"
+            util_s = _fmt_utilization_rich(None, gl.utilization_pct)
+            grav_table.add_row(
+                gl.joint_name,
+                f"{gl.torque_nm:.3f} {gl.unit}",
+                f"{gl.downstream_mass_kg:.3f} kg",
+                eff_s,
+                util_s,
+            )
+        console.print(grav_table)
+
+    if report.collision_result.colliding_pairs:
+        col_table = Table(
+            title="Self-Collisions Detected",
+            box=box.ROUNDED,
+            show_header=True,
+            header_style="bold red",
+        )
+        col_table.add_column("Status", no_wrap=True)
+        col_table.add_column("Link A", style="bold")
+        col_table.add_column("Link B", style="bold")
+        for pair in report.collision_result.colliding_pairs:
+            col_table.add_row("[bold red]COLLISION[/]", pair.link_a, pair.link_b)
+        console.print(col_table)
+
+    if report.sensors:
+        sen_table = Table(
+            title="Sensor & Frame Poses",
+            box=box.ROUNDED,
+            show_header=True,
+            header_style="bold cyan",
+        )
+        sen_table.add_column("Sensor", style="bold")
+        sen_table.add_column("Kind")
+        sen_table.add_column("Parent Link")
+        sen_table.add_column("World XYZ (m)", justify="right")
+        for sp in report.sensors:
+            sen_table.add_row(sp.name, sp.kind, sp.parent_link, _fmt_vec3(sp.world_xyz, 4))
+        console.print(sen_table)
+
+    if report.srdf_model is not None:
+        srdf_status = (
+            f"[bold red]FAIL ({len(report.srdf_stale_references)} stale ref(s))[/]"
+            if report.srdf_stale_references
+            else "[bold green]PASS (all references valid)[/]"
+        )
+        srdf_table = Table(
+            title="MoveIt SRDF Audit",
+            box=box.ROUNDED,
+            show_header=True,
+            header_style="bold magenta",
+        )
+        srdf_table.add_column("Metric", style="bold")
+        srdf_table.add_column("Value")
+        srdf_table.add_row("Planning Groups", str(len(report.srdf_model.groups)))
+        srdf_table.add_row("Group States", str(len(report.srdf_model.group_states)))
+        srdf_table.add_row(
+            "Disabled Collision Pairs", str(len(report.srdf_model.disabled_collisions))
+        )
+        srdf_table.add_row("Reference Validity", srdf_status)
+        console.print(srdf_table)
+
+    if report.regressions:
+        reg_table = Table(
+            title="Physical Regressions & Warnings",
+            box=box.ROUNDED,
+            show_header=True,
+            header_style="bold red",
+        )
+        reg_table.add_column("Severity", no_wrap=True)
+        reg_table.add_column("Code", style="dim", no_wrap=True)
+        reg_table.add_column("Target", style="bold", no_wrap=True)
+        reg_table.add_column("Message")
+        for reg in report.regressions:
+            sev_txt = (
+                "[bold red]ERROR[/]" if reg.severity == Severity.ERROR else "[yellow]WARNING[/]"
+            )
+            reg_table.add_row(sev_txt, reg.code, reg.target or "-", reg.message)
+        console.print(reg_table)
+    else:
+        console.print(Text("No physical regressions detected.", style="bold green"))
+
+
+def _format_audit_markdown(report: AuditReport) -> str:
+    lines: list[str] = []
+    if report.has_errors:
+        badge = f"FAIL ({report.error_count} error(s), {report.warning_count} warning(s))"
+    elif report.warning_count > 0:
+        badge = f"PASS WITH WARNINGS ({report.warning_count} warning(s))"
+    else:
+        badge = "PASS (no physical regressions)"
+
+    lines.append(f"## robotdiff Audit Report: `{report.model_name}`")
+    lines.append("")
+    lines.append(f"**Format:** `{report.source_format}` | **Status:** {badge}")
+    if report.policy_source:
+        breached = any(r.code == "policy_budget_exceeded" for r in report.regressions)
+        pol_state = "FAIL (budget exceeded)" if breached else "PASS"
+        lines.append(f"**Policy (`{report.policy_source}`):** {pol_state}")
+    if report.joint_positions:
+        pose_desc = ", ".join(f"`{k}={v:.4g}`" for k, v in report.joint_positions.items())
+        lines.append(f"**Pose:** {pose_desc}")
+    lines.append("")
+
+    lines.append("### Summary")
+    lines.append("")
+    lines.append("| Metric | Value |")
+    lines.append("| :--- | ---: |")
+    lines.append(f"| **Total Mass** | {report.mass_total_kg:.4f} kg |")
+    lines.append(f"| **World CoM (m)** | `{_fmt_vec3(report.com_world_m, 4)}` |")
+    lines.append(f"| **Workspace Reach** | {report.reach_mm:.2f} mm |")
+    lines.append(f"| **Principal Inertia (kg·m²)** | `{_fmt_vec3(report.principal_inertia, 5)}` |")
+    lines.append(
+        f"| **Links / Joints / DOFs** | "
+        f"{report.link_count} / {report.joint_count} / {report.dof_count} |"
+    )
+    lines.append(
+        f"| **Min Link Clearance** | {_fmt_clearance_mm(report.collision_result.min_clearance_m)} |"
+    )
+    lines.append(f"| **Self-Collisions** | {len(report.collision_result.colliding_pairs)} |")
+    lines.append("")
+
+    if report.gravity_loads:
+        lines.append("### Static Gravity Torque")
+        lines.append("")
+        lines.append("| Joint | Static Load | Downstream Mass | Effort Limit | Utilization |")
+        lines.append("| :--- | ---: | ---: | ---: | ---: |")
+        for gl in report.gravity_loads:
+            eff_s = f"{gl.effort_limit:.2f} {gl.unit}" if gl.effort_limit is not None else "-"
+            util_s = f"{gl.utilization_pct:.1f}%" if gl.utilization_pct is not None else "-"
+            lines.append(
+                f"| `{gl.joint_name}` | {gl.torque_nm:.3f} {gl.unit} | "
+                f"{gl.downstream_mass_kg:.3f} kg | {eff_s} | {util_s} |"
+            )
+        lines.append("")
+
+    if report.sensors:
+        lines.append("### Sensors")
+        lines.append("")
+        lines.append("| Sensor | Kind | Parent Link | World XYZ (m) |")
+        lines.append("| :--- | :--- | :--- | ---: |")
+        for sp in report.sensors:
+            lines.append(
+                f"| `{sp.name}` | `{sp.kind}` | `{sp.parent_link}` | "
+                f"`{_fmt_vec3(sp.world_xyz, 4)}` |"
+            )
+        lines.append("")
+
+    if report.srdf_model is not None:
+        srdf_state = (
+            f"FAIL ({len(report.srdf_stale_references)} stale)"
+            if report.srdf_stale_references
+            else "PASS"
+        )
+        lines.append("### MoveIt SRDF")
+        lines.append("")
+        lines.append(
+            f"**Groups:** {len(report.srdf_model.groups)} | "
+            f"**States:** {len(report.srdf_model.group_states)} | "
+            f"**Disabled Collisions:** {len(report.srdf_model.disabled_collisions)} | "
+            f"**Validity:** {srdf_state}"
+        )
+        lines.append("")
+
+    if report.regressions:
+        alert_kind = "CAUTION" if report.has_errors else "WARNING"
+        lines.append(f"> [!{alert_kind}]")
+        lines.append(
+            f"> Detected {report.error_count} error(s) and {report.warning_count} warning(s)."
+        )
+        lines.append("")
+        lines.append("### Physical Regressions & Warnings")
+        lines.append("")
+        lines.append("| Severity | Code | Target | Message |")
+        lines.append("| :--- | :--- | :--- | :--- |")
+        for reg in report.regressions:
+            sev_label = "ERROR" if reg.severity == Severity.ERROR else "WARNING"
+            lines.append(f"| {sev_label} | `{reg.code}` | `{reg.target or '-'}` | {reg.message} |")
+        lines.append("")
+
+    return "\n".join(lines) + "\n"
+
+
+def _format_audit_json(report: AuditReport) -> str:
+    payload: dict[str, Any] = {
+        "schema_version": "1.0",
+        "mode": "audit",
+        "model_name": report.model_name,
+        "source_format": report.source_format,
+        "policy_source": report.policy_source,
+        "has_errors": report.has_errors,
+        "error_count": report.error_count,
+        "warning_count": report.warning_count,
+        "summary": {
+            "total_mass_kg": report.mass_total_kg,
+            "com_world_m": report.com_world_m.tolist(),
+            "reach_mm": report.reach_mm,
+            "inertia_total": report.inertia_total.tolist(),
+            "principal_inertia": report.principal_inertia.tolist(),
+            "dof_count": report.dof_count,
+            "link_count": report.link_count,
+            "joint_count": report.joint_count,
+            "bbox_min_m": report.kinematics.bbox_min_m.tolist(),
+            "bbox_max_m": report.kinematics.bbox_max_m.tolist(),
+            "min_clearance_mm": (
+                report.collision_result.min_clearance_m * 1000.0
+                if report.collision_result.min_clearance_m is not None
+                else None
+            ),
+        },
+        "joint_positions": report.joint_positions,
+        "gravity_torques": [
+            {
+                "joint_name": g.joint_name,
+                "joint_type": str(g.joint_type),
+                "unit": g.unit,
+                "torque_nm": g.torque_nm,
+                "effort_limit": g.effort_limit,
+                "utilization_pct": g.utilization_pct,
+                "downstream_mass_kg": g.downstream_mass_kg,
+            }
+            for g in report.gravity_loads
+        ],
+        "self_collisions": {
+            "colliding_pairs": [
+                {
+                    "link_a": p.link_a,
+                    "link_b": p.link_b,
+                    "min_distance_mm": p.min_distance_m * 1000.0,
+                }
+                for p in report.collision_result.colliding_pairs
+            ],
+            "min_clearance_mm": (
+                report.collision_result.min_clearance_m * 1000.0
+                if report.collision_result.min_clearance_m is not None
+                else None
+            ),
+            "checked_pairs_count": report.collision_result.checked_pairs_count,
+        },
+        "sensors": [
+            {
+                "name": sp.name,
+                "kind": sp.kind,
+                "parent_link": sp.parent_link,
+                "mount_xyz": sp.mount_xyz.tolist(),
+                "mount_rpy": sp.mount_rpy.tolist(),
+                "world_xyz": sp.world_xyz.tolist(),
+                "world_rpy": sp.world_rpy.tolist(),
+            }
+            for sp in report.sensors
+        ],
+        "srdf": (
+            None
+            if report.srdf_model is None
+            else {
+                "robot_name": report.srdf_model.robot_name,
+                "groups": list(report.srdf_model.groups.keys()),
+                "group_states": [
+                    f"{s.group}.{s.name}" for s in report.srdf_model.group_states.values()
+                ],
+                "disabled_collisions_count": len(report.srdf_model.disabled_collisions),
+                "stale_references_count": len(report.srdf_stale_references),
+            }
+        ),
+        "regressions": [
+            {
+                "severity": str(r.severity),
+                "code": r.code,
+                "target": r.target,
+                "target_kind": r.target_kind,
+                "message": r.message,
+            }
+            for r in report.regressions
+        ],
+        "warnings": [
+            {"code": w.code, "line": w.line, "link_name": w.link_name, "message": w.message}
+            for w in report.warnings
+        ],
     }
     return json.dumps(payload, indent=2) + "\n"
 

@@ -10,19 +10,29 @@ from typing import Any
 
 import yaml
 
-from robotdiff.diff_engine import DiffReport, Regression, Severity, diff_models
+from robotdiff.diff_engine import (
+    AuditReport,
+    DiffReport,
+    Regression,
+    Severity,
+    audit_model,
+    diff_models,
+)
 from robotdiff.exceptions import RobotDiffError
 from robotdiff.git_refs import git_repo_root
 from robotdiff.models import RobotModel
+from robotdiff.srdf import SrdfModel
 
 DEFAULT_CONFIG_FILENAMES = (".robotdiff.yml", ".robotdiff.yaml")
 
 _POSE_SENSITIVE_CODES = frozenset(
     {
+        "self_collision",
         "new_self_collision",
         "existing_self_collision",
         "gravity_torque_exceeds_effort_limit",
         "high_gravity_torque_utilization",
+        "sensor_frame_shifted",
         "policy_budget_exceeded",
     }
 )
@@ -319,6 +329,8 @@ def evaluate_policy(
     config: RobotDiffConfig | None = None,
     joint_positions: Mapping[str, float] | None = None,
     evaluate_extra_poses: bool = True,
+    srdf_old: SrdfModel | None = None,
+    srdf_new: SrdfModel | None = None,
 ) -> DiffReport:
     """Compute diff_models with configured ignores, budget gates, and extra named poses."""
     cfg = config if config is not None else RobotDiffConfig()
@@ -330,6 +342,8 @@ def evaluate_policy(
         ignore_links=cfg.checks.ignore_links,
         ignore_collision_pairs=cfg.checks.ignore_collision_pairs,
         fail_on_new_self_collision=cfg.checks.fail_on_new_self_collision,
+        srdf_old=srdf_old,
+        srdf_new=srdf_new,
     )
     if cfg.source_path is not None:
         report.policy_source = cfg.source_path.name
@@ -349,6 +363,83 @@ def evaluate_policy(
                 fail_on_new_self_collision=cfg.checks.fail_on_new_self_collision,
             )
             apply_budget_checks(pose_rep, cfg)
+            for reg in pose_rep.regressions:
+                key = (reg.severity, reg.code, reg.target)
+                if reg.code not in _POSE_SENSITIVE_CODES and key in existing_keys:
+                    continue
+                if reg.code in _POSE_SENSITIVE_CODES or key not in existing_keys:
+                    report.regressions.append(
+                        Regression(
+                            severity=reg.severity,
+                            code=reg.code,
+                            message=f"[pose '{pose_name}'] {reg.message}",
+                            target=reg.target,
+                            target_kind=reg.target_kind,
+                        )
+                    )
+
+    return report
+
+
+def _check_audit_gravity_budget(report: AuditReport, config: RobotDiffConfig) -> list[Regression]:
+    limit = config.budgets.max_gravity_torque_utilization_pct
+    if limit is None:
+        return []
+    added: list[Regression] = []
+    for gl in report.gravity_loads:
+        if gl.utilization_pct is not None and gl.utilization_pct > limit:
+            added.append(
+                Regression(
+                    severity=Severity.ERROR,
+                    code="policy_budget_exceeded",
+                    message=(
+                        f"Joint '{gl.joint_name}' gravity torque utilization "
+                        f"{gl.utilization_pct:.1f}% exceeds budget of {limit:.1f}%"
+                    ),
+                    target=gl.joint_name,
+                    target_kind="joint",
+                )
+            )
+    report.regressions.extend(added)
+    return added
+
+
+def audit_policy(
+    model: RobotModel,
+    *,
+    config: RobotDiffConfig | None = None,
+    joint_positions: Mapping[str, float] | None = None,
+    evaluate_extra_poses: bool = True,
+    srdf: SrdfModel | None = None,
+) -> AuditReport:
+    """Audit a single RobotModel with configured ignores, utilization gates, and extra poses."""
+    cfg = config if config is not None else RobotDiffConfig()
+
+    report = audit_model(
+        model,
+        joint_positions=joint_positions,
+        ignore_links=cfg.checks.ignore_links,
+        ignore_collision_pairs=cfg.checks.ignore_collision_pairs,
+        fail_on_self_collision=cfg.checks.fail_on_new_self_collision,
+        srdf=srdf,
+    )
+    if cfg.source_path is not None:
+        report.policy_source = cfg.source_path.name
+    _check_audit_gravity_budget(report, cfg)
+
+    if evaluate_extra_poses and cfg.poses and not joint_positions:
+        existing_keys = {(r.severity, r.code, r.target) for r in report.regressions}
+        for pose_name, pose_map in cfg.poses.items():
+            if not pose_map:
+                continue
+            pose_rep = audit_model(
+                model,
+                joint_positions=pose_map,
+                ignore_links=cfg.checks.ignore_links,
+                ignore_collision_pairs=cfg.checks.ignore_collision_pairs,
+                fail_on_self_collision=cfg.checks.fail_on_new_self_collision,
+            )
+            _check_audit_gravity_budget(pose_rep, cfg)
             for reg in pose_rep.regressions:
                 key = (reg.severity, reg.code, reg.target)
                 if reg.code not in _POSE_SENSITIVE_CODES and key in existing_keys:

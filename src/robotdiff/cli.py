@@ -12,19 +12,21 @@ import typer
 import yaml
 from rich.console import Console
 
-from robotdiff.config import discover_config, evaluate_policy, load_config
+from robotdiff.config import audit_policy, discover_config, evaluate_policy, load_config
+from robotdiff.diff_engine import AuditReport, DiffReport
 from robotdiff.exceptions import RobotDiffError
 from robotdiff.formatters import OutputFormat, format_report, render_terminal
 from robotdiff.git_refs import resolve_robot_input
 from robotdiff.html_renderer import render_html_diff
 from robotdiff.parsers.loader import load_robot
 from robotdiff.renderer import RenderViews, render_ghost_diff
+from robotdiff.srdf import SrdfModel, find_sibling_srdf, parse_srdf
 
 app = typer.Typer(
     name="robotdiff",
     help=(
-        "Compute semantic, kinematic, and physical diffs between robot description files "
-        "(URDF, Xacro, MJCF, SDF)."
+        "Compute semantic, kinematic, and physical diffs or standalone audits for robot models "
+        "(URDF, Xacro, MJCF, SDF, OpenUSD)."
     ),
     add_completion=False,
 )
@@ -105,20 +107,78 @@ def _version_callback(value: bool) -> None:
         raise typer.Exit()
 
 
+def _resolve_cli_inputs(
+    old: str,
+    new: str | None,
+    extra: list[str] | None,
+    srdf: list[str] | None,
+) -> tuple[str, str | None, list[str]]:
+    positionals = [old]
+    if new is not None:
+        positionals.append(new)
+    if extra:
+        positionals.extend(extra)
+
+    srdf_list = list(srdf) if srdf else []
+    if len(srdf_list) == 1 and len(positionals) == 3:
+        if positionals[2].lower().endswith(".srdf"):
+            srdf_list.append(positionals.pop(2))
+        elif positionals[0].lower().endswith(".srdf"):
+            srdf_list.append(positionals.pop(0))
+
+    if len(positionals) > 2:
+        raise RobotDiffError(
+            f"Expected at most two robot inputs (OLD [NEW]), got {len(positionals)}: "
+            f"{positionals}"
+        )
+    if len(srdf_list) > 2:
+        raise RobotDiffError(f"At most two --srdf paths may be specified, got {len(srdf_list)}")
+
+    return positionals[0], (positionals[1] if len(positionals) == 2 else None), srdf_list
+
+
+def _load_optional_srdf(
+    spec: str | None,
+    *,
+    robot_path: Path,
+    stack: ExitStack,
+    auto_sibling: bool,
+) -> SrdfModel | None:
+    if spec is not None:
+        resolved, _ = resolve_robot_input(spec, stack=stack)
+        return parse_srdf(resolved)
+    if auto_sibling:
+        sibling = find_sibling_srdf(robot_path)
+        if sibling is not None:
+            return parse_srdf(sibling)
+    return None
+
+
 @app.command()
 def diff(
     old: Annotated[
         str,
         typer.Argument(
-            help="Path or git rev-spec (e.g. HEAD~1:robots/arm.urdf) to baseline robot file."
+            help="Path or git rev-spec (e.g. HEAD~1:robots/arm.urdf) to baseline or audited robot."
         ),
     ],
     new: Annotated[
-        str,
+        str | None,
         typer.Argument(
-            help="Path or git rev-spec (e.g. feature:robots/arm.urdf) to candidate robot file."
+            help="Optional candidate robot file; omit to run a standalone single-robot audit."
         ),
-    ],
+    ] = None,
+    extra: Annotated[
+        list[str] | None,
+        typer.Argument(hidden=True),
+    ] = None,
+    srdf: Annotated[
+        list[str] | None,
+        typer.Option(
+            "--srdf",
+            help="Optional MoveIt SRDF path(s): '--srdf OLD.srdf NEW.srdf' or '--srdf FILE.srdf'.",
+        ),
+    ] = None,
     fmt: Annotated[
         OutputFormat,
         typer.Option(
@@ -204,31 +264,83 @@ def diff(
         ),
     ] = False,
 ) -> None:
-    """Compare two robot description files and report physical, kinematic, and structural diffs."""
+    """Compare two robot descriptions, or audit a single robot when NEW is omitted."""
     err_console = Console(stderr=True)
     with ExitStack() as stack:
         try:
+            old_spec, new_spec, srdf_specs = _resolve_cli_inputs(old, new, extra, srdf)
             joint_positions = parse_pose_inputs(pose, pose_file)
-            old_path, _ = resolve_robot_input(old, stack=stack)
-            new_path, _ = resolve_robot_input(new, stack=stack)
-            discovered = (
-                config
-                if config is not None
-                else (discover_config(new_path.parent) or discover_config(Path.cwd()))
-            )
-            cfg = load_config(discovered)
+            old_path, _ = resolve_robot_input(old_spec, stack=stack)
             old_model = load_robot(old_path)
-            new_model = load_robot(new_path)
+
+            if new_spec is None:
+                if len(srdf_specs) > 1:
+                    raise RobotDiffError("Single-robot audit mode accepts at most one --srdf path")
+                discovered = (
+                    config
+                    if config is not None
+                    else (discover_config(old_path.parent) or discover_config(Path.cwd()))
+                )
+                cfg = load_config(discovered)
+                srdf_model = _load_optional_srdf(
+                    srdf_specs[0] if srdf_specs else None,
+                    robot_path=old_path,
+                    stack=stack,
+                    auto_sibling=srdf_specs == [],
+                )
+                report: DiffReport | AuditReport = audit_policy(
+                    old_model,
+                    config=cfg,
+                    joint_positions=joint_positions or None,
+                    srdf=srdf_model,
+                )
+                new_model = old_model
+            else:
+                new_path, _ = resolve_robot_input(new_spec, stack=stack)
+                discovered = (
+                    config
+                    if config is not None
+                    else (discover_config(new_path.parent) or discover_config(Path.cwd()))
+                )
+                cfg = load_config(discovered)
+                new_model = load_robot(new_path)
+
+                if len(srdf_specs) == 2:
+                    srdf_old_spec: str | None = srdf_specs[0]
+                    srdf_new_spec: str | None = srdf_specs[1]
+                    auto_srdf = False
+                elif len(srdf_specs) == 1:
+                    srdf_old_spec = None
+                    srdf_new_spec = srdf_specs[0]
+                    auto_srdf = False
+                else:
+                    srdf_old_spec = None
+                    srdf_new_spec = None
+                    auto_srdf = True
+
+                srdf_old_model = _load_optional_srdf(
+                    srdf_old_spec,
+                    robot_path=old_path,
+                    stack=stack,
+                    auto_sibling=auto_srdf,
+                )
+                srdf_new_model = _load_optional_srdf(
+                    srdf_new_spec,
+                    robot_path=new_path,
+                    stack=stack,
+                    auto_sibling=auto_srdf,
+                )
+                report = evaluate_policy(
+                    old_model,
+                    new_model,
+                    config=cfg,
+                    joint_positions=joint_positions or None,
+                    srdf_old=srdf_old_model,
+                    srdf_new=srdf_new_model,
+                )
         except RobotDiffError as exc:
             err_console.print(f"[bold red]Error:[/] {exc}")
             raise typer.Exit(code=2) from exc
-
-        report = evaluate_policy(
-            old_model,
-            new_model,
-            config=cfg,
-            joint_positions=joint_positions or None,
-        )
 
         if output is not None:
             rendered = format_report(report, fmt)
