@@ -1,0 +1,255 @@
+"""Unified Intermediate Representation (IR) dataclasses for robot descriptions."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from enum import StrEnum
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+from numpy.typing import ArrayLike, NDArray
+
+
+class SourceFormat(StrEnum):
+    """Supported robot description source formats."""
+
+    URDF = "urdf"
+    XACRO = "xacro"
+    MJCF = "mjcf"
+
+
+class GeometryKind(StrEnum):
+    """Supported geometry primitives and mesh types."""
+
+    BOX = "box"
+    CYLINDER = "cylinder"
+    SPHERE = "sphere"
+    CAPSULE = "capsule"
+    MESH = "mesh"
+
+
+class JointType(StrEnum):
+    """Normalized kinematic joint types across URDF and MJCF."""
+
+    REVOLUTE = "revolute"
+    CONTINUOUS = "continuous"
+    PRISMATIC = "prismatic"
+    FIXED = "fixed"
+    FLOATING = "floating"
+    PLANAR = "planar"
+    BALL = "ball"
+
+
+_JOINT_DOF_MAP: dict[JointType, int] = {
+    JointType.FIXED: 0,
+    JointType.REVOLUTE: 1,
+    JointType.CONTINUOUS: 1,
+    JointType.PRISMATIC: 1,
+    JointType.PLANAR: 3,
+    JointType.BALL: 3,
+    JointType.FLOATING: 6,
+}
+
+
+def _to_vec3(value: ArrayLike, name: str) -> NDArray[np.float64]:
+    arr = np.asarray(value, dtype=np.float64)
+    if arr.shape != (3,):
+        raise ValueError(f"{name} must have shape (3,), got {arr.shape}")
+    return arr.copy()
+
+
+def _to_mat3(value: ArrayLike, name: str) -> NDArray[np.float64]:
+    arr = np.asarray(value, dtype=np.float64)
+    if arr.shape != (3, 3):
+        raise ValueError(f"{name} must have shape (3, 3), got {arr.shape}")
+    return arr.copy()
+
+
+def _to_tuple3(value: Any, name: str) -> tuple[float, float, float]:
+    arr = _to_vec3(value, name)
+    return (float(arr[0]), float(arr[1]), float(arr[2]))
+
+
+@dataclass(slots=True)
+class ParseWarning:
+    """Non-fatal issue discovered while parsing a robot description."""
+
+    message: str
+    line: int | None = None
+    link_name: str | None = None
+    code: str = "warning"
+
+
+@dataclass(slots=True)
+class Geometry:
+    """Unified representation for visual and collision geometries."""
+
+    kind: GeometryKind | str
+    size: tuple[float, float, float] | None = None
+    radius: float | None = None
+    length: float | None = None
+    mesh_path: str | None = None
+    scale: tuple[float, float, float] = (1.0, 1.0, 1.0)
+    origin_xyz: NDArray[np.float64] = field(default_factory=lambda: np.zeros(3, dtype=np.float64))
+    origin_rpy: NDArray[np.float64] = field(default_factory=lambda: np.zeros(3, dtype=np.float64))
+    name: str | None = None
+    mesh_exists: bool | None = None
+    mesh_raw_uri: str | None = None
+    material_rgba: tuple[float, float, float, float] | None = None
+
+    def __post_init__(self) -> None:
+        self.kind = GeometryKind(self.kind)
+        if self.size is not None:
+            self.size = _to_tuple3(self.size, "size")
+        if self.radius is not None:
+            self.radius = float(self.radius)
+        if self.length is not None:
+            self.length = float(self.length)
+        self.scale = _to_tuple3(self.scale, "scale")
+        self.origin_xyz = _to_vec3(self.origin_xyz, "origin_xyz")
+        self.origin_rpy = _to_vec3(self.origin_rpy, "origin_rpy")
+        if self.material_rgba is not None:
+            rgba = np.asarray(self.material_rgba, dtype=np.float64)
+            if rgba.shape != (4,):
+                raise ValueError(f"material_rgba must have shape (4,), got {rgba.shape}")
+            self.material_rgba = (
+                float(rgba[0]),
+                float(rgba[1]),
+                float(rgba[2]),
+                float(rgba[3]),
+            )
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, Geometry):
+            return NotImplemented
+        return (
+            self.kind == other.kind
+            and self.size == other.size
+            and self.radius == other.radius
+            and self.length == other.length
+            and self.mesh_path == other.mesh_path
+            and self.scale == other.scale
+            and np.array_equal(self.origin_xyz, other.origin_xyz)
+            and np.array_equal(self.origin_rpy, other.origin_rpy)
+            and self.name == other.name
+            and self.mesh_exists == other.mesh_exists
+            and self.mesh_raw_uri == other.mesh_raw_uri
+            and self.material_rgba == other.material_rgba
+        )
+
+
+@dataclass(slots=True)
+class Link:
+    """Unified rigid-body link representation."""
+
+    name: str
+    mass: float = 0.0
+    com_local: NDArray[np.float64] = field(default_factory=lambda: np.zeros(3, dtype=np.float64))
+    inertia_local_3x3: NDArray[np.float64] = field(
+        default_factory=lambda: np.zeros((3, 3), dtype=np.float64)
+    )
+    visuals: list[Geometry] = field(default_factory=list)
+    collisions: list[Geometry] = field(default_factory=list)
+    has_inertial: bool = False
+
+    def __post_init__(self) -> None:
+        self.mass = float(self.mass)
+        self.com_local = _to_vec3(self.com_local, "com_local")
+        self.inertia_local_3x3 = _to_mat3(self.inertia_local_3x3, "inertia_local_3x3")
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, Link):
+            return NotImplemented
+        return (
+            self.name == other.name
+            and self.mass == other.mass
+            and np.array_equal(self.com_local, other.com_local)
+            and np.array_equal(self.inertia_local_3x3, other.inertia_local_3x3)
+            and self.visuals == other.visuals
+            and self.collisions == other.collisions
+            and self.has_inertial == other.has_inertial
+        )
+
+
+@dataclass(slots=True)
+class Joint:
+    """Unified kinematic joint connecting a parent link to a child link."""
+
+    name: str
+    joint_type: JointType | str
+    parent: str
+    child: str
+    origin_xyz: NDArray[np.float64] = field(default_factory=lambda: np.zeros(3, dtype=np.float64))
+    origin_rpy: NDArray[np.float64] = field(default_factory=lambda: np.zeros(3, dtype=np.float64))
+    axis: NDArray[np.float64] = field(
+        default_factory=lambda: np.array([1.0, 0.0, 0.0], dtype=np.float64)
+    )
+    lower: float | None = None
+    upper: float | None = None
+    effort: float | None = None
+    velocity: float | None = None
+    damping: float | None = None
+    friction: float | None = None
+    default_q: float = 0.0
+
+    def __post_init__(self) -> None:
+        self.joint_type = JointType(self.joint_type)
+        self.origin_xyz = _to_vec3(self.origin_xyz, "origin_xyz")
+        self.origin_rpy = _to_vec3(self.origin_rpy, "origin_rpy")
+        self.axis = _to_vec3(self.axis, "axis")
+        self.lower = float(self.lower) if self.lower is not None else None
+        self.upper = float(self.upper) if self.upper is not None else None
+        self.effort = float(self.effort) if self.effort is not None else None
+        self.velocity = float(self.velocity) if self.velocity is not None else None
+        self.damping = float(self.damping) if self.damping is not None else None
+        self.friction = float(self.friction) if self.friction is not None else None
+        self.default_q = float(self.default_q)
+
+    @property
+    def dof(self) -> int:
+        """Return degrees of freedom contributed by this joint."""
+        return _JOINT_DOF_MAP[JointType(self.joint_type)]
+
+    @property
+    def is_moving(self) -> bool:
+        """Return True if this joint permits relative motion between parent and child."""
+        return self.joint_type != JointType.FIXED
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, Joint):
+            return NotImplemented
+        return (
+            self.name == other.name
+            and self.joint_type == other.joint_type
+            and self.parent == other.parent
+            and self.child == other.child
+            and np.array_equal(self.origin_xyz, other.origin_xyz)
+            and np.array_equal(self.origin_rpy, other.origin_rpy)
+            and np.array_equal(self.axis, other.axis)
+            and self.lower == other.lower
+            and self.upper == other.upper
+            and self.effort == other.effort
+            and self.velocity == other.velocity
+            and self.damping == other.damping
+            and self.friction == other.friction
+            and self.default_q == other.default_q
+        )
+
+
+@dataclass(slots=True)
+class RobotModel:
+    """Unified intermediate representation of a parsed robot model."""
+
+    name: str
+    source_format: SourceFormat | str
+    links: dict[str, Link] = field(default_factory=dict)
+    joints: dict[str, Joint] = field(default_factory=dict)
+    root_link: str | None = None
+    source_path: Path | None = None
+    warnings: list[ParseWarning] = field(default_factory=list)
+
+    def __post_init__(self) -> None:
+        self.source_format = SourceFormat(self.source_format)
+        if self.source_path is not None:
+            self.source_path = Path(self.source_path)
