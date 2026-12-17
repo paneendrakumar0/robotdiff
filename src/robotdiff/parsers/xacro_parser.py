@@ -1,0 +1,658 @@
+"""Xacro parser: uses xacro CLI when available, with a pure-Python fallback expander."""
+
+from __future__ import annotations
+
+import ast
+import copy
+import math
+import operator
+import re
+import shutil
+import subprocess
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from lxml import etree
+
+from robotdiff.exceptions import ParseError, XacroExpansionError
+from robotdiff.models import ParseWarning, RobotModel, SourceFormat
+from robotdiff.parsers._xml_utils import local_tag, parse_xml_file
+from robotdiff.parsers.urdf_parser import parse_urdf_element, parse_urdf_string
+
+_XACRO_NS = "http://www.ros.org/wiki/xacro"
+_EXPR_PATTERN = re.compile(r"\$\{([^{}]+)\}")
+_ARG_PATTERN = re.compile(r"\$\(\s*arg\s+([A-Za-z0-9_.-]+)\s*\)")
+_FIND_PATTERN = re.compile(r"\$\(\s*find\s+([A-Za-z0-9_.-]+)\s*\)")
+
+_SAFE_MATH_FUNCS: dict[str, Any] = {
+    "pi": math.pi,
+    "e": math.e,
+    "tau": math.tau,
+    "sin": math.sin,
+    "cos": math.cos,
+    "tan": math.tan,
+    "asin": math.asin,
+    "acos": math.acos,
+    "atan": math.atan,
+    "atan2": math.atan2,
+    "sqrt": math.sqrt,
+    "pow": pow,
+    "abs": abs,
+    "min": min,
+    "max": max,
+    "radians": math.radians,
+    "degrees": math.degrees,
+    "floor": math.floor,
+    "ceil": math.ceil,
+    "round": round,
+    "float": float,
+    "int": int,
+    "str": str,
+    "bool": bool,
+    "len": len,
+    "true": True,
+    "false": False,
+    "True": True,
+    "False": False,
+}
+
+_BIN_OPS: dict[type[ast.operator], Any] = {
+    ast.Add: operator.add,
+    ast.Sub: operator.sub,
+    ast.Mult: operator.mul,
+    ast.Div: operator.truediv,
+    ast.FloorDiv: operator.floordiv,
+    ast.Mod: operator.mod,
+    ast.Pow: operator.pow,
+}
+
+_UNARY_OPS: dict[type[ast.unaryop], Any] = {
+    ast.UAdd: operator.pos,
+    ast.USub: operator.neg,
+    ast.Not: operator.not_,
+}
+
+_CMP_OPS: dict[type[ast.cmpop], Any] = {
+    ast.Eq: operator.eq,
+    ast.NotEq: operator.ne,
+    ast.Lt: operator.lt,
+    ast.LtE: operator.le,
+    ast.Gt: operator.gt,
+    ast.GtE: operator.ge,
+    ast.In: lambda a, b: a in b,
+    ast.NotIn: lambda a, b: a not in b,
+}
+
+
+@dataclass(slots=True)
+class _MacroDef:
+    name: str
+    params: list[tuple[str, str | None, bool]]  # (param_name, default_expr, is_block)
+    body: list[etree._Element]
+    source_path: Path
+    line: int | None
+
+
+@dataclass
+class _XacroContext:
+    args: dict[str, Any] = field(default_factory=dict)
+    properties: dict[str, Any] = field(default_factory=dict)
+    macros: dict[str, _MacroDef] = field(default_factory=dict)
+    blocks: dict[str, list[etree._Element]] = field(default_factory=dict)
+    include_stack: list[Path] = field(default_factory=list)
+
+    def child_scope(self) -> _XacroContext:
+        return _XacroContext(
+            args=dict(self.args),
+            properties=dict(self.properties),
+            macros=dict(self.macros),
+            blocks=dict(self.blocks),
+            include_stack=list(self.include_stack),
+        )
+
+
+def parse_xacro(path: str | Path, *, use_cli: bool = True) -> RobotModel:
+    """Parse a Xacro file into a RobotModel.
+
+    Uses the `xacro` CLI when installed (`use_cli=True`), falling back to a built-in
+    pure-Python macro/property expander if the CLI is absent or fails on non-ROS packages.
+    """
+    file_path = Path(path)
+    if not file_path.exists():
+        raise ParseError("File does not exist", file_path=file_path)
+
+    cli_error: str | None = None
+    xacro_bin = shutil.which("xacro") if use_cli else None
+    if xacro_bin is not None:
+        try:
+            proc = subprocess.run(
+                [xacro_bin, str(file_path)],
+                capture_output=True,
+                text=True,
+                check=False,
+                timeout=30,
+            )
+            if proc.returncode == 0 and proc.stdout.strip():
+                return parse_urdf_string(
+                    proc.stdout,
+                    source_path=file_path,
+                    source_format=SourceFormat.XACRO,
+                )
+            cli_error = (proc.stderr or proc.stdout).strip() or f"exit code {proc.returncode}"
+        except (OSError, subprocess.SubprocessError) as exc:
+            cli_error = str(exc)
+
+    expanded_root = _expand_xacro_file(file_path)
+    model = parse_urdf_element(
+        expanded_root,
+        source_path=file_path,
+        source_format=SourceFormat.XACRO,
+    )
+    if cli_error is not None:
+        first_line = cli_error.splitlines()[-1] if cli_error else "unknown error"
+        msg = (
+            f"xacro CLI failed ({first_line}); expanded using built-in fallback expander"
+        )
+    else:
+        msg = "xacro CLI not found; expanded using built-in fallback expander"
+    model.warnings.insert(0, ParseWarning(message=msg, code="xacro_fallback"))
+    return model
+
+
+def _is_xacro_elem(elem: etree._Element) -> bool:
+    tag = elem.tag
+    if not isinstance(tag, str):
+        return False
+    if tag.startswith("{"):
+        ns, _ = tag[1:].split("}", 1)
+        if ns == _XACRO_NS or "xacro" in ns.lower():
+            return True
+    # Check element prefix via lxml nsmap if present
+    prefix = elem.prefix
+    return prefix == "xacro"
+
+
+def _expand_xacro_file(file_path: Path) -> etree._Element:
+    resolved = file_path.resolve()
+    root = parse_xml_file(resolved)
+    ctx = _XacroContext(include_stack=[resolved])
+    expanded = _expand_root(root, ctx=ctx, file_path=resolved)
+    return _strip_xacro_namespaces(expanded)
+
+
+def _expand_root(
+    root: etree._Element,
+    *,
+    ctx: _XacroContext,
+    file_path: Path,
+) -> etree._Element:
+    if local_tag(root) != "robot":
+        raise XacroExpansionError(
+            f"Expected <robot> root element in xacro file, found <{local_tag(root)}>",
+            file_path=file_path,
+            line=root.sourceline,
+        )
+
+    new_root = etree.Element("robot")
+    for attr_name, attr_val in root.attrib.items():
+        if not attr_name.startswith("{"):
+            new_root.set(attr_name, _eval_string(attr_val, ctx, file_path, root.sourceline))
+
+    children = _expand_children(list(root), ctx=ctx, file_path=file_path)
+    for child in children:
+        new_root.append(child)
+    return new_root
+
+
+def _expand_children(
+    elements: list[etree._Element],
+    *,
+    ctx: _XacroContext,
+    file_path: Path,
+) -> list[etree._Element]:
+    out: list[etree._Element] = []
+    for elem in elements:
+        if not isinstance(elem.tag, str):
+            continue
+        if _is_xacro_elem(elem):
+            out.extend(_handle_xacro_directive(elem, ctx=ctx, file_path=file_path))
+        else:
+            clone = etree.Element(local_tag(elem))
+            if elem.text and elem.text.strip():
+                clone.text = _eval_string(elem.text, ctx, file_path, elem.sourceline)
+            for k, v in elem.attrib.items():
+                if not k.startswith("{"):
+                    clone.set(k, _eval_string(v, ctx, file_path, elem.sourceline))
+            for child in _expand_children(list(elem), ctx=ctx, file_path=file_path):
+                clone.append(child)
+            out.append(clone)
+    return out
+
+
+def _handle_xacro_directive(
+    elem: etree._Element,
+    *,
+    ctx: _XacroContext,
+    file_path: Path,
+) -> list[etree._Element]:
+    tag = local_tag(elem)
+
+    if tag == "arg":
+        name = elem.get("name")
+        if not name:
+            raise XacroExpansionError(
+                "<xacro:arg> missing 'name' attribute",
+                file_path=file_path,
+                line=elem.sourceline,
+            )
+        default_val = elem.get("default", "")
+        if name not in ctx.args:
+            ctx.args[name] = _eval_string(default_val, ctx, file_path, elem.sourceline)
+        return []
+
+    if tag == "property":
+        name = elem.get("name")
+        if not name:
+            raise XacroExpansionError(
+                "<xacro:property> missing 'name' attribute",
+                file_path=file_path,
+                line=elem.sourceline,
+            )
+        raw_val = elem.get("value")
+        if raw_val is None:
+            raw_val = elem.get("default")
+        if raw_val is not None:
+            ctx.properties[name] = _eval_typed_value(raw_val, ctx, file_path, elem.sourceline)
+        else:
+            # Block property
+            ctx.blocks[name] = [copy.deepcopy(c) for c in elem if isinstance(c.tag, str)]
+        return []
+
+    if tag in ("if", "unless"):
+        raw_cond = elem.get("value")
+        if raw_cond is None:
+            raise XacroExpansionError(
+                f"<xacro:{tag}> missing 'value' attribute",
+                file_path=file_path,
+                line=elem.sourceline,
+            )
+        cond_val = _to_bool(_eval_typed_value(raw_cond, ctx, file_path, elem.sourceline))
+        should_expand = cond_val if tag == "if" else not cond_val
+        if should_expand:
+            return _expand_children(list(elem), ctx=ctx, file_path=file_path)
+        return []
+
+    if tag == "include":
+        filename = elem.get("filename")
+        if not filename:
+            raise XacroExpansionError(
+                "<xacro:include> missing 'filename' attribute",
+                file_path=file_path,
+                line=elem.sourceline,
+            )
+        resolved_str = _eval_string(filename, ctx, file_path, elem.sourceline)
+        inc_path = _resolve_include_path(
+            resolved_str,
+            current_file=file_path,
+            line=elem.sourceline,
+        )
+        if inc_path in ctx.include_stack:
+            raise XacroExpansionError(
+                f"Circular <xacro:include> detected for '{inc_path}'",
+                file_path=file_path,
+                line=elem.sourceline,
+            )
+        inc_root = parse_xml_file(inc_path)
+        ctx.include_stack.append(inc_path)
+        try:
+            return _expand_children(list(inc_root), ctx=ctx, file_path=inc_path)
+        finally:
+            ctx.include_stack.pop()
+
+    if tag == "macro":
+        name = elem.get("name")
+        if not name:
+            raise XacroExpansionError(
+                "<xacro:macro> missing 'name' attribute",
+                file_path=file_path,
+                line=elem.sourceline,
+            )
+        params_str = elem.get("params", "")
+        params = _parse_macro_params(params_str)
+        ctx.macros[name] = _MacroDef(
+            name=name,
+            params=params,
+            body=[copy.deepcopy(c) for c in elem if isinstance(c.tag, str)],
+            source_path=file_path,
+            line=elem.sourceline,
+        )
+        return []
+
+    if tag == "insert_block":
+        block_name = elem.get("name")
+        if not block_name:
+            raise XacroExpansionError(
+                "<xacro:insert_block> missing 'name' attribute",
+                file_path=file_path,
+                line=elem.sourceline,
+            )
+        if block_name not in ctx.blocks:
+            raise XacroExpansionError(
+                f"Unknown block '{block_name}' in <xacro:insert_block>",
+                file_path=file_path,
+                line=elem.sourceline,
+            )
+        return _expand_children(
+            [copy.deepcopy(c) for c in ctx.blocks[block_name]],
+            ctx=ctx,
+            file_path=file_path,
+        )
+
+    if tag in ctx.macros:
+        return _invoke_macro(ctx.macros[tag], call_elem=elem, ctx=ctx, file_path=file_path)
+
+    raise XacroExpansionError(
+        f"Unsupported or unknown xacro directive/macro '<xacro:{tag}>'",
+        file_path=file_path,
+        line=elem.sourceline,
+    )
+
+
+def _parse_macro_params(params_str: str) -> list[tuple[str, str | None, bool]]:
+    params: list[tuple[str, str | None, bool]] = []
+    tokens = params_str.replace(",", " ").split()
+    for tok in tokens:
+        if tok.startswith("**"):
+            params.append((tok[2:], None, True))
+        elif tok.startswith("*"):
+            params.append((tok[1:], None, True))
+        elif ":=" in tok:
+            pname, default_val = tok.split(":=", 1)
+            params.append((pname, default_val, False))
+        elif "=" in tok:
+            pname, default_val = tok.split("=", 1)
+            params.append((pname, default_val, False))
+        else:
+            params.append((tok, None, False))
+    return params
+
+
+def _invoke_macro(
+    macro: _MacroDef,
+    *,
+    call_elem: etree._Element,
+    ctx: _XacroContext,
+    file_path: Path,
+) -> list[etree._Element]:
+    local_ctx = ctx.child_scope()
+    call_children = [copy.deepcopy(c) for c in call_elem if isinstance(c.tag, str)]
+    child_idx = 0
+
+    for pname, default_expr, is_block in macro.params:
+        if is_block:
+            if child_idx < len(call_children):
+                local_ctx.blocks[pname] = [call_children[child_idx]]
+                child_idx += 1
+            else:
+                raise XacroExpansionError(
+                    f"Macro '<xacro:{macro.name}>' missing block parameter '*{pname}'",
+                    file_path=file_path,
+                    line=call_elem.sourceline,
+                )
+        else:
+            raw = call_elem.get(pname)
+            if raw is not None:
+                local_ctx.properties[pname] = _eval_typed_value(
+                    raw, ctx, file_path, call_elem.sourceline
+                )
+            elif default_expr is not None:
+                local_ctx.properties[pname] = _eval_typed_value(
+                    default_expr, local_ctx, macro.source_path, macro.line
+                )
+            else:
+                raise XacroExpansionError(
+                    f"Macro '<xacro:{macro.name}>' missing required parameter '{pname}'",
+                    file_path=file_path,
+                    line=call_elem.sourceline,
+                )
+
+    return _expand_children(
+        [copy.deepcopy(c) for c in macro.body],
+        ctx=local_ctx,
+        file_path=macro.source_path,
+    )
+
+
+def _resolve_include_path(
+    raw_path: str,
+    *,
+    current_file: Path,
+    line: int | None,
+) -> Path:
+    candidate = Path(raw_path)
+    if not candidate.is_absolute():
+        candidate = (current_file.parent / candidate).resolve()
+    if not candidate.is_file():
+        raise XacroExpansionError(
+            f"Included xacro file not found: '{raw_path}'",
+            file_path=current_file,
+            line=line,
+        )
+    return candidate
+
+
+def _substitute_dollars(
+    text: str,
+    ctx: _XacroContext,
+    file_path: Path,
+    line: int | None,
+) -> str:
+    def _replace_arg(match: re.Match[str]) -> str:
+        arg_name = match.group(1)
+        if arg_name not in ctx.args:
+            raise XacroExpansionError(
+                f"Undefined xacro arg '{arg_name}'",
+                file_path=file_path,
+                line=line,
+            )
+        return str(ctx.args[arg_name])
+
+    def _replace_find(match: re.Match[str]) -> str:
+        pkg_name = match.group(1)
+        current = file_path.resolve().parent
+        for _ in range(8):
+            if current.name == pkg_name:
+                return str(current)
+            if (current / pkg_name).is_dir():
+                return str(current / pkg_name)
+            if current.parent == current:
+                break
+            current = current.parent
+        raise XacroExpansionError(
+            f"Could not resolve '$(find {pkg_name})' without ROS installed",
+            file_path=file_path,
+            line=line,
+        )
+
+    out = _ARG_PATTERN.sub(_replace_arg, text)
+    out = _FIND_PATTERN.sub(_replace_find, out)
+    return out
+
+
+def _eval_typed_value(
+    raw: str,
+    ctx: _XacroContext,
+    file_path: Path,
+    line: int | None,
+) -> Any:
+    prepared = _substitute_dollars(raw, ctx, file_path, line).strip()
+    full_match = _EXPR_PATTERN.fullmatch(prepared)
+    if full_match is not None:
+        return _safe_eval_expr(full_match.group(1), ctx, file_path, line)
+    if _EXPR_PATTERN.search(prepared):
+        return _eval_string(prepared, ctx, file_path, line)
+    # Try numeric literal if clean float/int
+    try:
+        return float(prepared) if "." in prepared or "e" in prepared.lower() else int(prepared)
+    except ValueError:
+        return prepared
+
+
+def _eval_string(
+    raw: str,
+    ctx: _XacroContext,
+    file_path: Path,
+    line: int | None,
+) -> str:
+    prepared = _substitute_dollars(raw, ctx, file_path, line)
+
+    def _repl(match: re.Match[str]) -> str:
+        val = _safe_eval_expr(match.group(1), ctx, file_path, line)
+        if isinstance(val, bool):
+            return "true" if val else "false"
+        return str(val)
+
+    # Loop until no nested ${...} remain (up to safe depth)
+    prev = None
+    curr = prepared
+    for _ in range(10):
+        if curr == prev or "${" not in curr:
+            break
+        prev = curr
+        curr = _EXPR_PATTERN.sub(_repl, curr)
+    return curr
+
+
+def _safe_eval_expr(
+    expr: str,
+    ctx: _XacroContext,
+    file_path: Path,
+    line: int | None,
+) -> Any:
+    env: dict[str, Any] = dict(_SAFE_MATH_FUNCS)
+    env.update(ctx.properties)
+
+    try:
+        node = ast.parse(expr.strip(), mode="eval")
+    except SyntaxError as exc:
+        raise XacroExpansionError(
+            f"Invalid xacro expression '${{{expr}}}': {exc.msg}",
+            file_path=file_path,
+            line=line,
+        ) from exc
+
+    return _eval_ast_node(node.body, env, expr, file_path, line)
+
+
+def _eval_ast_node(
+    node: ast.AST,
+    env: dict[str, Any],
+    expr: str,
+    file_path: Path,
+    line: int | None,
+) -> Any:
+    if isinstance(node, ast.Constant):
+        return node.value
+    if isinstance(node, ast.Name):
+        if node.id not in env:
+            raise XacroExpansionError(
+                f"Undefined property or symbol '{node.id}' in xacro expression '${{{expr}}}'",
+                file_path=file_path,
+                line=line,
+            )
+        return env[node.id]
+    if isinstance(node, ast.BinOp):
+        op_fn = _BIN_OPS.get(type(node.op))
+        if op_fn is None:
+            raise XacroExpansionError(
+                f"Unsupported operator in xacro expression '${{{expr}}}'",
+                file_path=file_path,
+                line=line,
+            )
+        left = _eval_ast_node(node.left, env, expr, file_path, line)
+        right = _eval_ast_node(node.right, env, expr, file_path, line)
+        return op_fn(left, right)
+    if isinstance(node, ast.UnaryOp):
+        op_fn = _UNARY_OPS.get(type(node.op))
+        if op_fn is None:
+            raise XacroExpansionError(
+                f"Unsupported unary operator in xacro expression '${{{expr}}}'",
+                file_path=file_path,
+                line=line,
+            )
+        operand = _eval_ast_node(node.operand, env, expr, file_path, line)
+        return op_fn(operand)
+    if isinstance(node, ast.BoolOp):
+        if isinstance(node.op, ast.And):
+            result: Any = True
+            for v in node.values:
+                result = _eval_ast_node(v, env, expr, file_path, line)
+                if not result:
+                    return result
+            return result
+        if isinstance(node.op, ast.Or):
+            result = False
+            for v in node.values:
+                result = _eval_ast_node(v, env, expr, file_path, line)
+                if result:
+                    return result
+            return result
+    if isinstance(node, ast.Compare):
+        left = _eval_ast_node(node.left, env, expr, file_path, line)
+        for op, comp in zip(node.ops, node.comparators, strict=True):
+            op_fn = _CMP_OPS.get(type(op))
+            if op_fn is None:
+                raise XacroExpansionError(
+                    f"Unsupported comparison in xacro expression '${{{expr}}}'",
+                    file_path=file_path,
+                    line=line,
+                )
+            right = _eval_ast_node(comp, env, expr, file_path, line)
+            if not op_fn(left, right):
+                return False
+            left = right
+        return True
+    if isinstance(node, ast.IfExp):
+        cond = _eval_ast_node(node.test, env, expr, file_path, line)
+        branch = node.body if cond else node.orelse
+        return _eval_ast_node(branch, env, expr, file_path, line)
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+        fn = env.get(node.func.id)
+        if not callable(fn) or node.keywords:
+            raise XacroExpansionError(
+                f"Unsupported function call '{node.func.id}' in xacro expression '${{{expr}}}'",
+                file_path=file_path,
+                line=line,
+            )
+        args = [_eval_ast_node(arg, env, expr, file_path, line) for arg in node.args]
+        return fn(*args)
+    if isinstance(node, (ast.Tuple, ast.List)):
+        return [_eval_ast_node(elt, env, expr, file_path, line) for elt in node.elts]
+
+    raise XacroExpansionError(
+        f"Unsupported syntax in xacro expression '${{{expr}}}'",
+        file_path=file_path,
+        line=line,
+    )
+
+
+def _to_bool(val: Any) -> bool:
+    if isinstance(val, bool):
+        return val
+    if isinstance(val, (int, float)):
+        return val != 0
+    if isinstance(val, str):
+        norm = val.strip().lower()
+        if norm in ("true", "1", "yes"):
+            return True
+        if norm in ("false", "0", "no", ""):
+            return False
+    return bool(val)
+
+
+def _strip_xacro_namespaces(root: etree._Element) -> etree._Element:
+    xml_bytes = etree.tostring(root, encoding="utf-8")
+    clean_root = etree.fromstring(xml_bytes)
+    etree.cleanup_namespaces(clean_root)
+    return clean_root

@@ -1,0 +1,1104 @@
+"""MuJoCo MJCF (.xml) parser producing the unified RobotModel IR."""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import numpy as np
+from lxml import etree
+from numpy.typing import NDArray
+from scipy.spatial.transform import Rotation
+
+from robotdiff.exceptions import ParseError
+from robotdiff.models import (
+    Geometry,
+    GeometryKind,
+    Joint,
+    JointType,
+    Link,
+    ParseWarning,
+    RobotModel,
+    SourceFormat,
+)
+from robotdiff.parsers._xml_utils import (
+    local_tag,
+    parse_float,
+    parse_float_vector,
+    parse_xml_bytes,
+    parse_xml_file,
+    require_attr,
+    resolve_mesh_path,
+    rotation_matrix_to_rpy,
+)
+from robotdiff.parsers.urdf_parser import determine_root_link
+
+_ORIENTATION_ATTRS = ("quat", "axisangle", "euler", "xyaxes", "zaxis")
+
+
+@dataclass(slots=True)
+class _CompilerConfig:
+    angle_degrees: bool = True
+    eulerseq: str = "xyz"
+    meshdir: Path | None = None
+    strippath: bool = False
+    autolimits: bool = True
+    inertiafromgeom: str = "auto"
+
+
+@dataclass(slots=True)
+class _MeshAsset:
+    name: str
+    raw_file: str
+    scale: tuple[float, float, float]
+
+
+@dataclass
+class _DefaultClass:
+    geom: dict[str, str] = field(default_factory=dict)
+    joint: dict[str, str] = field(default_factory=dict)
+    actuator: dict[str, str] = field(default_factory=dict)
+
+
+@dataclass
+class _MjcfContext:
+    compiler: _CompilerConfig
+    defaults: dict[str, _DefaultClass]
+    meshes: dict[str, _MeshAsset]
+    materials: dict[str, tuple[float, float, float, float]]
+    actuator_efforts: dict[str, float]
+    base_dir: Path | None
+    file_path: Path | None
+    warnings: list[ParseWarning] = field(default_factory=list)
+    links: dict[str, Link] = field(default_factory=dict)
+    joints: dict[str, Joint] = field(default_factory=dict)
+
+
+def parse_mjcf(path: str | Path) -> RobotModel:
+    """Parse a MuJoCo MJCF XML file into a unified RobotModel."""
+    file_path = Path(path)
+    return parse_mjcf_element(parse_xml_file(file_path), source_path=file_path)
+
+
+def parse_mjcf_string(xml_content: str | bytes, *, source_path: Path | None = None) -> RobotModel:
+    """Parse a MuJoCo MJCF XML string or bytes into a unified RobotModel."""
+    return parse_mjcf_element(
+        parse_xml_bytes(xml_content, file_path=source_path),
+        source_path=source_path,
+    )
+
+
+def parse_mjcf_element(root: etree._Element, *, source_path: Path | None = None) -> RobotModel:
+    """Parse an lxml <mujoco> element into a unified RobotModel."""
+    if local_tag(root) != "mujoco":
+        raise ParseError(
+            f"Expected <mujoco> root element for MJCF, found <{local_tag(root)}>",
+            file_path=source_path,
+            line=root.sourceline,
+        )
+
+    robot_name = root.get("model", "unnamed_robot").strip() or "unnamed_robot"
+    base_dir = source_path.resolve().parent if source_path is not None else None
+    warnings: list[ParseWarning] = []
+
+    compiler = _parse_compiler(root, base_dir=base_dir, file_path=source_path, warnings=warnings)
+    defaults = _parse_defaults(root)
+    meshes, materials = _parse_assets(root, compiler=compiler, file_path=source_path)
+    actuator_efforts = _parse_actuator_efforts(root, defaults=defaults, file_path=source_path)
+
+    worldbody = root.find("worldbody")
+    if worldbody is None:
+        raise ParseError(
+            "MJCF file is missing <worldbody> element",
+            file_path=source_path,
+            line=root.sourceline,
+        )
+
+    ctx = _MjcfContext(
+        compiler=compiler,
+        defaults=defaults,
+        meshes=meshes,
+        materials=materials,
+        actuator_efforts=actuator_efforts,
+        base_dir=base_dir,
+        file_path=source_path,
+        warnings=warnings,
+    )
+
+    world_vis, world_col, _ = _parse_geoms(worldbody, owner_name="world", childclass=None, ctx=ctx)
+    top_bodies = [child for child in worldbody if local_tag(child) == "body"]
+
+    has_top_joints = len(top_bodies) == 1 and any(
+        local_tag(c) in ("joint", "freejoint") for c in top_bodies[0]
+    )
+    need_world_link = bool(world_vis or world_col) or len(top_bodies) != 1 or has_top_joints
+
+    if need_world_link:
+        ctx.links["world"] = Link(name="world", visuals=world_vis, collisions=world_col)
+        for body_elem in top_bodies:
+            _parse_body_tree(body_elem, parent_name="world", inherited_class=None, ctx=ctx)
+    elif len(top_bodies) == 1:
+        _parse_body_tree(top_bodies[0], parent_name=None, inherited_class=None, ctx=ctx)
+
+    return RobotModel(
+        name=robot_name,
+        source_format=SourceFormat.MJCF,
+        links=ctx.links,
+        joints=ctx.joints,
+        root_link=determine_root_link(ctx.links, ctx.joints),
+        source_path=source_path,
+        warnings=ctx.warnings,
+    )
+
+
+def _parse_compiler(
+    root: etree._Element,
+    *,
+    base_dir: Path | None,
+    file_path: Path | None,
+    warnings: list[ParseWarning],
+) -> _CompilerConfig:
+    cfg = _CompilerConfig()
+    comp_elem = root.find("compiler")
+    if comp_elem is None:
+        return cfg
+
+    angle_attr = comp_elem.get("angle")
+    if angle_attr is not None:
+        norm = angle_attr.strip().lower()
+        if norm == "radian":
+            cfg.angle_degrees = False
+        elif norm == "degree":
+            cfg.angle_degrees = True
+        else:
+            raise ParseError(
+                f"Invalid compiler@angle '{angle_attr}', expected 'degree' or 'radian'",
+                file_path=file_path,
+                line=comp_elem.sourceline,
+            )
+
+    if (eulerseq := comp_elem.get("eulerseq")) is not None:
+        cfg.eulerseq = eulerseq.strip()
+
+    if (meshdir := comp_elem.get("meshdir")) is not None:
+        mdir = Path(meshdir.strip())
+        if not mdir.is_absolute() and base_dir is not None:
+            mdir = (base_dir / mdir).resolve()
+        cfg.meshdir = mdir
+
+    if (strippath := comp_elem.get("strippath")) is not None:
+        cfg.strippath = strippath.strip().lower() == "true"
+
+    if (autolimits := comp_elem.get("autolimits")) is not None:
+        cfg.autolimits = autolimits.strip().lower() == "true"
+
+    if (inertiafromgeom := comp_elem.get("inertiafromgeom")) is not None:
+        cfg.inertiafromgeom = inertiafromgeom.strip().lower()
+
+    coord = comp_elem.get("coordinate")
+    if coord is not None and coord.strip().lower() == "global":
+        warnings.append(
+            ParseWarning(
+                message="MJCF compiler@coordinate='global' is deprecated; poses treated as local",
+                line=comp_elem.sourceline,
+                code="global_coordinate",
+            )
+        )
+
+    return cfg
+
+
+def _parse_defaults(root: etree._Element) -> dict[str, _DefaultClass]:
+    defaults: dict[str, _DefaultClass] = {"": _DefaultClass()}
+
+    def _walk(elem: etree._Element, parent_def: _DefaultClass) -> None:
+        class_name = elem.get("class", "").strip()
+        current = _DefaultClass(
+            geom=dict(parent_def.geom),
+            joint=dict(parent_def.joint),
+            actuator=dict(parent_def.actuator),
+        )
+        for child in elem:
+            tag = local_tag(child)
+            if tag == "geom":
+                current.geom.update(child.attrib)
+            elif tag == "joint":
+                current.joint.update(child.attrib)
+            elif tag in ("motor", "position", "velocity", "general"):
+                current.actuator.update(child.attrib)
+        defaults[class_name] = current
+        for sub_def in elem.findall("default"):
+            _walk(sub_def, current)
+
+    for top_def in root.findall("default"):
+        _walk(top_def, defaults[""])
+    return defaults
+
+
+def _effective_attrs(
+    elem: etree._Element,
+    *,
+    elem_kind: str,
+    inherited_class: str | None,
+    defaults: dict[str, _DefaultClass],
+) -> dict[str, str]:
+    cls = elem.get("class", inherited_class or "").strip()
+    def_obj = defaults.get(cls, defaults.get("", _DefaultClass()))
+    if elem_kind == "geom":
+        base = dict(def_obj.geom)
+    elif elem_kind == "joint":
+        base = dict(def_obj.joint)
+    else:
+        base = dict(def_obj.actuator)
+    base.update(elem.attrib)
+    return base
+
+
+def _parse_assets(
+    root: etree._Element,
+    *,
+    compiler: _CompilerConfig,
+    file_path: Path | None,
+) -> tuple[dict[str, _MeshAsset], dict[str, tuple[float, float, float, float]]]:
+    meshes: dict[str, _MeshAsset] = {}
+    materials: dict[str, tuple[float, float, float, float]] = {}
+
+    for asset_elem in root.findall("asset"):
+        for mesh_elem in asset_elem.findall("mesh"):
+            raw_file = mesh_elem.get("file", "").strip()
+            name = mesh_elem.get("name", "").strip() or (Path(raw_file).stem if raw_file else "")
+            if not name:
+                raise ParseError(
+                    "<mesh> inside <asset> requires 'name' or 'file'",
+                    file_path=file_path,
+                    line=mesh_elem.sourceline,
+                )
+            if compiler.strippath and raw_file:
+                raw_file = Path(raw_file).name
+
+            scale = (1.0, 1.0, 1.0)
+            if (scale_raw := mesh_elem.get("scale")) is not None:
+                svec = parse_float_vector(
+                    scale_raw,
+                    expected_len=3,
+                    field_name="mesh@scale",
+                    elem=mesh_elem,
+                    file_path=file_path,
+                )
+                scale = (svec[0], svec[1], svec[2])
+            meshes[name] = _MeshAsset(name=name, raw_file=raw_file, scale=scale)
+
+        for mat_elem in asset_elem.findall("material"):
+            name = mat_elem.get("name", "").strip()
+            if name and (rgba_raw := mat_elem.get("rgba")) is not None:
+                rvec = parse_float_vector(
+                    rgba_raw,
+                    expected_len=4,
+                    field_name="material@rgba",
+                    elem=mat_elem,
+                    file_path=file_path,
+                )
+                materials[name] = (rvec[0], rvec[1], rvec[2], rvec[3])
+
+    return meshes, materials
+
+
+def _parse_actuator_efforts(
+    root: etree._Element,
+    *,
+    defaults: dict[str, _DefaultClass],
+    file_path: Path | None,
+) -> dict[str, float]:
+    efforts: dict[str, float] = {}
+    for act_block in root.findall("actuator"):
+        for act_elem in act_block:
+            if not isinstance(act_elem.tag, str):
+                continue
+            attrs = _effective_attrs(
+                act_elem,
+                elem_kind="actuator",
+                inherited_class=None,
+                defaults=defaults,
+            )
+            joint_name = attrs.get("joint")
+            if not joint_name:
+                continue
+            range_str = attrs.get("forcerange")
+            if range_str is None and local_tag(act_elem) == "motor":
+                range_str = attrs.get("ctrlrange")
+            if range_str is not None:
+                vals = parse_float_vector(
+                    range_str,
+                    expected_len=2,
+                    field_name="actuator@forcerange",
+                    elem=act_elem,
+                    file_path=file_path,
+                )
+                efforts[joint_name] = max(abs(vals[0]), abs(vals[1]))
+    return efforts
+
+
+def _parse_pose(
+    attrs: dict[str, str],
+    *,
+    elem: etree._Element,
+    compiler: _CompilerConfig,
+    file_path: Path | None,
+) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+    pos = np.zeros(3, dtype=np.float64)
+    if "pos" in attrs:
+        pos = np.array(
+            parse_float_vector(
+                attrs["pos"],
+                expected_len=3,
+                field_name="pos",
+                elem=elem,
+                file_path=file_path,
+            ),
+            dtype=np.float64,
+        )
+
+    present_orients = [k for k in _ORIENTATION_ATTRS if k in attrs]
+    if len(present_orients) > 1:
+        raise ParseError(
+            f"Multiple orientation attributes {present_orients} on <{local_tag(elem)}>",
+            file_path=file_path,
+            line=elem.sourceline,
+        )
+
+    rot = np.eye(3, dtype=np.float64)
+    if "quat" in attrs:
+        q = parse_float_vector(
+            attrs["quat"], expected_len=4, field_name="quat", elem=elem, file_path=file_path
+        )
+        # MJCF quaternions are scalar-first (w, x, y, z); SciPy expects (x, y, z, w).
+        q_xyzw = np.array([q[1], q[2], q[3], q[0]], dtype=np.float64)
+        norm = float(np.linalg.norm(q_xyzw))
+        if norm < 1e-12:
+            raise ParseError(
+                "Zero-norm quaternion on element", file_path=file_path, line=elem.sourceline
+            )
+        rot = Rotation.from_quat(q_xyzw / norm).as_matrix()
+
+    elif "euler" in attrs:
+        eul = parse_float_vector(
+            attrs["euler"], expected_len=3, field_name="euler", elem=elem, file_path=file_path
+        )
+        # MuJoCo lowercase sequences denote intrinsic rotations (inverse casing of SciPy).
+        rot = Rotation.from_euler(
+            compiler.eulerseq.swapcase(), eul, degrees=compiler.angle_degrees
+        ).as_matrix()
+
+    elif "axisangle" in attrs:
+        aa = parse_float_vector(
+            attrs["axisangle"],
+            expected_len=4,
+            field_name="axisangle",
+            elem=elem,
+            file_path=file_path,
+        )
+        axis = np.array(aa[:3], dtype=np.float64)
+        norm = float(np.linalg.norm(axis))
+        if norm < 1e-12:
+            raise ParseError(
+                "Zero-norm axis in axisangle", file_path=file_path, line=elem.sourceline
+            )
+        angle = math.radians(aa[3]) if compiler.angle_degrees else aa[3]
+        rot = Rotation.from_rotvec((axis / norm) * angle).as_matrix()
+
+    elif "xyaxes" in attrs:
+        vals = parse_float_vector(
+            attrs["xyaxes"], expected_len=6, field_name="xyaxes", elem=elem, file_path=file_path
+        )
+        x_raw = np.array(vals[:3], dtype=np.float64)
+        y_raw = np.array(vals[3:], dtype=np.float64)
+        x_norm = float(np.linalg.norm(x_raw))
+        if x_norm < 1e-12:
+            raise ParseError("Zero X axis in xyaxes", file_path=file_path, line=elem.sourceline)
+        x_axis = x_raw / x_norm
+        y_orth = y_raw - np.dot(y_raw, x_axis) * x_axis
+        y_norm = float(np.linalg.norm(y_orth))
+        if y_norm < 1e-12:
+            raise ParseError(
+                "Collinear X and Y axes in xyaxes", file_path=file_path, line=elem.sourceline
+            )
+        y_axis = y_orth / y_norm
+        rot = np.column_stack((x_axis, y_axis, np.cross(x_axis, y_axis)))
+
+    elif "zaxis" in attrs:
+        z_raw = np.array(
+            parse_float_vector(
+                attrs["zaxis"], expected_len=3, field_name="zaxis", elem=elem, file_path=file_path
+            ),
+            dtype=np.float64,
+        )
+        rot = _rotation_from_zaxis(z_raw, elem=elem, file_path=file_path)
+
+    return pos, rot
+
+
+def _rotation_from_zaxis(
+    z_vec: NDArray[np.float64],
+    *,
+    elem: etree._Element,
+    file_path: Path | None,
+) -> NDArray[np.float64]:
+    norm = float(np.linalg.norm(z_vec))
+    if norm < 1e-12:
+        raise ParseError("Zero vector for zaxis/fromto", file_path=file_path, line=elem.sourceline)
+    z_unit = z_vec / norm
+    z_ref = np.array([0.0, 0.0, 1.0], dtype=np.float64)
+    dot = float(np.clip(np.dot(z_ref, z_unit), -1.0, 1.0))
+    if dot > 1.0 - 1e-12:
+        return np.eye(3, dtype=np.float64)
+    if dot < -1.0 + 1e-12:
+        return Rotation.from_rotvec(np.array([math.pi, 0.0, 0.0])).as_matrix()
+    cross = np.cross(z_ref, z_unit)
+    axis = cross / float(np.linalg.norm(cross))
+    return Rotation.from_rotvec(axis * math.acos(dot)).as_matrix()
+
+
+def _parse_body_tree(
+    body_elem: etree._Element,
+    *,
+    parent_name: str | None,
+    inherited_class: str | None,
+    ctx: _MjcfContext,
+) -> None:
+    body_name = require_attr(body_elem, "name", file_path=ctx.file_path)
+    if body_name in ctx.links:
+        raise ParseError(
+            f"Duplicate body/link name '{body_name}'",
+            file_path=ctx.file_path,
+            line=body_elem.sourceline,
+        )
+
+    childclass = body_elem.get("childclass") or inherited_class
+    body_pos, body_rot = _parse_pose(
+        dict(body_elem.attrib),
+        elem=body_elem,
+        compiler=ctx.compiler,
+        file_path=ctx.file_path,
+    )
+    body_rpy = rotation_matrix_to_rpy(body_rot)
+
+    visuals, collisions, geom_masses = _parse_geoms(
+        body_elem, owner_name=body_name, childclass=childclass, ctx=ctx
+    )
+
+    mass = 0.0
+    com_local = np.zeros(3, dtype=np.float64)
+    inertia_local = np.zeros((3, 3), dtype=np.float64)
+    has_inertial = False
+
+    if (inertial_elem := body_elem.find("inertial")) is not None:
+        has_inertial = True
+        mass, com_local, inertia_local = _parse_inertial(inertial_elem, ctx=ctx)
+    elif ctx.compiler.inertiafromgeom != "false" and geom_masses:
+        has_inertial = True
+        mass, com_local, inertia_local = _combine_geom_inertias(geom_masses)
+
+    ctx.links[body_name] = Link(
+        name=body_name,
+        mass=mass,
+        com_local=com_local,
+        inertia_local_3x3=inertia_local,
+        visuals=visuals,
+        collisions=collisions,
+        has_inertial=has_inertial,
+    )
+
+    if parent_name is not None:
+        _attach_body_joints(
+            body_elem,
+            parent_name=parent_name,
+            body_name=body_name,
+            body_pos=body_pos,
+            body_rpy=body_rpy,
+            childclass=childclass,
+            ctx=ctx,
+        )
+
+    for child_body in body_elem.findall("body"):
+        _parse_body_tree(child_body, parent_name=body_name, inherited_class=childclass, ctx=ctx)
+
+
+def _attach_body_joints(
+    body_elem: etree._Element,
+    *,
+    parent_name: str,
+    body_name: str,
+    body_pos: NDArray[np.float64],
+    body_rpy: NDArray[np.float64],
+    childclass: str | None,
+    ctx: _MjcfContext,
+) -> None:
+    joint_elems = [c for c in body_elem if local_tag(c) in ("joint", "freejoint")]
+    if not joint_elems:
+        jname = f"{parent_name}_to_{body_name}_fixed"
+        if jname in ctx.joints:
+            raise ParseError(
+                f"Duplicate generated fixed joint name '{jname}'",
+                file_path=ctx.file_path,
+                line=body_elem.sourceline,
+            )
+        ctx.joints[jname] = Joint(
+            name=jname,
+            joint_type=JointType.FIXED,
+            parent=parent_name,
+            child=body_name,
+            origin_xyz=body_pos,
+            origin_rpy=body_rpy,
+        )
+        return
+
+    # Chain multi-joint bodies via zero-mass virtual links to preserve 1-parent tree invariant.
+    curr_parent = parent_name
+    for idx, j_elem in enumerate(joint_elems):
+        is_first = idx == 0
+        is_last = idx == len(joint_elems) - 1
+        next_child = body_name if is_last else f"{body_name}__virtual_joint_{idx}"
+        if not is_last:
+            ctx.links[next_child] = Link(name=next_child)
+        joint = _parse_mjcf_joint(
+            j_elem,
+            parent_name=curr_parent,
+            child_name=next_child,
+            origin_xyz=body_pos if is_first else np.zeros(3, dtype=np.float64),
+            origin_rpy=body_rpy if is_first else np.zeros(3, dtype=np.float64),
+            inherited_class=childclass,
+            ctx=ctx,
+        )
+        if joint.name in ctx.joints:
+            raise ParseError(
+                f"Duplicate joint name '{joint.name}'",
+                file_path=ctx.file_path,
+                line=j_elem.sourceline,
+            )
+        ctx.joints[joint.name] = joint
+        curr_parent = next_child
+
+
+def _parse_inertial(
+    elem: etree._Element,
+    *,
+    ctx: _MjcfContext,
+) -> tuple[float, NDArray[np.float64], NDArray[np.float64]]:
+    pos, rot = _parse_pose(
+        dict(elem.attrib), elem=elem, compiler=ctx.compiler, file_path=ctx.file_path
+    )
+    mass = parse_float(
+        require_attr(elem, "mass", file_path=ctx.file_path),
+        field_name="inertial@mass",
+        elem=elem,
+        file_path=ctx.file_path,
+    )
+
+    inertia_mat = np.zeros((3, 3), dtype=np.float64)
+    if elem.get("fullinertia") is not None:
+        # MJCF order: Ixx, Iyy, Izz, Ixy, Ixz, Iyz.
+        vals = parse_float_vector(
+            elem.get("fullinertia", ""),
+            expected_len=6,
+            field_name="inertial@fullinertia",
+            elem=elem,
+            file_path=ctx.file_path,
+        )
+        ixx, iyy, izz, ixy, ixz, iyz = vals
+        inertia_mat = np.array(
+            [[ixx, ixy, ixz], [ixy, iyy, iyz], [ixz, iyz, izz]],
+            dtype=np.float64,
+        )
+    elif elem.get("diaginertia") is not None:
+        vals = parse_float_vector(
+            elem.get("diaginertia", ""),
+            expected_len=3,
+            field_name="inertial@diaginertia",
+            elem=elem,
+            file_path=ctx.file_path,
+        )
+        inertia_mat = np.diag(np.array(vals, dtype=np.float64))
+
+    return mass, pos, rot @ inertia_mat @ rot.T
+
+
+def _parse_geoms(
+    container: etree._Element,
+    *,
+    owner_name: str,
+    childclass: str | None,
+    ctx: _MjcfContext,
+) -> tuple[list[Geometry], list[Geometry], list[tuple[Geometry, float]]]:
+    visuals: list[Geometry] = []
+    collisions: list[Geometry] = []
+    geom_masses: list[tuple[Geometry, float]] = []
+
+    for geom_elem in container.findall("geom"):
+        attrs = _effective_attrs(
+            geom_elem,
+            elem_kind="geom",
+            inherited_class=childclass,
+            defaults=ctx.defaults,
+        )
+        geom = _parse_single_geom(geom_elem, attrs=attrs, owner_name=owner_name, ctx=ctx)
+        if geom is None:
+            continue
+
+        contype = int(
+            parse_float(
+                attrs.get("contype", "1"),
+                field_name="geom@contype",
+                elem=geom_elem,
+                file_path=ctx.file_path,
+            )
+        )
+        conaffinity = int(
+            parse_float(
+                attrs.get("conaffinity", "1"),
+                field_name="geom@conaffinity",
+                elem=geom_elem,
+                file_path=ctx.file_path,
+            )
+        )
+        group = int(
+            parse_float(
+                attrs.get("group", "0"),
+                field_name="geom@group",
+                elem=geom_elem,
+                file_path=ctx.file_path,
+            )
+        )
+        alpha = geom.material_rgba[3] if geom.material_rgba is not None else 1.0
+
+        is_visual_only = contype == 0 and conaffinity == 0
+        is_collision_only = (group == 3 or alpha == 0.0) and not is_visual_only
+
+        if is_visual_only:
+            visuals.append(geom)
+        elif is_collision_only:
+            collisions.append(geom)
+        else:
+            visuals.append(geom)
+            collisions.append(geom)
+
+        if "mass" in attrs:
+            g_mass = parse_float(
+                attrs["mass"],
+                field_name="geom@mass",
+                elem=geom_elem,
+                file_path=ctx.file_path,
+            )
+            geom_masses.append((geom, g_mass))
+
+    return visuals, collisions, geom_masses
+
+
+def _parse_single_geom(
+    geom_elem: etree._Element,
+    *,
+    attrs: dict[str, str],
+    owner_name: str,
+    ctx: _MjcfContext,
+) -> Geometry | None:
+    geom_type = attrs.get("type", "sphere").strip().lower()
+    geom_name = attrs.get("name")
+
+    rgba: tuple[float, float, float, float] | None = None
+    if "rgba" in attrs:
+        rvec = parse_float_vector(
+            attrs["rgba"],
+            expected_len=4,
+            field_name="geom@rgba",
+            elem=geom_elem,
+            file_path=ctx.file_path,
+        )
+        rgba = (rvec[0], rvec[1], rvec[2], rvec[3])
+    elif "material" in attrs and attrs["material"] in ctx.materials:
+        rgba = ctx.materials[attrs["material"]]
+
+    if geom_type == "plane":
+        ctx.warnings.append(
+            ParseWarning(
+                message=f"Skipping MJCF infinite/plane geom on '{owner_name}'",
+                line=geom_elem.sourceline,
+                link_name=owner_name,
+                code="skipped_plane_geom",
+            )
+        )
+        return None
+
+    fromto_len: float | None = None
+    if "fromto" in attrs:
+        ft = parse_float_vector(
+            attrs["fromto"],
+            expected_len=6,
+            field_name="geom@fromto",
+            elem=geom_elem,
+            file_path=ctx.file_path,
+        )
+        p1 = np.array(ft[:3], dtype=np.float64)
+        p2 = np.array(ft[3:], dtype=np.float64)
+        diff = p2 - p1
+        fromto_len = float(np.linalg.norm(diff))
+        pos = 0.5 * (p1 + p2)
+        rot = _rotation_from_zaxis(diff, elem=geom_elem, file_path=ctx.file_path)
+    else:
+        pos, rot = _parse_pose(
+            attrs, elem=geom_elem, compiler=ctx.compiler, file_path=ctx.file_path
+        )
+    rpy = rotation_matrix_to_rpy(rot)
+
+    size_vals: list[float] = []
+    if "size" in attrs:
+        size_vals = parse_float_vector(
+            attrs["size"],
+            expected_len=None,
+            field_name="geom@size",
+            elem=geom_elem,
+            file_path=ctx.file_path,
+        )
+
+    # MJCF primitive sizes specify half-extents / half-lengths.
+    if geom_type == "box":
+        if fromto_len is not None:
+            if not size_vals:
+                raise ParseError(
+                    "Box geom with fromto requires size",
+                    file_path=ctx.file_path,
+                    line=geom_elem.sourceline,
+                )
+            sx = 2.0 * size_vals[0]
+            sy = 2.0 * size_vals[1] if len(size_vals) >= 2 else sx
+            sz = fromto_len
+        else:
+            if len(size_vals) != 3:
+                raise ParseError(
+                    f"Box geom requires 3 size half-extents, got {len(size_vals)}",
+                    file_path=ctx.file_path,
+                    line=geom_elem.sourceline,
+                )
+            sx, sy, sz = (2.0 * size_vals[0], 2.0 * size_vals[1], 2.0 * size_vals[2])
+        return Geometry(
+            kind=GeometryKind.BOX,
+            size=(sx, sy, sz),
+            origin_xyz=pos,
+            origin_rpy=rpy,
+            name=geom_name,
+            material_rgba=rgba,
+        )
+
+    if geom_type == "sphere":
+        if not size_vals:
+            raise ParseError(
+                "Sphere geom requires size radius",
+                file_path=ctx.file_path,
+                line=geom_elem.sourceline,
+            )
+        return Geometry(
+            kind=GeometryKind.SPHERE,
+            radius=size_vals[0],
+            origin_xyz=pos,
+            origin_rpy=rpy,
+            name=geom_name,
+            material_rgba=rgba,
+        )
+
+    if geom_type in ("cylinder", "capsule"):
+        kind = GeometryKind.CYLINDER if geom_type == "cylinder" else GeometryKind.CAPSULE
+        if fromto_len is not None:
+            if not size_vals:
+                raise ParseError(
+                    f"{geom_type} geom with fromto requires size radius",
+                    file_path=ctx.file_path,
+                    line=geom_elem.sourceline,
+                )
+            radius, length = size_vals[0], fromto_len
+        else:
+            if len(size_vals) < 2:
+                raise ParseError(
+                    f"{geom_type} geom requires 2 size values (radius, half-length)",
+                    file_path=ctx.file_path,
+                    line=geom_elem.sourceline,
+                )
+            radius, length = size_vals[0], 2.0 * size_vals[1]
+        return Geometry(
+            kind=kind,
+            radius=radius,
+            length=length,
+            origin_xyz=pos,
+            origin_rpy=rpy,
+            name=geom_name,
+            material_rgba=rgba,
+        )
+
+    if geom_type == "ellipsoid":
+        if len(size_vals) != 3:
+            raise ParseError(
+                f"Ellipsoid geom requires 3 radii, got {len(size_vals)}",
+                file_path=ctx.file_path,
+                line=geom_elem.sourceline,
+            )
+        if math.isclose(size_vals[0], size_vals[1]) and math.isclose(size_vals[1], size_vals[2]):
+            return Geometry(
+                kind=GeometryKind.SPHERE,
+                radius=size_vals[0],
+                origin_xyz=pos,
+                origin_rpy=rpy,
+                name=geom_name,
+                material_rgba=rgba,
+            )
+        ctx.warnings.append(
+            ParseWarning(
+                message=f"Approximating MJCF ellipsoid geom on '{owner_name}' by bounding box",
+                line=geom_elem.sourceline,
+                link_name=owner_name,
+                code="approximated_ellipsoid",
+            )
+        )
+        return Geometry(
+            kind=GeometryKind.BOX,
+            size=(2.0 * size_vals[0], 2.0 * size_vals[1], 2.0 * size_vals[2]),
+            origin_xyz=pos,
+            origin_rpy=rpy,
+            name=geom_name,
+            material_rgba=rgba,
+        )
+
+    if geom_type == "mesh":
+        mesh_ref = attrs.get("mesh", "").strip()
+        if not mesh_ref:
+            raise ParseError(
+                f"Mesh geom on '{owner_name}' missing 'mesh' attribute",
+                file_path=ctx.file_path,
+                line=geom_elem.sourceline,
+            )
+        asset = ctx.meshes.get(mesh_ref)
+        if asset is None:
+            raise ParseError(
+                f"Mesh geom on '{owner_name}' references unknown asset mesh '{mesh_ref}'",
+                file_path=ctx.file_path,
+                line=geom_elem.sourceline,
+            )
+        extra_dirs = [ctx.compiler.meshdir] if ctx.compiler.meshdir is not None else []
+        resolved, exists = resolve_mesh_path(
+            asset.raw_file, base_dir=ctx.base_dir, extra_dirs=extra_dirs
+        )
+        if not exists:
+            ctx.warnings.append(
+                ParseWarning(
+                    message=f"Mesh file not found for link '{owner_name}': '{asset.raw_file}'",
+                    line=geom_elem.sourceline,
+                    link_name=owner_name,
+                    code="missing_mesh",
+                )
+            )
+        return Geometry(
+            kind=GeometryKind.MESH,
+            mesh_path=resolved,
+            scale=asset.scale,
+            origin_xyz=pos,
+            origin_rpy=rpy,
+            name=geom_name,
+            mesh_exists=exists,
+            mesh_raw_uri=asset.raw_file,
+            material_rgba=rgba,
+        )
+
+    raise ParseError(
+        f"Unsupported MJCF geom type '{geom_type}' on body '{owner_name}'",
+        file_path=ctx.file_path,
+        line=geom_elem.sourceline,
+    )
+
+
+def _combine_geom_inertias(
+    geom_masses: list[tuple[Geometry, float]],
+) -> tuple[float, NDArray[np.float64], NDArray[np.float64]]:
+    total_mass = sum(m for _, m in geom_masses)
+    if total_mass <= 0.0:
+        return total_mass, np.zeros(3, dtype=np.float64), np.zeros((3, 3), dtype=np.float64)
+
+    com = np.zeros(3, dtype=np.float64)
+    for geom, m in geom_masses:
+        com += m * geom.origin_xyz
+    com /= total_mass
+
+    total_inertia = np.zeros((3, 3), dtype=np.float64)
+    for geom, m in geom_masses:
+        local_i = _primitive_inertia(geom, m)
+        rot = Rotation.from_euler("xyz", geom.origin_rpy, degrees=False).as_matrix()
+        r = geom.origin_xyz - com
+        shift = m * (float(np.dot(r, r)) * np.eye(3, dtype=np.float64) - np.outer(r, r))
+        total_inertia += rot @ local_i @ rot.T + shift
+
+    return total_mass, com, total_inertia
+
+
+def _primitive_inertia(geom: Geometry, mass: float) -> NDArray[np.float64]:
+    if mass <= 0.0:
+        return np.zeros((3, 3), dtype=np.float64)
+    if geom.kind == GeometryKind.BOX and geom.size is not None:
+        x, y, z = geom.size
+        return np.diag(
+            [
+                mass * (y * y + z * z) / 12.0,
+                mass * (x * x + z * z) / 12.0,
+                mass * (x * x + y * y) / 12.0,
+            ]
+        )
+    if geom.kind == GeometryKind.SPHERE and geom.radius is not None:
+        val = 0.4 * mass * geom.radius * geom.radius
+        return np.diag([val, val, val])
+    if geom.kind in (GeometryKind.CYLINDER, GeometryKind.CAPSULE):
+        r = geom.radius or 0.0
+        h = geom.length or 0.0
+        ixx = mass * (3.0 * r * r + h * h) / 12.0
+        izz = 0.5 * mass * r * r
+        return np.diag([ixx, ixx, izz])
+    return np.zeros((3, 3), dtype=np.float64)
+
+
+def _parse_mjcf_joint(
+    elem: etree._Element,
+    *,
+    parent_name: str,
+    child_name: str,
+    origin_xyz: NDArray[np.float64],
+    origin_rpy: NDArray[np.float64],
+    inherited_class: str | None,
+    ctx: _MjcfContext,
+) -> Joint:
+    if local_tag(elem) == "freejoint":
+        name = elem.get("name", f"{child_name}_free_joint").strip()
+        return Joint(
+            name=name,
+            joint_type=JointType.FLOATING,
+            parent=parent_name,
+            child=child_name,
+            origin_xyz=origin_xyz,
+            origin_rpy=origin_rpy,
+            axis=np.array([0.0, 0.0, 1.0], dtype=np.float64),
+        )
+
+    attrs = _effective_attrs(
+        elem, elem_kind="joint", inherited_class=inherited_class, defaults=ctx.defaults
+    )
+    name = attrs.get("name", "").strip() or f"{parent_name}_to_{child_name}_joint"
+    raw_type = attrs.get("type", "hinge").strip().lower()
+
+    axis = np.array([0.0, 0.0, 1.0], dtype=np.float64)
+    if "axis" in attrs:
+        axis = np.array(
+            parse_float_vector(
+                attrs["axis"],
+                expected_len=3,
+                field_name="joint@axis",
+                elem=elem,
+                file_path=ctx.file_path,
+            ),
+            dtype=np.float64,
+        )
+
+    range_vals: list[float] | None = None
+    if "range" in attrs:
+        range_vals = parse_float_vector(
+            attrs["range"],
+            expected_len=2,
+            field_name="joint@range",
+            elem=elem,
+            file_path=ctx.file_path,
+        )
+
+    limited_raw = attrs.get("limited")
+    is_limited = (
+        limited_raw.strip().lower() == "true"
+        if limited_raw is not None
+        else (range_vals is not None and ctx.compiler.autolimits)
+    )
+
+    lower: float | None = None
+    upper: float | None = None
+    if raw_type == "hinge":
+        if is_limited and range_vals is not None:
+            joint_type = JointType.REVOLUTE
+            lower = math.radians(range_vals[0]) if ctx.compiler.angle_degrees else range_vals[0]
+            upper = math.radians(range_vals[1]) if ctx.compiler.angle_degrees else range_vals[1]
+        else:
+            joint_type = JointType.CONTINUOUS
+    elif raw_type == "slide":
+        joint_type = JointType.PRISMATIC
+        if is_limited and range_vals is not None:
+            lower, upper = range_vals[0], range_vals[1]
+    elif raw_type == "free":
+        joint_type = JointType.FLOATING
+    elif raw_type == "ball":
+        joint_type = JointType.BALL
+        if is_limited and range_vals is not None:
+            lower = math.radians(range_vals[0]) if ctx.compiler.angle_degrees else range_vals[0]
+            upper = math.radians(range_vals[1]) if ctx.compiler.angle_degrees else range_vals[1]
+    else:
+        raise ParseError(
+            f"Unsupported MJCF joint type '{raw_type}' on joint '{name}'",
+            file_path=ctx.file_path,
+            line=elem.sourceline,
+        )
+
+    damping = (
+        parse_float(
+            attrs["damping"], field_name="joint@damping", elem=elem, file_path=ctx.file_path
+        )
+        if "damping" in attrs
+        else None
+    )
+    friction = (
+        parse_float(
+            attrs["frictionloss"],
+            field_name="joint@frictionloss",
+            elem=elem,
+            file_path=ctx.file_path,
+        )
+        if "frictionloss" in attrs
+        else None
+    )
+
+    effort: float | None = None
+    if "actuatorfrcrange" in attrs:
+        frange = parse_float_vector(
+            attrs["actuatorfrcrange"],
+            expected_len=2,
+            field_name="joint@actuatorfrcrange",
+            elem=elem,
+            file_path=ctx.file_path,
+        )
+        effort = max(abs(frange[0]), abs(frange[1]))
+    elif name in ctx.actuator_efforts:
+        effort = ctx.actuator_efforts[name]
+
+    default_q = 0.0
+    if "ref" in attrs:
+        ref_val = parse_float(
+            attrs["ref"], field_name="joint@ref", elem=elem, file_path=ctx.file_path
+        )
+        default_q = (
+            math.radians(ref_val)
+            if ctx.compiler.angle_degrees and raw_type == "hinge"
+            else ref_val
+        )
+
+    return Joint(
+        name=name,
+        joint_type=joint_type,
+        parent=parent_name,
+        child=child_name,
+        origin_xyz=origin_xyz,
+        origin_rpy=origin_rpy,
+        axis=axis,
+        lower=lower,
+        upper=upper,
+        effort=effort,
+        velocity=None,
+        damping=damping,
+        friction=friction,
+        default_q=default_q,
+    )
