@@ -1,0 +1,655 @@
+"""Semantic, kinematic, inertial, and physical regression diff engine."""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+from enum import StrEnum
+from typing import Literal
+
+import numpy as np
+from numpy.typing import NDArray
+from scipy.spatial.transform import Rotation
+
+from robotdiff.kinematics import KinematicsSummary, compute_kinematics
+from robotdiff.models import (
+    Geometry,
+    GeometryKind,
+    Joint,
+    JointType,
+    Link,
+    ParseWarning,
+    RobotModel,
+)
+
+_TOL = 1e-9
+
+
+class Severity(StrEnum):
+    """Severity level for physical regressions and validation issues."""
+
+    ERROR = "error"
+    WARNING = "warning"
+
+
+@dataclass(slots=True)
+class Regression:
+    """Red-flag physical or structural regression detected on a robot model."""
+
+    severity: Severity
+    code: str
+    message: str
+    target: str | None = None
+    target_kind: Literal["link", "joint", "model"] | None = None
+
+
+@dataclass(slots=True)
+class LinkDiff:
+    """Per-link physical and geometric differences."""
+
+    name: str
+    mass_old: float
+    mass_new: float
+    mass_delta: float
+    mass_delta_pct: float | None
+    com_old: NDArray[np.float64]
+    com_new: NDArray[np.float64]
+    com_shift_mm: float
+    inertia_old: NDArray[np.float64]
+    inertia_new: NDArray[np.float64]
+    principal_inertia_old: NDArray[np.float64]
+    principal_inertia_new: NDArray[np.float64]
+    inertia_changed: bool
+    visual_changes: list[str] = field(default_factory=list)
+    collision_changes: list[str] = field(default_factory=list)
+
+
+@dataclass(slots=True)
+class JointDiff:
+    """Per-joint kinematic and dynamic parameter differences."""
+
+    name: str
+    joint_type_old: str = ""
+    joint_type_new: str = ""
+    joint_type_changed: tuple[str, str] | None = None
+    parent_changed: tuple[str, str] | None = None
+    child_changed: tuple[str, str] | None = None
+    origin_xyz_old: NDArray[np.float64] = field(default_factory=lambda: np.zeros(3))
+    origin_xyz_new: NDArray[np.float64] = field(default_factory=lambda: np.zeros(3))
+    origin_shift_mm: float = 0.0
+    origin_rotation_deg: float = 0.0
+    axis_old: NDArray[np.float64] = field(default_factory=lambda: np.array([1.0, 0.0, 0.0]))
+    axis_new: NDArray[np.float64] = field(default_factory=lambda: np.array([1.0, 0.0, 0.0]))
+    axis_angle_deg: float | None = None
+    lower_old: float | None = None
+    lower_new: float | None = None
+    upper_old: float | None = None
+    upper_new: float | None = None
+    effort_old: float | None = None
+    effort_new: float | None = None
+    velocity_old: float | None = None
+    velocity_new: float | None = None
+    damping_old: float | None = None
+    damping_new: float | None = None
+    friction_old: float | None = None
+    friction_new: float | None = None
+    changed_fields: list[str] = field(default_factory=list)
+
+
+@dataclass(slots=True)
+class DiffReport:
+    """Complete semantic, physical, kinematic, and regression diff report."""
+
+    old_name: str
+    new_name: str
+    old_format: str
+    new_format: str
+    old_kinematics: KinematicsSummary
+    new_kinematics: KinematicsSummary
+    mass_old_kg: float
+    mass_new_kg: float
+    mass_delta_kg: float
+    mass_delta_pct: float | None
+    com_old_m: NDArray[np.float64]
+    com_new_m: NDArray[np.float64]
+    com_shift_vec_m: NDArray[np.float64]
+    com_shift_mm: float
+    reach_old_mm: float
+    reach_new_mm: float
+    reach_delta_mm: float
+    inertia_total_old: NDArray[np.float64]
+    inertia_total_new: NDArray[np.float64]
+    inertia_total_delta: NDArray[np.float64]
+    principal_inertia_old: NDArray[np.float64]
+    principal_inertia_new: NDArray[np.float64]
+    principal_inertia_delta: NDArray[np.float64]
+    dof_old: int
+    dof_new: int
+    dof_delta: int
+    added_links: list[Link] = field(default_factory=list)
+    removed_links: list[Link] = field(default_factory=list)
+    modified_links: list[LinkDiff] = field(default_factory=list)
+    unchanged_links_count: int = 0
+    added_joints: list[Joint] = field(default_factory=list)
+    removed_joints: list[Joint] = field(default_factory=list)
+    modified_joints: list[JointDiff] = field(default_factory=list)
+    unchanged_joints_count: int = 0
+    regressions: list[Regression] = field(default_factory=list)
+    old_warnings: list[ParseWarning] = field(default_factory=list)
+    new_warnings: list[ParseWarning] = field(default_factory=list)
+
+    @property
+    def has_errors(self) -> bool:
+        """Return True if any Severity.ERROR regression is present."""
+        return any(r.severity == Severity.ERROR for r in self.regressions)
+
+    @property
+    def error_count(self) -> int:
+        """Return count of Severity.ERROR regressions."""
+        return sum(1 for r in self.regressions if r.severity == Severity.ERROR)
+
+    @property
+    def warning_count(self) -> int:
+        """Return count of Severity.WARNING regressions."""
+        return sum(1 for r in self.regressions if r.severity == Severity.WARNING)
+
+
+def diff_models(old_model: RobotModel, new_model: RobotModel) -> DiffReport:
+    """Compute a comprehensive physical, kinematic, and structural diff between two RobotModels."""
+    old_kin = compute_kinematics(old_model)
+    new_kin = compute_kinematics(new_model)
+
+    mass_old = old_kin.total_mass_kg
+    mass_new = new_kin.total_mass_kg
+    mass_delta = mass_new - mass_old
+    mass_delta_pct = (mass_delta / mass_old * 100.0) if abs(mass_old) > _TOL else None
+
+    com_shift_vec = new_kin.com_world_m - old_kin.com_world_m
+    com_shift_mm = float(np.linalg.norm(com_shift_vec) * 1000.0)
+
+    reach_old_mm = old_kin.reach_mm
+    reach_new_mm = new_kin.reach_mm
+    reach_delta_mm = reach_new_mm - reach_old_mm
+
+    inertia_delta = new_kin.inertia_total_3x3 - old_kin.inertia_total_3x3
+    principal_delta = new_kin.principal_inertia - old_kin.principal_inertia
+
+    added_links: list[Link] = []
+    removed_links: list[Link] = []
+    modified_links: list[LinkDiff] = []
+    unchanged_links_count = 0
+
+    for name, link in new_model.links.items():
+        if name not in old_model.links:
+            added_links.append(link)
+    for name, link in old_model.links.items():
+        if name not in new_model.links:
+            removed_links.append(link)
+        else:
+            ldiff = _diff_link(link, new_model.links[name])
+            if ldiff is not None:
+                modified_links.append(ldiff)
+            else:
+                unchanged_links_count += 1
+
+    added_joints: list[Joint] = []
+    removed_joints: list[Joint] = []
+    modified_joints: list[JointDiff] = []
+    unchanged_joints_count = 0
+
+    for name, joint in new_model.joints.items():
+        if name not in old_model.joints:
+            added_joints.append(joint)
+    for name, joint in old_model.joints.items():
+        if name not in new_model.joints:
+            removed_joints.append(joint)
+        else:
+            jdiff = _diff_joint(joint, new_model.joints[name])
+            if jdiff is not None:
+                modified_joints.append(jdiff)
+            else:
+                unchanged_joints_count += 1
+
+    regressions = validate_model(new_model, kinematics=new_kin)
+
+    return DiffReport(
+        old_name=old_model.name,
+        new_name=new_model.name,
+        old_format=str(old_model.source_format),
+        new_format=str(new_model.source_format),
+        old_kinematics=old_kin,
+        new_kinematics=new_kin,
+        mass_old_kg=mass_old,
+        mass_new_kg=mass_new,
+        mass_delta_kg=mass_delta,
+        mass_delta_pct=mass_delta_pct,
+        com_old_m=old_kin.com_world_m,
+        com_new_m=new_kin.com_world_m,
+        com_shift_vec_m=com_shift_vec,
+        com_shift_mm=com_shift_mm,
+        reach_old_mm=reach_old_mm,
+        reach_new_mm=reach_new_mm,
+        reach_delta_mm=reach_delta_mm,
+        inertia_total_old=old_kin.inertia_total_3x3,
+        inertia_total_new=new_kin.inertia_total_3x3,
+        inertia_total_delta=inertia_delta,
+        principal_inertia_old=old_kin.principal_inertia,
+        principal_inertia_new=new_kin.principal_inertia,
+        principal_inertia_delta=principal_delta,
+        dof_old=old_kin.dof_count,
+        dof_new=new_kin.dof_count,
+        dof_delta=new_kin.dof_count - old_kin.dof_count,
+        added_links=added_links,
+        removed_links=removed_links,
+        modified_links=modified_links,
+        unchanged_links_count=unchanged_links_count,
+        added_joints=added_joints,
+        removed_joints=removed_joints,
+        modified_joints=modified_joints,
+        unchanged_joints_count=unchanged_joints_count,
+        regressions=regressions,
+        old_warnings=list(old_model.warnings),
+        new_warnings=list(new_model.warnings),
+    )
+
+
+def validate_model(
+    model: RobotModel,
+    *,
+    kinematics: KinematicsSummary | None = None,
+) -> list[Regression]:
+    """Run physical and structural regression checks on a single RobotModel."""
+    kin = kinematics if kinematics is not None else compute_kinematics(model)
+    regressions: list[Regression] = []
+
+    if not model.links:
+        regressions.append(
+            Regression(
+                severity=Severity.ERROR,
+                code="empty_model",
+                message="Robot model contains no links",
+                target=model.name,
+                target_kind="model",
+            )
+        )
+        return regressions
+
+    for link_name in kin.unreachable_links:
+        regressions.append(
+            Regression(
+                severity=Severity.ERROR,
+                code="orphan_link",
+                message=(
+                    f"Link '{link_name}' is disconnected/orphan "
+                    f"(unreachable from root '{model.root_link}')"
+                ),
+                target=link_name,
+                target_kind="link",
+            )
+        )
+
+    for joint_name in kin.cycle_joints:
+        regressions.append(
+            Regression(
+                severity=Severity.ERROR,
+                code="kinematic_cycle",
+                message=f"Joint '{joint_name}' forms a kinematic cycle or duplicate child link",
+                target=joint_name,
+                target_kind="joint",
+            )
+        )
+
+    moving_links = {
+        joint.child for joint in model.joints.values() if joint.joint_type != JointType.FIXED
+    }
+
+    seen_missing_meshes: set[tuple[str, str]] = set()
+    for link_name, link in model.links.items():
+        if link.mass < -_TOL:
+            regressions.append(
+                Regression(
+                    severity=Severity.ERROR,
+                    code="negative_mass",
+                    message=f"Link '{link_name}' has negative mass ({link.mass:.6g} kg)",
+                    target=link_name,
+                    target_kind="link",
+                )
+            )
+        elif link_name in moving_links and link.mass <= _TOL:
+            regressions.append(
+                Regression(
+                    severity=Severity.ERROR,
+                    code="zero_mass_moving_link",
+                    message=(
+                        f"Moving link '{link_name}' has zero or non-positive mass "
+                        f"({link.mass:.6g} kg)"
+                    ),
+                    target=link_name,
+                    target_kind="link",
+                )
+            )
+
+        if link.mass > _TOL or link.has_inertial:
+            _validate_link_inertia(link, regressions)
+
+        for geom in (*link.visuals, *link.collisions):
+            if geom.kind == GeometryKind.MESH and geom.mesh_exists is False:
+                uri = geom.mesh_raw_uri or geom.mesh_path or "<unknown>"
+                key = (link_name, uri)
+                if key not in seen_missing_meshes:
+                    seen_missing_meshes.add(key)
+                    regressions.append(
+                        Regression(
+                            severity=Severity.WARNING,
+                            code="missing_mesh",
+                            message=f"Missing mesh file '{uri}' referenced by link '{link_name}'",
+                            target=link_name,
+                            target_kind="link",
+                        )
+                    )
+
+    for joint_name, joint in model.joints.items():
+        if (
+            joint.lower is not None
+            and joint.upper is not None
+            and joint.lower > joint.upper + _TOL
+        ):
+            regressions.append(
+                Regression(
+                    severity=Severity.ERROR,
+                    code="inverted_joint_limits",
+                    message=(
+                        f"Joint '{joint_name}' has inverted limits "
+                        f"(lower={joint.lower:.6g} > upper={joint.upper:.6g})"
+                    ),
+                    target=joint_name,
+                    target_kind="joint",
+                )
+            )
+
+        if (
+            joint.joint_type in (JointType.REVOLUTE, JointType.CONTINUOUS, JointType.PRISMATIC)
+            and float(np.linalg.norm(joint.axis)) < _TOL
+        ):
+            regressions.append(
+                Regression(
+                    severity=Severity.ERROR,
+                    code="zero_joint_axis",
+                    message=f"Moving joint '{joint_name}' has a zero-length axis vector",
+                    target=joint_name,
+                    target_kind="joint",
+                )
+            )
+
+        if (
+            joint.joint_type in (JointType.REVOLUTE, JointType.PRISMATIC)
+            and (joint.lower is None or joint.upper is None)
+        ):
+            regressions.append(
+                Regression(
+                    severity=Severity.WARNING,
+                    code="missing_joint_limits",
+                    message=(
+                        f"Joint '{joint_name}' ({joint.joint_type}) "
+                        f"is missing lower/upper limits"
+                    ),
+                    target=joint_name,
+                    target_kind="joint",
+                )
+            )
+
+    return regressions
+
+
+def _validate_link_inertia(link: Link, regressions: list[Regression]) -> None:
+    mat = link.inertia_local_3x3
+    if not np.allclose(mat, mat.T, atol=1e-9):
+        regressions.append(
+            Regression(
+                severity=Severity.ERROR,
+                code="asymmetric_inertia",
+                message=f"Link '{link.name}' has an asymmetric inertia tensor",
+                target=link.name,
+                target_kind="link",
+            )
+        )
+
+    sym = 0.5 * (mat + mat.T)
+    eigvals = np.linalg.eigvalsh(sym)
+    min_eig = float(eigvals[0])
+    if min_eig <= 1e-12:
+        regressions.append(
+            Regression(
+                severity=Severity.ERROR,
+                code="non_positive_definite_inertia",
+                message=(
+                    f"Link '{link.name}' has a non-positive-definite inertia matrix "
+                    f"(min eigenvalue = {min_eig:.6g})"
+                ),
+                target=link.name,
+                target_kind="link",
+            )
+        )
+
+    tri_tol = 1e-9 * max(abs(float(eigvals[2])), 1.0)
+    if float(eigvals[0] + eigvals[1]) < float(eigvals[2]) - tri_tol:
+        regressions.append(
+            Regression(
+                severity=Severity.ERROR,
+                code="triangle_inequality_violation",
+                message=(
+                    f"Link '{link.name}' inertia violates triangle inequality: "
+                    f"I1 + I2 ({eigvals[0] + eigvals[1]:.6g}) < I3 ({eigvals[2]:.6g})"
+                ),
+                target=link.name,
+                target_kind="link",
+            )
+        )
+
+
+def _diff_link(old: Link, new: Link) -> LinkDiff | None:
+    mass_changed = not math.isclose(old.mass, new.mass, rel_tol=1e-9, abs_tol=1e-9)
+    com_shift_mm = float(np.linalg.norm(new.com_local - old.com_local) * 1000.0)
+    com_changed = com_shift_mm > 1e-6
+
+    inertia_changed = not np.allclose(
+        old.inertia_local_3x3,
+        new.inertia_local_3x3,
+        rtol=1e-7,
+        atol=1e-9,
+    )
+    principal_old = np.linalg.eigvalsh(0.5 * (old.inertia_local_3x3 + old.inertia_local_3x3.T))
+    principal_new = np.linalg.eigvalsh(0.5 * (new.inertia_local_3x3 + new.inertia_local_3x3.T))
+
+    visual_changes = _diff_geometries(old.visuals, new.visuals, kind_label="visual")
+    collision_changes = _diff_geometries(old.collisions, new.collisions, kind_label="collision")
+
+    if not (mass_changed or com_changed or inertia_changed or visual_changes or collision_changes):
+        return None
+
+    mass_delta = new.mass - old.mass
+    mass_pct = (mass_delta / old.mass * 100.0) if abs(old.mass) > _TOL else None
+
+    return LinkDiff(
+        name=old.name,
+        mass_old=old.mass,
+        mass_new=new.mass,
+        mass_delta=mass_delta,
+        mass_delta_pct=mass_pct,
+        com_old=old.com_local,
+        com_new=new.com_local,
+        com_shift_mm=com_shift_mm,
+        inertia_old=old.inertia_local_3x3,
+        inertia_new=new.inertia_local_3x3,
+        principal_inertia_old=principal_old,
+        principal_inertia_new=principal_new,
+        inertia_changed=inertia_changed,
+        visual_changes=visual_changes,
+        collision_changes=collision_changes,
+    )
+
+
+def _diff_geometries(
+    old_geoms: list[Geometry],
+    new_geoms: list[Geometry],
+    *,
+    kind_label: str,
+) -> list[str]:
+    changes: list[str] = []
+    if len(old_geoms) != len(new_geoms):
+        changes.append(f"{kind_label} count changed: {len(old_geoms)} -> {len(new_geoms)}")
+
+    for idx in range(min(len(old_geoms), len(new_geoms))):
+        og = old_geoms[idx]
+        ng = new_geoms[idx]
+        prefix = f"{kind_label}[{idx}]"
+        if og.kind != ng.kind:
+            changes.append(f"{prefix} kind changed: {og.kind} -> {ng.kind}")
+            continue
+        if og.kind == GeometryKind.BOX and not _tuple_close(og.size, ng.size):
+            changes.append(f"{prefix} box size: {_fmt_tuple(og.size)} -> {_fmt_tuple(ng.size)}")
+        if og.kind in (GeometryKind.SPHERE, GeometryKind.CYLINDER, GeometryKind.CAPSULE) and (
+            not _opt_float_close(og.radius, ng.radius)
+        ):
+            changes.append(f"{prefix} radius: {og.radius} -> {ng.radius}")
+        if og.kind in (GeometryKind.CYLINDER, GeometryKind.CAPSULE) and (
+            not _opt_float_close(og.length, ng.length)
+        ):
+            changes.append(f"{prefix} length: {og.length} -> {ng.length}")
+        if og.kind == GeometryKind.MESH:
+            old_mesh = og.mesh_raw_uri or og.mesh_path
+            new_mesh = ng.mesh_raw_uri or ng.mesh_path
+            if old_mesh != new_mesh:
+                changes.append(f"{prefix} mesh: '{old_mesh}' -> '{new_mesh}'")
+            if not _tuple_close(og.scale, ng.scale):
+                changes.append(
+                    f"{prefix} scale: {_fmt_tuple(og.scale)} -> {_fmt_tuple(ng.scale)}"
+                )
+
+        xyz_shift_mm = float(np.linalg.norm(ng.origin_xyz - og.origin_xyz) * 1000.0)
+        if xyz_shift_mm > 1e-6:
+            changes.append(f"{prefix} origin shifted by {xyz_shift_mm:.2f} mm")
+        rot_deg = _rpy_angle_deg(og.origin_rpy, ng.origin_rpy)
+        if rot_deg > 1e-4:
+            changes.append(f"{prefix} orientation rotated by {rot_deg:.2f} deg")
+
+    return changes
+
+
+def _diff_joint(old: Joint, new: Joint) -> JointDiff | None:
+    changed_fields: list[str] = []
+
+    jtype_changed = (
+        (str(old.joint_type), str(new.joint_type)) if old.joint_type != new.joint_type else None
+    )
+    if jtype_changed is not None:
+        changed_fields.append("joint_type")
+
+    parent_changed = (old.parent, new.parent) if old.parent != new.parent else None
+    if parent_changed is not None:
+        changed_fields.append("parent")
+
+    child_changed = (old.child, new.child) if old.child != new.child else None
+    if child_changed is not None:
+        changed_fields.append("child")
+
+    origin_shift_mm = float(np.linalg.norm(new.origin_xyz - old.origin_xyz) * 1000.0)
+    if origin_shift_mm > 1e-6:
+        changed_fields.append("origin_xyz")
+
+    origin_rot_deg = _rpy_angle_deg(old.origin_rpy, new.origin_rpy)
+    if origin_rot_deg > 1e-4:
+        changed_fields.append("origin_rpy")
+
+    axis_angle_deg: float | None = None
+    if old.is_moving or new.is_moving:
+        angle = _vector_angle_deg(old.axis, new.axis)
+        if angle is None or angle > 1e-4:
+            axis_angle_deg = angle
+            changed_fields.append("axis")
+
+    if not _opt_float_close(old.lower, new.lower):
+        changed_fields.append("lower")
+    if not _opt_float_close(old.upper, new.upper):
+        changed_fields.append("upper")
+    if not _opt_float_close(old.effort, new.effort):
+        changed_fields.append("effort")
+    if not _opt_float_close(old.velocity, new.velocity):
+        changed_fields.append("velocity")
+    if not _opt_float_close(old.damping, new.damping):
+        changed_fields.append("damping")
+    if not _opt_float_close(old.friction, new.friction):
+        changed_fields.append("friction")
+
+    if not changed_fields:
+        return None
+
+    return JointDiff(
+        name=old.name,
+        joint_type_old=str(old.joint_type),
+        joint_type_new=str(new.joint_type),
+        joint_type_changed=jtype_changed,
+        parent_changed=parent_changed,
+        child_changed=child_changed,
+        origin_xyz_old=old.origin_xyz,
+        origin_xyz_new=new.origin_xyz,
+        origin_shift_mm=origin_shift_mm,
+        origin_rotation_deg=origin_rot_deg,
+        axis_old=old.axis,
+        axis_new=new.axis,
+        axis_angle_deg=axis_angle_deg,
+        lower_old=old.lower,
+        lower_new=new.lower,
+        upper_old=old.upper,
+        upper_new=new.upper,
+        effort_old=old.effort,
+        effort_new=new.effort,
+        velocity_old=old.velocity,
+        velocity_new=new.velocity,
+        damping_old=old.damping,
+        damping_new=new.damping,
+        friction_old=old.friction,
+        friction_new=new.friction,
+        changed_fields=changed_fields,
+    )
+
+
+def _rpy_angle_deg(rpy1: NDArray[np.float64], rpy2: NDArray[np.float64]) -> float:
+    r1 = Rotation.from_euler("xyz", rpy1, degrees=False)
+    r2 = Rotation.from_euler("xyz", rpy2, degrees=False)
+    rel = r1.inv() * r2
+    return float(math.degrees(rel.magnitude()))
+
+
+def _vector_angle_deg(v1: NDArray[np.float64], v2: NDArray[np.float64]) -> float | None:
+    n1 = float(np.linalg.norm(v1))
+    n2 = float(np.linalg.norm(v2))
+    if n1 < _TOL or n2 < _TOL:
+        return None if not np.allclose(v1, v2, atol=_TOL) else 0.0
+    cos_a = float(np.clip(np.dot(v1 / n1, v2 / n2), -1.0, 1.0))
+    return float(math.degrees(math.acos(cos_a)))
+
+
+def _opt_float_close(a: float | None, b: float | None) -> bool:
+    if a is None and b is None:
+        return True
+    if a is None or b is None:
+        return False
+    return math.isclose(a, b, rel_tol=1e-7, abs_tol=1e-9)
+
+
+def _tuple_close(
+    a: tuple[float, float, float] | None,
+    b: tuple[float, float, float] | None,
+) -> bool:
+    if a is None and b is None:
+        return True
+    if a is None or b is None:
+        return False
+    return all(math.isclose(x, y, rel_tol=1e-7, abs_tol=1e-9) for x, y in zip(a, b, strict=True))
+
+
+def _fmt_tuple(vals: tuple[float, float, float] | None) -> str:
+    if vals is None:
+        return "None"
+    return f"({vals[0]:.4g}, {vals[1]:.4g}, {vals[2]:.4g})"

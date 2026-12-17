@@ -1,11 +1,29 @@
 """robotdiff: zero-ROS semantic, kinematic, and physical diff tool for robot models."""
 
+from robotdiff.diff_engine import (
+    DiffReport,
+    JointDiff,
+    LinkDiff,
+    Regression,
+    Severity,
+    diff_models,
+    validate_model,
+)
 from robotdiff.exceptions import (
     ParseError,
     RobotDiffError,
     UnsupportedFormatError,
     XacroExpansionError,
 )
+from robotdiff.formatters import (
+    OutputFormat,
+    format_json,
+    format_markdown,
+    format_report,
+    format_terminal,
+    render_terminal,
+)
+from robotdiff.kinematics import KinematicsSummary, compute_kinematics
 from robotdiff.models import (
     Geometry,
     GeometryKind,
@@ -16,18 +34,45 @@ from robotdiff.models import (
     RobotModel,
     SourceFormat,
 )
+from robotdiff.parsers import (
+    detect_format,
+    load_robot,
+    parse_mjcf,
+    parse_urdf,
+    parse_xacro,
+)
 
 __all__ = [
+    "DiffReport",
     "Geometry",
     "GeometryKind",
     "Joint",
+    "JointDiff",
     "JointType",
+    "KinematicsSummary",
     "Link",
+    "LinkDiff",
+    "OutputFormat",
     "ParseError",
     "ParseWarning",
+    "Regression",
     "RobotDiffError",
     "RobotModel",
+    "Severity",
     "SourceFormat",
     "UnsupportedFormatError",
     "XacroExpansionError",
+    "compute_kinematics",
+    "detect_format",
+    "diff_models",
+    "format_json",
+    "format_markdown",
+    "format_report",
+    "format_terminal",
+    "load_robot",
+    "parse_mjcf",
+    "parse_urdf",
+    "parse_xacro",
+    "render_terminal",
+    "validate_model",
 ]
