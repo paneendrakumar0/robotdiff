@@ -1,12 +1,34 @@
 [project]
 name = "robotdiff"
 version = "0.1.0"
-description = "Zero-ROS CLI for semantic physical, kinematic, and visual diffs between robot description files (URDF, Xacro, MJCF)."
+description = "Zero-ROS CLI and GitHub Action for semantic physical, kinematic, and 3D ghost diffs between URDF, Xacro, and MuJoCo MJCF robot models."
 readme = "README.md"
+license = { text = "MIT" }
 authors = [
-    { name = "paneendrakumar0", email = "paneendra100@gmail.com" }
+    { name = "Paneendra Kumar", email = "paneendra100@gmail.com" }
 ]
 requires-python = ">=3.11"
+keywords = [
+    "robotics",
+    "urdf",
+    "xacro",
+    "mujoco",
+    "mjcf",
+    "ros2",
+    "diff",
+    "kinematics",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering",
+]
 dependencies = [
     "lxml>=6.2.1",
     "matplotlib>=3.11.2",
@@ -18,8 +40,14 @@ dependencies = [
     "typer>=0.29.4",
 ]
 
+[project.urls]
+Homepage = "https://github.com/paneendrakumar0/robotdiff"
+Repository = "https://github.com/paneendrakumar0/robotdiff"
+Issues = "https://github.com/paneendrakumar0/robotdiff/issues"
+
 [project.scripts]
 robotdiff = "robotdiff.cli:app"
+robotdiff-ci = "robotdiff.ci:app"
 
 [build-system]
 requires = ["uv_build>=0.13.17,<0.14.0"]
