@@ -1,0 +1,34 @@
+<mujoco model="arm_3dof">
+  <compiler angle="radian" autolimits="true"/>
+
+  <worldbody>
+    <body name="base_link" pos="0 0 0">
+      <inertial pos="0 0 0.05" mass="3.0" diaginertia="0.0125 0.0125 0.02"/>
+      <geom type="box" size="0.10 0.10 0.05" pos="0 0 0.05"/>
+
+      <body name="link1" pos="0 0 0.10">
+        <joint name="shoulder_joint" type="hinge" axis="0 0 1" range="-3.14159 3.14159" damping="0.5" frictionloss="0.1"/>
+        <inertial pos="0 0 0.15" mass="3.0" diaginertia="0.024375 0.024375 0.00375"/>
+        <geom type="cylinder" size="0.05 0.15" pos="0 0 0.15"/>
+
+        <body name="link2" pos="0 0 0.30">
+          <joint name="elbow_joint" type="hinge" axis="0 1 0" range="-1.5708 1.5708" damping="0.3" frictionloss="0.05"/>
+          <inertial pos="0.20 0 0" mass="2.4" diaginertia="0.00144 0.03272 0.03272"/>
+          <geom type="box" size="0.20 0.03 0.03" pos="0.20 0 0"/>
+
+          <body name="link3" pos="0.40 0 0">
+            <joint name="wrist_joint" type="hinge" axis="0 1 0" range="-2.0 2.0" damping="0.1" frictionloss="0.02"/>
+            <inertial pos="0.15 0 0" mass="1.2" diaginertia="0.00032 0.00916 0.00916"/>
+            <geom type="box" size="0.15 0.02 0.02" pos="0.15 0 0"/>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <motor name="shoulder_motor" joint="shoulder_joint" forcerange="-50.0 50.0"/>
+    <motor name="elbow_motor" joint="elbow_joint" forcerange="-30.0 30.0"/>
+    <motor name="wrist_motor" joint="wrist_joint" forcerange="-15.0 15.0"/>
+  </actuator>
+</mujoco>

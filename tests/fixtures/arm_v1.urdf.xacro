@@ -1,0 +1,106 @@
+<?xml version="1.0"?>
+<robot name="arm_3dof" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:property name="l2_len" value="0.40"/>
+  <xacro:property name="l2_mass" value="2.4"/>
+  <xacro:property name="l3_len" value="0.30"/>
+  <xacro:property name="l3_mass" value="1.2"/>
+
+  <xacro:macro name="arm_box_link" params="name length width height mass x_offset">
+    <link name="${name}">
+      <inertial>
+        <origin xyz="${x_offset} 0 0" rpy="0 0 0"/>
+        <mass value="${mass}"/>
+        <inertia
+          ixx="${mass * (width * width + height * height) / 12.0}"
+          ixy="0.0"
+          ixz="0.0"
+          iyy="${mass * (length * length + height * height) / 12.0}"
+          iyz="0.0"
+          izz="${mass * (length * length + width * width) / 12.0}"/>
+      </inertial>
+      <visual>
+        <origin xyz="${x_offset} 0 0" rpy="0 0 0"/>
+        <geometry>
+          <box size="${length} ${width} ${height}"/>
+        </geometry>
+      </visual>
+      <collision>
+        <origin xyz="${x_offset} 0 0" rpy="0 0 0"/>
+        <geometry>
+          <box size="${length} ${width} ${height}"/>
+        </geometry>
+      </collision>
+    </link>
+  </xacro:macro>
+
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0 0 0.05" rpy="0 0 0"/>
+      <mass value="3.0"/>
+      <inertia ixx="0.0125" ixy="0.0" ixz="0.0" iyy="0.0125" iyz="0.0" izz="0.02"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0.05" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.20 0.20 0.10"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.05" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.20 0.20 0.10"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="shoulder_joint" type="revolute">
+    <parent link="base_link"/>
+    <child link="link1"/>
+    <origin xyz="0 0 0.10" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.14159" upper="3.14159" effort="50.0" velocity="2.0"/>
+    <dynamics damping="0.5" friction="0.1"/>
+  </joint>
+
+  <link name="link1">
+    <inertial>
+      <origin xyz="0 0 0.15" rpy="0 0 0"/>
+      <mass value="3.0"/>
+      <inertia ixx="0.024375" ixy="0.0" ixz="0.0" iyy="0.024375" iyz="0.0" izz="0.00375"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0.15" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.05" length="0.30"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.15" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.05" length="0.30"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="elbow_joint" type="revolute">
+    <parent link="link1"/>
+    <child link="link2"/>
+    <origin xyz="0 0 0.30" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.5708" upper="1.5708" effort="30.0" velocity="2.5"/>
+    <dynamics damping="0.3" friction="0.05"/>
+  </joint>
+
+  <xacro:arm_box_link name="link2" length="${l2_len}" width="0.06" height="0.06" mass="${l2_mass}" x_offset="${l2_len / 2.0}"/>
+
+  <joint name="wrist_joint" type="revolute">
+    <parent link="link2"/>
+    <child link="link3"/>
+    <origin xyz="${l2_len} 0 0" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.0" upper="2.0" effort="15.0" velocity="3.0"/>
+    <dynamics damping="0.1" friction="0.02"/>
+  </joint>
+
+  <xacro:arm_box_link name="link3" length="${l3_len}" width="0.04" height="0.04" mass="${l3_mass}" x_offset="${l3_len / 2.0}"/>
+</robot>
