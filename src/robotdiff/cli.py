@@ -15,8 +15,8 @@ from rich.console import Console
 from robotdiff.config import audit_policy, discover_config, evaluate_policy, load_config
 from robotdiff.diff_engine import AuditReport, DiffReport
 from robotdiff.exceptions import RobotDiffError
-from robotdiff.formatters import OutputFormat, format_report, render_terminal
-from robotdiff.git_refs import resolve_robot_input
+from robotdiff.formatters import OutputFormat, format_report, format_sarif, render_terminal
+from robotdiff.git_refs import git_repo_root, is_windows_drive_path, resolve_robot_input
 from robotdiff.html_renderer import render_html_diff
 from robotdiff.parsers.loader import load_robot
 from robotdiff.renderer import RenderViews, render_ghost_diff
@@ -185,7 +185,7 @@ def diff(
             "--format",
             "-f",
             case_sensitive=False,
-            help="Output format (terminal, markdown, or json).",
+            help="Output format (terminal, markdown, json, or sarif).",
         ),
     ] = OutputFormat.TERMINAL,
     output: Annotated[
@@ -360,11 +360,37 @@ def diff(
                     ee_link=ee_link,
                     sweep_samples=sweep,
                 )
+            if new_spec is None:
+                sarif_spec = old_spec
+                sarif_resolved = old_path
+            else:
+                sarif_spec = new_spec
+                sarif_resolved = new_path
         except RobotDiffError as exc:
             err_console.print(f"[bold red]Error:[/] {exc}")
             raise typer.Exit(code=2) from exc
 
-        if output is not None:
+        if fmt == OutputFormat.SARIF:
+            cwd = Path.cwd()
+            repo_root = git_repo_root(cwd) or cwd
+            artifact_uri: str | None = None
+            try:
+                artifact_uri = sarif_resolved.resolve().relative_to(repo_root.resolve()).as_posix()
+            except ValueError:
+                raw_spec = str(sarif_spec)
+                if (
+                    not raw_spec.startswith("file://")
+                    and not is_windows_drive_path(raw_spec)
+                    and ":" in raw_spec
+                ):
+                    artifact_uri = raw_spec.split(":", 1)[1].replace("\\", "/").lstrip("./")
+            rendered_sarif = format_sarif(report, artifact_uri=artifact_uri, repo_root=repo_root)
+            if output is not None:
+                output.parent.mkdir(parents=True, exist_ok=True)
+                output.write_text(rendered_sarif, encoding="utf-8")
+            else:
+                sys.stdout.write(rendered_sarif)
+        elif output is not None:
             rendered = format_report(report, fmt)
             output.parent.mkdir(parents=True, exist_ok=True)
             output.write_text(rendered, encoding="utf-8")

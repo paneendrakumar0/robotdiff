@@ -26,6 +26,10 @@ inputs:
     description: "Optional path to a .robotdiff.yml policy config file."
     required: false
     default: ""
+  sarif-output:
+    description: "Optional workspace-relative path (e.g. robotdiff.sarif) to write SARIF 2.1.0 annotations."
+    required: false
+    default: ""
   github-token:
     description: "GitHub token used to post PR comments and push asset branch images."
     required: false
@@ -49,6 +53,7 @@ runs:
         INPUT_COMMENT_ON_PR: ${{ inputs.comment-on-pr }}
         INPUT_UPLOAD_IMAGES_BRANCH: ${{ inputs.upload-images-branch }}
         INPUT_CONFIG: ${{ inputs.config }}
+        INPUT_SARIF_OUTPUT: ${{ inputs.sarif-output }}
       run: |
         args=(
           --output-dir ".robotdiff-out"
@@ -69,6 +74,9 @@ runs:
         fi
         if [[ -n "${INPUT_CONFIG}" ]]; then
           args+=(--config "${INPUT_CONFIG}")
+        fi
+        if [[ -n "${INPUT_SARIF_OUTPUT}" ]]; then
+          args+=(--sarif-output "${INPUT_SARIF_OUTPUT}")
         fi
 
         uv run --project "${{ github.action_path }}" python -m robotdiff.ci "${args[@]}"

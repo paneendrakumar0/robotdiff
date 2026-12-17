@@ -44,9 +44,11 @@ from robotdiff.exceptions import (
 )
 from robotdiff.formatters import (
     OutputFormat,
+    build_sarif_document,
     format_json,
     format_markdown,
     format_report,
+    format_sarif,
     format_terminal,
     render_terminal,
 )
@@ -142,6 +144,7 @@ __all__ = [
     "XacroExpansionError",
     "audit_model",
     "audit_policy",
+    "build_sarif_document",
     "check_self_collisions",
     "compute_jacobian",
     "compute_kinematics",
@@ -156,6 +159,7 @@ __all__ = [
     "format_json",
     "format_markdown",
     "format_report",
+    "format_sarif",
     "format_terminal",
     "load_config",
     "load_robot",

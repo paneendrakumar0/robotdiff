@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+import contextlib
+import importlib.metadata
 import json
 import math
+from collections.abc import Sequence
 from enum import StrEnum
 from io import StringIO
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -41,15 +45,18 @@ class OutputFormat(StrEnum):
     TERMINAL = "terminal"
     MARKDOWN = "markdown"
     JSON = "json"
+    SARIF = "sarif"
 
 
 def format_report(report: DiffReport | AuditReport, fmt: OutputFormat | str) -> str:
-    """Format a DiffReport or AuditReport as terminal text, GitHub Markdown, or JSON."""
+    """Format a DiffReport or AuditReport as terminal text, GitHub Markdown, JSON, or SARIF."""
     out_fmt = OutputFormat(fmt)
     if out_fmt == OutputFormat.TERMINAL:
         return format_terminal(report, color=False)
     if out_fmt == OutputFormat.MARKDOWN:
         return format_markdown(report)
+    if out_fmt == OutputFormat.SARIF:
+        return format_sarif(report)
     return format_json(report)
 
 
@@ -816,16 +823,7 @@ def format_json(report: DiffReport | AuditReport) -> str:
         "srdf": _srdf_diff_to_dict(report.srdf_diff),
         "jacobian": _jacobian_diff_to_dict(report.jacobian_diff),
         "workspace_sweep": _sweep_diff_to_dict(report.sweep_diff),
-        "regressions": [
-            {
-                "severity": str(r.severity),
-                "code": r.code,
-                "target": r.target,
-                "target_kind": r.target_kind,
-                "message": r.message,
-            }
-            for r in report.regressions
-        ],
+        "regressions": [_regression_to_dict(r) for r in report.regressions],
         "warnings": {
             "old": [
                 {"code": w.code, "line": w.line, "link_name": w.link_name, "message": w.message}
@@ -1742,16 +1740,7 @@ def _format_audit_json(report: AuditReport) -> str:
         ),
         "jacobian": _jacobian_metrics_to_dict(report.jacobian_metrics),
         "workspace_sweep": _sweep_summary_to_dict(report.sweep_summary),
-        "regressions": [
-            {
-                "severity": str(r.severity),
-                "code": r.code,
-                "target": r.target,
-                "target_kind": r.target_kind,
-                "message": r.message,
-            }
-            for r in report.regressions
-        ],
+        "regressions": [_regression_to_dict(r) for r in report.regressions],
         "warnings": [
             {"code": w.code, "line": w.line, "link_name": w.link_name, "message": w.message}
             for w in report.warnings
@@ -1869,3 +1858,160 @@ def _fmt_opt(val: float | None) -> str:
 def format_regression_summary(reg: Regression) -> str:
     """Format a single regression cleanly."""
     return f"[{reg.severity.upper()}] {reg.code}: {reg.message}"
+
+
+_SARIF_SCHEMA_URL = (
+    "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/main/sarif-2.1/schema/sarif-2.1.0.json"
+)
+_SARIF_HELP_URI = "https://github.com/paneendrakumar0/robotdiff#physical--regression-checks"
+
+_SARIF_RULE_DESCRIPTIONS: dict[str, str] = {
+    "empty_model": "Robot description contains no links.",
+    "orphan_link": "Link is disconnected from the kinematic root.",
+    "kinematic_cycle": "Joint graph contains a cycle or duplicate child link.",
+    "negative_mass": "Link specifies a negative mass.",
+    "zero_mass_moving_link": "Actuated child link has zero or non-positive mass.",
+    "asymmetric_inertia": "Link inertia tensor is asymmetric.",
+    "non_positive_definite_inertia": "Link inertia matrix is not positive definite.",
+    "triangle_inequality_violation": "Principal moments of inertia violate triangle inequality.",
+    "missing_mesh": "Referenced mesh file could not be resolved on disk.",
+    "inverted_joint_limits": "Joint lower limit exceeds upper limit.",
+    "zero_joint_axis": "Moving joint defines a zero-length axis vector.",
+    "missing_joint_limits": "Bounded joint is missing lower or upper limits.",
+    "gravity_torque_exceeds_effort_limit": "Static gravity load exceeds joint effort limit.",
+    "high_gravity_torque_utilization": "Static gravity load exceeds 85% of joint effort limit.",
+    "sweep_torque_exceeds_effort_limit": "Swept worst-case gravity load exceeds effort limit.",
+    "sweep_high_torque_utilization": "Swept worst-case gravity load exceeds 85% of effort limit.",
+    "new_self_collision": "Change introduced a new non-adjacent link self-collision.",
+    "existing_self_collision": "Pre-existing non-adjacent link self-collision detected.",
+    "self_collision": "Non-adjacent link self-collision detected.",
+    "sensor_frame_shifted": "Sensor world pose shifted without an explicit mount change.",
+    "stale_srdf_reference": "MoveIt SRDF references a link or joint absent from the robot.",
+    "singularity_regression": "End-effector manipulability minimum singular value regressed.",
+    "policy_budget_exceeded": "Configured .robotdiff.yml engineering budget was exceeded.",
+}
+
+
+def _regression_to_dict(reg: Regression) -> dict[str, Any]:
+    return {
+        "severity": str(reg.severity),
+        "code": reg.code,
+        "target": reg.target,
+        "target_kind": reg.target_kind,
+        "message": reg.message,
+        "source_line": reg.source_line,
+    }
+
+
+def _tool_version() -> str:
+    try:
+        return importlib.metadata.version("robotdiff")
+    except importlib.metadata.PackageNotFoundError:
+        return "1.3.0"
+
+
+def _pascal_case(code: str) -> str:
+    return "".join(part.capitalize() for part in code.split("_") if part) or "RobotdiffCheck"
+
+
+def _normalize_sarif_uri(raw_uri: str | None, *, repo_root: Path | None) -> str | None:
+    if raw_uri is None:
+        return None
+    cleaned = "".join(ch for ch in raw_uri if ord(ch) >= 32).strip()
+    if not cleaned:
+        return None
+    posix = cleaned.replace("\\", "/")
+    candidate = Path(cleaned)
+    if repo_root is not None and candidate.is_absolute():
+        with contextlib.suppress(ValueError):
+            posix = candidate.resolve().relative_to(repo_root.resolve()).as_posix()
+    while posix.startswith("./"):
+        posix = posix[2:]
+    return posix
+
+
+def _report_default_uri(report: DiffReport | AuditReport) -> str | None:
+    if isinstance(report, AuditReport):
+        return report.source_path
+    return report.new_source_path or report.old_source_path
+
+
+def build_sarif_document(
+    items: Sequence[tuple[DiffReport | AuditReport, str | None]],
+    *,
+    repo_root: Path | None = None,
+) -> dict[str, Any]:
+    """Build a SARIF 2.1.0 dictionary covering one or more DiffReport/AuditReport objects."""
+    rules_map: dict[str, dict[str, Any]] = {}
+    results: list[dict[str, Any]] = []
+
+    for report, override_uri in items:
+        fallback_uri = override_uri or _report_default_uri(report)
+        for reg in report.regressions:
+            level = "error" if reg.severity == Severity.ERROR else "warning"
+            if reg.code not in rules_map:
+                desc = _SARIF_RULE_DESCRIPTIONS.get(
+                    reg.code, f"robotdiff physical check '{reg.code}'."
+                )
+                rules_map[reg.code] = {
+                    "id": reg.code,
+                    "name": _pascal_case(reg.code),
+                    "shortDescription": {"text": desc},
+                    "defaultConfiguration": {"level": level},
+                    "helpUri": _SARIF_HELP_URI,
+                }
+
+            raw_uri = (
+                reg.source_uri
+                if (reg.target_kind == "srdf" and reg.source_uri)
+                else (override_uri or reg.source_uri or fallback_uri)
+            )
+            norm_uri = _normalize_sarif_uri(raw_uri, repo_root=repo_root)
+
+            result: dict[str, Any] = {
+                "ruleId": reg.code,
+                "level": level,
+                "message": {"text": reg.message},
+            }
+            if norm_uri:
+                artifact_loc: dict[str, Any] = {"uri": norm_uri}
+                if not norm_uri.startswith("/") and not (
+                    len(norm_uri) >= 2 and norm_uri[1] == ":"
+                ):
+                    artifact_loc["uriBaseId"] = "%SRCROOT%"
+                phys_loc: dict[str, Any] = {"artifactLocation": artifact_loc}
+                if reg.source_line is not None and reg.source_line >= 1:
+                    phys_loc["region"] = {"startLine": int(reg.source_line)}
+                result["locations"] = [{"physicalLocation": phys_loc}]
+
+            results.append(result)
+
+    return {
+        "$schema": _SARIF_SCHEMA_URL,
+        "version": "2.1.0",
+        "runs": [
+            {
+                "tool": {
+                    "driver": {
+                        "name": "robotdiff",
+                        "semanticVersion": _tool_version(),
+                        "informationUri": "https://github.com/paneendrakumar0/robotdiff",
+                        "rules": list(rules_map.values()),
+                    }
+                },
+                "results": results,
+            }
+        ],
+    }
+
+
+def format_sarif(
+    report: DiffReport | AuditReport,
+    *,
+    artifact_uri: str | None = None,
+    repo_root: Path | None = None,
+) -> str:
+    """Serialize regressions from a DiffReport or AuditReport as SARIF 2.1.0 JSON."""
+    doc = build_sarif_document([(report, artifact_uri)], repo_root=repo_root)
+    return json.dumps(doc, indent=2) + "\n"
+

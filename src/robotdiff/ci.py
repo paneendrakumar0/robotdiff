@@ -17,7 +17,8 @@ import typer
 
 from robotdiff.config import evaluate_policy, load_config
 from robotdiff.diff_engine import DiffReport, diff_models, validate_model
-from robotdiff.formatters import format_markdown
+from robotdiff.exceptions import RobotDiffError
+from robotdiff.formatters import build_sarif_document, format_markdown
 from robotdiff.git_refs import (
     git_ls_tree as _git_ls_tree,
 )
@@ -40,6 +41,62 @@ from robotdiff.renderer import render_ghost_diff
 
 COMMENT_MARKER = "<!-- robotdiff-pr-comment -->"
 _EMPTY_TREE_SHA = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
+_SAFE_BRANCH_RE = re.compile(r"^[A-Za-z0-9._/-]+$")
+
+
+def _validate_no_control_chars(value: str, *, field_name: str) -> str:
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in value):
+        raise RobotDiffError(f"Unsafe control characters in {field_name}")
+    if "\r" in value or "\n" in value:
+        raise RobotDiffError(f"Newlines are not permitted in {field_name}")
+    return value
+
+
+def _sanitize_output_path(
+    raw_path: str | Path,
+    *,
+    base_dir: Path,
+    require_inside_base: bool,
+    field_name: str,
+) -> Path:
+    raw_str = _validate_no_control_chars(str(raw_path).strip(), field_name=field_name)
+    if not raw_str:
+        raise RobotDiffError(f"{field_name} cannot be empty")
+    if "::" in raw_str:
+        raise RobotDiffError(f"Invalid workflow command sequence in {field_name}: '{raw_str}'")
+
+    posix_parts = PurePosixPath(raw_str.replace("\\", "/")).parts
+    native_parts = Path(raw_str).parts
+    if ".." in posix_parts or ".." in native_parts:
+        raise RobotDiffError(f"Path traversal ('..') is not allowed in {field_name}: '{raw_str}'")
+
+    base_resolved = base_dir.resolve()
+    candidate = Path(raw_str)
+    resolved = (
+        candidate.resolve()
+        if candidate.is_absolute()
+        else (base_resolved / candidate).resolve()
+    )
+    if (require_inside_base or not candidate.is_absolute()) and not resolved.is_relative_to(
+        base_resolved
+    ):
+        raise RobotDiffError(
+            f"Output path for {field_name} escapes workspace root '{base_resolved}': '{raw_str}'"
+        )
+    return resolved
+
+
+def _sanitize_branch_name(raw_branch: str) -> str:
+    cleaned = _validate_no_control_chars(raw_branch.strip(), field_name="upload-images-branch")
+    if not cleaned:
+        return ""
+    if ".." in cleaned or cleaned.startswith("-") or not _SAFE_BRANCH_RE.match(cleaned):
+        raise RobotDiffError(f"Invalid git branch name for upload-images-branch: '{cleaned}'")
+    return cleaned
+
+
+def _safe_echo_text(text: str) -> str:
+    return "".join(ch if ord(ch) >= 32 and ord(ch) != 127 else " " for ch in text).replace("::", "")
 
 app = typer.Typer(
     name="robotdiff-ci",
@@ -266,9 +323,19 @@ def run_ci(
     fail_on_regression: bool = False,
     comment_on_pr: bool = False,
     upload_images_branch: str = "",
+    sarif_output: Path | str | None = None,
 ) -> tuple[list[RobotDiffEntry], Path, bool]:
     """Run robotdiff over changed git files, generate artifacts, and optionally comment on PR."""
-    cfg_path = config if config is None or config.is_absolute() else (repo_root / config)
+    _validate_no_control_chars(files, field_name="files")
+    safe_branch = _sanitize_branch_name(upload_images_branch)
+    cfg_path: Path | None = None
+    if config is not None:
+        cfg_path = _sanitize_output_path(
+            config,
+            base_dir=repo_root,
+            require_inside_base=False,
+            field_name="config",
+        )
     cfg = load_config(cfg_path, search_dir=repo_root, stop_at=repo_root)
     resolved_base = resolve_base_ref(base_ref, cwd=repo_root)
     globs = _parse_file_patterns(files)
@@ -276,8 +343,22 @@ def run_ci(
         resolved_base, head_ref, cwd=repo_root, file_globs=globs or None
     )
 
-    out_dir = output_dir if output_dir.is_absolute() else (repo_root / output_dir)
+    out_dir = _sanitize_output_path(
+        output_dir,
+        base_dir=repo_root,
+        require_inside_base=False,
+        field_name="output-dir",
+    )
     out_dir.mkdir(parents=True, exist_ok=True)
+
+    sarif_path: Path | None = None
+    if sarif_output is not None and str(sarif_output).strip():
+        sarif_path = _sanitize_output_path(
+            sarif_output,
+            base_dir=repo_root,
+            require_inside_base=True,
+            field_name="sarif-output",
+        )
 
     base_tree = _git_ls_tree(resolved_base, cwd=repo_root) if changes else []
     head_tree = _git_ls_tree(head_ref, cwd=repo_root) if changes else []
@@ -344,19 +425,27 @@ def run_ci(
                 )
             )
 
-    if upload_images_branch.strip() and entries:
+    if safe_branch and entries:
         _upload_images_to_branch(
             entries,
-            branch=upload_images_branch.strip(),
+            branch=safe_branch,
             head_ref=head_ref,
             repo_root=repo_root,
         )
+
+    if sarif_path is not None:
+        sarif_doc = build_sarif_document(
+            [(e.report, e.change.new_path or e.change.old_path) for e in entries],
+            repo_root=repo_root,
+        )
+        sarif_path.parent.mkdir(parents=True, exist_ok=True)
+        sarif_path.write_text(json.dumps(sarif_doc, indent=2) + "\n", encoding="utf-8")
 
     comment_md = build_pr_comment_markdown(
         entries,
         base_ref=resolved_base,
         head_ref=head_ref,
-        has_inline_images=bool(upload_images_branch.strip()),
+        has_inline_images=bool(safe_branch),
     )
     comment_path = out_dir / "pr_comment.md"
     comment_path.write_text(comment_md, encoding="utf-8")
@@ -656,20 +745,33 @@ def main(
             help="Optional branch name to commit rendered PNGs for inline PR images.",
         ),
     ] = "",
+    sarif_output: Annotated[
+        Path | None,
+        typer.Option(
+            "--sarif-output",
+            help="Optional workspace-relative path to write a combined SARIF 2.1.0 file.",
+        ),
+    ] = None,
 ) -> None:
     """Run robotdiff CI across changed robot files in git."""
-    _, comment_path, should_fail = run_ci(
-        repo_root=Path.cwd(),
-        base_ref=base_ref,
-        head_ref=head_ref,
-        files=files,
-        output_dir=output_dir,
-        config=config,
-        fail_on_regression=fail_on_regression,
-        comment_on_pr=comment_on_pr,
-        upload_images_branch=upload_images_branch,
-    )
-    typer.echo(f"Wrote CI diff summary to {comment_path}")
+    try:
+        _, comment_path, should_fail = run_ci(
+            repo_root=Path.cwd(),
+            base_ref=base_ref,
+            head_ref=head_ref,
+            files=files,
+            output_dir=output_dir,
+            config=config,
+            fail_on_regression=fail_on_regression,
+            comment_on_pr=comment_on_pr,
+            upload_images_branch=upload_images_branch,
+            sarif_output=sarif_output,
+        )
+    except RobotDiffError as exc:
+        typer.echo(_safe_echo_text(f"Error: {exc}"), err=True)
+        raise typer.Exit(code=2) from exc
+
+    typer.echo(_safe_echo_text(f"Wrote CI diff summary to {comment_path}"))
     if should_fail:
         raise typer.Exit(code=1)
 
