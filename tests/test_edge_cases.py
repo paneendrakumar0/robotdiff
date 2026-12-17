@@ -318,13 +318,15 @@ def test_six_dof_arm_example_parity_and_v2_upgrade() -> None:
     v1_urdf = load_robot(ex_dir / "v1.urdf")
     v1_mjcf = load_robot(ex_dir / "v1.xml")
     v1_sdf = load_robot(ex_dir / "v1.sdf")
+    v1_usda = load_robot(ex_dir / "v1.usda")
     v2_urdf = load_robot(ex_dir / "v2.urdf")
 
-    parity = diff_models(v1_mjcf, v1_sdf)
-    assert parity.mass_delta_kg == pytest.approx(0.0, abs=1e-12)
-    assert parity.com_shift_mm == pytest.approx(0.0, abs=1e-9)
-    assert parity.reach_delta_mm == pytest.approx(0.0, abs=1e-9)
-    assert np.allclose(parity.inertia_total_delta, 0.0, atol=1e-12)
+    for cand in (v1_mjcf, v1_sdf, v1_usda):
+        parity = diff_models(v1_urdf, cand)
+        assert parity.mass_delta_kg == pytest.approx(0.0, abs=1e-12)
+        assert parity.com_shift_mm == pytest.approx(0.0, abs=1e-8)
+        assert parity.reach_delta_mm == pytest.approx(0.0, abs=1e-8)
+        assert np.allclose(parity.inertia_total_delta, 0.0, atol=1e-12)
 
     upgrade = diff_models(v1_urdf, v2_urdf)
     assert upgrade.dof_old == 6

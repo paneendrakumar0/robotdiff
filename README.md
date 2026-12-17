@@ -1,6 +1,6 @@
 # robotdiff
 
-`git diff` for robots — physical impact, kinematics, self-collision checks, and 3D ghost overlays on every PR.
+`git diff` for robots — physical impact, kinematics, Jacobian & sweep checks, and 3D ghost overlays on every PR.
 
 [![CI](https://github.com/paneendrakumar0/robotdiff/actions/workflows/ci.yml/badge.svg)](https://github.com/paneendrakumar0/robotdiff/actions/workflows/ci.yml)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
@@ -13,21 +13,23 @@
 
 ## Quickstart
 
-Run in 5 seconds without cloning or installing ROS (`zero-ROS`):
+Run without installing ROS (`zero-ROS`):
 
 ```bash
 uvx --from git+https://github.com/paneendrakumar0/robotdiff.git robotdiff old.urdf new.urdf --render diff.png
 ```
 
-Compare directly against git commits or branches, render a 4-view quad sheet, or export a standalone interactive 3D HTML viewer:
-
 ```bash
-# Compare a local file against HEAD~1 (resolves relative meshes/xacro includes from git)
+# Single-robot physical, torque, self-collision, and Jacobian health audit
+robotdiff examples/six_dof_arm/v1.urdf
+
+# Git-native diff against an earlier commit (resolves relative meshes/xacro includes from git)
 robotdiff HEAD~1:examples/six_dof_arm/v1.urdf examples/six_dof_arm/v2.urdf --render diff.png
 
-# Evaluate a specific joint pose with quad-view PNG + interactive Three.js HTML viewer
+# Workspace sweep + quad-view PNG + standalone interactive 3D HTML viewer (with live joint sliders)
 robotdiff examples/six_dof_arm/v1.urdf examples/six_dof_arm/v2.urdf \
   --pose "j2_shoulder_lift=0.6,j3_elbow=-0.4" \
+  --sweep 200 \
   --views quad --render docs/demo_quad.png \
   --render-html diff.html
 ```
@@ -40,38 +42,27 @@ pip install robotdiff
 uv tool install robotdiff
 ```
 
-## GitHub Action (PR Bot)
+## Supported Formats
 
-Drop this workflow into `.github/workflows/robotdiff.yml` to automatically detect changed URDF, Xacro, MJCF, or SDF files, render 3D ghost overlays, enforce `.robotdiff.yml` budgets, and maintain one sticky summary comment per PR:
+| Format | Extensions | Parsed Capabilities |
+| :--- | :--- | :--- |
+| **URDF** | `.urdf` | Links, rotated inertial frames (`rpy`), joints (`revolute`, `continuous`, `prismatic`, `fixed`, `floating`, `planar`), `<mimic>`, `<gazebo><sensor>`, relative and `package://` meshes without ROS. |
+| **Xacro** | `.xacro` | Uses `xacro` CLI if installed; pure-Python AST-safe fallback handles nested `<xacro:include>`, properties, macros, conditionals, and `${...}` math. |
+| **MuJoCo MJCF** | `.xml`, `.mjcf` | Recursive `<include>`, `<compiler>` angle/euler/`meshdir`, `<default>` classes, `diaginertia`/`fullinertia`, `fromto` capsules, `<joint>`/`<freejoint>`, `<actuator>` limits, `<camera>`/`<site>`. |
+| **Gazebo SDF** | `.sdf` | SDF 1.6–1.10 `<sdf><model>`, `<pose relative_to>`, `<inertial>`, primitives + `model://` meshes, `revolute`, `continuous`, `prismatic`, `fixed`, `ball`, `universal` joints, `<sensor>`. |
+| **OpenUSD** | `.usda`, `.usd`, `.usdc` | Pure-Python ASCII `.usda` parser for OpenUSD Physics / REP-0158 (`Xform`, `xformOp:*`, `PhysicsMassAPI`, shapes/`Mesh`, `Physics*Joint` + `drive:*`, `Camera`); optional `usd-core` support for binary `.usd`/`.usdc`. |
 
-```yaml
-on: [pull_request]
-jobs:
-  robotdiff:
-    runs-on: ubuntu-latest
-    permissions: { contents: read, pull-requests: write }
-    steps:
-      - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
-      - uses: paneendrakumar0/robotdiff@v1
-        with: { fail-on-regression: "true" }
-```
+All 5 formats normalize into one IR ([`examples/six_dof_arm/`](examples/six_dof_arm/) includes parity models `v1.urdf`, `v1.xml`, `v1.sdf`, and `v1.usda`), allowing cross-format diffing such as `robotdiff v1.urdf v1.usda`.
 
-To embed rendered PNGs directly inside PR comments, grant `contents: write` and add `upload-images-branch: "robotdiff-assets"`.
+## Analysis & Visualization Capabilities
 
-## Feature Matrix
-
-| Capability | Details |
-| :--- | :--- |
-| **URDF (`.urdf`)** | Links, joints (including `<mimic>`), rotated inertial frames (`rpy`), relative and local `package://` mesh resolution without ROS. |
-| **Xacro (`.xacro`)** | Uses `xacro` CLI when installed; built-in AST-safe Python fallback supports nested `include`, `property`, `macro`, conditionals, and `${...}` math. |
-| **MuJoCo MJCF (`.xml`, `.mjcf`)** | Recursive `<include>`, `<compiler>` angle/euler/`meshdir`, `<default>` classes, `diaginertia`/`fullinertia`, `fromto` capsules, `<joint>`/`<freejoint>`, `<actuator>` efforts. |
-| **Gazebo SDF (`.sdf`)** | SDF 1.6–1.10 `<sdf><model>`, `<pose relative_to>`, `<inertial>`, primitives + `model://` meshes, `revolute`, `continuous`, `prismatic`, `fixed`, `ball`, `universal` joints. |
-| **Cross-Format Diffing** | Normalizes URDF, Xacro, MJCF, and SDF into one IR so `v1.urdf` can be diffed directly against `v1.xml` or `v1.sdf` (`examples/six_dof_arm/`). |
-| **Kinematics & Gravity Torque** | $SE(3)$ FK at zero or `--pose`, Parallel Axis Theorem $3 \times 3$ total inertia, CoM shift (mm), workspace reach, static gravity torques, and effort utilization (>85% warning, >100% error). |
-| **Pure-Python Self-Collision** | Convex GJK pairwise collision and clearance check across boxes, spheres, cylinders, capsules, and mesh convex hulls with adjacent/fixed-cluster exclusion (`new_self_collision` error). |
-| **3D Ghost Renders & HTML** | Headless `1600x900` isometric PNG/SVG, `1800x1100` 2x2 quad PNG (`--views quad`), and standalone dark-slate Three.js interactive HTML viewer (`--render-html`). |
-| **Git-Native & Budgets** | Diff `ref:path` revisions directly (`main:arm.urdf`) and enforce `.robotdiff.yml` mass/CoM/reach/torque gates in CI (`policy_budget_exceeded`). |
+- **Kinematics & Static Gravity Torque:** $SE(3)$ FK at zero pose or `--pose` / `--pose-file`, Parallel Axis Theorem $3 \times 3$ total inertia, CoM shift (mm), reach delta (mm), static gravity torques, and effort utilization (>85% warning, >100% error).
+- **Jacobian & Manipulability:** Auto-selects serial end-effector link (or `--ee-link NAME`), computes $6 \times n$ geometric Jacobian, Yoshikawa manipulability $w$, condition number $\kappa(J)$, $\sigma_{\min}$, and `singularity_regression` warnings.
+- **Seeded Workspace & Torque Sweep (`--sweep N`):** Deterministic Monte Carlo joint sampling computing workspace convex-hull volume ($m^3$), bounding-box volume, and worst-case gravity torque across the workspace.
+- **Pure-Python Self-Collision Detection:** Convex GJK pairwise collision and minimum clearance across primitives and mesh hulls with adjacent/fixed-joint cluster exclusion.
+- **Sensors & MoveIt SRDF (`--srdf`):** Tracks world-frame sensor shifts and diffs MoveIt planning groups, group states, and `<disable_collisions>` while flagging stale link/joint references.
+- **3D Renders & Live HTML Viewer:** Headless `1600x900` iso / `1800x1100` 2x2 quad PNG & SVG renders, plus a self-contained Three.js HTML viewer (`--render-html`) featuring real-time joint sliders, sweep animation, visual/collision toggles, and live EE delta readout.
+- **Budgets & Git Refs:** Native `ref:path` resolution and `.robotdiff.yml` mass, CoM, reach, torque utilization, and sweep budgets (`policy_budget_exceeded`).
 
 <details>
 <summary>4-View Quad Render & Example Markdown Output (examples/six_dof_arm/v1.urdf -> v2.urdf)</summary>
@@ -105,6 +96,63 @@ To embed rendered PNGs directly inside PR comments, grant `contents: write` and 
 
 </details>
 
+## Integrations
+
+### GitHub Action & SARIF Code Scanning
+
+Add inline PR annotations and sticky PR diff comments with rendered 3D ghost overlays:
+
+```yaml
+on: [pull_request]
+jobs:
+  robotdiff:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write        # Required only if using upload-images-branch
+      pull-requests: write
+      security-events: write # Required for GitHub SARIF inline PR annotations
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: paneendrakumar0/robotdiff@v1
+        with:
+          upload-images-branch: "robotdiff-assets"
+          sarif-output: "robotdiff.sarif"
+          fail-on-regression: "true"
+      - if: always() && hashFiles('robotdiff.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: robotdiff.sarif
+```
+
+### Pre-commit Hooks (`.pre-commit-config.yaml`)
+
+Audit modified robot descriptions locally or enforce `.robotdiff.yml` budgets against `HEAD`:
+
+```yaml
+repos:
+  - repo: https://github.com/paneendrakumar0/robotdiff
+    rev: v1.3.1
+    hooks:
+      - id: robotdiff-audit     # Standalone physical, inertia, torque, and self-collision check
+      # - id: robotdiff-head-diff  # Diff modified files against HEAD using .robotdiff.yml budgets
+```
+
+### MCP Server for AI Coding Agents (`robotdiff-mcp`)
+
+Expose `audit_robot`, `diff_robots`, `render_robot_diff`, and `check_srdf_consistency` over stdio JSON-RPC 2.0 (Claude Code, Cursor, Antigravity, Codex):
+
+```json
+{
+  "mcpServers": {
+    "robotdiff": {
+      "command": "uvx",
+      "args": ["--from", "robotdiff", "robotdiff-mcp"]
+    }
+  }
+}
+```
+
 <details>
 <summary>Example .robotdiff.yml Policy Configuration</summary>
 
@@ -133,30 +181,29 @@ poses:
   folded:
     shoulder_joint: 0.25
     elbow_joint: 1.57
+
+sweep_samples: 0
 ```
 
 </details>
 
 ## CLI & Action Reference
 
-### Direct Diff (`robotdiff OLD NEW`)
+### Direct Diff / Audit (`robotdiff OLD [NEW]`)
 
-```text
-robotdiff OLD NEW [OPTIONS]
-```
-
-`OLD` and `NEW` accept local file paths (`robots/arm.urdf`), `file://` URIs, or git rev-specs (`HEAD~1:robots/arm.urdf`, `main:arm.xml`).
+`OLD` and optional `NEW` accept local paths, `file://` URIs, or git rev-specs (`HEAD~1:robots/arm.urdf`, `main:arm.xml`). Omitting `NEW` runs a single-robot health audit.
 
 | Flag | Description |
 | :--- | :--- |
-| `-f`, `--format terminal\|markdown\|json` | Output format (`format_json` includes `"schema_version": "1.0"`). |
+| `-f`, `--format terminal\|markdown\|json\|sarif` | Output format (SARIF 2.1.0 includes source file line numbers; JSON includes `"schema_version": "1.0"`). |
 | `-o`, `--output PATH` | Write report text to `PATH` instead of stdout. |
+| `--srdf PATH` | Optional MoveIt `.srdf` path (`--srdf OLD.srdf NEW.srdf` or single audit path). |
 | `--config PATH` | Explicit `.robotdiff.yml` path (auto-discovered from repo root by default). |
-| `--pose SPEC` | Inline joint positions (`"elbow_joint=1.57,wrist_joint=-0.5"`). |
-| `--pose-file PATH` | JSON or YAML file mapping joint names to positions (rad or m). |
-| `--render PATH` | Render ghost-diff PNG (`1600x900` iso or `1800x1100` quad). |
-| `--render-svg PATH` | Render vector 3D ghost-diff SVG. |
-| `--render-html PATH` | Export standalone Three.js interactive 3D HTML viewer. |
+| `--pose SPEC` / `--pose-file PATH` | Inline joint positions (`"elbow=1.57,wrist=-0.5"`) or JSON/YAML file. |
+| `--ee-link NAME` | Target end-effector link for Jacobian and workspace sweep analysis. |
+| `--sweep N` | Number of deterministic (`seed=42`) Monte Carlo poses for hull volume & peak torque sweep. |
+| `--render PATH` / `--render-svg PATH` | Render ghost-diff PNG (`1600x900` iso or `1800x1100` quad) or vector SVG. |
+| `--render-html PATH` | Export standalone Three.js interactive 3D HTML viewer with live joint sliders. |
 | `--views iso\|quad` | Camera layout for `--render` and `--render-svg` (default: `iso`). |
 | `--fail-on-regression` | Exit with code `1` if any `Severity.ERROR` regression occurs. |
 | `-V`, `--version` | Show installed `robotdiff` version and exit. |
@@ -165,11 +212,11 @@ robotdiff OLD NEW [OPTIONS]
 
 | Flag / Action Input | Description |
 | :--- | :--- |
-| `--base-ref REF` | Base git ref/SHA (defaults to PR base SHA from `GITHUB_EVENT_PATH` or `HEAD~1`). |
-| `--head-ref REF` | Head git ref/SHA (default: `HEAD`). |
+| `--base-ref REF` / `--head-ref REF` | Git refs for diffing (`base-ref` defaults to PR base SHA or `HEAD~1`, `head-ref` to `HEAD`). |
 | `--files` / `files` | Space- or comma-separated file globs to filter changed robot files. |
 | `--config` / `config` | Optional path to `.robotdiff.yml` policy config. |
 | `--output-dir PATH` | Directory for rendered PNG/SVG/Markdown artifacts (default: `.robotdiff-out`). |
+| `--sarif-output` / `sarif-output` | Optional workspace-relative path (e.g. `robotdiff.sarif`) to write SARIF 2.1.0 annotations. |
 | `--comment-on-pr` / `comment-on-pr` | Create or update the single sticky PR comment via GitHub REST API. |
 | `--upload-images-branch` / `upload-images-branch` | Commit rendered PNGs to an orphan branch for inline PR images. |
 | `--fail-on-regression` / `fail-on-regression` | Exit with code `1` if any `Severity.ERROR` regression exists. |

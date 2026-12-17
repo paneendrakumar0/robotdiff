@@ -1,5 +1,5 @@
 name: "RobotDiff — 3D & Physical PR Diff"
-description: "Zero-ROS 3D ghost diffs, CoM shifts, inertia checks, and sticky PR comments for URDF, Xacro, MJCF, and SDF."
+description: "Zero-ROS 3D ghost diffs, CoM shifts, inertia checks, and PR comments for URDF, Xacro, MJCF, SDF, and OpenUSD."
 author: "Paneendra Kumar"
 branding:
   icon: "git-pull-request"
