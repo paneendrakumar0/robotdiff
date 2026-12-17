@@ -523,6 +523,7 @@ def format_markdown(report: DiffReport) -> str:
 def format_json(report: DiffReport) -> str:
     """Serialize a DiffReport into deterministic JSON."""
     payload: dict[str, Any] = {
+        "schema_version": "1.0",
         "old_name": report.old_name,
         "new_name": report.new_name,
         "old_format": report.old_format,

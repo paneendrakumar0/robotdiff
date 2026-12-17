@@ -97,6 +97,14 @@ def _parse_finite_float(raw: str, *, label: str) -> float:
     return val
 
 
+def _version_callback(value: bool) -> None:
+    if value:
+        from robotdiff import __version__
+
+        typer.echo(f"robotdiff {__version__}")
+        raise typer.Exit()
+
+
 @app.command()
 def diff(
     old: Annotated[
@@ -183,6 +191,16 @@ def diff(
         typer.Option(
             "--fail-on-regression",
             help="Exit with code 1 if any physical regression of Severity.ERROR is detected.",
+        ),
+    ] = False,
+    version: Annotated[
+        bool,
+        typer.Option(
+            "--version",
+            "-V",
+            callback=_version_callback,
+            is_eager=True,
+            help="Show robotdiff version and exit.",
         ),
     ] = False,
 ) -> None:
