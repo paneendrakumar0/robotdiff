@@ -28,7 +28,7 @@ def _server_version() -> str:
     try:
         return importlib.metadata.version("robotdiff")
     except importlib.metadata.PackageNotFoundError:
-        return "1.3.0"
+        return "1.4.0"
 
 
 def _coerce_pose_arg(raw_pose: Any) -> dict[str, float] | None:

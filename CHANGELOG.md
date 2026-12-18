@@ -2,6 +2,22 @@
 
 All notable changes to `robotdiff` are documented in this file.
 
+## [1.4.0] - 2026-12-18
+
+### Added
+- **`ros2_control` & ROS 1 `<transmission>` Diffing (`models.py`, `urdf_parser.py`, `diff_engine.py`, `formatters.py`):**
+  - Parses `<ros2_control>` blocks (system/actuator/sensor, hardware plugins & parameters, joint command/state interfaces, `initial_value`, and mimic parameters) as well as legacy ROS 1 `<transmission>` blocks (`type`, joint/actuator `hardwareInterface`, `mechanicalReduction`, and actuator names).
+  - Detects `control_joint_not_found` (`Severity.ERROR`), `control_interface_removed` (`Severity.WARNING`), and `hardware_plugin_changed` (`Severity.WARNING`) regressions across control diffs and single-robot audits.
+  - Renders compact Control Interfaces summaries in terminal, Markdown, JSON (`"control_interfaces"`), and SARIF outputs whenever control tags are present, keeping models without control tags uncluttered.
+- **Cross-Release Format Compatibility (`xacro_parser.py`, `sdf_parser.py`, `mjcf_parser.py`, `_xml_utils.py`, `loader.py`):**
+  - Supports ROS 1 `$(find pkg)` and ROS 2 `$(find-pkg-share pkg)` / `$(find-pkg-prefix pkg)`, legacy unprefixed `<property>`/`<macro>`/`<insert_block>` tags, macro `^` parameter forwarding, and `$(arg name)` with `<xacro:arg>` defaults in pure-Python Xacro expansion.
+  - Supports SDF 1.4 through 1.11 (`<frame>`, `<pose relative_to="...">`, `model://` URI resolution via `model.config`/`models/`, SDF 1.4–1.6 `<use_parent_model_frame>`, nested `<model>`, and local/fallback `<include>` handling).
+  - Supports MuJoCo 2.x and 3.x (`autolimits`, `limited="auto"`, `assetdir`, inline `<mesh vertex/face>`, `<tendon>`, `<site>`, `<camera>`, `<flexcomp>`, special geom skipping, and `<default class="...">` inheritance chains).
+- **Python 3.10–3.13 & Cross-OS Support (`.github/workflows/ci.yml`, `pyproject.toml`, `git_refs.py`, `cli.py`):**
+  - Restored Python 3.10+ compatibility (`requires-python = ">=3.10"`) and expanded GitHub Actions CI across Ubuntu (Python 3.10, 3.11, 3.12, 3.13), macOS (Python 3.12), and Windows (Python 3.12).
+  - Hardened Windows `file://` URI, drive-letter path resolution, and UTF-8 stdout fallback handling.
+- **Tests:** Added `tests/test_control_and_compat.py` and `tests/test_backward_compat.py` locking down v1.x JSON schema keys, CLI flags, `.robotdiff.yml` config loading, and public Python API exports.
+
 ## [1.3.1] - 2026-12-17
 
 ### Added & Fixed

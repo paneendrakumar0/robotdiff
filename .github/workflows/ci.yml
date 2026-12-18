@@ -61,7 +61,7 @@ jobs:
           test -s "${smoke_dir}/diff.html"
 
           set +e
-          uv run --no-sync robotdiff tests/fixtures/arm_v1.urdf tests/fixtures/arm_bad_inertia.urdf --fail-on-regression > /dev/null
+          uv run --no-sync robotdiff tests/fixtures/arm_v1.urdf tests/fixtures/arm_v2_bad_inertia.urdf --fail-on-regression > /dev/null
           rc_reg=$?
           uv run --no-sync robotdiff tests/fixtures/does_not_exist.urdf > /dev/null 2>&1
           rc_err=$?
