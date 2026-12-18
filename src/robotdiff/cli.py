@@ -210,6 +210,10 @@ def diff(
             help="Write output report to FILE instead of stdout.",
         ),
     ] = None,
+    impact_output: Annotated[
+        Path | None,
+        typer.Option("--impact-output", help="Write an optional engineering-impact JSON report."),
+    ] = None,
     config: Annotated[
         Path | None,
         typer.Option(
@@ -301,6 +305,8 @@ def diff(
     with ExitStack() as stack:
         try:
             old_spec, new_spec, srdf_specs = _resolve_cli_inputs(old, new, extra, srdf)
+            if impact_output is not None and new_spec is None:
+                raise RobotDiffError("--impact-output requires two robot inputs")
             joint_positions = parse_pose_inputs(pose, pose_file)
             old_path, _ = resolve_robot_input(old_spec, stack=stack)
             old_model = load_robot(old_path)
@@ -424,6 +430,13 @@ def diff(
             )
         if render_html is not None:
             render_html_diff(old_model, new_model, render_html, report=report)
+
+        if impact_output is not None:
+            from robotdiff.impact import format_engineering_impact
+
+            assert isinstance(report, DiffReport)
+            impact_output.parent.mkdir(parents=True, exist_ok=True)
+            impact_output.write_text(format_engineering_impact(report), encoding="utf-8")
 
     if fail_on_regression and report.has_errors:
         raise typer.Exit(code=1)
