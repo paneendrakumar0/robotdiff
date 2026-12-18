@@ -3,7 +3,7 @@
 `git diff` for robots — physical impact, kinematics, Jacobian & sweep checks, and 3D ghost overlays on every PR.
 
 [![CI](https://github.com/paneendrakumar0/robotdiff/actions/workflows/ci.yml/badge.svg)](https://github.com/paneendrakumar0/robotdiff/actions/workflows/ci.yml)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/paneendrakumar0/robotdiff)](https://github.com/paneendrakumar0/robotdiff/releases)
 
@@ -13,33 +13,39 @@
 
 ## Quickstart
 
-Run without installing ROS (`zero-ROS`):
+From a clean machine with Git and [uv](https://docs.astral.sh/uv/) installed (ROS is not required):
 
 ```bash
-uvx --from git+https://github.com/paneendrakumar0/robotdiff.git robotdiff old.urdf new.urdf --render diff.png
+git clone https://github.com/paneendrakumar0/robotdiff.git
+cd robotdiff
+uv sync --locked
+uv run robotdiff examples/six_dof_arm/v1.urdf
+uv run robotdiff examples/six_dof_arm/v1.urdf examples/six_dof_arm/v2.urdf --render diff.png
 ```
 
+Further examples from the checkout:
+
 ```bash
-# Single-robot physical, torque, self-collision, and Jacobian health audit
-robotdiff examples/six_dof_arm/v1.urdf
+# Resolve the old model and referenced assets from a git commit
+uv run robotdiff HEAD:examples/six_dof_arm/v1.urdf examples/six_dof_arm/v2.urdf --render diff.png
 
-# Git-native diff against an earlier commit (resolves relative meshes/xacro includes from git)
-robotdiff HEAD~1:examples/six_dof_arm/v1.urdf examples/six_dof_arm/v2.urdf --render diff.png
-
-# Workspace sweep + quad-view PNG + standalone interactive 3D HTML viewer (with live joint sliders)
-robotdiff examples/six_dof_arm/v1.urdf examples/six_dof_arm/v2.urdf \
+# Sample workspace poses and export quad-view PNG plus interactive HTML
+uv run robotdiff examples/six_dof_arm/v1.urdf examples/six_dof_arm/v2.urdf \
   --pose "j2_shoulder_lift=0.6,j3_elbow=-0.4" \
   --sweep 200 \
-  --views quad --render docs/demo_quad.png \
+  --views quad --render diff-quad.png \
   --render-html diff.html
+
+# Optional, cautious engineering-impact interpretation
+uv run robotdiff examples/six_dof_arm/v1.urdf examples/six_dof_arm/v2.urdf \
+  --impact-output impact.json
 ```
 
-Or install locally via PyPI / git:
+The package is not currently available on PyPI. To run the source-hosted CLI without
+checking out the repository, supply your own local robot paths:
 
 ```bash
-pip install robotdiff
-# or
-uv tool install robotdiff
+uvx --from git+https://github.com/paneendrakumar0/robotdiff.git robotdiff old.urdf new.urdf
 ```
 
 ## Supported Formats
@@ -49,7 +55,7 @@ uv tool install robotdiff
 | **URDF** | `.urdf` | Links, rotated inertial frames (`rpy`), joints (`revolute`, `continuous`, `prismatic`, `fixed`, `floating`, `planar`), `<mimic>`, `<gazebo><sensor>`, relative and `package://` meshes without ROS. |
 | **Xacro** | `.xacro` | Uses `xacro` CLI if installed; pure-Python AST-safe fallback handles nested `<xacro:include>`, properties, macros, conditionals, and `${...}` math. |
 | **MuJoCo MJCF** | `.xml`, `.mjcf` | Recursive `<include>`, `<compiler>` angle/euler/`meshdir`, `<default>` classes, `diaginertia`/`fullinertia`, `fromto` capsules, `<joint>`/`<freejoint>`, `<actuator>` limits, `<camera>`/`<site>`. |
-| **Gazebo SDF** | `.sdf` | SDF 1.6–1.10 `<sdf><model>`, `<pose relative_to>`, `<inertial>`, primitives + `model://` meshes, `revolute`, `continuous`, `prismatic`, `fixed`, `ball`, `universal` joints, `<sensor>`. |
+| **Gazebo SDF** | `.sdf` | SDF 1.4–1.11 `<sdf><model>`, `<pose relative_to>`, `<inertial>`, primitives + `model://` meshes, `revolute`, `continuous`, `prismatic`, `fixed`, `ball`, `universal` joints, `<sensor>`. |
 | **OpenUSD** | `.usda`, `.usd`, `.usdc` | Pure-Python ASCII `.usda` parser for OpenUSD Physics / REP-0158 (`Xform`, `xformOp:*`, `PhysicsMassAPI`, shapes/`Mesh`, `Physics*Joint` + `drive:*`, `Camera`); optional `usd-core` support for binary `.usd`/`.usdc`. |
 
 All 5 formats normalize into one IR ([`examples/six_dof_arm/`](examples/six_dof_arm/) includes parity models `v1.urdf`, `v1.xml`, `v1.sdf`, and `v1.usda`), allowing cross-format diffing such as `robotdiff v1.urdf v1.usda`.
@@ -58,7 +64,7 @@ All 5 formats normalize into one IR ([`examples/six_dof_arm/`](examples/six_dof_
 
 - **Kinematics & Static Gravity Torque:** $SE(3)$ FK at zero pose or `--pose` / `--pose-file`, Parallel Axis Theorem $3 \times 3$ total inertia, CoM shift (mm), reach delta (mm), static gravity torques, and effort utilization (>85% warning, >100% error).
 - **Jacobian & Manipulability:** Auto-selects serial end-effector link (or `--ee-link NAME`), computes $6 \times n$ geometric Jacobian, Yoshikawa manipulability $w$, condition number $\kappa(J)$, $\sigma_{\min}$, and `singularity_regression` warnings.
-- **Seeded Workspace & Torque Sweep (`--sweep N`):** Deterministic Monte Carlo joint sampling computing workspace convex-hull volume ($m^3$), bounding-box volume, and worst-case gravity torque across the workspace.
+- **Seeded Workspace & Torque Sweep (`--sweep N`):** Deterministic Monte Carlo joint sampling computing workspace convex-hull volume ($m^3$), bounding-box volume, and largest sampled gravity torque (not a guaranteed global maximum).
 - **Pure-Python Self-Collision Detection:** Convex GJK pairwise collision and minimum clearance across primitives and mesh hulls with adjacent/fixed-joint cluster exclusion.
 - **Sensors & MoveIt SRDF (`--srdf`):** Tracks world-frame sensor shifts and diffs MoveIt planning groups, group states, and `<disable_collisions>` while flagging stale link/joint references.
 - **3D Renders & Live HTML Viewer:** Headless `1600x900` iso / `1800x1100` 2x2 quad PNG & SVG renders, plus a self-contained Three.js HTML viewer (`--render-html`) featuring real-time joint sliders, sweep animation, visual/collision toggles, and live EE delta readout.
@@ -98,6 +104,10 @@ All 5 formats normalize into one IR ([`examples/six_dof_arm/`](examples/six_dof_
 
 ## Integrations
 
+The action can be referenced from this repository; a GitHub Marketplace listing
+has not been verified. The `v1` tag is floating, so pin a tested commit SHA for
+reproducible workflows.
+
 ### GitHub Action & SARIF Code Scanning
 
 Add inline PR annotations and sticky PR diff comments with rendered 3D ghost overlays:
@@ -132,7 +142,7 @@ Audit modified robot descriptions locally or enforce `.robotdiff.yml` budgets ag
 ```yaml
 repos:
   - repo: https://github.com/paneendrakumar0/robotdiff
-    rev: v1.3.1
+    rev: c2c70e2bc9d27251b532f2b29ba1396286c4f27b
     hooks:
       - id: robotdiff-audit     # Standalone physical, inertia, torque, and self-collision check
       # - id: robotdiff-head-diff  # Diff modified files against HEAD using .robotdiff.yml budgets
@@ -147,7 +157,7 @@ Expose `audit_robot`, `diff_robots`, `render_robot_diff`, and `check_srdf_consis
   "mcpServers": {
     "robotdiff": {
       "command": "uvx",
-      "args": ["--from", "robotdiff", "robotdiff-mcp"]
+      "args": ["--from", "git+https://github.com/paneendrakumar0/robotdiff.git", "robotdiff-mcp"]
     }
   }
 }
