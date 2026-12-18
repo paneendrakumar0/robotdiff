@@ -10,6 +10,8 @@ from lxml import etree
 
 from robotdiff.exceptions import ParseError
 from robotdiff.models import (
+    ControlJointConfig,
+    ControlSensorConfig,
     Geometry,
     GeometryKind,
     Joint,
@@ -17,8 +19,12 @@ from robotdiff.models import (
     Link,
     ParseWarning,
     RobotModel,
+    Ros2ControlSystem,
     SensorMount,
     SourceFormat,
+    Transmission,
+    TransmissionActuator,
+    TransmissionJoint,
 )
 from robotdiff.parsers._xml_utils import (
     local_tag,
@@ -130,6 +136,9 @@ def parse_urdf_element(
         file_path=source_path,
     )
 
+    ros2_controls = _parse_ros2_controls(root, file_path=source_path)
+    transmissions = _parse_transmissions(root, file_path=source_path)
+
     return RobotModel(
         name=robot_name,
         source_format=SourceFormat(source_format),
@@ -139,6 +148,8 @@ def parse_urdf_element(
         source_path=source_path,
         warnings=warnings,
         sensors=sensors,
+        ros2_controls=ros2_controls,
+        transmissions=transmissions,
     )
 
 
@@ -672,3 +683,273 @@ def _parse_urdf_sensor(
         origin_rpy=rpy,
         source_line=sensor_elem.sourceline,
     )
+
+
+def _parse_param_dict(
+    container: etree._Element,
+    *,
+    file_path: Path | None,
+) -> dict[str, str]:
+    params: dict[str, str] = {}
+    for param_elem in container.findall("param"):
+        pname = require_attr(param_elem, "name", file_path=file_path)
+        if param_elem.text is not None and param_elem.text.strip():
+            pval = param_elem.text.strip()
+        else:
+            pval = (param_elem.get("value") or "").strip()
+        params[pname] = pval
+    return params
+
+
+def _parse_control_interfaces(
+    joint_elem: etree._Element,
+    *,
+    tag: str,
+    prefix: str,
+    initial_values: dict[str, float],
+    interface_params: dict[str, dict[str, str]],
+    override_initial: bool,
+    file_path: Path | None,
+) -> list[str]:
+    names: list[str] = []
+    for iface_elem in joint_elem.findall(tag):
+        iface_name = require_attr(iface_elem, "name", file_path=file_path)
+        if iface_name not in names:
+            names.append(iface_name)
+        params = _parse_param_dict(iface_elem, file_path=file_path)
+        if params:
+            interface_params[f"{prefix}:{iface_name}"] = params
+        raw_init = params.get("initial_value")
+        if raw_init is None:
+            raw_init = iface_elem.get("initial_value")
+        if raw_init is not None and raw_init.strip():
+            val = parse_float(
+                raw_init,
+                field_name=f"{tag}/initial_value",
+                elem=iface_elem,
+                file_path=file_path,
+            )
+            if override_initial or iface_name not in initial_values:
+                initial_values[iface_name] = val
+    return names
+
+
+def _parse_ros2_controls(
+    root: etree._Element,
+    *,
+    file_path: Path | None,
+) -> list[Ros2ControlSystem]:
+    systems: list[Ros2ControlSystem] = []
+    for idx, rc_elem in enumerate(root.findall("ros2_control")):
+        name = (rc_elem.get("name") or "").strip() or f"ros2_control_{idx}"
+        control_type = (rc_elem.get("type") or "system").strip().lower() or "system"
+
+        hardware_plugin: str | None = None
+        hardware_params = _parse_param_dict(rc_elem, file_path=file_path)
+        hw_elem = rc_elem.find("hardware")
+        if hw_elem is not None:
+            plugin_elem = hw_elem.find("plugin")
+            if plugin_elem is not None and (plugin_elem.text or "").strip():
+                hardware_plugin = (plugin_elem.text or "").strip()
+            hardware_params.update(_parse_param_dict(hw_elem, file_path=file_path))
+
+        joints: dict[str, ControlJointConfig] = {}
+        for j_elem in rc_elem.findall("joint"):
+            jname = require_attr(j_elem, "name", file_path=file_path)
+            initial_values: dict[str, float] = {}
+            interface_params: dict[str, dict[str, str]] = {}
+
+            cmd_ifaces = _parse_control_interfaces(
+                j_elem,
+                tag="command_interface",
+                prefix="command",
+                initial_values=initial_values,
+                interface_params=interface_params,
+                override_initial=False,
+                file_path=file_path,
+            )
+            state_ifaces = _parse_control_interfaces(
+                j_elem,
+                tag="state_interface",
+                prefix="state",
+                initial_values=initial_values,
+                interface_params=interface_params,
+                override_initial=True,
+                file_path=file_path,
+            )
+
+            j_params = _parse_param_dict(j_elem, file_path=file_path)
+            mimic_joint = j_params.pop("mimic", None) or j_params.pop("mimic_joint", None)
+            mimic_multiplier = 1.0
+            mimic_offset = 0.0
+            if "multiplier" in j_params:
+                raw_mult = j_params.pop("multiplier")
+                if raw_mult:
+                    mimic_multiplier = parse_float(
+                        raw_mult,
+                        field_name="ros2_control/joint/multiplier",
+                        elem=j_elem,
+                        file_path=file_path,
+                    )
+            if "offset" in j_params:
+                raw_off = j_params.pop("offset")
+                if raw_off:
+                    mimic_offset = parse_float(
+                        raw_off,
+                        field_name="ros2_control/joint/offset",
+                        elem=j_elem,
+                        file_path=file_path,
+                    )
+            if (mimic_elem := j_elem.find("mimic")) is not None:
+                mimic_joint = require_attr(mimic_elem, "joint", file_path=file_path)
+                mult_attr = parse_optional_float_attr(mimic_elem, "multiplier", file_path=file_path)
+                off_attr = parse_optional_float_attr(mimic_elem, "offset", file_path=file_path)
+                if mult_attr is not None:
+                    mimic_multiplier = mult_attr
+                if off_attr is not None:
+                    mimic_offset = off_attr
+
+            if "initial_value" in j_params:
+                raw_j_init = j_params.pop("initial_value")
+                if raw_j_init:
+                    init_key = state_ifaces[0] if state_ifaces else "position"
+                    initial_values.setdefault(
+                        init_key,
+                        parse_float(
+                            raw_j_init,
+                            field_name="ros2_control/joint/initial_value",
+                            elem=j_elem,
+                            file_path=file_path,
+                        ),
+                    )
+
+            joints[jname] = ControlJointConfig(
+                name=jname,
+                command_interfaces=cmd_ifaces,
+                state_interfaces=state_ifaces,
+                initial_values=initial_values,
+                mimic_joint=mimic_joint.strip() if mimic_joint else None,
+                mimic_multiplier=mimic_multiplier,
+                mimic_offset=mimic_offset,
+                params=j_params,
+                interface_params=interface_params,
+                source_line=j_elem.sourceline,
+            )
+
+        sensors: dict[str, ControlSensorConfig] = {}
+        for s_elem in rc_elem.findall("sensor"):
+            sname = require_attr(s_elem, "name", file_path=file_path)
+            s_states = [
+                require_attr(si, "name", file_path=file_path)
+                for si in s_elem.findall("state_interface")
+            ]
+            s_params = _parse_param_dict(s_elem, file_path=file_path)
+            sensors[sname] = ControlSensorConfig(
+                name=sname,
+                state_interfaces=s_states,
+                params=s_params,
+                source_line=s_elem.sourceline,
+            )
+
+        systems.append(
+            Ros2ControlSystem(
+                name=name,
+                control_type=control_type,
+                hardware_plugin=hardware_plugin,
+                hardware_params=hardware_params,
+                joints=joints,
+                sensors=sensors,
+                source_line=rc_elem.sourceline,
+            )
+        )
+    return systems
+
+
+def _parse_optional_reduction(
+    elem: etree._Element,
+    *,
+    file_path: Path | None,
+) -> float | None:
+    for tag in ("mechanicalReduction", "mechanical_reduction"):
+        red_elem = elem.find(tag)
+        if red_elem is not None and (red_elem.text or "").strip():
+            return parse_float(
+                red_elem.text or "",
+                field_name=tag,
+                elem=red_elem,
+                file_path=file_path,
+            )
+    return None
+
+
+def _parse_hardware_interfaces(container: etree._Element) -> list[str]:
+    ifaces: list[str] = []
+    for hi_elem in container.findall("hardwareInterface"):
+        text = (hi_elem.text or "").strip()
+        if text and text not in ifaces:
+            ifaces.append(text)
+    return ifaces
+
+
+def _parse_transmissions(
+    root: etree._Element,
+    *,
+    file_path: Path | None,
+) -> list[Transmission]:
+    tr_elems = list(root.findall("transmission"))
+    for rc_elem in root.findall("ros2_control"):
+        tr_elems.extend(rc_elem.findall("transmission"))
+
+    transmissions: list[Transmission] = []
+    for idx, tr_elem in enumerate(tr_elems):
+        tname = (tr_elem.get("name") or "").strip() or f"transmission_{idx}"
+        type_elem = tr_elem.find("type")
+        if type_elem is None:
+            type_elem = tr_elem.find("plugin")
+        tr_type = (
+            (type_elem.text or "").strip() or None if type_elem is not None else None
+        )
+        tr_reduction = _parse_optional_reduction(tr_elem, file_path=file_path)
+
+        t_joints: list[TransmissionJoint] = []
+        joint_reductions: list[float | None] = []
+        for j_elem in tr_elem.findall("joint"):
+            jname = require_attr(j_elem, "name", file_path=file_path)
+            t_joints.append(
+                TransmissionJoint(
+                    name=jname,
+                    hardware_interfaces=_parse_hardware_interfaces(j_elem),
+                    role=(j_elem.get("role") or "").strip() or None,
+                    source_line=j_elem.sourceline,
+                )
+            )
+            joint_reductions.append(_parse_optional_reduction(j_elem, file_path=file_path))
+
+        t_actuators: list[TransmissionActuator] = []
+        for a_idx, a_elem in enumerate(tr_elem.findall("actuator")):
+            aname = require_attr(a_elem, "name", file_path=file_path)
+            red = _parse_optional_reduction(a_elem, file_path=file_path)
+            if red is None and a_idx < len(joint_reductions):
+                red = joint_reductions[a_idx]
+            if red is None:
+                red = tr_reduction
+            t_actuators.append(
+                TransmissionActuator(
+                    name=aname,
+                    hardware_interfaces=_parse_hardware_interfaces(a_elem),
+                    mechanical_reduction=red,
+                    role=(a_elem.get("role") or "").strip() or None,
+                    source_line=a_elem.sourceline,
+                )
+            )
+
+        transmissions.append(
+            Transmission(
+                name=tname,
+                transmission_type=tr_type,
+                joints=t_joints,
+                actuators=t_actuators,
+                source_line=tr_elem.sourceline,
+            )
+        )
+    return transmissions

@@ -7,7 +7,7 @@ import math
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from enum import StrEnum
-from typing import Literal
+from typing import Any, Literal
 
 import numpy as np
 from numpy.typing import NDArray
@@ -32,6 +32,7 @@ from robotdiff.kinematics import (
     compute_kinematics,
 )
 from robotdiff.models import (
+    ControlJointConfig,
     Geometry,
     GeometryKind,
     Joint,
@@ -39,6 +40,8 @@ from robotdiff.models import (
     Link,
     ParseWarning,
     RobotModel,
+    Ros2ControlSystem,
+    Transmission,
 )
 from robotdiff.srdf import SrdfDiffResult, SrdfModel, diff_srdf, validate_srdf
 
@@ -60,7 +63,7 @@ class Regression:
     code: str
     message: str
     target: str | None = None
-    target_kind: Literal["link", "joint", "model", "sensor", "srdf"] | None = None
+    target_kind: Literal["link", "joint", "model", "sensor", "srdf", "control"] | None = None
     source_line: int | None = None
     source_uri: str | None = None
 
@@ -164,6 +167,70 @@ class SensorDiff:
 
 
 @dataclass(slots=True)
+class ControlJointDiff:
+    """Per-joint interface, initial value, and mimic changes in <ros2_control>."""
+
+    name: str
+    status: Literal["added", "removed", "modified", "unchanged"]
+    added_command_interfaces: list[str] = field(default_factory=list)
+    removed_command_interfaces: list[str] = field(default_factory=list)
+    added_state_interfaces: list[str] = field(default_factory=list)
+    removed_state_interfaces: list[str] = field(default_factory=list)
+    initial_values_changed: dict[str, tuple[float | None, float | None]] = field(
+        default_factory=dict
+    )
+    mimic_changed: bool = False
+    mimic_old: str | None = None
+    mimic_new: str | None = None
+    params_changed: dict[str, tuple[str | None, str | None]] = field(default_factory=dict)
+
+
+@dataclass(slots=True)
+class Ros2ControlDiff:
+    """Comparison of a <ros2_control> system block between old and new models."""
+
+    name: str
+    status: Literal["added", "removed", "modified", "unchanged"]
+    control_type_old: str | None = None
+    control_type_new: str | None = None
+    hardware_plugin_old: str | None = None
+    hardware_plugin_new: str | None = None
+    hardware_params_changed: dict[str, tuple[str | None, str | None]] = field(default_factory=dict)
+    joint_diffs: list[ControlJointDiff] = field(default_factory=list)
+
+
+@dataclass(slots=True)
+class TransmissionDiff:
+    """Comparison of a legacy ROS 1 <transmission> block between old and new models."""
+
+    name: str
+    status: Literal["added", "removed", "modified", "unchanged"]
+    transmission_type_old: str | None = None
+    transmission_type_new: str | None = None
+    mechanical_reduction_old: float | None = None
+    mechanical_reduction_new: float | None = None
+    joint_names_old: list[str] = field(default_factory=list)
+    joint_names_new: list[str] = field(default_factory=list)
+    actuator_names_old: list[str] = field(default_factory=list)
+    actuator_names_new: list[str] = field(default_factory=list)
+    added_hardware_interfaces: list[str] = field(default_factory=list)
+    removed_hardware_interfaces: list[str] = field(default_factory=list)
+
+
+@dataclass(slots=True)
+class ControlDiffResult:
+    """Aggregated control-interface diffs across ros2_control and ROS 1 transmissions."""
+
+    ros2_control_diffs: list[Ros2ControlDiff] = field(default_factory=list)
+    transmission_diffs: list[TransmissionDiff] = field(default_factory=list)
+
+    @property
+    def has_controls(self) -> bool:
+        """Return True if any ros2_control or transmission blocks exist on old or new."""
+        return bool(self.ros2_control_diffs or self.transmission_diffs)
+
+
+@dataclass(slots=True)
 class DiffReport:
     """Complete semantic, physical, kinematic, and regression diff report."""
 
@@ -198,6 +265,7 @@ class DiffReport:
     collision_diff: SelfCollisionDiff | None = None
     sensor_diffs: list[SensorDiff] = field(default_factory=list)
     srdf_diff: SrdfDiffResult | None = None
+    control_diff: ControlDiffResult | None = None
     jacobian_diff: JacobianDiff | None = None
     sweep_diff: WorkspaceSweepDiff | None = None
     added_links: list[Link] = field(default_factory=list)
@@ -253,6 +321,8 @@ class AuditReport:
     sensors: list[SensorPose] = field(default_factory=list)
     srdf_model: SrdfModel | None = None
     srdf_stale_references: list[Regression] = field(default_factory=list)
+    ros2_controls: list[Ros2ControlSystem] = field(default_factory=list)
+    transmissions: list[Transmission] = field(default_factory=list)
     jacobian_metrics: JacobianMetrics | None = None
     sweep_summary: WorkspaceSweepSummary | None = None
     joint_positions: dict[str, float] = field(default_factory=dict)
@@ -417,12 +487,15 @@ def diff_models(
         )
         srdf_regs = list(srdf_diff.stale_references)
 
+    control_diff, control_regs = _diff_controls(old_model, new_model)
+
     regressions = validate_model(new_model, kinematics=new_kin, ignore_links=ignore_patterns)
     regressions.extend(collision_regs)
     regressions.extend(sensor_regs)
     regressions.extend(jac_regs)
     regressions.extend(sweep_regs)
     regressions.extend(srdf_regs)
+    regressions.extend(control_regs)
     attach_source_locations(regressions, new_model)
 
     return DiffReport(
@@ -457,6 +530,7 @@ def diff_models(
         collision_diff=collision_diff,
         sensor_diffs=sensor_diffs,
         srdf_diff=srdf_diff,
+        control_diff=control_diff,
         jacobian_diff=jacobian_diff,
         sweep_diff=sweep_diff,
         added_links=added_links,
@@ -597,6 +671,8 @@ def audit_model(
         sensors=list(kin.sensor_poses.values()),
         srdf_model=srdf,
         srdf_stale_references=srdf_stale,
+        ros2_controls=list(model.ros2_controls),
+        transmissions=list(model.transmissions),
         jacobian_metrics=jac_metrics,
         sweep_summary=sweep_summary,
         joint_positions=pose_map,
@@ -1007,6 +1083,7 @@ def validate_model(
                     )
                 )
 
+    _validate_controls(model, regressions)
     attach_source_locations(regressions, model)
     return regressions
 
@@ -1061,6 +1138,8 @@ def attach_source_locations(
             line = sm.source_line
             if line is None and sm.parent_link in model.links:
                 line = model.links[sm.parent_link].source_line
+        elif kind == "control":
+            line = _lookup_control_source_line(model, target)
         elif kind == "model":
             if ":" in target and reg.code in (
                 "new_self_collision",
@@ -1338,3 +1417,480 @@ def _fmt_tuple(vals: tuple[float, float, float] | None) -> str:
     if vals is None:
         return "None"
     return f"({vals[0]:.4g}, {vals[1]:.4g}, {vals[2]:.4g})"
+
+
+def _lookup_control_source_line(model: RobotModel, target: str) -> int | None:
+    for rc in model.ros2_controls:
+        if rc.name == target and rc.source_line is not None:
+            return rc.source_line
+        if target in rc.joints:
+            return rc.joints[target].source_line or rc.source_line
+    for tr in model.transmissions:
+        if tr.name == target and tr.source_line is not None:
+            return tr.source_line
+        for tj in tr.joints:
+            if tj.name == target:
+                return tj.source_line or tr.source_line
+    if target in model.joints:
+        return model.joints[target].source_line
+    return None
+
+
+def _validate_controls(model: RobotModel, regressions: list[Regression]) -> None:
+    for rc in model.ros2_controls:
+        for jname, jc in rc.joints.items():
+            if jname not in model.joints:
+                regressions.append(
+                    Regression(
+                        severity=Severity.ERROR,
+                        code="control_joint_not_found",
+                        message=(
+                            f"<ros2_control name='{rc.name}'> references joint '{jname}' "
+                            "which is missing from the robot model"
+                        ),
+                        target=jname,
+                        target_kind="control",
+                        source_line=jc.source_line or rc.source_line,
+                    )
+                )
+    for tr in model.transmissions:
+        for tj in tr.joints:
+            if tj.name not in model.joints:
+                regressions.append(
+                    Regression(
+                        severity=Severity.ERROR,
+                        code="control_joint_not_found",
+                        message=(
+                            f"<transmission name='{tr.name}'> references joint '{tj.name}' "
+                            "which is missing from the robot model"
+                        ),
+                        target=tj.name,
+                        target_kind="control",
+                        source_line=tj.source_line or tr.source_line,
+                    )
+                )
+
+
+def _diff_str_dicts(
+    old_d: Mapping[str, str],
+    new_d: Mapping[str, str],
+) -> dict[str, tuple[str | None, str | None]]:
+    out: dict[str, tuple[str | None, str | None]] = {}
+    for key in sorted(set(old_d) | set(new_d)):
+        ov = old_d.get(key)
+        nv = new_d.get(key)
+        if ov != nv:
+            out[key] = (ov, nv)
+    return out
+
+
+def _is_actuated_in_model(model: RobotModel, joint_name: str) -> bool:
+    joint = model.joints.get(joint_name)
+    return joint is not None and joint.is_moving
+
+
+def _emit_removed_interfaces(
+    regs: list[Regression],
+    *,
+    owner_label: str,
+    joint_name: str,
+    removed: list[str],
+    iface_kind: str,
+    source_line: int | None,
+) -> None:
+    if not removed:
+        return
+    regs.append(
+        Regression(
+            severity=Severity.WARNING,
+            code="control_interface_removed",
+            message=(
+                f"{owner_label} removed {iface_kind} interface(s) "
+                f"{', '.join(removed)} from actuated joint '{joint_name}'"
+            ),
+            target=joint_name,
+            target_kind="control",
+            source_line=source_line,
+        )
+    )
+
+
+def _diff_ros2_control_joint(
+    old_jc: ControlJointConfig | None,
+    new_jc: ControlJointConfig | None,
+) -> ControlJointDiff:
+    if old_jc is None:
+        assert new_jc is not None
+        return ControlJointDiff(
+            name=new_jc.name,
+            status="added",
+            added_command_interfaces=list(new_jc.command_interfaces),
+            added_state_interfaces=list(new_jc.state_interfaces),
+        )
+    if new_jc is None:
+        return ControlJointDiff(
+            name=old_jc.name,
+            status="removed",
+            removed_command_interfaces=list(old_jc.command_interfaces),
+            removed_state_interfaces=list(old_jc.state_interfaces),
+        )
+
+    added_cmd = [i for i in new_jc.command_interfaces if i not in old_jc.command_interfaces]
+    removed_cmd = [i for i in old_jc.command_interfaces if i not in new_jc.command_interfaces]
+    added_state = [i for i in new_jc.state_interfaces if i not in old_jc.state_interfaces]
+    removed_state = [i for i in old_jc.state_interfaces if i not in new_jc.state_interfaces]
+
+    init_changed: dict[str, tuple[float | None, float | None]] = {}
+    for key in sorted(set(old_jc.initial_values) | set(new_jc.initial_values)):
+        ov = old_jc.initial_values.get(key)
+        nv = new_jc.initial_values.get(key)
+        if not _opt_float_close(ov, nv):
+            init_changed[key] = (ov, nv)
+
+    mimic_changed = (
+        old_jc.mimic_joint != new_jc.mimic_joint
+        or not math.isclose(old_jc.mimic_multiplier, new_jc.mimic_multiplier, abs_tol=_TOL)
+        or not math.isclose(old_jc.mimic_offset, new_jc.mimic_offset, abs_tol=_TOL)
+    )
+    old_flat_params = dict(old_jc.params)
+    for k, sub in old_jc.interface_params.items():
+        for sk, sv in sub.items():
+            old_flat_params[f"{k}.{sk}"] = sv
+    new_flat_params = dict(new_jc.params)
+    for k, sub in new_jc.interface_params.items():
+        for sk, sv in sub.items():
+            new_flat_params[f"{k}.{sk}"] = sv
+    params_changed = _diff_str_dicts(old_flat_params, new_flat_params)
+
+    has_changes = bool(
+        added_cmd
+        or removed_cmd
+        or added_state
+        or removed_state
+        or init_changed
+        or mimic_changed
+        or params_changed
+    )
+    return ControlJointDiff(
+        name=new_jc.name,
+        status="modified" if has_changes else "unchanged",
+        added_command_interfaces=added_cmd,
+        removed_command_interfaces=removed_cmd,
+        added_state_interfaces=added_state,
+        removed_state_interfaces=removed_state,
+        initial_values_changed=init_changed,
+        mimic_changed=mimic_changed,
+        mimic_old=old_jc.mimic_joint,
+        mimic_new=new_jc.mimic_joint,
+        params_changed=params_changed,
+    )
+
+
+def _index_by_unique_name(items: Iterable[Any]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    for item in items:
+        key = item.name
+        if key in out:
+            suffix = 2
+            while f"{key}#{suffix}" in out:
+                suffix += 1
+            key = f"{key}#{suffix}"
+        out[key] = item
+    return out
+
+
+def _collect_ros2_joint_interfaces(
+    systems: list[Ros2ControlSystem],
+) -> dict[str, tuple[set[str], set[str], int | None]]:
+    agg: dict[str, tuple[set[str], set[str], int | None]] = {}
+    for rc in systems:
+        for jname, jc in rc.joints.items():
+            cmds, states, line = agg.get(jname, (set(), set(), jc.source_line or rc.source_line))
+            cmds.update(jc.command_interfaces)
+            states.update(jc.state_interfaces)
+            agg[jname] = (cmds, states, line)
+    return agg
+
+
+def _diff_ros2_controls(
+    old_model: RobotModel,
+    new_model: RobotModel,
+    regs: list[Regression],
+) -> list[Ros2ControlDiff]:
+    old_map: dict[str, Ros2ControlSystem] = _index_by_unique_name(old_model.ros2_controls)
+    new_map: dict[str, Ros2ControlSystem] = _index_by_unique_name(new_model.ros2_controls)
+    ordered = list(new_map) + [k for k in old_map if k not in new_map]
+
+    diffs: list[Ros2ControlDiff] = []
+    checked_joints: set[str] = set()
+
+    for key in ordered:
+        old_rc = old_map.get(key)
+        new_rc = new_map.get(key)
+        if old_rc is None:
+            assert new_rc is not None
+            diffs.append(
+                Ros2ControlDiff(
+                    name=new_rc.name,
+                    status="added",
+                    control_type_new=new_rc.control_type,
+                    hardware_plugin_new=new_rc.hardware_plugin,
+                    joint_diffs=[
+                        _diff_ros2_control_joint(None, jc) for jc in new_rc.joints.values()
+                    ],
+                )
+            )
+            continue
+        if new_rc is None:
+            diffs.append(
+                Ros2ControlDiff(
+                    name=old_rc.name,
+                    status="removed",
+                    control_type_old=old_rc.control_type,
+                    hardware_plugin_old=old_rc.hardware_plugin,
+                    joint_diffs=[
+                        _diff_ros2_control_joint(jc, None) for jc in old_rc.joints.values()
+                    ],
+                )
+            )
+            continue
+
+        if old_rc.hardware_plugin != new_rc.hardware_plugin:
+            regs.append(
+                Regression(
+                    severity=Severity.WARNING,
+                    code="hardware_plugin_changed",
+                    message=(
+                        f"<ros2_control name='{new_rc.name}'> hardware plugin changed: "
+                        f"'{old_rc.hardware_plugin or 'none'}' -> "
+                        f"'{new_rc.hardware_plugin or 'none'}'"
+                    ),
+                    target=new_rc.name,
+                    target_kind="control",
+                    source_line=new_rc.source_line,
+                )
+            )
+
+        hw_params_changed = _diff_str_dicts(old_rc.hardware_params, new_rc.hardware_params)
+        j_keys = list(new_rc.joints) + [j for j in old_rc.joints if j not in new_rc.joints]
+        joint_diffs: list[ControlJointDiff] = []
+        for jname in j_keys:
+            checked_joints.add(jname)
+            old_jc = old_rc.joints.get(jname)
+            new_jc = new_rc.joints.get(jname)
+            jdiff = _diff_ros2_control_joint(old_jc, new_jc)
+            joint_diffs.append(jdiff)
+
+            if _is_actuated_in_model(new_model, jname):
+                line = (
+                    new_jc.source_line if new_jc is not None else None
+                ) or new_rc.source_line
+                _emit_removed_interfaces(
+                    regs,
+                    owner_label=f"<ros2_control name='{new_rc.name}'>",
+                    joint_name=jname,
+                    removed=jdiff.removed_command_interfaces,
+                    iface_kind="command",
+                    source_line=line,
+                )
+                _emit_removed_interfaces(
+                    regs,
+                    owner_label=f"<ros2_control name='{new_rc.name}'>",
+                    joint_name=jname,
+                    removed=jdiff.removed_state_interfaces,
+                    iface_kind="state",
+                    source_line=line,
+                )
+
+        changed = (
+            old_rc.control_type != new_rc.control_type
+            or old_rc.hardware_plugin != new_rc.hardware_plugin
+            or bool(hw_params_changed)
+            or any(jd.status != "unchanged" for jd in joint_diffs)
+        )
+        diffs.append(
+            Ros2ControlDiff(
+                name=new_rc.name,
+                status="modified" if changed else "unchanged",
+                control_type_old=old_rc.control_type,
+                control_type_new=new_rc.control_type,
+                hardware_plugin_old=old_rc.hardware_plugin,
+                hardware_plugin_new=new_rc.hardware_plugin,
+                hardware_params_changed=hw_params_changed,
+                joint_diffs=joint_diffs,
+            )
+        )
+
+    # Catch interface removals across renamed or deleted <ros2_control> blocks.
+    if new_model.ros2_controls or not new_model.transmissions:
+        old_agg = _collect_ros2_joint_interfaces(old_model.ros2_controls)
+        new_agg = _collect_ros2_joint_interfaces(new_model.ros2_controls)
+        for jname, (old_cmds, old_states, _) in old_agg.items():
+            if jname in checked_joints or not _is_actuated_in_model(new_model, jname):
+                continue
+            new_cmds, new_states, new_line = new_agg.get(jname, (set(), set(), None))
+            _emit_removed_interfaces(
+                regs,
+                owner_label="<ros2_control>",
+                joint_name=jname,
+                removed=sorted(old_cmds - new_cmds),
+                iface_kind="command",
+                source_line=new_line,
+            )
+            _emit_removed_interfaces(
+                regs,
+                owner_label="<ros2_control>",
+                joint_name=jname,
+                removed=sorted(old_states - new_states),
+                iface_kind="state",
+                source_line=new_line,
+            )
+
+    return diffs
+
+
+def _diff_transmissions(
+    old_model: RobotModel,
+    new_model: RobotModel,
+    regs: list[Regression],
+) -> list[TransmissionDiff]:
+    old_map: dict[str, Transmission] = _index_by_unique_name(old_model.transmissions)
+    new_map: dict[str, Transmission] = _index_by_unique_name(new_model.transmissions)
+    ordered = list(new_map) + [k for k in old_map if k not in new_map]
+
+    diffs: list[TransmissionDiff] = []
+    for key in ordered:
+        old_tr = old_map.get(key)
+        new_tr = new_map.get(key)
+        if old_tr is None:
+            assert new_tr is not None
+            diffs.append(
+                TransmissionDiff(
+                    name=new_tr.name,
+                    status="added",
+                    transmission_type_new=new_tr.transmission_type,
+                    mechanical_reduction_new=new_tr.mechanical_reduction,
+                    joint_names_new=new_tr.joint_names,
+                    actuator_names_new=new_tr.actuator_names,
+                    added_hardware_interfaces=new_tr.hardware_interfaces,
+                )
+            )
+            continue
+        if new_tr is None:
+            diffs.append(
+                TransmissionDiff(
+                    name=old_tr.name,
+                    status="removed",
+                    transmission_type_old=old_tr.transmission_type,
+                    mechanical_reduction_old=old_tr.mechanical_reduction,
+                    joint_names_old=old_tr.joint_names,
+                    actuator_names_old=old_tr.actuator_names,
+                    removed_hardware_interfaces=old_tr.hardware_interfaces,
+                )
+            )
+            if not new_model.ros2_controls:
+                for tj in old_tr.joints:
+                    if _is_actuated_in_model(new_model, tj.name):
+                        rem = tj.hardware_interfaces or old_tr.hardware_interfaces
+                        _emit_removed_interfaces(
+                            regs,
+                            owner_label=f"<transmission name='{old_tr.name}'>",
+                            joint_name=tj.name,
+                            removed=rem,
+                            iface_kind="hardware",
+                            source_line=None,
+                        )
+            continue
+
+        old_ifaces = old_tr.hardware_interfaces
+        new_ifaces = new_tr.hardware_interfaces
+        added_ifaces = [i for i in new_ifaces if i not in old_ifaces]
+        removed_ifaces = [i for i in old_ifaces if i not in new_ifaces]
+
+        old_red = old_tr.mechanical_reduction
+        new_red = new_tr.mechanical_reduction
+        reduction_changed = not _opt_float_close(old_red, new_red)
+        if not reduction_changed and len(old_tr.actuators) == len(new_tr.actuators):
+            for oa, na in zip(old_tr.actuators, new_tr.actuators, strict=True):
+                if not _opt_float_close(oa.mechanical_reduction, na.mechanical_reduction):
+                    reduction_changed = True
+                    old_red = oa.mechanical_reduction
+                    new_red = na.mechanical_reduction
+                    break
+
+        if reduction_changed:
+            regs.append(
+                Regression(
+                    severity=Severity.WARNING,
+                    code="hardware_plugin_changed",
+                    message=(
+                        f"<transmission name='{new_tr.name}'> mechanicalReduction changed: "
+                        f"{old_red} -> {new_red}"
+                    ),
+                    target=new_tr.name,
+                    target_kind="control",
+                    source_line=new_tr.source_line,
+                )
+            )
+
+        old_by_j = {tj.name: tj.hardware_interfaces for tj in old_tr.joints}
+        new_by_j = {tj.name: tj for tj in new_tr.joints}
+        for jname, old_j_ifaces in old_by_j.items():
+            if not _is_actuated_in_model(new_model, jname):
+                continue
+            new_tj = new_by_j.get(jname)
+            new_j_ifaces = new_tj.hardware_interfaces if new_tj is not None else []
+            removed_j = [i for i in old_j_ifaces if i not in new_j_ifaces]
+            _emit_removed_interfaces(
+                regs,
+                owner_label=f"<transmission name='{new_tr.name}'>",
+                joint_name=jname,
+                removed=removed_j,
+                iface_kind="hardware",
+                source_line=(new_tj.source_line if new_tj is not None else None)
+                or new_tr.source_line,
+            )
+
+        changed = (
+            old_tr.transmission_type != new_tr.transmission_type
+            or reduction_changed
+            or old_tr.joint_names != new_tr.joint_names
+            or old_tr.actuator_names != new_tr.actuator_names
+            or bool(added_ifaces)
+            or bool(removed_ifaces)
+        )
+        diffs.append(
+            TransmissionDiff(
+                name=new_tr.name,
+                status="modified" if changed else "unchanged",
+                transmission_type_old=old_tr.transmission_type,
+                transmission_type_new=new_tr.transmission_type,
+                mechanical_reduction_old=old_tr.mechanical_reduction,
+                mechanical_reduction_new=new_tr.mechanical_reduction,
+                joint_names_old=old_tr.joint_names,
+                joint_names_new=new_tr.joint_names,
+                actuator_names_old=old_tr.actuator_names,
+                actuator_names_new=new_tr.actuator_names,
+                added_hardware_interfaces=added_ifaces,
+                removed_hardware_interfaces=removed_ifaces,
+            )
+        )
+    return diffs
+
+
+def _diff_controls(
+    old_model: RobotModel,
+    new_model: RobotModel,
+) -> tuple[ControlDiffResult | None, list[Regression]]:
+    if (
+        not old_model.ros2_controls
+        and not old_model.transmissions
+        and not new_model.ros2_controls
+        and not new_model.transmissions
+    ):
+        return None, []
+
+    regs: list[Regression] = []
+    ros2_diffs = _diff_ros2_controls(old_model, new_model, regs)
+    tr_diffs = _diff_transmissions(old_model, new_model, regs)
+    return ControlDiffResult(ros2_control_diffs=ros2_diffs, transmission_diffs=tr_diffs), regs

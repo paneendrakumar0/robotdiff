@@ -28,14 +28,17 @@ from robotdiff.analysis import (
 )
 from robotdiff.diff_engine import (
     AuditReport,
+    ControlDiffResult,
     DiffReport,
     JointDiff,
     LinkDiff,
     Regression,
+    Ros2ControlDiff,
     SensorDiff,
     Severity,
+    TransmissionDiff,
 )
-from robotdiff.models import Joint, Link
+from robotdiff.models import Joint, Link, Ros2ControlSystem, Transmission
 from robotdiff.srdf import SrdfDiffResult
 
 
@@ -368,6 +371,10 @@ def render_terminal(
             srdf_table.add_row(row_label, row_desc)
         con.print(srdf_table)
 
+    # Control Interfaces Table
+    if report.control_diff is not None and report.control_diff.has_controls:
+        _render_control_diff_table(report.control_diff, console=con)
+
     # Jacobian & Manipulability Table
     if report.jacobian_diff is not None:
         _render_jacobian_diff_table(report.jacobian_diff, console=con)
@@ -575,6 +582,9 @@ def format_markdown(report: DiffReport | AuditReport) -> str:
         for row_label, row_desc in _summarize_srdf_diff_rows(report.srdf_diff):
             lines.append(f"| {row_label} | {row_desc} |")
         lines.append("")
+
+    if report.control_diff is not None and report.control_diff.has_controls:
+        lines.extend(_format_control_diff_markdown(report.control_diff))
 
     if report.jacobian_diff is not None:
         lines.extend(_format_jacobian_diff_markdown(report.jacobian_diff))
@@ -835,6 +845,8 @@ def format_json(report: DiffReport | AuditReport) -> str:
             ],
         },
     }
+    if report.control_diff is not None and report.control_diff.has_controls:
+        payload["control_interfaces"] = _control_diff_to_dict(report.control_diff)
     return json.dumps(payload, indent=2) + "\n"
 
 
@@ -1419,6 +1431,13 @@ def _render_audit_terminal(report: AuditReport, *, console: Console) -> None:
         srdf_table.add_row("Reference Validity", srdf_status)
         console.print(srdf_table)
 
+    if report.ros2_controls or report.transmissions:
+        _render_control_audit_table(
+            report.ros2_controls,
+            report.transmissions,
+            console=console,
+        )
+
     if report.jacobian_metrics is not None:
         jm = report.jacobian_metrics
         jac_tbl = Table(
@@ -1578,6 +1597,9 @@ def _format_audit_markdown(report: AuditReport) -> str:
             f"**Validity:** {srdf_state}"
         )
         lines.append("")
+
+    if report.ros2_controls or report.transmissions:
+        lines.extend(_format_control_audit_markdown(report.ros2_controls, report.transmissions))
 
     if report.jacobian_metrics is not None:
         jm = report.jacobian_metrics
@@ -1746,6 +1768,11 @@ def _format_audit_json(report: AuditReport) -> str:
             for w in report.warnings
         ],
     }
+    if report.ros2_controls or report.transmissions:
+        payload["control_interfaces"] = _control_audit_to_dict(
+            report.ros2_controls,
+            report.transmissions,
+        )
     return json.dumps(payload, indent=2) + "\n"
 
 
@@ -1887,9 +1914,308 @@ _SARIF_RULE_DESCRIPTIONS: dict[str, str] = {
     "self_collision": "Non-adjacent link self-collision detected.",
     "sensor_frame_shifted": "Sensor world pose shifted without an explicit mount change.",
     "stale_srdf_reference": "MoveIt SRDF references a link or joint absent from the robot.",
+    "control_joint_not_found": (
+        "Control block (<ros2_control> or <transmission>) references a joint absent from the robot."
+    ),
+    "control_interface_removed": (
+        "An existing command, state, or hardware interface was removed from an actuated joint."
+    ),
+    "hardware_plugin_changed": (
+        "Hardware plugin class or transmission mechanicalReduction changed."
+    ),
     "singularity_regression": "End-effector manipulability minimum singular value regressed.",
     "policy_budget_exceeded": "Configured .robotdiff.yml engineering budget was exceeded.",
 }
+
+
+def _summarize_ros2_control_diff(rc: Ros2ControlDiff) -> str:
+    parts: list[str] = []
+    if rc.control_type_old and rc.control_type_new and rc.control_type_old != rc.control_type_new:
+        parts.append(f"type: {rc.control_type_old} -> {rc.control_type_new}")
+    elif rc.control_type_new or rc.control_type_old:
+        parts.append(f"type={rc.control_type_new or rc.control_type_old}")
+
+    if rc.hardware_params_changed:
+        parts.append(f"hw_params: {', '.join(sorted(rc.hardware_params_changed))}")
+
+    joint_notes: list[str] = []
+    for jd in rc.joint_diffs:
+        if jd.status == "added":
+            ifaces = "/".join(jd.added_command_interfaces) or "-"
+            joint_notes.append(f"+{jd.name}({ifaces})")
+        elif jd.status == "removed":
+            joint_notes.append(f"-{jd.name}")
+        elif jd.status == "modified":
+            mods: list[str] = []
+            if jd.added_command_interfaces:
+                mods.append(f"+cmd({','.join(jd.added_command_interfaces)})")
+            if jd.removed_command_interfaces:
+                mods.append(f"-cmd({','.join(jd.removed_command_interfaces)})")
+            if jd.added_state_interfaces:
+                mods.append(f"+state({','.join(jd.added_state_interfaces)})")
+            if jd.removed_state_interfaces:
+                mods.append(f"-state({','.join(jd.removed_state_interfaces)})")
+            if jd.initial_values_changed:
+                mods.append("init_val")
+            if jd.mimic_changed:
+                mods.append(f"mimic:{jd.mimic_old or '-'}->{jd.mimic_new or '-'}")
+            if jd.params_changed:
+                mods.append("params")
+            joint_notes.append(f"~{jd.name}[{', '.join(mods)}]")
+    if joint_notes:
+        parts.append("; ".join(joint_notes))
+    else:
+        parts.append(f"{len(rc.joint_diffs)} joint(s)")
+    return "; ".join(parts)
+
+
+def _summarize_transmission_diff(tr: TransmissionDiff) -> str:
+    parts: list[str] = []
+    joints_str = ", ".join(tr.joint_names_new or tr.joint_names_old)
+    if joints_str:
+        parts.append(f"joints=[{joints_str}]")
+    if tr.mechanical_reduction_old != tr.mechanical_reduction_new:
+        parts.append(
+            f"reduction: {tr.mechanical_reduction_old} -> {tr.mechanical_reduction_new}"
+        )
+    elif tr.mechanical_reduction_new is not None:
+        parts.append(f"reduction={tr.mechanical_reduction_new}")
+    if tr.added_hardware_interfaces:
+        parts.append(f"+iface({', '.join(tr.added_hardware_interfaces)})")
+    if tr.removed_hardware_interfaces:
+        parts.append(f"-iface({', '.join(tr.removed_hardware_interfaces)})")
+    return "; ".join(parts) if parts else "unchanged"
+
+
+def _control_diff_rows(cdiff: ControlDiffResult) -> list[tuple[str, str, str, str, str]]:
+    rows: list[tuple[str, str, str, str, str]] = []
+    for rc in cdiff.ros2_control_diffs:
+        if (
+            rc.hardware_plugin_old is not None
+            and rc.hardware_plugin_new is not None
+            and rc.hardware_plugin_old != rc.hardware_plugin_new
+        ):
+            plugin = f"{rc.hardware_plugin_old} -> {rc.hardware_plugin_new}"
+        else:
+            plugin = rc.hardware_plugin_new or rc.hardware_plugin_old or "-"
+        rows.append(
+            ("ros2_control", rc.name, rc.status.upper(), plugin, _summarize_ros2_control_diff(rc))
+        )
+    for tr in cdiff.transmission_diffs:
+        if (
+            tr.transmission_type_old is not None
+            and tr.transmission_type_new is not None
+            and tr.transmission_type_old != tr.transmission_type_new
+        ):
+            tr_type = f"{tr.transmission_type_old} -> {tr.transmission_type_new}"
+        else:
+            tr_type = tr.transmission_type_new or tr.transmission_type_old or "-"
+        rows.append(
+            ("transmission", tr.name, tr.status.upper(), tr_type, _summarize_transmission_diff(tr))
+        )
+    return rows
+
+
+def _control_audit_rows(
+    ros2_controls: Sequence[Ros2ControlSystem],
+    transmissions: Sequence[Transmission],
+) -> list[tuple[str, str, str, str]]:
+    rows: list[tuple[str, str, str, str]] = []
+    for rc in ros2_controls:
+        j_desc = ", ".join(
+            f"{jc.name}(cmd={','.join(jc.command_interfaces) or '-'}|"
+            f"state={','.join(jc.state_interfaces) or '-'})"
+            for jc in rc.joints.values()
+        )
+        details = f"type={rc.control_type}" + (f"; {j_desc}" if j_desc else "")
+        rows.append(("ros2_control", rc.name, rc.hardware_plugin or "-", details))
+    for tr in transmissions:
+        parts: list[str] = []
+        if tr.joint_names:
+            parts.append(f"joints=[{', '.join(tr.joint_names)}]")
+        if tr.actuator_names:
+            parts.append(f"actuators=[{', '.join(tr.actuator_names)}]")
+        if tr.hardware_interfaces:
+            parts.append(f"iface=[{', '.join(tr.hardware_interfaces)}]")
+        if tr.mechanical_reduction is not None:
+            parts.append(f"reduction={tr.mechanical_reduction}")
+        rows.append(("transmission", tr.name, tr.transmission_type or "-", "; ".join(parts) or "-"))
+    return rows
+
+
+def _render_control_diff_table(cdiff: ControlDiffResult, *, console: Console) -> None:
+    tbl = Table(
+        title="Control Interfaces",
+        box=box.ROUNDED,
+        show_header=True,
+        header_style="bold cyan",
+    )
+    tbl.add_column("Kind")
+    tbl.add_column("System / Transmission", style="bold")
+    tbl.add_column("Status", width=10)
+    tbl.add_column("Plugin / Type")
+    tbl.add_column("Details")
+    status_styles = {
+        "ADDED": "[green]ADDED[/]",
+        "REMOVED": "[red]REMOVED[/]",
+        "MODIFIED": "[yellow]MODIFIED[/]",
+        "UNCHANGED": "[dim]UNCHANGED[/]",
+    }
+    for kind, name, status, plugin, details in _control_diff_rows(cdiff):
+        tbl.add_row(kind, name, status_styles.get(status, status), plugin, details)
+    console.print(tbl)
+
+
+def _render_control_audit_table(
+    ros2_controls: Sequence[Ros2ControlSystem],
+    transmissions: Sequence[Transmission],
+    *,
+    console: Console,
+) -> None:
+    tbl = Table(
+        title="Control Interfaces",
+        box=box.ROUNDED,
+        show_header=True,
+        header_style="bold cyan",
+    )
+    tbl.add_column("Kind")
+    tbl.add_column("System / Transmission", style="bold")
+    tbl.add_column("Plugin / Type")
+    tbl.add_column("Details")
+    for kind, name, plugin, details in _control_audit_rows(ros2_controls, transmissions):
+        tbl.add_row(kind, name, plugin, details)
+    console.print(tbl)
+
+
+def _format_control_diff_markdown(cdiff: ControlDiffResult) -> list[str]:
+    lines: list[str] = [
+        "### Control Interfaces",
+        "",
+        "| Kind | Name | Status | Plugin / Type | Details |",
+        "| :--- | :--- | :--- | :--- | :--- |",
+    ]
+    for kind, name, status, plugin, details in _control_diff_rows(cdiff):
+        lines.append(f"| `{kind}` | `{name}` | {status} | `{plugin}` | {details} |")
+    lines.append("")
+    return lines
+
+
+def _format_control_audit_markdown(
+    ros2_controls: Sequence[Ros2ControlSystem],
+    transmissions: Sequence[Transmission],
+) -> list[str]:
+    lines: list[str] = [
+        "### Control Interfaces",
+        "",
+        "| Kind | Name | Plugin / Type | Details |",
+        "| :--- | :--- | :--- | :--- |",
+    ]
+    for kind, name, plugin, details in _control_audit_rows(ros2_controls, transmissions):
+        lines.append(f"| `{kind}` | `{name}` | `{plugin}` | {details} |")
+    lines.append("")
+    return lines
+
+
+def _control_diff_to_dict(cdiff: ControlDiffResult) -> dict[str, Any]:
+    return {
+        "ros2_controls": [
+            {
+                "name": rc.name,
+                "status": rc.status,
+                "control_type_old": rc.control_type_old,
+                "control_type_new": rc.control_type_new,
+                "hardware_plugin_old": rc.hardware_plugin_old,
+                "hardware_plugin_new": rc.hardware_plugin_new,
+                "hardware_params_changed": {
+                    k: list(v) for k, v in rc.hardware_params_changed.items()
+                },
+                "joints": [
+                    {
+                        "name": jd.name,
+                        "status": jd.status,
+                        "added_command_interfaces": jd.added_command_interfaces,
+                        "removed_command_interfaces": jd.removed_command_interfaces,
+                        "added_state_interfaces": jd.added_state_interfaces,
+                        "removed_state_interfaces": jd.removed_state_interfaces,
+                        "initial_values_changed": {
+                            k: list(v) for k, v in jd.initial_values_changed.items()
+                        },
+                        "mimic_changed": jd.mimic_changed,
+                        "mimic_old": jd.mimic_old,
+                        "mimic_new": jd.mimic_new,
+                        "params_changed": {k: list(v) for k, v in jd.params_changed.items()},
+                    }
+                    for jd in rc.joint_diffs
+                ],
+            }
+            for rc in cdiff.ros2_control_diffs
+        ],
+        "transmissions": [
+            {
+                "name": tr.name,
+                "status": tr.status,
+                "transmission_type_old": tr.transmission_type_old,
+                "transmission_type_new": tr.transmission_type_new,
+                "mechanical_reduction_old": tr.mechanical_reduction_old,
+                "mechanical_reduction_new": tr.mechanical_reduction_new,
+                "joint_names_old": tr.joint_names_old,
+                "joint_names_new": tr.joint_names_new,
+                "actuator_names_old": tr.actuator_names_old,
+                "actuator_names_new": tr.actuator_names_new,
+                "added_hardware_interfaces": tr.added_hardware_interfaces,
+                "removed_hardware_interfaces": tr.removed_hardware_interfaces,
+            }
+            for tr in cdiff.transmission_diffs
+        ],
+    }
+
+
+def _control_audit_to_dict(
+    ros2_controls: Sequence[Ros2ControlSystem],
+    transmissions: Sequence[Transmission],
+) -> dict[str, Any]:
+    return {
+        "ros2_controls": [
+            {
+                "name": rc.name,
+                "type": rc.control_type,
+                "hardware_plugin": rc.hardware_plugin,
+                "hardware_params": rc.hardware_params,
+                "joints": {
+                    jname: {
+                        "command_interfaces": jc.command_interfaces,
+                        "state_interfaces": jc.state_interfaces,
+                        "initial_values": jc.initial_values,
+                        "mimic_joint": jc.mimic_joint,
+                        "mimic_multiplier": jc.mimic_multiplier,
+                        "mimic_offset": jc.mimic_offset,
+                    }
+                    for jname, jc in rc.joints.items()
+                },
+            }
+            for rc in ros2_controls
+        ],
+        "transmissions": [
+            {
+                "name": tr.name,
+                "type": tr.transmission_type,
+                "joints": [
+                    {"name": j.name, "hardware_interfaces": j.hardware_interfaces}
+                    for j in tr.joints
+                ],
+                "actuators": [
+                    {
+                        "name": a.name,
+                        "hardware_interfaces": a.hardware_interfaces,
+                        "mechanical_reduction": a.mechanical_reduction,
+                    }
+                    for a in tr.actuators
+                ],
+                "mechanical_reduction": tr.mechanical_reduction,
+            }
+            for tr in transmissions
+        ],
+    }
 
 
 def _regression_to_dict(reg: Regression) -> dict[str, Any]:
@@ -1944,9 +2270,18 @@ def build_sarif_document(
     """Build a SARIF 2.1.0 dictionary covering one or more DiffReport/AuditReport objects."""
     rules_map: dict[str, dict[str, Any]] = {}
     results: list[dict[str, Any]] = []
+    control_summaries: list[dict[str, Any]] = []
 
     for report, override_uri in items:
         fallback_uri = override_uri or _report_default_uri(report)
+        if isinstance(report, DiffReport):
+            if report.control_diff is not None and report.control_diff.has_controls:
+                control_summaries.append(_control_diff_to_dict(report.control_diff))
+        elif report.ros2_controls or report.transmissions:
+            control_summaries.append(
+                _control_audit_to_dict(report.ros2_controls, report.transmissions)
+            )
+
         for reg in report.regressions:
             level = "error" if reg.severity == Severity.ERROR else "warning"
             if reg.code not in rules_map:
@@ -1986,22 +2321,28 @@ def build_sarif_document(
 
             results.append(result)
 
+    run_entry: dict[str, Any] = {
+        "tool": {
+            "driver": {
+                "name": "robotdiff",
+                "semanticVersion": _tool_version(),
+                "informationUri": "https://github.com/paneendrakumar0/robotdiff",
+                "rules": list(rules_map.values()),
+            }
+        },
+        "results": results,
+    }
+    if control_summaries:
+        run_entry["properties"] = {
+            "controlInterfaces": (
+                control_summaries[0] if len(control_summaries) == 1 else control_summaries
+            )
+        }
+
     return {
         "$schema": _SARIF_SCHEMA_URL,
         "version": "2.1.0",
-        "runs": [
-            {
-                "tool": {
-                    "driver": {
-                        "name": "robotdiff",
-                        "semanticVersion": _tool_version(),
-                        "informationUri": "https://github.com/paneendrakumar0/robotdiff",
-                        "rules": list(rules_map.values()),
-                    }
-                },
-                "results": results,
-            }
-        ],
+        "runs": [run_entry],
     }
 
 

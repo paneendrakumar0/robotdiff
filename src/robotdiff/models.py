@@ -305,6 +305,178 @@ class SensorMount:
 
 
 @dataclass(slots=True)
+class ControlJointConfig:
+    """Joint-level control configuration inside a <ros2_control> block."""
+
+    name: str
+    command_interfaces: list[str] = field(default_factory=list)
+    state_interfaces: list[str] = field(default_factory=list)
+    initial_values: dict[str, float] = field(default_factory=dict)
+    mimic_joint: str | None = None
+    mimic_multiplier: float = 1.0
+    mimic_offset: float = 0.0
+    params: dict[str, str] = field(default_factory=dict)
+    interface_params: dict[str, dict[str, str]] = field(default_factory=dict)
+    source_line: int | None = None
+
+    def __post_init__(self) -> None:
+        self.mimic_multiplier = float(self.mimic_multiplier)
+        self.mimic_offset = float(self.mimic_offset)
+        self.initial_values = {k: float(v) for k, v in self.initial_values.items()}
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, ControlJointConfig):
+            return NotImplemented
+        return (
+            self.name == other.name
+            and self.command_interfaces == other.command_interfaces
+            and self.state_interfaces == other.state_interfaces
+            and self.initial_values == other.initial_values
+            and self.mimic_joint == other.mimic_joint
+            and self.mimic_multiplier == other.mimic_multiplier
+            and self.mimic_offset == other.mimic_offset
+            and self.params == other.params
+            and self.interface_params == other.interface_params
+        )
+
+
+@dataclass(slots=True)
+class ControlSensorConfig:
+    """Sensor interface entry declared inside a <ros2_control> block."""
+
+    name: str
+    state_interfaces: list[str] = field(default_factory=list)
+    params: dict[str, str] = field(default_factory=dict)
+    source_line: int | None = None
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, ControlSensorConfig):
+            return NotImplemented
+        return (
+            self.name == other.name
+            and self.state_interfaces == other.state_interfaces
+            and self.params == other.params
+        )
+
+
+@dataclass(slots=True)
+class Ros2ControlSystem:
+    """Parsed <ros2_control> hardware interface block."""
+
+    name: str
+    control_type: str = "system"
+    hardware_plugin: str | None = None
+    hardware_params: dict[str, str] = field(default_factory=dict)
+    joints: dict[str, ControlJointConfig] = field(default_factory=dict)
+    sensors: dict[str, ControlSensorConfig] = field(default_factory=dict)
+    source_line: int | None = None
+
+    def __post_init__(self) -> None:
+        self.control_type = str(self.control_type).strip().lower() or "system"
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, Ros2ControlSystem):
+            return NotImplemented
+        return (
+            self.name == other.name
+            and self.control_type == other.control_type
+            and self.hardware_plugin == other.hardware_plugin
+            and self.hardware_params == other.hardware_params
+            and self.joints == other.joints
+            and self.sensors == other.sensors
+        )
+
+
+@dataclass(slots=True)
+class TransmissionJoint:
+    """Joint entry inside a ROS 1 <transmission> block."""
+
+    name: str
+    hardware_interfaces: list[str] = field(default_factory=list)
+    role: str | None = None
+    source_line: int | None = None
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, TransmissionJoint):
+            return NotImplemented
+        return (
+            self.name == other.name
+            and self.hardware_interfaces == other.hardware_interfaces
+            and self.role == other.role
+        )
+
+
+@dataclass(slots=True)
+class TransmissionActuator:
+    """Actuator entry inside a ROS 1 <transmission> block."""
+
+    name: str
+    hardware_interfaces: list[str] = field(default_factory=list)
+    mechanical_reduction: float | None = None
+    role: str | None = None
+    source_line: int | None = None
+
+    def __post_init__(self) -> None:
+        if self.mechanical_reduction is not None:
+            self.mechanical_reduction = float(self.mechanical_reduction)
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, TransmissionActuator):
+            return NotImplemented
+        return (
+            self.name == other.name
+            and self.hardware_interfaces == other.hardware_interfaces
+            and self.mechanical_reduction == other.mechanical_reduction
+            and self.role == other.role
+        )
+
+
+@dataclass(slots=True)
+class Transmission:
+    """Parsed ROS 1 <transmission> block (Noetic / Gazebo Classic)."""
+
+    name: str
+    transmission_type: str | None = None
+    joints: list[TransmissionJoint] = field(default_factory=list)
+    actuators: list[TransmissionActuator] = field(default_factory=list)
+    source_line: int | None = None
+
+    @property
+    def joint_names(self) -> list[str]:
+        return [j.name for j in self.joints]
+
+    @property
+    def hardware_interfaces(self) -> list[str]:
+        seen: list[str] = []
+        for entry in (*self.joints, *self.actuators):
+            for iface in entry.hardware_interfaces:
+                if iface not in seen:
+                    seen.append(iface)
+        return seen
+
+    @property
+    def actuator_names(self) -> list[str]:
+        return [a.name for a in self.actuators]
+
+    @property
+    def mechanical_reduction(self) -> float | None:
+        for actuator in self.actuators:
+            if actuator.mechanical_reduction is not None:
+                return actuator.mechanical_reduction
+        return None
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, Transmission):
+            return NotImplemented
+        return (
+            self.name == other.name
+            and self.transmission_type == other.transmission_type
+            and self.joints == other.joints
+            and self.actuators == other.actuators
+        )
+
+
+@dataclass(slots=True)
 class RobotModel:
     """Unified intermediate representation of a parsed robot model."""
 
@@ -316,6 +488,8 @@ class RobotModel:
     source_path: Path | None = None
     warnings: list[ParseWarning] = field(default_factory=list)
     sensors: list[SensorMount] = field(default_factory=list)
+    ros2_controls: list[Ros2ControlSystem] = field(default_factory=list)
+    transmissions: list[Transmission] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         self.source_format = SourceFormat(self.source_format)
