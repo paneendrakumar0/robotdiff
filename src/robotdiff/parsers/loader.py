@@ -76,6 +76,10 @@ def _detect_format_from_root(root: etree._Element, file_path: Path) -> SourceFor
     )
 
 
+_LEGACY_XACRO_ANYWHERE = frozenset({"property", "macro", "insert_block"})
+_LEGACY_XACRO_ROOT_CHILDREN = frozenset({"if", "unless", "arg", "include"})
+
+
 def _contains_xacro_markup(root: etree._Element) -> bool:
     for prefix, uri in root.nsmap.items():
         if prefix == "xacro" or (uri and "xacro" in uri.lower()):
@@ -84,5 +88,10 @@ def _contains_xacro_markup(root: etree._Element) -> bool:
         if elem.prefix == "xacro":
             return True
         if isinstance(elem.tag, str) and "xacro" in elem.tag.lower() and elem.tag.startswith("{"):
+            return True
+        tag = local_tag(elem)
+        if tag in _LEGACY_XACRO_ANYWHERE:
+            return True
+        if elem.getparent() is root and tag in _LEGACY_XACRO_ROOT_CHILDREN:
             return True
     return False

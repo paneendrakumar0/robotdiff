@@ -6,7 +6,8 @@ import math
 import os
 import warnings
 from pathlib import Path
-from urllib.parse import unquote, urlparse
+from urllib.parse import urlparse
+from urllib.request import url2pathname
 
 import numpy as np
 from lxml import etree
@@ -202,16 +203,106 @@ def parse_urdf_origin(
     return xyz, rpy
 
 
-def _package_xml_matches(package_dir: Path, pkg_name: str) -> bool:
-    pkg_xml = package_dir / "package.xml"
-    if not pkg_xml.is_file():
+def _xml_name_matches(xml_path: Path, expected_name: str) -> bool:
+    if not xml_path.is_file():
         return False
     try:
-        root = parse_xml_file(pkg_xml)
+        root = parse_xml_file(xml_path)
     except ParseError:
         return False
     name_elem = root.find("name")
-    return name_elem is not None and (name_elem.text or "").strip() == pkg_name
+    return name_elem is not None and (name_elem.text or "").strip() == expected_name
+
+
+def _package_xml_matches(package_dir: Path, pkg_name: str) -> bool:
+    return _xml_name_matches(package_dir / "package.xml", pkg_name)
+
+
+def _model_config_matches(model_dir: Path, model_name: str) -> bool:
+    return _xml_name_matches(model_dir / "model.config", model_name)
+
+
+def _iter_uri_root_candidates(
+    name: str,
+    *,
+    scheme: str,
+    base_dir: Path | None,
+) -> list[Path]:
+    candidates: list[Path] = []
+    if base_dir is not None:
+        current = base_dir.resolve()
+        for _ in range(8):
+            if current.name == name:
+                candidates.append(current)
+            candidates.append(current / name)
+            if scheme == "model://":
+                candidates.append(current / "models" / name)
+                if _model_config_matches(current, name):
+                    candidates.append(current)
+            elif _package_xml_matches(current, name):
+                candidates.append(current)
+            if current.parent == current:
+                break
+            current = current.parent
+
+    env_vars = (
+        (("ROS_PACKAGE_PATH", False), ("AMENT_PREFIX_PATH", True))
+        if scheme == "package://"
+        else (
+            ("GAZEBO_MODEL_PATH", False),
+            ("GZ_SIM_RESOURCE_PATH", False),
+            ("IGN_GAZEBO_RESOURCE_PATH", False),
+            ("AMENT_PREFIX_PATH", True),
+            ("ROS_PACKAGE_PATH", False),
+        )
+    )
+    for env_var, share_subdir in env_vars:
+        env_val = os.environ.get(env_var, "")
+        for entry in env_val.split(os.pathsep):
+            if not entry:
+                continue
+            root = Path(entry)
+            if share_subdir:
+                candidates.append(root / "share" / name)
+                if scheme == "model://":
+                    candidates.append(root / "share" / name / "models" / name)
+            else:
+                if root.name == name:
+                    candidates.append(root)
+                candidates.append(root / name)
+                if scheme == "model://":
+                    candidates.append(root / "models" / name)
+    return candidates
+
+
+def resolve_package_dir(pkg_name: str, *, base_dir: Path | None) -> Path | None:
+    """Resolve a ROS 1/ROS 2 package root directory without requiring ROS installed."""
+    for candidate in _iter_uri_root_candidates(pkg_name, scheme="package://", base_dir=base_dir):
+        if candidate.is_dir():
+            return candidate.resolve()
+    return None
+
+
+def resolve_model_dir(model_name: str, *, base_dir: Path | None) -> Path | None:
+    """Resolve a Gazebo model:// root directory without requiring Gazebo installed."""
+    for candidate in _iter_uri_root_candidates(model_name, scheme="model://", base_dir=base_dir):
+        if candidate.is_dir():
+            return candidate.resolve()
+    return None
+
+
+def resolve_file_uri(uri: str, *, base_dir: Path | None) -> Path:
+    """Convert a file:// URI into a cross-platform local Path."""
+    parsed = urlparse(uri)
+    raw_path = (
+        f"//{parsed.netloc}{parsed.path}"
+        if parsed.netloc and parsed.netloc != "localhost"
+        else parsed.path
+    )
+    local_path = Path(url2pathname(raw_path))
+    if not local_path.is_absolute() and base_dir is not None:
+        local_path = (base_dir / local_path).resolve()
+    return local_path
 
 
 def resolve_mesh_path(
@@ -229,10 +320,7 @@ def resolve_mesh_path(
         return raw_uri, False
 
     if uri.startswith("file://"):
-        parsed = urlparse(uri)
-        local_path = Path(unquote(parsed.path))
-        if not local_path.is_absolute() and base_dir is not None:
-            local_path = (base_dir / local_path).resolve()
+        local_path = resolve_file_uri(uri, base_dir=base_dir)
         return str(local_path), local_path.is_file()
 
     if uri.startswith(("package://", "model://")):
@@ -243,42 +331,8 @@ def resolve_mesh_path(
             return uri, False
         pkg_name, rel_path = parts[0], parts[1]
 
-        candidates: list[Path] = []
-        if base_dir is not None:
-            current = base_dir.resolve()
-            for _ in range(8):
-                if current.name == pkg_name:
-                    candidates.append(current / rel_path)
-                candidates.append(current / pkg_name / rel_path)
-                if scheme == "package://" and _package_xml_matches(current, pkg_name):
-                    candidates.append(current / rel_path)
-                if current.parent == current:
-                    break
-                current = current.parent
-
-        env_vars = (
-            (("ROS_PACKAGE_PATH", False), ("AMENT_PREFIX_PATH", True))
-            if scheme == "package://"
-            else (
-                ("GAZEBO_MODEL_PATH", False),
-                ("GZ_SIM_RESOURCE_PATH", False),
-                ("IGN_GAZEBO_RESOURCE_PATH", False),
-            )
-        )
-        for env_var, share_subdir in env_vars:
-            env_val = os.environ.get(env_var, "")
-            for entry in env_val.split(os.pathsep):
-                if not entry:
-                    continue
-                root = Path(entry)
-                if share_subdir:
-                    candidates.append(root / "share" / pkg_name / rel_path)
-                else:
-                    if root.name == pkg_name:
-                        candidates.append(root / rel_path)
-                    candidates.append(root / pkg_name / rel_path)
-
-        for candidate in candidates:
+        for root_dir in _iter_uri_root_candidates(pkg_name, scheme=scheme, base_dir=base_dir):
+            candidate = root_dir / rel_path
             if candidate.is_file():
                 return str(candidate.resolve()), True
         return uri, False

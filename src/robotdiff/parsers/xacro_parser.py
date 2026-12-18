@@ -17,13 +17,21 @@ from lxml import etree
 
 from robotdiff.exceptions import ParseError, XacroExpansionError
 from robotdiff.models import ParseWarning, RobotModel, SourceFormat
-from robotdiff.parsers._xml_utils import local_tag, parse_xml_file
+from robotdiff.parsers._xml_utils import local_tag, parse_xml_file, resolve_package_dir
 from robotdiff.parsers.urdf_parser import parse_urdf_element, parse_urdf_string
 
 _XACRO_NS = "http://www.ros.org/wiki/xacro"
 _EXPR_PATTERN = re.compile(r"\$\{([^{}]+)\}")
 _ARG_PATTERN = re.compile(r"\$\(\s*arg\s+([A-Za-z0-9_.-]+)\s*\)")
-_FIND_PATTERN = re.compile(r"\$\(\s*find\s+([A-Za-z0-9_.-]+)\s*\)")
+_FIND_PATTERN = re.compile(
+    r"\$\(\s*(find-pkg-share|find-pkg-prefix|find)\s+([A-Za-z0-9_.-]+)\s*\)"
+)
+_XACRO_DIRECTIVES = frozenset(
+    {"arg", "property", "if", "unless", "include", "macro", "insert_block"}
+)
+_URDF_RESERVED_TAGS = frozenset(
+    {"robot", "link", "joint", "material", "gazebo", "sensor", "transmission", "ros2_control"}
+)
 
 _SAFE_MATH_FUNCS: dict[str, Any] = {
     "pi": math.pi,
@@ -101,6 +109,11 @@ class _XacroContext:
     macros: dict[str, _MacroDef] = field(default_factory=dict)
     blocks: dict[str, list[etree._Element]] = field(default_factory=dict)
     include_stack: list[Path] = field(default_factory=list)
+    global_properties: dict[str, Any] | None = None
+
+    def __post_init__(self) -> None:
+        if self.global_properties is None:
+            self.global_properties = self.properties
 
     def child_scope(self) -> _XacroContext:
         return _XacroContext(
@@ -109,6 +122,7 @@ class _XacroContext:
             macros=dict(self.macros),
             blocks=dict(self.blocks),
             include_stack=list(self.include_stack),
+            global_properties=self.global_properties,
         )
 
 
@@ -160,7 +174,7 @@ def parse_xacro(path: str | Path, *, use_cli: bool = True) -> RobotModel:
     return model
 
 
-def _is_xacro_elem(elem: etree._Element) -> bool:
+def _is_xacro_elem(elem: etree._Element, ctx: _XacroContext) -> bool:
     tag = elem.tag
     if not isinstance(tag, str):
         return False
@@ -168,9 +182,12 @@ def _is_xacro_elem(elem: etree._Element) -> bool:
         ns, _ = tag[1:].split("}", 1)
         if ns == _XACRO_NS or "xacro" in ns.lower():
             return True
-    # Check element prefix via lxml nsmap if present
-    prefix = elem.prefix
-    return prefix == "xacro"
+    if elem.prefix == "xacro":
+        return True
+    ltag = local_tag(elem)
+    if ltag in _XACRO_DIRECTIVES:
+        return True
+    return ltag not in _URDF_RESERVED_TAGS and ltag in ctx.macros
 
 
 def _expand_xacro_file(file_path: Path) -> etree._Element:
@@ -215,7 +232,7 @@ def _expand_children(
     for elem in elements:
         if not isinstance(elem.tag, str):
             continue
-        if _is_xacro_elem(elem):
+        if _is_xacro_elem(elem, ctx):
             out.extend(_handle_xacro_directive(elem, ctx=ctx, file_path=file_path))
         else:
             clone = etree.Element(local_tag(elem))
@@ -262,11 +279,19 @@ def _handle_xacro_directive(
         raw_val = elem.get("value")
         if raw_val is None:
             raw_val = elem.get("default")
+        elem_children = [copy.deepcopy(c) for c in elem if isinstance(c.tag, str)]
+        if raw_val is None and not elem_children and elem.text and elem.text.strip():
+            raw_val = elem.text.strip()
         if raw_val is not None:
-            ctx.properties[name] = _eval_typed_value(raw_val, ctx, file_path, elem.sourceline)
+            val = _eval_typed_value(raw_val, ctx, file_path, elem.sourceline)
+            ctx.properties[name] = val
+            if (elem.get("scope") or "").strip().lower() == "global" and (
+                ctx.global_properties is not None
+            ):
+                ctx.global_properties[name] = val
         else:
             # Block property
-            ctx.blocks[name] = [copy.deepcopy(c) for c in elem if isinstance(c.tag, str)]
+            ctx.blocks[name] = elem_children
         return []
 
     if tag in ("if", "unless"):
@@ -318,6 +343,8 @@ def _handle_xacro_directive(
                 file_path=file_path,
                 line=elem.sourceline,
             )
+        if name.startswith("xacro:"):
+            name = name.split(":", 1)[1]
         params_str = elem.get("params", "")
         params = _parse_macro_params(params_str)
         ctx.macros[name] = _MacroDef(
@@ -407,9 +434,27 @@ def _invoke_macro(
                     raw, ctx, file_path, call_elem.sourceline
                 )
             elif default_expr is not None:
-                local_ctx.properties[pname] = _eval_typed_value(
-                    default_expr, local_ctx, macro.source_path, macro.line
-                )
+                if default_expr == "^":
+                    if pname not in ctx.properties:
+                        raise XacroExpansionError(
+                            f"Macro '<xacro:{macro.name}>' missing outer property "
+                            f"'{pname}' for '^'",
+                            file_path=file_path,
+                            line=call_elem.sourceline,
+                        )
+                    local_ctx.properties[pname] = ctx.properties[pname]
+                elif default_expr.startswith("^|"):
+                    local_ctx.properties[pname] = (
+                        ctx.properties[pname]
+                        if pname in ctx.properties
+                        else _eval_typed_value(
+                            default_expr[2:], local_ctx, macro.source_path, macro.line
+                        )
+                    )
+                else:
+                    local_ctx.properties[pname] = _eval_typed_value(
+                        default_expr, local_ctx, macro.source_path, macro.line
+                    )
             else:
                 raise XacroExpansionError(
                     f"Macro '<xacro:{macro.name}>' missing required parameter '{pname}'",
@@ -459,18 +504,15 @@ def _substitute_dollars(
         return str(ctx.args[arg_name])
 
     def _replace_find(match: re.Match[str]) -> str:
-        pkg_name = match.group(1)
-        current = file_path.resolve().parent
-        for _ in range(8):
-            if current.name == pkg_name:
-                return str(current)
-            if (current / pkg_name).is_dir():
-                return str(current / pkg_name)
-            if current.parent == current:
-                break
-            current = current.parent
+        directive = match.group(1)
+        pkg_name = match.group(2)
+        pkg_dir = resolve_package_dir(pkg_name, base_dir=file_path.resolve().parent)
+        if pkg_dir is not None:
+            if directive == "find-pkg-prefix" and pkg_dir.parent.name == "share":
+                return pkg_dir.parent.parent.as_posix()
+            return pkg_dir.as_posix()
         raise XacroExpansionError(
-            f"Could not resolve '$(find {pkg_name})' without ROS installed",
+            f"Could not resolve '$({directive} {pkg_name})' without ROS installed",
             file_path=file_path,
             line=line,
         )
@@ -531,6 +573,8 @@ def _safe_eval_expr(
     line: int | None,
 ) -> Any:
     env: dict[str, Any] = dict(_SAFE_MATH_FUNCS)
+    if ctx.global_properties is not None:
+        env.update(ctx.global_properties)
     env.update(ctx.properties)
 
     try:

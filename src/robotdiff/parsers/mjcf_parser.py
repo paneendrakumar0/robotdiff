@@ -48,11 +48,28 @@ class _CompilerConfig:
     inertiafromgeom: str = "auto"
 
 
+_ACTUATOR_TAGS = frozenset(
+    {
+        "motor",
+        "position",
+        "velocity",
+        "intvelocity",
+        "damper",
+        "cylinder",
+        "muscle",
+        "adhesion",
+        "general",
+    }
+)
+
+
 @dataclass(slots=True)
 class _MeshAsset:
     name: str
     raw_file: str
     scale: tuple[float, float, float]
+    vertices: NDArray[np.float64] | None = None
+    faces: NDArray[np.int64] | None = None
 
 
 @dataclass
@@ -60,6 +77,9 @@ class _DefaultClass:
     geom: dict[str, str] = field(default_factory=dict)
     joint: dict[str, str] = field(default_factory=dict)
     actuator: dict[str, str] = field(default_factory=dict)
+    site: dict[str, str] = field(default_factory=dict)
+    camera: dict[str, str] = field(default_factory=dict)
+    tendon: dict[str, str] = field(default_factory=dict)
 
 
 @dataclass
@@ -143,7 +163,9 @@ def parse_mjcf_element(root: etree._Element, *, source_path: Path | None = None)
         vis_part, col_part, _ = _parse_geoms(wb, owner_name="world", childclass=None, ctx=ctx)
         world_vis.extend(vis_part)
         world_col.extend(col_part)
-        world_sensors.extend(_parse_body_sensors(wb, owner_name="world", ctx=ctx))
+        world_sensors.extend(
+            _parse_body_sensors(wb, owner_name="world", inherited_class=None, ctx=ctx)
+        )
         top_bodies.extend(child for child in wb if local_tag(child) == "body")
 
     has_top_joints = len(top_bodies) == 1 and any(
@@ -158,10 +180,22 @@ def parse_mjcf_element(root: etree._Element, *, source_path: Path | None = None)
     if need_world_link:
         ctx.links["world"] = Link(name="world", visuals=world_vis, collisions=world_col)
         ctx.sensors.extend(world_sensors)
-        for body_elem in top_bodies:
-            _parse_body_tree(body_elem, parent_name="world", inherited_class=None, ctx=ctx)
+        for idx, body_elem in enumerate(top_bodies):
+            _parse_body_tree(
+                body_elem,
+                parent_name="world",
+                inherited_class=None,
+                body_index=idx,
+                ctx=ctx,
+            )
     elif len(top_bodies) == 1:
-        _parse_body_tree(top_bodies[0], parent_name=None, inherited_class=None, ctx=ctx)
+        _parse_body_tree(
+            top_bodies[0],
+            parent_name=None,
+            inherited_class=None,
+            body_index=0,
+            ctx=ctx,
+        )
 
     return RobotModel(
         name=robot_name,
@@ -290,8 +324,9 @@ def _parse_compiler(
     if (eulerseq := comp_elem.get("eulerseq")) is not None:
         cfg.eulerseq = eulerseq.strip()
 
-    if (meshdir := comp_elem.get("meshdir")) is not None:
-        mdir = Path(meshdir.strip())
+    raw_meshdir = comp_elem.get("meshdir") or comp_elem.get("assetdir")
+    if raw_meshdir is not None:
+        mdir = Path(raw_meshdir.strip())
         if not mdir.is_absolute() and base_dir is not None:
             mdir = (base_dir / mdir).resolve()
         cfg.meshdir = mdir
@@ -323,10 +358,14 @@ def _parse_defaults(root: etree._Element) -> dict[str, _DefaultClass]:
 
     def _walk(elem: etree._Element, parent_def: _DefaultClass) -> None:
         class_name = elem.get("class", "").strip()
+        existing = defaults.get(class_name) if class_name in defaults else parent_def
         current = _DefaultClass(
-            geom=dict(parent_def.geom),
-            joint=dict(parent_def.joint),
-            actuator=dict(parent_def.actuator),
+            geom=dict(existing.geom),
+            joint=dict(existing.joint),
+            actuator=dict(existing.actuator),
+            site=dict(existing.site),
+            camera=dict(existing.camera),
+            tendon=dict(existing.tendon),
         )
         for child in elem:
             tag = local_tag(child)
@@ -334,7 +373,13 @@ def _parse_defaults(root: etree._Element) -> dict[str, _DefaultClass]:
                 current.geom.update(child.attrib)
             elif tag == "joint":
                 current.joint.update(child.attrib)
-            elif tag in ("motor", "position", "velocity", "general"):
+            elif tag == "site":
+                current.site.update(child.attrib)
+            elif tag == "camera":
+                current.camera.update(child.attrib)
+            elif tag == "tendon":
+                current.tendon.update(child.attrib)
+            elif tag in _ACTUATOR_TAGS:
                 current.actuator.update(child.attrib)
         defaults[class_name] = current
         for sub_def in elem.findall("default"):
@@ -358,6 +403,12 @@ def _effective_attrs(
         base = dict(def_obj.geom)
     elif elem_kind == "joint":
         base = dict(def_obj.joint)
+    elif elem_kind == "site":
+        base = dict(def_obj.site)
+    elif elem_kind == "camera":
+        base = dict(def_obj.camera)
+    elif elem_kind == "tendon":
+        base = dict(def_obj.tendon)
     else:
         base = dict(def_obj.actuator)
     base.update(elem.attrib)
@@ -396,7 +447,48 @@ def _parse_assets(
                     file_path=file_path,
                 )
                 scale = (svec[0], svec[1], svec[2])
-            meshes[name] = _MeshAsset(name=name, raw_file=raw_file, scale=scale)
+
+            vertices: NDArray[np.float64] | None = None
+            faces: NDArray[np.int64] | None = None
+            if (vert_raw := mesh_elem.get("vertex")) is not None and vert_raw.strip():
+                vlist = parse_float_vector(
+                    vert_raw,
+                    expected_len=None,
+                    field_name="mesh@vertex",
+                    elem=mesh_elem,
+                    file_path=file_path,
+                )
+                if len(vlist) % 3 != 0 or not vlist:
+                    raise ParseError(
+                        "MJCF mesh@vertex length must be a non-empty multiple of 3",
+                        file_path=file_path,
+                        line=mesh_elem.sourceline,
+                    )
+                vertices = np.array(vlist, dtype=np.float64).reshape((-1, 3))
+            if (face_raw := mesh_elem.get("face")) is not None and face_raw.strip():
+                ftokens = face_raw.strip().split()
+                if len(ftokens) % 3 != 0:
+                    raise ParseError(
+                        "MJCF mesh@face length must be a multiple of 3",
+                        file_path=file_path,
+                        line=mesh_elem.sourceline,
+                    )
+                try:
+                    faces = np.array([int(t) for t in ftokens], dtype=np.int64).reshape((-1, 3))
+                except ValueError as exc:
+                    raise ParseError(
+                        "Invalid integer index in MJCF mesh@face",
+                        file_path=file_path,
+                        line=mesh_elem.sourceline,
+                    ) from exc
+
+            meshes[name] = _MeshAsset(
+                name=name,
+                raw_file=raw_file,
+                scale=scale,
+                vertices=vertices,
+                faces=faces,
+            )
 
         for mat_elem in asset_elem.findall("material"):
             name = mat_elem.get("name", "").strip()
@@ -568,14 +660,39 @@ def _rotation_from_zaxis(
     return Rotation.from_rotvec(axis * math.acos(dot)).as_matrix()
 
 
+def _parse_fromto_pose(
+    raw_fromto: str,
+    *,
+    field_name: str,
+    elem: etree._Element,
+    file_path: Path | None,
+) -> tuple[NDArray[np.float64], NDArray[np.float64], float]:
+    ft = parse_float_vector(
+        raw_fromto,
+        expected_len=6,
+        field_name=field_name,
+        elem=elem,
+        file_path=file_path,
+    )
+    p1 = np.array(ft[:3], dtype=np.float64)
+    p2 = np.array(ft[3:], dtype=np.float64)
+    diff = p2 - p1
+    length = float(np.linalg.norm(diff))
+    pos = 0.5 * (p1 + p2)
+    rot = _rotation_from_zaxis(diff, elem=elem, file_path=file_path)
+    return pos, rot, length
+
+
 def _parse_body_tree(
     body_elem: etree._Element,
     *,
     parent_name: str | None,
     inherited_class: str | None,
+    body_index: int = 0,
     ctx: _MjcfContext,
 ) -> None:
-    body_name = require_attr(body_elem, "name", file_path=ctx.file_path)
+    raw_name = (body_elem.get("name") or "").strip()
+    body_name = raw_name or f"{parent_name or 'world'}_body_{body_index}"
     if body_name in ctx.links:
         raise ParseError(
             f"Duplicate body/link name '{body_name}'",
@@ -618,7 +735,9 @@ def _parse_body_tree(
         has_inertial=has_inertial,
         source_line=body_elem.sourceline,
     )
-    ctx.sensors.extend(_parse_body_sensors(body_elem, owner_name=body_name, ctx=ctx))
+    ctx.sensors.extend(
+        _parse_body_sensors(body_elem, owner_name=body_name, inherited_class=childclass, ctx=ctx)
+    )
 
     if parent_name is not None:
         _attach_body_joints(
@@ -631,14 +750,21 @@ def _parse_body_tree(
             ctx=ctx,
         )
 
-    for child_body in body_elem.findall("body"):
-        _parse_body_tree(child_body, parent_name=body_name, inherited_class=childclass, ctx=ctx)
+    for idx, child_body in enumerate(body_elem.findall("body")):
+        _parse_body_tree(
+            child_body,
+            parent_name=body_name,
+            inherited_class=childclass,
+            body_index=idx,
+            ctx=ctx,
+        )
 
 
 def _parse_body_sensors(
     container: etree._Element,
     *,
     owner_name: str,
+    inherited_class: str | None,
     ctx: _MjcfContext,
 ) -> list[SensorMount]:
     out: list[SensorMount] = []
@@ -650,15 +776,26 @@ def _parse_body_sensors(
         tag = local_tag(child)
         if tag not in ("camera", "site"):
             continue
-        pos, rot = _parse_pose(
-            dict(child.attrib), elem=child, compiler=ctx.compiler, file_path=ctx.file_path
+        attrs = _effective_attrs(
+            child,
+            elem_kind=tag,
+            inherited_class=inherited_class,
+            defaults=ctx.defaults,
         )
+        if tag == "site" and "fromto" in attrs:
+            pos, rot, _ = _parse_fromto_pose(
+                attrs["fromto"], field_name="site@fromto", elem=child, file_path=ctx.file_path
+            )
+        else:
+            pos, rot = _parse_pose(
+                attrs, elem=child, compiler=ctx.compiler, file_path=ctx.file_path
+            )
         rpy = rotation_matrix_to_rpy(rot)
         if tag == "camera":
-            name = child.get("name") or f"{owner_name}_camera_{cam_idx}"
+            name = attrs.get("name") or f"{owner_name}_camera_{cam_idx}"
             cam_idx += 1
         else:
-            name = child.get("name") or f"{owner_name}_site_{site_idx}"
+            name = attrs.get("name") or f"{owner_name}_site_{site_idx}"
             site_idx += 1
         out.append(
             SensorMount(
@@ -867,13 +1004,15 @@ def _parse_single_geom(
     elif "material" in attrs and attrs["material"] in ctx.materials:
         rgba = ctx.materials[attrs["material"]]
 
-    if geom_type == "plane":
+    if geom_type in ("plane", "hfield", "sdf", "flex"):
+        code = "skipped_plane_geom" if geom_type == "plane" else f"skipped_{geom_type}_geom"
+        desc = "infinite/plane" if geom_type == "plane" else geom_type
         ctx.warnings.append(
             ParseWarning(
-                message=f"Skipping MJCF infinite/plane geom on '{owner_name}'",
+                message=f"Skipping MJCF {desc} geom on '{owner_name}'",
                 line=geom_elem.sourceline,
                 link_name=owner_name,
-                code="skipped_plane_geom",
+                code=code,
             )
         )
         return None
@@ -1030,6 +1169,21 @@ def _parse_single_geom(
                 file_path=ctx.file_path,
                 line=geom_elem.sourceline,
             )
+        if asset.vertices is not None and not asset.raw_file:
+            return Geometry(
+                kind=GeometryKind.MESH,
+                mesh_path=None,
+                scale=asset.scale,
+                origin_xyz=pos,
+                origin_rpy=rpy,
+                name=geom_name,
+                mesh_exists=True,
+                mesh_raw_uri=f"inline:{mesh_ref}",
+                material_rgba=rgba,
+                mesh_vertices=asset.vertices,
+                mesh_faces=asset.faces,
+                source_line=geom_elem.sourceline,
+            )
         extra_dirs = [ctx.compiler.meshdir] if ctx.compiler.meshdir is not None else []
         resolved, exists = resolve_mesh_path(
             asset.raw_file, base_dir=ctx.base_dir, extra_dirs=extra_dirs
@@ -1053,6 +1207,8 @@ def _parse_single_geom(
             mesh_exists=exists,
             mesh_raw_uri=asset.raw_file,
             material_rgba=rgba,
+            mesh_vertices=asset.vertices,
+            mesh_faces=asset.faces,
             source_line=geom_elem.sourceline,
         )
 
@@ -1163,11 +1319,13 @@ def _parse_mjcf_joint(
         )
 
     limited_raw = attrs.get("limited")
-    is_limited = (
-        limited_raw.strip().lower() == "true"
-        if limited_raw is not None
-        else (range_vals is not None and ctx.compiler.autolimits)
-    )
+    limited_norm = limited_raw.strip().lower() if limited_raw is not None else None
+    if limited_norm == "auto":
+        is_limited = range_vals is not None
+    elif limited_norm is not None:
+        is_limited = limited_norm == "true"
+    else:
+        is_limited = range_vals is not None and ctx.compiler.autolimits
 
     lower: float | None = None
     upper: float | None = None
