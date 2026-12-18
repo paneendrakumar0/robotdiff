@@ -1,0 +1,571 @@
+[
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur10_macro.xacro",
+    "category": "industrial_manipulator",
+    "parse_success": false,
+    "render_success": false,
+    "format": "xacro",
+    "links": 0,
+    "joints": 0,
+    "warnings": [],
+    "errors": [
+      "Robot model contains no links"
+    ],
+    "numerical_results": {
+      "total_mass_kg": 0.0,
+      "com_world_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "execution_seconds": 0.1627,
+    "peak_rss_kib_linux": 133284,
+    "error": "No robot links; this file is not a standalone model"
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur10e_macro.xacro",
+    "category": "industrial_manipulator",
+    "parse_success": false,
+    "render_success": false,
+    "format": "xacro",
+    "links": 0,
+    "joints": 0,
+    "warnings": [],
+    "errors": [
+      "Robot model contains no links"
+    ],
+    "numerical_results": {
+      "total_mass_kg": 0.0,
+      "com_world_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "execution_seconds": 0.1572,
+    "peak_rss_kib_linux": 133008,
+    "error": "No robot links; this file is not a standalone model"
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur12e_macro.xacro",
+    "category": "industrial_manipulator",
+    "parse_success": false,
+    "render_success": false,
+    "format": "xacro",
+    "links": 0,
+    "joints": 0,
+    "warnings": [],
+    "errors": [
+      "Robot model contains no links"
+    ],
+    "numerical_results": {
+      "total_mass_kg": 0.0,
+      "com_world_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "execution_seconds": 0.2135,
+    "peak_rss_kib_linux": 133684,
+    "error": "No robot links; this file is not a standalone model"
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur15_macro.xacro",
+    "category": "industrial_manipulator",
+    "parse_success": false,
+    "render_success": false,
+    "format": "xacro",
+    "links": 0,
+    "joints": 0,
+    "warnings": [],
+    "errors": [
+      "Robot model contains no links"
+    ],
+    "numerical_results": {
+      "total_mass_kg": 0.0,
+      "com_world_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "execution_seconds": 0.1637,
+    "peak_rss_kib_linux": 133128,
+    "error": "No robot links; this file is not a standalone model"
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur16e_macro.xacro",
+    "category": "industrial_manipulator",
+    "parse_success": false,
+    "render_success": false,
+    "format": "xacro",
+    "links": 0,
+    "joints": 0,
+    "warnings": [],
+    "errors": [
+      "Robot model contains no links"
+    ],
+    "numerical_results": {
+      "total_mass_kg": 0.0,
+      "com_world_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "execution_seconds": 0.1942,
+    "peak_rss_kib_linux": 133432,
+    "error": "No robot links; this file is not a standalone model"
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur18_macro.xacro",
+    "category": "industrial_manipulator",
+    "parse_success": false,
+    "render_success": false,
+    "format": "xacro",
+    "links": 0,
+    "joints": 0,
+    "warnings": [],
+    "errors": [
+      "Robot model contains no links"
+    ],
+    "numerical_results": {
+      "total_mass_kg": 0.0,
+      "com_world_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "execution_seconds": 0.134,
+    "peak_rss_kib_linux": 133776,
+    "error": "No robot links; this file is not a standalone model"
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur20_macro.xacro",
+    "category": "industrial_manipulator",
+    "parse_success": false,
+    "render_success": false,
+    "format": "xacro",
+    "links": 0,
+    "joints": 0,
+    "warnings": [],
+    "errors": [
+      "Robot model contains no links"
+    ],
+    "numerical_results": {
+      "total_mass_kg": 0.0,
+      "com_world_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "execution_seconds": 0.178,
+    "peak_rss_kib_linux": 133524,
+    "error": "No robot links; this file is not a standalone model"
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur30_macro.xacro",
+    "category": "industrial_manipulator",
+    "parse_success": false,
+    "render_success": false,
+    "format": "xacro",
+    "links": 0,
+    "joints": 0,
+    "warnings": [],
+    "errors": [
+      "Robot model contains no links"
+    ],
+    "numerical_results": {
+      "total_mass_kg": 0.0,
+      "com_world_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "execution_seconds": 0.1546,
+    "peak_rss_kib_linux": 133648,
+    "error": "No robot links; this file is not a standalone model"
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur3_macro.xacro",
+    "category": "industrial_manipulator",
+    "parse_success": false,
+    "render_success": false,
+    "format": "xacro",
+    "links": 0,
+    "joints": 0,
+    "warnings": [],
+    "errors": [
+      "Robot model contains no links"
+    ],
+    "numerical_results": {
+      "total_mass_kg": 0.0,
+      "com_world_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "execution_seconds": 0.2313,
+    "peak_rss_kib_linux": 133392,
+    "error": "No robot links; this file is not a standalone model"
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur3e_macro.xacro",
+    "category": "industrial_manipulator",
+    "parse_success": false,
+    "render_success": false,
+    "format": "xacro",
+    "links": 0,
+    "joints": 0,
+    "warnings": [],
+    "errors": [
+      "Robot model contains no links"
+    ],
+    "numerical_results": {
+      "total_mass_kg": 0.0,
+      "com_world_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "execution_seconds": 0.1881,
+    "peak_rss_kib_linux": 133668,
+    "error": "No robot links; this file is not a standalone model"
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur5_macro.xacro",
+    "category": "industrial_manipulator",
+    "parse_success": false,
+    "render_success": false,
+    "format": "xacro",
+    "links": 0,
+    "joints": 0,
+    "warnings": [],
+    "errors": [
+      "Robot model contains no links"
+    ],
+    "numerical_results": {
+      "total_mass_kg": 0.0,
+      "com_world_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "execution_seconds": 0.1942,
+    "peak_rss_kib_linux": 133444,
+    "error": "No robot links; this file is not a standalone model"
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur5e_macro.xacro",
+    "category": "industrial_manipulator",
+    "parse_success": false,
+    "render_success": false,
+    "format": "xacro",
+    "links": 0,
+    "joints": 0,
+    "warnings": [],
+    "errors": [
+      "Robot model contains no links"
+    ],
+    "numerical_results": {
+      "total_mass_kg": 0.0,
+      "com_world_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "execution_seconds": 0.1972,
+    "peak_rss_kib_linux": 133824,
+    "error": "No robot links; this file is not a standalone model"
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur7e_macro.xacro",
+    "category": "industrial_manipulator",
+    "parse_success": false,
+    "render_success": false,
+    "format": "xacro",
+    "links": 0,
+    "joints": 0,
+    "warnings": [],
+    "errors": [
+      "Robot model contains no links"
+    ],
+    "numerical_results": {
+      "total_mass_kg": 0.0,
+      "com_world_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "execution_seconds": 0.2119,
+    "peak_rss_kib_linux": 132612,
+    "error": "No robot links; this file is not a standalone model"
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur8long_macro.xacro",
+    "category": "industrial_manipulator",
+    "parse_success": false,
+    "render_success": false,
+    "format": "xacro",
+    "links": 0,
+    "joints": 0,
+    "warnings": [],
+    "errors": [
+      "Robot model contains no links"
+    ],
+    "numerical_results": {
+      "total_mass_kg": 0.0,
+      "com_world_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "execution_seconds": 0.1313,
+    "peak_rss_kib_linux": 133392,
+    "error": "No robot links; this file is not a standalone model"
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur_common.xacro",
+    "category": "industrial_manipulator",
+    "parse_success": false,
+    "render_success": false,
+    "format": "xacro",
+    "links": 0,
+    "joints": 0,
+    "warnings": [],
+    "errors": [
+      "Robot model contains no links"
+    ],
+    "numerical_results": {
+      "total_mass_kg": 0.0,
+      "com_world_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "execution_seconds": 0.1532,
+    "peak_rss_kib_linux": 133432,
+    "error": "No robot links; this file is not a standalone model"
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur_macro.xacro",
+    "category": "industrial_manipulator",
+    "parse_success": false,
+    "render_success": false,
+    "format": "xacro",
+    "links": 0,
+    "joints": 0,
+    "warnings": [
+      "ParseWarning(message='xacro CLI failed (when processing file: validation/.model-cache/ros-industrial_universal_robot-39ad110d8f2e8f66856a201cca88aa7a7025e3eb/ur_description/urdf/inc/ur_macro.xacro); expanded using built-in fallback expander', line=None, link_name=None, code='xacro_fallback')"
+    ],
+    "errors": [
+      "Robot model contains no links"
+    ],
+    "numerical_results": {
+      "total_mass_kg": 0.0,
+      "com_world_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "execution_seconds": 0.2112,
+    "peak_rss_kib_linux": 133156,
+    "error": "No robot links; this file is not a standalone model"
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur_transmissions.xacro",
+    "category": "industrial_manipulator",
+    "parse_success": false,
+    "render_success": false,
+    "format": "xacro",
+    "links": 0,
+    "joints": 0,
+    "warnings": [],
+    "errors": [
+      "Robot model contains no links"
+    ],
+    "numerical_results": {
+      "total_mass_kg": 0.0,
+      "com_world_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "execution_seconds": 0.1951,
+    "peak_rss_kib_linux": 133360,
+    "error": "No robot links; this file is not a standalone model"
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/ur.xacro",
+    "category": "industrial_manipulator",
+    "parse_success": false,
+    "render_success": false,
+    "error": "XacroExpansionError: /home/paneendra/projects/urdfdiff/validation/.model-cache/ros-industrial_universal_robot-39ad110d8f2e8f66856a201cca88aa7a7025e3eb/ur_description/urdf/ur.xacro:2: Undefined xacro arg 'robot_model'",
+    "execution_seconds": 0.0675,
+    "peak_rss_kib_linux": 123908
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/ur10.xacro",
+    "category": "industrial_manipulator",
+    "parse_success": false,
+    "render_success": false,
+    "error": "XacroExpansionError: /home/paneendra/projects/urdfdiff/validation/.model-cache/ros-industrial_universal_robot-39ad110d8f2e8f66856a201cca88aa7a7025e3eb/ur_description/urdf/ur10.xacro:21: Macro '<xacro:ur10_robot>' missing required parameter 'ur_description)/config/ur10/joint_limits.yaml''",
+    "execution_seconds": 0.0654,
+    "peak_rss_kib_linux": 123388
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/ur10e.xacro",
+    "category": "industrial_manipulator",
+    "parse_success": false,
+    "render_success": false,
+    "error": "XacroExpansionError: /home/paneendra/projects/urdfdiff/validation/.model-cache/ros-industrial_universal_robot-39ad110d8f2e8f66856a201cca88aa7a7025e3eb/ur_description/urdf/ur10e.xacro:21: Macro '<xacro:ur10e_robot>' missing required parameter 'ur_description)/config/ur10e/joint_limits.yaml''",
+    "execution_seconds": 0.0532,
+    "peak_rss_kib_linux": 123388
+  },
+  {
+    "repository": "https://github.com/ROBOTIS-GIT/turtlebot3",
+    "commit": "248434dc4aa08f454e91eff4e047fbab6ddb7f9b",
+    "license": "Apache-2.0",
+    "model": "turtlebot3_description/urdf/turtlebot3_burger.urdf",
+    "category": "mobile_robot",
+    "parse_success": true,
+    "render_success": true,
+    "format": "xacro",
+    "links": 7,
+    "joints": 6,
+    "warnings": [],
+    "errors": [],
+    "numerical_results": {
+      "total_mass_kg": 1.00173292,
+      "com_world_m": [
+        -0.004045988625391287,
+        0.0,
+        0.030862797680643258
+      ]
+    },
+    "execution_seconds": 0.991,
+    "peak_rss_kib_linux": 250016
+  },
+  {
+    "repository": "https://github.com/ROBOTIS-GIT/turtlebot3",
+    "commit": "248434dc4aa08f454e91eff4e047fbab6ddb7f9b",
+    "license": "Apache-2.0",
+    "model": "turtlebot3_description/urdf/turtlebot3_waffle.urdf",
+    "category": "mobile_robot",
+    "parse_success": true,
+    "render_success": true,
+    "format": "xacro",
+    "links": 13,
+    "joints": 12,
+    "warnings": [],
+    "errors": [],
+    "numerical_results": {
+      "total_mass_kg": 1.55390748,
+      "com_world_m": [
+        -0.005834324190266464,
+        0.0,
+        0.01976824645956399
+      ]
+    },
+    "execution_seconds": 1.9603,
+    "peak_rss_kib_linux": 422352
+  },
+  {
+    "repository": "https://github.com/ROBOTIS-GIT/turtlebot3",
+    "commit": "248434dc4aa08f454e91eff4e047fbab6ddb7f9b",
+    "license": "Apache-2.0",
+    "model": "turtlebot3_description/urdf/turtlebot3_waffle_pi.urdf",
+    "category": "mobile_robot",
+    "parse_success": true,
+    "render_success": true,
+    "format": "xacro",
+    "links": 11,
+    "joints": 10,
+    "warnings": [],
+    "errors": [],
+    "numerical_results": {
+      "total_mass_kg": 1.55390748,
+      "com_world_m": [
+        -0.005834324190266464,
+        0.0,
+        0.01976824645956399
+      ]
+    },
+    "execution_seconds": 1.3177,
+    "peak_rss_kib_linux": 292804
+  }
+]

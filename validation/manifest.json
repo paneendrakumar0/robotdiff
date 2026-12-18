@@ -1,0 +1,702 @@
+[
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur10_macro.xacro",
+    "category": "industrial_manipulator"
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur10e_macro.xacro",
+    "category": "industrial_manipulator"
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur12e_macro.xacro",
+    "category": "industrial_manipulator"
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur15_macro.xacro",
+    "category": "industrial_manipulator"
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur16e_macro.xacro",
+    "category": "industrial_manipulator"
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur18_macro.xacro",
+    "category": "industrial_manipulator"
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur20_macro.xacro",
+    "category": "industrial_manipulator"
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur30_macro.xacro",
+    "category": "industrial_manipulator"
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur3_macro.xacro",
+    "category": "industrial_manipulator"
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur3e_macro.xacro",
+    "category": "industrial_manipulator"
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur5_macro.xacro",
+    "category": "industrial_manipulator"
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur5e_macro.xacro",
+    "category": "industrial_manipulator"
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur7e_macro.xacro",
+    "category": "industrial_manipulator"
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur8long_macro.xacro",
+    "category": "industrial_manipulator"
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur_common.xacro",
+    "category": "industrial_manipulator"
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur_macro.xacro",
+    "category": "industrial_manipulator"
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur_transmissions.xacro",
+    "category": "industrial_manipulator"
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/ur.xacro",
+    "category": "industrial_manipulator"
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/ur10.xacro",
+    "category": "industrial_manipulator"
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/ur10e.xacro",
+    "category": "industrial_manipulator"
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "agilex_piper/piper.xml",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "agility_cassie/cassie.xml",
+    "category": "humanoid"
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "aloha/aloha.xml",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "aloha/filtered_cartesian_actuators.xml",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "aloha/joint_position_actuators.xml",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "aloha/keyframe_ctrl.xml",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "aloha/keyframe_no_act.xml",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "anybotics_anymal_b/anymal_b.xml",
+    "category": "quadruped"
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "anybotics_anymal_c/anymal_c.xml",
+    "category": "quadruped"
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "anybotics_anymal_c/anymal_c_mjx.xml",
+    "category": "quadruped"
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "anybotics_anymal_c/scene_mjx.xml",
+    "category": "quadruped"
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "apptronik_apollo/apptronik_apollo.xml",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "arx_l5/arx_l5.xml",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "berkeley_humanoid/berkeley_humanoid.xml",
+    "category": "humanoid"
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "bitcraze_crazyflie_2/cf2.xml",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "booster_t1/t1.xml",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "boston_dynamics_spot/scene_arm.xml",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "boston_dynamics_spot/spot.xml",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "boston_dynamics_spot/spot_arm.xml",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "dyna_taku/taku.xml",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "dynamixel_2r/dynamixel_2r.xml",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "fanuc_crx5ia/crx5ia.xml",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "flexiv_rizon4/assets/link0/link0.xml",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "flexiv_rizon4/assets/link1/link1.xml",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "flexiv_rizon4/assets/link2/link2.xml",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "flexiv_rizon4/assets/link3/link3.xml",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "flexiv_rizon4/assets/link4/link4.xml",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "flexiv_rizon4/assets/link5/link5.xml",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "flexiv_rizon4/assets/link6/link6.xml",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "flexiv_rizon4/assets/link7/link7.xml",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "flexiv_rizon4/flexiv_rizon4.xml",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "flexiv_rizon4s/flexiv_rizon4s.xml",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "flybody/fruitfly.xml",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "fourier_n1/n1.xml",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "franka_emika_panda/hand.xml",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "franka_emika_panda/mjx_hand.xml",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "franka_emika_panda/mjx_panda.xml",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "franka_emika_panda/mjx_panda_nohand.xml",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "franka_emika_panda/mjx_single_cube.xml",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "franka_emika_panda/panda.xml",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/plugin/command_actor/command_actor.sdf",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/plugin/custom_component/custom_component.sdf",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/plugin/custom_sensor_system/odometer.sdf",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/plugin/hello_world/hello_world_plugin.sdf",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/plugin/priority_printer_plugin/priority_printer_plugin.sdf",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/plugin/rendering_plugins/rendering_plugins.sdf",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/plugin/reset_plugin/joint_position_randomizer.sdf",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/plugin/system_plugin/sample_system.sdf",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/scripts/distributed/primary.sdf",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/scripts/distributed/secondary.sdf",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/scripts/distributed/standalone.sdf",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/scripts/distributed_levels/primary.sdf",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/scripts/distributed_levels/secondary.sdf",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/scripts/distributed_levels/standalone.sdf",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/scripts/log_video_recorder/log_video_recorder.sdf",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/scripts/python_api/gravity.sdf",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/scripts/reinforcement_learning/simple_cart_pole/cart_pole.sdf",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/scripts/websocket_server/websocket_server.sdf",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/standalone/gtest_setup/command.sdf",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/standalone/gtest_setup/gravity.sdf",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/standalone/joy_to_twist/joy_to_twist.sdf",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/standalone/joystick/joystick.sdf",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/standalone/keyboard/keyboard.sdf",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/worlds/3k_shapes.sdf",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/worlds/ackermann_steering.sdf",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/worlds/acoustic_comms.sdf",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/worlds/acoustic_comms_demo.sdf",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/worlds/acoustic_comms_moving_targets.sdf",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/worlds/acoustic_comms_packet_collision.sdf",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/worlds/acoustic_comms_propagation.sdf",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/PixarAnimationStudios/OpenUSD",
+    "commit": "114ff24e4917c914f4d7d9eb413f597e39eb33dd",
+    "license": "NOASSERTION",
+    "model": "extras/exec/examples/irExample/assets/shot.usda",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/PixarAnimationStudios/OpenUSD",
+    "commit": "114ff24e4917c914f4d7d9eb413f597e39eb33dd",
+    "license": "NOASSERTION",
+    "model": "extras/exec/examples/irExample/assets/waddlerRig.usda",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/PixarAnimationStudios/OpenUSD",
+    "commit": "114ff24e4917c914f4d7d9eb413f597e39eb33dd",
+    "license": "NOASSERTION",
+    "model": "extras/usd/examples/usdDancingCubesExample/dancingCubes.usda",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/PixarAnimationStudios/OpenUSD",
+    "commit": "114ff24e4917c914f4d7d9eb413f597e39eb33dd",
+    "license": "NOASSERTION",
+    "model": "extras/usd/examples/usdGeomExamples/basisCurves.usda",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/PixarAnimationStudios/OpenUSD",
+    "commit": "114ff24e4917c914f4d7d9eb413f597e39eb33dd",
+    "license": "NOASSERTION",
+    "model": "extras/usd/examples/usdRecursivePayloadsExample/params.usda",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/PixarAnimationStudios/OpenUSD",
+    "commit": "114ff24e4917c914f4d7d9eb413f597e39eb33dd",
+    "license": "NOASSERTION",
+    "model": "extras/usd/examples/usdRecursivePayloadsExample/payload.usda",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/PixarAnimationStudios/OpenUSD",
+    "commit": "114ff24e4917c914f4d7d9eb413f597e39eb33dd",
+    "license": "NOASSERTION",
+    "model": "extras/usd/examples/usdRecursivePayloadsExample/root.usda",
+    "category": "simulation"
+  },
+  {
+    "repository": "https://github.com/ROBOTIS-GIT/turtlebot3",
+    "commit": "248434dc4aa08f454e91eff4e047fbab6ddb7f9b",
+    "license": "Apache-2.0",
+    "model": "turtlebot3_description/urdf/turtlebot3_burger.urdf",
+    "category": "mobile_robot"
+  },
+  {
+    "repository": "https://github.com/ROBOTIS-GIT/turtlebot3",
+    "commit": "248434dc4aa08f454e91eff4e047fbab6ddb7f9b",
+    "license": "Apache-2.0",
+    "model": "turtlebot3_description/urdf/turtlebot3_waffle.urdf",
+    "category": "mobile_robot"
+  },
+  {
+    "repository": "https://github.com/ROBOTIS-GIT/turtlebot3",
+    "commit": "248434dc4aa08f454e91eff4e047fbab6ddb7f9b",
+    "license": "Apache-2.0",
+    "model": "turtlebot3_description/urdf/turtlebot3_waffle_pi.urdf",
+    "category": "mobile_robot"
+  }
+]

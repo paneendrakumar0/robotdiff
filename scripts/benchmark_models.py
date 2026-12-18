@@ -1,0 +1,144 @@
+"""Run a pinned external-model manifest without changing upstream model files.
+
+Usage: uv run python scripts/benchmark_models.py manifest.json results.json
+Manifest entries: {repository, commit, license, model, category}.
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.request
+import zipfile
+from pathlib import Path, PurePosixPath
+
+
+def _worker(model_path: Path, render_path: Path) -> dict[str, object]:
+    import resource
+
+    from robotdiff.diff_engine import audit_model
+    from robotdiff.parsers.loader import load_robot
+    from robotdiff.renderer import render_ghost_diff
+
+    started = time.perf_counter()
+    result: dict[str, object] = {"parse_success": False, "render_success": False}
+    try:
+        model = load_robot(model_path)
+        result["parse_success"] = True
+        result["format"] = str(model.source_format)
+        result["links"] = len(model.links)
+        result["joints"] = len(model.joints)
+        result["warnings"] = [str(w) for w in model.warnings]
+        if not model.links:
+            raise ValueError("No robot links; this file is not a standalone model")
+        report = audit_model(model)
+        result["errors"] = [r.message for r in report.regressions if str(r.severity) == "error"]
+        result["numerical_results"] = {
+            "total_mass_kg": report.kinematics.total_mass_kg,
+            "com_world_m": report.kinematics.com_world_m.tolist(),
+        }
+        try:
+            render_ghost_diff(model, model, render_path, report=report, fmt="png")
+            result["render_success"] = render_path.is_file() and render_path.stat().st_size > 0
+        except Exception as exc:
+            result["render_error"] = f"{type(exc).__name__}: {exc}"
+    except Exception as exc:
+        result["parse_success"] = False
+        result["error"] = f"{type(exc).__name__}: {exc}"
+    result["execution_seconds"] = round(time.perf_counter() - started, 4)
+    # Linux ru_maxrss is KiB; other platforms report different units.
+    result["peak_rss_kib_linux"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    return result
+
+
+def _download(repository: str, commit: str, cache: Path) -> Path:
+    owner_repo = repository.removeprefix("https://github.com/").removesuffix(".git").strip("/")
+    if len(owner_repo.split("/")) != 2 or not all(c in "0123456789abcdef" for c in commit):
+        raise ValueError("Expected a GitHub owner/repo and a pinned commit SHA")
+    destination = cache / f"{owner_repo.replace('/', '_')}-{commit}"
+    if destination.is_dir():
+        return destination
+    url = f"https://api.github.com/repos/{owner_repo}/zipball/{commit}"
+    with urllib.request.urlopen(url, timeout=60) as response, tempfile.TemporaryFile() as tmp:
+        total = 0
+        while chunk := response.read(1024 * 1024):
+            total += len(chunk)
+            if total > 512 * 1024 * 1024:
+                raise ValueError("Source archive exceeds 512 MiB benchmark download limit")
+            tmp.write(chunk)
+        tmp.seek(0)
+        with zipfile.ZipFile(tmp) as archive:
+            if sum(info.file_size for info in archive.infolist()) > 2 * 1024 * 1024 * 1024:
+                raise ValueError("Source archive exceeds 2 GiB unpacked limit")
+            destination.mkdir(parents=True)
+            for info in archive.infolist():
+                parts = PurePosixPath(info.filename).parts[1:]
+                if not parts or ".." in parts or info.is_dir():
+                    continue
+                target = destination.joinpath(*parts)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(archive.read(info))
+    return destination
+
+
+def run(manifest_path: Path, output_path: Path) -> None:
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    cache = output_path.parent / ".model-cache"
+    cache.mkdir(parents=True, exist_ok=True)
+    rows: list[dict[str, object]] = (
+        json.loads(output_path.read_text(encoding="utf-8")) if output_path.exists() else []
+    )
+    completed = {(row["repository"], row["commit"], row["model"]) for row in rows}
+    failed_repos: dict[tuple[str, str], str] = {}
+    for index, item in enumerate(manifest, start=1):
+        key = (item["repository"], item["commit"], item["model"])
+        if key in completed:
+            continue
+        row = dict(item)
+        try:
+            repo_key = (item["repository"], item["commit"])
+            if repo_key in failed_repos:
+                raise ValueError(failed_repos[repo_key])
+            try:
+                root = _download(item["repository"], item["commit"], cache)
+            except Exception as exc:
+                failed_repos[repo_key] = f"Source download failed: {type(exc).__name__}: {exc}"
+                raise
+            model = root / item["model"]
+            if not model.is_file():
+                raise FileNotFoundError(str(model))
+            with tempfile.TemporaryDirectory() as temp:
+                process = subprocess.run(
+                    [
+                        sys.executable,
+                        __file__,
+                        "--worker",
+                        str(model),
+                        str(Path(temp) / "render.png"),
+                    ],
+                    capture_output=True,
+                    text=True,
+                    timeout=120,
+                    check=False,
+                )
+            if process.returncode:
+                row.update({"parse_success": False, "error": process.stderr[-1000:]})
+            else:
+                row.update(json.loads(process.stdout))
+        except Exception as exc:
+            row.update({"parse_success": False, "error": f"{type(exc).__name__}: {exc}"})
+        rows.append(row)
+        output_path.write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8")
+        print(f"{index}/{len(manifest)} {item['model']}: {row['parse_success']}", flush=True)
+
+
+if __name__ == "__main__":
+    if len(sys.argv) == 4 and sys.argv[1] == "--worker":
+        print(json.dumps(_worker(Path(sys.argv[2]), Path(sys.argv[3]))))
+    elif len(sys.argv) == 3:
+        run(Path(sys.argv[1]), Path(sys.argv[2]))
+    else:
+        raise SystemExit("Usage: benchmark_models.py manifest.json results.json")
