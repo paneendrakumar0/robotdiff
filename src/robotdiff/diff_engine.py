@@ -6,7 +6,6 @@ import fnmatch
 import math
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
-from enum import StrEnum
 from typing import Any, Literal
 
 import numpy as np
@@ -42,13 +41,14 @@ from robotdiff.models import (
     RobotModel,
     Ros2ControlSystem,
     Transmission,
+    _StrEnum,
 )
 from robotdiff.srdf import SrdfDiffResult, SrdfModel, diff_srdf, validate_srdf
 
 _TOL = 1e-9
 
 
-class Severity(StrEnum):
+class Severity(_StrEnum):
     """Severity level for physical regressions and validation issues."""
 
     ERROR = "error"

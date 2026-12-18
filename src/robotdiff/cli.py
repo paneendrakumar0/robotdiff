@@ -32,6 +32,20 @@ app = typer.Typer(
 )
 
 
+def _write_stdout_text(text: str) -> None:
+    """Write text to stdout, falling back to UTF-8 bytes when encoding rejects symbols."""
+    try:
+        sys.stdout.write(text)
+    except UnicodeEncodeError:
+        sys.stdout.flush()
+        buffer = getattr(sys.stdout, "buffer", None)
+        if buffer is not None:
+            buffer.write(text.encode("utf-8"))
+            buffer.flush()
+        else:
+            sys.stdout.write(text.encode("ascii", errors="replace").decode("ascii"))
+
+
 def parse_pose_inputs(
     pose: str | None,
     pose_file: Path | None,
@@ -389,15 +403,18 @@ def diff(
                 output.parent.mkdir(parents=True, exist_ok=True)
                 output.write_text(rendered_sarif, encoding="utf-8")
             else:
-                sys.stdout.write(rendered_sarif)
+                _write_stdout_text(rendered_sarif)
         elif output is not None:
             rendered = format_report(report, fmt)
             output.parent.mkdir(parents=True, exist_ok=True)
             output.write_text(rendered, encoding="utf-8")
         elif fmt == OutputFormat.TERMINAL:
-            render_terminal(report, console=Console())
+            try:
+                render_terminal(report, console=Console())
+            except UnicodeEncodeError:
+                _write_stdout_text(format_report(report, OutputFormat.TERMINAL))
         else:
-            sys.stdout.write(format_report(report, fmt))
+            _write_stdout_text(format_report(report, fmt))
 
         if render is not None:
             render_ghost_diff(old_model, new_model, render, report=report, fmt="png", views=views)

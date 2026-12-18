@@ -7,7 +7,7 @@ license = { text = "MIT" }
 authors = [
     { name = "Paneendra Kumar", email = "paneendra100@gmail.com" }
 ]
-requires-python = ">=3.11"
+requires-python = ">=3.10"
 keywords = [
     "robotics",
     "urdf",
@@ -26,21 +26,22 @@ classifiers = [
     "Intended Audience :: Science/Research",
     "Intended Audience :: Developers",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Topic :: Scientific/Engineering",
 ]
 dependencies = [
-    "lxml>=6.2.1",
-    "matplotlib>=3.11.2",
-    "numpy>=2.4.6",
-    "pillow>=13.0.0",
-    "pyyaml>=6.0.5",
-    "rich>=15.0.0",
-    "scipy>=1.17.1",
-    "trimesh>=5.2.5",
-    "typer>=0.29.4",
+    "lxml>=5.3.0",
+    "matplotlib>=3.9.0",
+    "numpy>=2.0.0",
+    "pillow>=11.0.0",
+    "pyyaml>=6.0.2",
+    "rich>=13.9.0",
+    "scipy>=1.14.0",
+    "trimesh>=4.5.0",
+    "typer>=0.15.0",
 ]
 
 [project.urls]
@@ -55,13 +56,13 @@ robotdiff-hook = "robotdiff.hooks:app"
 robotdiff-mcp = "robotdiff.mcp_server:main"
 
 [build-system]
-requires = ["uv_build>=0.13.17,<0.14.0"]
+requires = ["uv_build>=0.9.0,<0.15.0"]
 build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
-    "pytest>=9.2.0",
-    "ruff>=0.17.7",
+    "pytest>=8.3.0",
+    "ruff>=0.9.0",
 ]
 
 [tool.pytest.ini_options]
@@ -69,7 +70,7 @@ testpaths = ["tests"]
 addopts = "-p no:launch_testing -p no:launch_ros -p no:ament_copyright -p no:ament_flake8 -p no:ament_lint -p no:ament_pep257 -p no:ament_xmllint"
 
 [tool.ruff]
-target-version = "py311"
+target-version = "py310"
 line-length = 100
 
 [tool.ruff.lint]

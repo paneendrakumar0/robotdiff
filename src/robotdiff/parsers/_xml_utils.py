@@ -294,11 +294,17 @@ def resolve_model_dir(model_name: str, *, base_dir: Path | None) -> Path | None:
 def resolve_file_uri(uri: str, *, base_dir: Path | None) -> Path:
     """Convert a file:// URI into a cross-platform local Path."""
     parsed = urlparse(uri)
-    raw_path = (
-        f"//{parsed.netloc}{parsed.path}"
-        if parsed.netloc and parsed.netloc != "localhost"
-        else parsed.path
-    )
+    if (
+        parsed.netloc
+        and len(parsed.netloc) == 2
+        and parsed.netloc[0].isalpha()
+        and parsed.netloc[1] == ":"
+    ):
+        raw_path = f"{parsed.netloc}{parsed.path}"
+    elif parsed.netloc and parsed.netloc != "localhost":
+        raw_path = f"//{parsed.netloc}{parsed.path}"
+    else:
+        raw_path = parsed.path
     local_path = Path(url2pathname(raw_path))
     if not local_path.is_absolute() and base_dir is not None:
         local_path = (base_dir / local_path).resolve()

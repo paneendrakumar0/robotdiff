@@ -9,10 +9,9 @@ import subprocess
 import tempfile
 from contextlib import ExitStack
 from pathlib import Path, PurePosixPath
-from urllib.parse import urlparse
-from urllib.request import url2pathname
 
 from robotdiff.exceptions import RobotDiffError
+from robotdiff.parsers._xml_utils import resolve_file_uri
 
 ASSET_EXTENSIONS = {
     ".stl",
@@ -34,7 +33,7 @@ ASSET_EXTENSIONS = {
 _URI_PATTERN = re.compile(
     r"""(?:(?:filename|file|meshdir)\s*=\s*["']([^"']+)["']|<uri>\s*([^<]+?)\s*</uri>|@([^@\n]+)@)"""
 )
-_WIN_DRIVE_RE = re.compile(r"^[A-Za-z]:[/\\]")
+_WIN_DRIVE_RE = re.compile(r"^[A-Za-z]:(?:[/\\]|$)")
 
 
 def run_git(
@@ -130,7 +129,7 @@ def materialize_snapshot(
             continue
         p = PurePosixPath(tree_path)
         in_scope = (not scope_prefix or tree_path.startswith(scope_prefix)) and (
-            p.suffix.lower() in ASSET_EXTENSIONS or p.name == "package.xml"
+            p.suffix.lower() in ASSET_EXTENSIONS or p.name in {"package.xml", "model.config"}
         )
         is_referenced = p.name in referenced_names or any(
             tree_path.endswith(ref_item) for ref_item in referenced_names if ref_item
@@ -165,11 +164,7 @@ def resolve_robot_input(
     raw = str(spec)
 
     if raw.startswith("file://"):
-        parsed = urlparse(raw)
-        local_uri = Path(url2pathname(parsed.path))
-        if parsed.netloc and parsed.netloc != "localhost":
-            local_uri = Path(url2pathname(f"//{parsed.netloc}{parsed.path}"))
-        return local_uri, raw
+        return resolve_file_uri(raw, base_dir=None), raw
 
     local_candidate = Path(raw)
     resolved_local = (
@@ -178,7 +173,12 @@ def resolve_robot_input(
     if resolved_local.exists():
         return resolved_local, raw
 
-    if is_windows_drive_path(raw) or ":" not in raw or raw.startswith("/"):
+    if (
+        is_windows_drive_path(raw)
+        or bool(local_candidate.drive)
+        or ":" not in raw
+        or raw.startswith("/")
+    ):
         return resolved_local, raw
 
     ref, rel_raw = raw.split(":", 1)

@@ -7,7 +7,6 @@ import importlib.metadata
 import json
 import math
 from collections.abc import Sequence
-from enum import StrEnum
 from io import StringIO
 from pathlib import Path
 from typing import Any
@@ -38,11 +37,11 @@ from robotdiff.diff_engine import (
     Severity,
     TransmissionDiff,
 )
-from robotdiff.models import Joint, Link, Ros2ControlSystem, Transmission
+from robotdiff.models import Joint, Link, Ros2ControlSystem, Transmission, _StrEnum
 from robotdiff.srdf import SrdfDiffResult
 
 
-class OutputFormat(StrEnum):
+class OutputFormat(_StrEnum):
     """Supported report output formats."""
 
     TERMINAL = "terminal"

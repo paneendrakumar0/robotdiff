@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from enum import StrEnum
+from enum import Enum
 from pathlib import Path
 from typing import Any
 
@@ -11,7 +11,17 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
 
-class SourceFormat(StrEnum):
+class _StrEnum(str, Enum):
+    """Python 3.10+ compatible string enum matching StrEnum formatting."""
+
+    def __str__(self) -> str:
+        return str(self.value)
+
+    def __format__(self, format_spec: str) -> str:
+        return format(str(self.value), format_spec)
+
+
+class SourceFormat(_StrEnum):
     """Supported robot description source formats."""
 
     URDF = "urdf"
@@ -21,7 +31,7 @@ class SourceFormat(StrEnum):
     USD = "usd"
 
 
-class GeometryKind(StrEnum):
+class GeometryKind(_StrEnum):
     """Supported geometry primitives and mesh types."""
 
     BOX = "box"
@@ -31,7 +41,7 @@ class GeometryKind(StrEnum):
     MESH = "mesh"
 
 
-class JointType(StrEnum):
+class JointType(_StrEnum):
     """Normalized kinematic joint types across URDF, MJCF, SDF, and OpenUSD."""
 
     REVOLUTE = "revolute"

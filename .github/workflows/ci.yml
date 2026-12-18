@@ -8,7 +8,23 @@ on:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python-version: "3.10"
+          - os: ubuntu-latest
+            python-version: "3.11"
+          - os: ubuntu-latest
+            python-version: "3.12"
+          - os: ubuntu-latest
+            python-version: "3.13"
+          - os: macos-latest
+            python-version: "3.12"
+          - os: windows-latest
+            python-version: "3.12"
+    runs-on: ${{ matrix.os }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -16,19 +32,42 @@ jobs:
       - name: Set up uv
         uses: astral-sh/setup-uv@v5
         with:
-          python-version: "3.11"
+          python-version: ${{ matrix.python-version }}
 
       - name: Install dependencies
-        run: uv sync --locked
+        run: uv sync --locked --python ${{ matrix.python-version }}
 
       - name: Lint with ruff
-        run: uv run ruff check .
+        run: uv run --no-sync ruff check .
 
       - name: Run unit tests
-        run: uv run pytest -v
+        run: uv run --no-sync pytest -v
 
-      - name: Smoke test CLI and renderer
-        run: uv run robotdiff tests/fixtures/arm_v1.urdf tests/fixtures/arm_v2.urdf --render /tmp/diff.png
+      - name: Smoke test CLI, rendering, and exit codes
+        shell: bash
+        run: |
+          smoke_dir=".ci-smoke-${{ matrix.os }}-${{ matrix.python-version }}"
+          trap 'rm -rf "${smoke_dir}"' EXIT
+          mkdir -p "${smoke_dir}"
+          uv run --no-sync robotdiff tests/fixtures/arm_v1.urdf tests/fixtures/arm_v2.urdf \
+            --format json \
+            --output "${smoke_dir}/diff.json" \
+            --render "${smoke_dir}/diff.png" \
+            --render-svg "${smoke_dir}/diff.svg" \
+            --render-html "${smoke_dir}/diff.html"
+          test -s "${smoke_dir}/diff.json"
+          test -s "${smoke_dir}/diff.png"
+          test -s "${smoke_dir}/diff.svg"
+          test -s "${smoke_dir}/diff.html"
+
+          set +e
+          uv run --no-sync robotdiff tests/fixtures/arm_v1.urdf tests/fixtures/arm_bad_inertia.urdf --fail-on-regression > /dev/null
+          rc_reg=$?
+          uv run --no-sync robotdiff tests/fixtures/does_not_exist.urdf > /dev/null 2>&1
+          rc_err=$?
+          set -e
+          test "${rc_reg}" -eq 1
+          test "${rc_err}" -eq 2
 
       - name: Build distribution packages
         run: uv build

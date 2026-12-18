@@ -5,7 +5,6 @@ from __future__ import annotations
 import math
 from collections.abc import Mapping
 from dataclasses import dataclass
-from enum import StrEnum
 from pathlib import Path
 from typing import Literal
 
@@ -23,10 +22,10 @@ from numpy.typing import NDArray
 
 from robotdiff.diff_engine import AuditReport, DiffReport, diff_models
 from robotdiff.kinematics import KinematicsSummary, geometry_to_trimesh, se3_from_xyz_rpy
-from robotdiff.models import Geometry, GeometryKind, Link, RobotModel
+from robotdiff.models import Geometry, GeometryKind, Link, RobotModel, _StrEnum
 
 
-class RenderViews(StrEnum):
+class RenderViews(_StrEnum):
     """Supported camera layout presets for ghost-diff renders."""
 
     ISO = "iso"
