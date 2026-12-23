@@ -27,7 +27,7 @@ jobs:
           sarif-output: robotdiff-validation.sarif
       - name: Upload SARIF
         if: always() && hashFiles('robotdiff-validation.sarif') != ''
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: robotdiff-validation.sarif
 
