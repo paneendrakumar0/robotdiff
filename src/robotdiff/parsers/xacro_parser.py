@@ -9,6 +9,7 @@ import operator
 import re
 import shutil
 import subprocess
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -140,13 +141,21 @@ class _XacroContext:
         )
 
 
-def parse_xacro(path: str | Path, *, use_cli: bool = True) -> RobotModel:
+def parse_xacro(
+    path: str | Path,
+    *,
+    use_cli: bool = True,
+    xacro_args: Mapping[str, str] | None = None,
+) -> RobotModel:
     """Parse a Xacro file into a RobotModel.
 
     Uses the `xacro` CLI when installed (`use_cli=True`), falling back to a built-in
     pure-Python macro/property expander if the CLI is absent or fails on non-ROS packages.
     """
     file_path = Path(path)
+    args = {str(k): str(v) for k, v in (xacro_args or {}).items()}
+    if any(not name or any(ch.isspace() for ch in name) for name in args):
+        raise XacroExpansionError("Xacro argument names must be non-empty and contain no spaces")
     if not file_path.exists():
         raise ParseError("File does not exist", file_path=file_path)
 
@@ -155,7 +164,7 @@ def parse_xacro(path: str | Path, *, use_cli: bool = True) -> RobotModel:
     if xacro_bin is not None:
         try:
             proc = subprocess.run(
-                [xacro_bin, str(file_path)],
+                [xacro_bin, str(file_path), *(f"{name}:={value}" for name, value in args.items())],
                 capture_output=True,
                 text=True,
                 check=False,
@@ -171,7 +180,7 @@ def parse_xacro(path: str | Path, *, use_cli: bool = True) -> RobotModel:
         except (OSError, subprocess.SubprocessError) as exc:
             cli_error = str(exc)
 
-    expanded_root = _expand_xacro_file(file_path)
+    expanded_root = _expand_xacro_file(file_path, xacro_args=args)
     model = parse_urdf_element(
         expanded_root,
         source_path=file_path,
@@ -204,10 +213,12 @@ def _is_xacro_elem(elem: etree._Element, ctx: _XacroContext) -> bool:
     return ltag not in _URDF_RESERVED_TAGS and ltag in ctx.macros
 
 
-def _expand_xacro_file(file_path: Path) -> etree._Element:
+def _expand_xacro_file(
+    file_path: Path, *, xacro_args: Mapping[str, str] | None = None
+) -> etree._Element:
     resolved = file_path.resolve()
     root = parse_xml_file(resolved)
-    ctx = _XacroContext(include_stack=[resolved])
+    ctx = _XacroContext(args=dict(xacro_args or {}), include_stack=[resolved])
     expanded = _expand_root(root, ctx=ctx, file_path=resolved)
     return _strip_xacro_namespaces(expanded)
 

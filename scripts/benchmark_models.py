@@ -14,7 +14,9 @@ import time
 from pathlib import Path, PurePosixPath
 
 
-def _worker(model_path: Path, render_path: Path) -> dict[str, object]:
+def _worker(
+    model_path: Path, render_path: Path, xacro_args: dict[str, str] | None = None
+) -> dict[str, object]:
     import resource
 
     from robotdiff.diff_engine import audit_model
@@ -24,7 +26,7 @@ def _worker(model_path: Path, render_path: Path) -> dict[str, object]:
     started = time.perf_counter()
     result: dict[str, object] = {"parse_success": False, "render_success": False}
     try:
-        model = load_robot(model_path)
+        model = load_robot(model_path, xacro_args=xacro_args)
         result["parse_success"] = True
         result["format"] = str(model.source_format)
         result["links"] = len(model.links)
@@ -98,6 +100,8 @@ def run(manifest_path: Path, output_path: Path) -> None:
     for item in manifest:
         key = (item["repository"], item["commit"])
         repo_dirs.setdefault(key, set()).add(str(PurePosixPath(item["model"]).parent))
+        for asset_dir in item.get("asset_dirs", []):
+            repo_dirs[key].add(str(PurePosixPath(asset_dir)))
     for index, item in enumerate(manifest, start=1):
         key = (item["repository"], item["commit"], item["model"])
         if key in completed:
@@ -116,6 +120,10 @@ def run(manifest_path: Path, output_path: Path) -> None:
             if not model.is_file():
                 raise FileNotFoundError(str(model))
             with tempfile.TemporaryDirectory() as temp:
+                xacro_args = {
+                    key: value.replace("{repo_root}", str(root.resolve()))
+                    for key, value in item.get("xacro_args", {}).items()
+                }
                 process = subprocess.run(
                     [
                         sys.executable,
@@ -123,6 +131,7 @@ def run(manifest_path: Path, output_path: Path) -> None:
                         "--worker",
                         str(model),
                         str(Path(temp) / "render.png"),
+                        json.dumps(xacro_args),
                     ],
                     capture_output=True,
                     text=True,
@@ -141,8 +150,9 @@ def run(manifest_path: Path, output_path: Path) -> None:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 4 and sys.argv[1] == "--worker":
-        print(json.dumps(_worker(Path(sys.argv[2]), Path(sys.argv[3]))))
+    if len(sys.argv) in (4, 5) and sys.argv[1] == "--worker":
+        xacro_args = json.loads(sys.argv[4]) if len(sys.argv) == 5 else None
+        print(json.dumps(_worker(Path(sys.argv[2]), Path(sys.argv[3]), xacro_args)))
     elif len(sys.argv) == 3:
         run(Path(sys.argv[1]), Path(sys.argv[2]))
     else:

@@ -39,3 +39,16 @@ def test_yaml_degrees_lookup_and_parent_scope(tmp_path: Path) -> None:
     )
     model = load_robot(model_path, use_xacro_cli=False)
     assert model.joints["joint"].upper == pytest.approx(1.5707963267948966)
+
+
+def test_caller_supplied_xacro_arg_overrides_default(tmp_path: Path) -> None:
+    model_path = tmp_path / "model.xacro"
+    model_path.write_text(
+        '<robot xmlns:xacro="http://wiki.ros.org/xacro" name="$(arg robot_model)">'
+        '<xacro:arg name="robot_model" default="default"/>'
+        '<link name="$(arg robot_model)_base"/>'
+        '</robot>'
+    )
+    model = load_robot(model_path, use_xacro_cli=False, xacro_args={"robot_model": "ur10"})
+    assert model.name == "ur10"
+    assert list(model.links) == ["ur10_base"]

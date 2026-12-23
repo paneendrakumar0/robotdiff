@@ -235,6 +235,10 @@ def diff(
             help="Path to JSON or YAML file mapping joint names to positions (rad or m).",
         ),
     ] = None,
+    xacro_arg: Annotated[
+        list[str] | None,
+        typer.Option("--xacro-arg", help="Xacro argument NAME=VALUE; repeat as needed."),
+    ] = None,
     render: Annotated[
         Path | None,
         typer.Option(
@@ -305,11 +309,19 @@ def diff(
     with ExitStack() as stack:
         try:
             old_spec, new_spec, srdf_specs = _resolve_cli_inputs(old, new, extra, srdf)
+            xacro_args: dict[str, str] = {}
+            for item in xacro_arg or []:
+                if "=" not in item:
+                    raise RobotDiffError(f"Invalid --xacro-arg '{item}'; expected NAME=VALUE")
+                name, value = item.split("=", 1)
+                if not name or any(ch.isspace() for ch in name):
+                    raise RobotDiffError(f"Invalid Xacro argument name in '{item}'")
+                xacro_args[name] = value
             if impact_output is not None and new_spec is None:
                 raise RobotDiffError("--impact-output requires two robot inputs")
             joint_positions = parse_pose_inputs(pose, pose_file)
             old_path, _ = resolve_robot_input(old_spec, stack=stack)
-            old_model = load_robot(old_path)
+            old_model = load_robot(old_path, xacro_args=xacro_args)
 
             if new_spec is None:
                 if len(srdf_specs) > 1:
@@ -343,7 +355,7 @@ def diff(
                     else (discover_config(new_path.parent) or discover_config(Path.cwd()))
                 )
                 cfg = load_config(discovered)
-                new_model = load_robot(new_path)
+                new_model = load_robot(new_path, xacro_args=xacro_args)
 
                 if len(srdf_specs) == 2:
                     srdf_old_spec: str | None = srdf_specs[0]

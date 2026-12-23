@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from pathlib import Path
 
 from lxml import etree
@@ -34,7 +35,12 @@ def detect_format(path: str | Path) -> SourceFormat:
     return _detect_format_from_root(root, file_path)
 
 
-def load_robot(path: str | Path, *, use_xacro_cli: bool = True) -> RobotModel:
+def load_robot(
+    path: str | Path,
+    *,
+    use_xacro_cli: bool = True,
+    xacro_args: Mapping[str, str] | None = None,
+) -> RobotModel:
     """Load a robot description (URDF, Xacro, MJCF, SDF, or OpenUSD) with auto-detection."""
     file_path = Path(path)
     if not file_path.exists():
@@ -42,14 +48,14 @@ def load_robot(path: str | Path, *, use_xacro_cli: bool = True) -> RobotModel:
 
     name_lower = file_path.name.lower()
     if name_lower.endswith(".xacro"):
-        return parse_xacro(file_path, use_cli=use_xacro_cli)
+        return parse_xacro(file_path, use_cli=use_xacro_cli, xacro_args=xacro_args)
     if name_lower.endswith(_USD_EXTENSIONS):
         return parse_usd(file_path)
 
     root = parse_xml_file(file_path)
     fmt = _detect_format_from_root(root, file_path)
     if fmt == SourceFormat.XACRO:
-        return parse_xacro(file_path, use_cli=use_xacro_cli)
+        return parse_xacro(file_path, use_cli=use_xacro_cli, xacro_args=xacro_args)
     if fmt == SourceFormat.MJCF:
         return parse_mjcf_element(root, source_path=file_path)
     if fmt == SourceFormat.SDF:
