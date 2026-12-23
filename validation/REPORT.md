@@ -107,16 +107,17 @@ makes that an important remaining robustness task.
 ## Installation and integrations
 
 A built wheel installed and completed a CLI audit in a fresh Python 3.11
-virtual environment. Local tests and Ruff pass. The last hosted CI run for the
-published `c2c70e2` commit passed all six jobs: Ubuntu 3.10/3.11/3.12/3.13,
-Windows 3.12, and macOS 3.12. Those hosted jobs predate the changes in this
-report. The demo PR confirms an Action run and sticky comment; SARIF upload and
-inline annotations have not been verified. MCP and pre-commit have local tests,
-but their hosted lifecycle remains unverified.
+virtual environment. Local tests and Ruff pass. Hosted CI run [51349647714](https://github.com/paneendrakumar0/robotdiff/actions/runs/51349647714)
+for commit `4a9e183` has passed Ubuntu 3.10/3.11/3.12/3.13 and Windows 3.12.
+The macOS 3.12 job is still queued as of this report update. The real
+`pre-commit try-repo` audit hook passed. The installed wheel produced SARIF
+and completed a hook audit; local MCP and SARIF lifecycle tests passed. The
+demo PR confirms an Action run and sticky comment. SARIF upload and inline
+annotations have not been verified on a PR for these commits.
 
 ## Release decision
 
-**NOT READY for v1.5.0.** Re-run hosted CI on these commits, verify Action and
+**NOT READY for v1.5.0.** Finish the queued macOS CI job, verify Action and
 SARIF behavior on a PR, test MCP and pre-commit from installed artifacts, add an
 articulated OpenUSD robot to the corpus, review `NOASSERTION` licenses, and
 broaden independent numerical and resource-limit validation. No release tag or
