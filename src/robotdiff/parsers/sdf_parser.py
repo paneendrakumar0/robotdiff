@@ -130,6 +130,18 @@ def parse_sdf_element(root: etree._Element, *, source_path: Path | None = None) 
     if model_elem is None:
         world_elem = root.find("world")
         if world_elem is not None:
+            model_count = len(world_elem.findall("model")) + len(world_elem.findall("include"))
+            if model_count > 1:
+                state.warnings.append(
+                    ParseWarning(
+                        message=(
+                            f"SDF world contains {model_count} model/include entries; "
+                            "only the first resolvable model is analyzed"
+                        ),
+                        line=world_elem.sourceline,
+                        code="unsupported_multi_model_world",
+                    )
+                )
             model_elem = world_elem.find("model")
             if model_elem is None:
                 for inc_elem in world_elem.findall("include"):

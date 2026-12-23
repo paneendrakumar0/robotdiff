@@ -13,12 +13,24 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+import yaml
 from lxml import etree
 
 from robotdiff.exceptions import ParseError, XacroExpansionError
 from robotdiff.models import ParseWarning, RobotModel, SourceFormat
 from robotdiff.parsers._xml_utils import local_tag, parse_xml_file, resolve_package_dir
 from robotdiff.parsers.urdf_parser import parse_urdf_element, parse_urdf_string
+
+
+class _XacroYamlLoader(yaml.SafeLoader):
+    """Safe YAML loader with Xacro's numeric angle tag."""
+
+
+def _degrees_constructor(loader: yaml.SafeLoader, node: yaml.Node) -> float:
+    return math.radians(float(loader.construct_scalar(node)))
+
+
+_XacroYamlLoader.add_constructor("!degrees", _degrees_constructor)
 
 _XACRO_NS = "http://www.ros.org/wiki/xacro"
 _EXPR_PATTERN = re.compile(r"\$\{([^{}]+)\}")
@@ -110,6 +122,7 @@ class _XacroContext:
     blocks: dict[str, list[etree._Element]] = field(default_factory=dict)
     include_stack: list[Path] = field(default_factory=list)
     global_properties: dict[str, Any] | None = None
+    parent: _XacroContext | None = None
 
     def __post_init__(self) -> None:
         if self.global_properties is None:
@@ -123,6 +136,7 @@ class _XacroContext:
             blocks=dict(self.blocks),
             include_stack=list(self.include_stack),
             global_properties=self.global_properties,
+            parent=self,
         )
 
 
@@ -285,6 +299,8 @@ def _handle_xacro_directive(
         if raw_val is not None:
             val = _eval_typed_value(raw_val, ctx, file_path, elem.sourceline)
             ctx.properties[name] = val
+            if (elem.get("scope") or "").strip().lower() == "parent" and ctx.parent is not None:
+                ctx.parent.properties[name] = val
             if (elem.get("scope") or "").strip().lower() == "global" and (
                 ctx.global_properties is not None
             ):
@@ -388,7 +404,26 @@ def _handle_xacro_directive(
 
 def _parse_macro_params(params_str: str) -> list[tuple[str, str | None, bool]]:
     params: list[tuple[str, str | None, bool]] = []
-    tokens = params_str.replace(",", " ").split()
+    tokens: list[str] = []
+    current: list[str] = []
+    depth = 0
+    quote: str | None = None
+    for char in params_str:
+        if char in ("'", '"'):
+            quote = None if quote == char else char if quote is None else quote
+        elif quote is None:
+            if char in "({":
+                depth += 1
+            elif char in ")}":
+                depth = max(0, depth - 1)
+            elif depth == 0 and (char.isspace() or char == ","):
+                if current:
+                    tokens.append("".join(current))
+                    current = []
+                continue
+        current.append(char)
+    if current:
+        tokens.append("".join(current))
     for tok in tokens:
         if tok.startswith("**"):
             params.append((tok[2:], None, True))
@@ -396,6 +431,12 @@ def _parse_macro_params(params_str: str) -> list[tuple[str, str | None, bool]]:
             params.append((tok[1:], None, True))
         elif ":=" in tok:
             pname, default_val = tok.split(":=", 1)
+            if (
+                len(default_val) >= 2
+                and default_val[0] == default_val[-1]
+                and default_val[0] in "\"'"
+            ):
+                default_val = default_val[1:-1]
             params.append((pname, default_val, False))
         elif "=" in tok:
             pname, default_val = tok.split("=", 1)
@@ -576,6 +617,26 @@ def _safe_eval_expr(
     if ctx.global_properties is not None:
         env.update(ctx.global_properties)
     env.update(ctx.properties)
+    def _load_yaml(raw_path: str) -> Any:
+        source = Path(raw_path)
+        if not source.is_absolute():
+            source = file_path.parent / source
+        if not source.is_file():
+            raise XacroExpansionError(
+                f"xacro.load_yaml file not found: '{source}'", file_path=file_path, line=line
+            )
+        if source.stat().st_size > 4 * 1024 * 1024:
+            raise XacroExpansionError(
+                f"xacro.load_yaml file exceeds 4 MiB: '{source}'", file_path=file_path, line=line
+            )
+        try:
+            return yaml.load(source.read_text(encoding="utf-8"), Loader=_XacroYamlLoader)
+        except (yaml.YAMLError, ValueError) as exc:
+            raise XacroExpansionError(
+                f"Invalid xacro YAML file '{source}': {exc}", file_path=file_path, line=line
+            ) from exc
+
+    env["xacro.load_yaml"] = _load_yaml
 
     try:
         node = ast.parse(expr.strip(), mode="eval")
@@ -671,6 +732,30 @@ def _eval_ast_node(
             )
         args = [_eval_ast_node(arg, env, expr, file_path, line) for arg in node.args]
         return fn(*args)
+    if (
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and isinstance(node.func.value, ast.Name)
+        and node.func.value.id == "xacro"
+        and node.func.attr == "load_yaml"
+        and not node.keywords
+    ):
+        args = [_eval_ast_node(arg, env, expr, file_path, line) for arg in node.args]
+        if len(args) != 1 or not isinstance(args[0], str):
+            raise XacroExpansionError(
+                "xacro.load_yaml expects one file path", file_path=file_path, line=line
+            )
+        return env["xacro.load_yaml"](args[0])
+    if isinstance(node, ast.Subscript):
+        obj = _eval_ast_node(node.value, env, expr, file_path, line)
+        key = _eval_ast_node(node.slice, env, expr, file_path, line)
+        if isinstance(obj, dict) and isinstance(key, (str, int)) and key in obj:
+            return obj[key]
+        if isinstance(obj, (list, tuple)) and isinstance(key, int) and -len(obj) <= key < len(obj):
+            return obj[key]
+        raise XacroExpansionError(
+            f"Invalid lookup in xacro expression '${{{expr}}}'", file_path=file_path, line=line
+        )
     if isinstance(node, (ast.Tuple, ast.List)):
         return [_eval_ast_node(elt, env, expr, file_path, line) for elt in node.elts]
 

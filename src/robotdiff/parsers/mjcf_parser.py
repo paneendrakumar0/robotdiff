@@ -411,6 +411,12 @@ def _effective_attrs(
         base = dict(def_obj.tendon)
     else:
         base = dict(def_obj.actuator)
+    if any(key in elem.attrib for key in _ORIENTATION_ATTRS):
+        for key in _ORIENTATION_ATTRS:
+            base.pop(key, None)
+    if elem_kind == "geom" and "mesh" in elem.attrib and "type" not in elem.attrib:
+        base.pop("type", None)
+        base["type"] = "mesh"
     base.update(elem.attrib)
     return base
 
