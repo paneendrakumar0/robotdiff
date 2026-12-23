@@ -1,6 +1,9 @@
 {
   "model": "/home/paneendra/projects/urdfdiff/examples/six_dof_arm/v1.xml",
   "reference": "MuJoCo",
+  "configuration_seed": 20261223,
+  "configuration_count": 100,
+  "configuration_sampling": "uniform within 80% of each joint's declared range",
   "tolerances": {
     "mass_error_kg": 1e-09,
     "com_error_m": 1e-09,
@@ -10,55 +13,1741 @@
     "inertia_max_element_error_kg_m2": 1e-09,
     "gravity_torque_max_error_nm": 1e-09
   },
+  "summary": {
+    "mass_error_kg": {
+      "maximum": 0.0,
+      "mean": 0.0,
+      "rms": 0.0
+    },
+    "com_error_m": {
+      "maximum": 1.5202354861220294e-16,
+      "mean": 5.0395214931157386e-17,
+      "rms": 5.684985124071001e-17
+    },
+    "fk_position_max_error_m": {
+      "maximum": 3.6821932062951477e-16,
+      "mean": 1.573495557080638e-16,
+      "rms": 1.7317719351217986e-16
+    },
+    "fk_rotation_max_element_error": {
+      "maximum": 1.0824674490095276e-15,
+      "mean": 4.471080352740769e-16,
+      "rms": 4.695349492497653e-16
+    },
+    "jacobian_max_element_error": {
+      "maximum": 1.2212453270876722e-15,
+      "mean": 4.3486481776655595e-16,
+      "rms": 4.757546437921705e-16
+    },
+    "inertia_max_element_error_kg_m2": {
+      "maximum": 1.7763568394002505e-15,
+      "mean": 3.9000053186910576e-16,
+      "rms": 5.141248638103858e-16
+    },
+    "gravity_torque_max_error_nm": {
+      "maximum": 2.842170943040401e-14,
+      "mean": 6.903366767119223e-15,
+      "rms": 8.342936371826887e-15
+    }
+  },
   "poses": [
     {
       "pose": {
-        "j1_shoulder_pan": 0.0,
-        "j2_shoulder_lift": 0.0,
-        "j3_elbow": 0.0,
-        "j4_wrist1": 0.0,
-        "j5_wrist2": 0.0,
-        "j6_wrist3": 0.0
+        "j1_shoulder_pan": 0.20256429724829506,
+        "j2_shoulder_lift": 1.2453120383031504,
+        "j3_elbow": 1.9592044889014764,
+        "j4_wrist1": 0.7208653740555055,
+        "j5_wrist2": 1.5975086478516638,
+        "j6_wrist3": 1.325202728859443
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 3.1031676915590914e-17,
+      "fk_position_max_error_m": 1.0385185452638061e-16,
+      "fk_rotation_max_element_error": 5.551115123125783e-16,
+      "jacobian_max_element_error": 4.440892098500626e-16,
+      "inertia_max_element_error_kg_m2": 1.1102230246251565e-16,
+      "gravity_torque_max_error_nm": 7.105427357601002e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": -2.1378365669068486,
+        "j2_shoulder_lift": 0.011482776439327491,
+        "j3_elbow": 0.9342817360439706,
+        "j4_wrist1": -2.2058463672303823,
+        "j5_wrist2": 2.04553844843548,
+        "j6_wrist3": -1.6267950884397993
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 2.8609792490763984e-17,
+      "fk_position_max_error_m": 1.594436429147036e-16,
+      "fk_rotation_max_element_error": 4.440892098500626e-16,
+      "jacobian_max_element_error": 4.440892098500626e-16,
+      "inertia_max_element_error_kg_m2": 2.220446049250313e-16,
+      "gravity_torque_max_error_nm": 7.105427357601002e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": -2.433955353947505,
+        "j2_shoulder_lift": 0.8271038076918102,
+        "j3_elbow": -1.610047463506638,
+        "j4_wrist1": 1.3157811056792457,
+        "j5_wrist2": -0.703432834695729,
+        "j6_wrist3": 0.6553468371533686
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 6.798699777552591e-17,
+      "fk_position_max_error_m": 2.220446049250313e-16,
+      "fk_rotation_max_element_error": 5.551115123125783e-16,
+      "jacobian_max_element_error": 5.551115123125783e-16,
+      "inertia_max_element_error_kg_m2": 2.220446049250313e-16,
+      "gravity_torque_max_error_nm": 2.1094237467877974e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 0.5998251765704365,
+        "j2_shoulder_lift": -1.6706940827056904,
+        "j3_elbow": 0.3069440084679109,
+        "j4_wrist1": -2.252400871952095,
+        "j5_wrist2": 1.49855035553897,
+        "j6_wrist3": -0.3364961272188749
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 5.594315114139762e-17,
+      "fk_position_max_error_m": 1.3597399555105182e-16,
+      "fk_rotation_max_element_error": 4.440892098500626e-16,
+      "jacobian_max_element_error": 6.661338147750939e-16,
+      "inertia_max_element_error_kg_m2": 4.440892098500626e-16,
+      "gravity_torque_max_error_nm": 3.552713678800501e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 0.6129177394390806,
+        "j2_shoulder_lift": 0.0898180433923903,
+        "j3_elbow": -1.6988115314397707,
+        "j4_wrist1": -1.8171517135433009,
+        "j5_wrist2": -0.2599876879422949,
+        "j6_wrist3": 2.0870835440258495
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 6.546139416680338e-17,
+      "fk_position_max_error_m": 2.435541875787129e-16,
+      "fk_rotation_max_element_error": 6.661338147750939e-16,
+      "jacobian_max_element_error": 9.992007221626409e-16,
+      "inertia_max_element_error_kg_m2": 1.3322676295501878e-15,
+      "gravity_torque_max_error_nm": 3.552713678800501e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": -2.0886618335446943,
+        "j2_shoulder_lift": -1.1078933335817878,
+        "j3_elbow": 1.5294341750745764,
+        "j4_wrist1": 0.6502762940129698,
+        "j5_wrist2": -1.1007404453822711,
+        "j6_wrist3": -2.095995367334422
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 4.220764384040162e-17,
+      "fk_position_max_error_m": 1.0007415106216802e-16,
+      "fk_rotation_max_element_error": 3.3306690738754696e-16,
+      "jacobian_max_element_error": 3.3306690738754696e-16,
+      "inertia_max_element_error_kg_m2": 1.1102230246251565e-16,
+      "gravity_torque_max_error_nm": 7.105427357601002e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": -2.2924559956828823,
+        "j2_shoulder_lift": -0.47888234799337814,
+        "j3_elbow": -0.5629340424121729,
+        "j4_wrist1": -0.10156300656083106,
+        "j5_wrist2": -0.6823900099034625,
+        "j6_wrist3": -0.7571803362481602
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 3.8983061664562125e-17,
+      "fk_position_max_error_m": 1.249000902703301e-16,
+      "fk_rotation_max_element_error": 3.608224830031759e-16,
+      "jacobian_max_element_error": 2.220446049250313e-16,
+      "inertia_max_element_error_kg_m2": 4.440892098500626e-16,
+      "gravity_torque_max_error_nm": 8.881784197001252e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 0.7887271510749261,
+        "j2_shoulder_lift": -1.425671961215105,
+        "j3_elbow": 1.7501418984653228,
+        "j4_wrist1": -2.305133971988298,
+        "j5_wrist2": -1.41568979425034,
+        "j6_wrist3": -1.4818376266847615
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 5.815852873680767e-17,
+      "fk_position_max_error_m": 7.850462293418876e-17,
+      "fk_rotation_max_element_error": 3.3306690738754696e-16,
+      "jacobian_max_element_error": 3.3306690738754696e-16,
+      "inertia_max_element_error_kg_m2": 5.551115123125783e-17,
+      "gravity_torque_max_error_nm": 3.552713678800501e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 2.2007316548032247,
+        "j2_shoulder_lift": -1.6080768125089844,
+        "j3_elbow": 1.8502238102813524,
+        "j4_wrist1": -2.1584456910455248,
+        "j5_wrist2": -1.94029326943516,
+        "j6_wrist3": -0.9742050890119875
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 2.8609792490763984e-17,
+      "fk_position_max_error_m": 1.5328517645723046e-16,
+      "fk_rotation_max_element_error": 3.3306690738754696e-16,
+      "jacobian_max_element_error": 3.3306690738754696e-16,
+      "inertia_max_element_error_kg_m2": 1.6653345369377348e-16,
+      "gravity_torque_max_error_nm": 1.0658141036401503e-14
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": -0.8602658627071782,
+        "j2_shoulder_lift": 1.2201076330072615,
+        "j3_elbow": 0.13113893879806593,
+        "j4_wrist1": 0.28765496157237935,
+        "j5_wrist2": 0.41364901292452494,
+        "j6_wrist3": 1.0001486546237657
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 3.1031676915590914e-17,
+      "fk_position_max_error_m": 7.850462293418876e-17,
+      "fk_rotation_max_element_error": 3.3306690738754696e-16,
+      "jacobian_max_element_error": 5.551115123125783e-16,
+      "inertia_max_element_error_kg_m2": 2.220446049250313e-16,
+      "gravity_torque_max_error_nm": 7.105427357601002e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": -1.4311539150650254,
+        "j2_shoulder_lift": 1.4180855141649482,
+        "j3_elbow": 1.18760903899476,
+        "j4_wrist1": -0.2968249102225644,
+        "j5_wrist2": -0.7168613660153784,
+        "j6_wrist3": 1.725933710487594
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 6.938893903907228e-18,
+      "fk_position_max_error_m": 8.210209988395745e-17,
+      "fk_rotation_max_element_error": 9.43689570931383e-16,
+      "jacobian_max_element_error": 1.1102230246251565e-15,
+      "inertia_max_element_error_kg_m2": 1.1102230246251565e-16,
+      "gravity_torque_max_error_nm": 7.105427357601002e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 0.95526231220513,
+        "j2_shoulder_lift": 1.8159063050014514,
+        "j3_elbow": -1.454611160109038,
+        "j4_wrist1": 1.25711070621984,
+        "j5_wrist2": 1.8389600049892958,
+        "j6_wrist3": 1.1589596255720576
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 3.273069708340169e-17,
+      "fk_position_max_error_m": 1.8619006149354548e-16,
+      "fk_rotation_max_element_error": 5.689893001203927e-16,
+      "jacobian_max_element_error": 4.718447854656915e-16,
+      "inertia_max_element_error_kg_m2": 4.440892098500626e-16,
+      "gravity_torque_max_error_nm": 7.105427357601002e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 0.20695131512865483,
+        "j2_shoulder_lift": -1.0808949936137862,
+        "j3_elbow": -1.6439384621231907,
+        "j4_wrist1": -2.3376681181812335,
+        "j5_wrist2": 1.0465546170699378,
+        "j6_wrist3": -2.036456128549899
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 1.1443916996305594e-16,
+      "fk_position_max_error_m": 2.237726045655905e-16,
+      "fk_rotation_max_element_error": 4.440892098500626e-16,
+      "jacobian_max_element_error": 2.7755575615628914e-16,
+      "inertia_max_element_error_kg_m2": 8.881784197001252e-16,
+      "gravity_torque_max_error_nm": 5.329070518200751e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": -2.4428190253384456,
+        "j2_shoulder_lift": 1.15974186787985,
+        "j3_elbow": 1.3216510211051422,
+        "j4_wrist1": -0.35568697179237185,
+        "j5_wrist2": -0.8595762070183404,
+        "j6_wrist3": 0.29962756022231485
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 4.654751537338637e-17,
+      "fk_position_max_error_m": 1.4050189297646195e-16,
+      "fk_rotation_max_element_error": 4.026591343339603e-16,
+      "jacobian_max_element_error": 5.551115123125783e-16,
+      "inertia_max_element_error_kg_m2": 8.326672684688674e-17,
+      "gravity_torque_max_error_nm": 3.552713678800501e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": -0.8913053664305559,
+        "j2_shoulder_lift": 0.8129649175653373,
+        "j3_elbow": -1.2338140318919968,
+        "j4_wrist1": 1.9272664083795044,
+        "j5_wrist2": 1.5262639605653816,
+        "j6_wrist3": -2.2377808841541094
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 8.326672684688674e-17,
+      "fk_position_max_error_m": 3.1401849173675503e-16,
+      "fk_rotation_max_element_error": 3.3306690738754696e-16,
+      "jacobian_max_element_error": 4.718447854656915e-16,
+      "inertia_max_element_error_kg_m2": 1.3322676295501878e-15,
+      "gravity_torque_max_error_nm": 3.552713678800501e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": -1.4894121524617123,
+        "j2_shoulder_lift": -1.754837473608834,
+        "j3_elbow": 0.3691147737184348,
+        "j4_wrist1": 0.0616137888067021,
+        "j5_wrist2": -0.8546871994488514,
+        "j6_wrist3": -0.7219524524213652
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 2.7755575615628914e-17,
+      "fk_position_max_error_m": 8.326672684688674e-17,
+      "fk_rotation_max_element_error": 3.3306690738754696e-16,
+      "jacobian_max_element_error": 6.938893903907228e-16,
+      "inertia_max_element_error_kg_m2": 2.220446049250313e-16,
+      "gravity_torque_max_error_nm": 3.552713678800501e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 0.3735625326590628,
+        "j2_shoulder_lift": -0.5971500674094437,
+        "j3_elbow": 1.5678971375708413,
+        "j4_wrist1": -0.19476736682077567,
+        "j5_wrist2": 1.0133796865104823,
+        "j6_wrist3": -0.5446864941992862
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 7.757919228897728e-18,
+      "fk_position_max_error_m": 1.1102230246251565e-16,
+      "fk_rotation_max_element_error": 5.551115123125783e-16,
+      "jacobian_max_element_error": 3.3306690738754696e-16,
+      "inertia_max_element_error_kg_m2": 2.220446049250313e-16,
+      "gravity_torque_max_error_nm": 1.2212453270876722e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 0.135531231761866,
+        "j2_shoulder_lift": 1.1823287441450068,
+        "j3_elbow": -0.4615401928062941,
+        "j4_wrist1": 1.5731647331763283,
+        "j5_wrist2": 0.9976762353621504,
+        "j6_wrist3": 0.6178914031483891
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 5.721958498152797e-17,
+      "fk_position_max_error_m": 1.3755821205440478e-16,
+      "fk_rotation_max_element_error": 3.3306690738754696e-16,
+      "jacobian_max_element_error": 6.661338147750939e-16,
+      "inertia_max_element_error_kg_m2": 8.881784197001252e-16,
+      "gravity_torque_max_error_nm": 7.105427357601002e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": -2.486592466547644,
+        "j2_shoulder_lift": -0.246065074368768,
+        "j3_elbow": 1.115091639749335,
+        "j4_wrist1": -0.8819966153997145,
+        "j5_wrist2": 0.540216022152979,
+        "j6_wrist3": 1.519481777373327
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 1.193812447098184e-16,
+      "fk_position_max_error_m": 2.498001805406602e-16,
+      "fk_rotation_max_element_error": 5.551115123125783e-16,
+      "jacobian_max_element_error": 5.551115123125783e-16,
+      "inertia_max_element_error_kg_m2": 3.3306690738754696e-16,
+      "gravity_torque_max_error_nm": 7.105427357601002e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": -0.9698121015941141,
+        "j2_shoulder_lift": 1.1428550190478155,
+        "j3_elbow": 0.9126531172910584,
+        "j4_wrist1": 2.2206168093877916,
+        "j5_wrist2": 1.038911907278215,
+        "j6_wrist3": 2.312815260034998
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 6.049187461416408e-17,
+      "fk_position_max_error_m": 1.9229626863835638e-16,
+      "fk_rotation_max_element_error": 5.342948306008566e-16,
+      "jacobian_max_element_error": 2.220446049250313e-16,
+      "inertia_max_element_error_kg_m2": 3.3306690738754696e-16,
+      "gravity_torque_max_error_nm": 7.105427357601002e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 2.1596171871426617,
+        "j2_shoulder_lift": 1.6728138222946345,
+        "j3_elbow": 1.1592104140934962,
+        "j4_wrist1": 2.3892141019496607,
+        "j5_wrist2": -0.3656742280633938,
+        "j6_wrist3": 0.6430500965724031
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 4.220764384040162e-17,
+      "fk_position_max_error_m": 2.0218274671598237e-16,
+      "fk_rotation_max_element_error": 4.440892098500626e-16,
+      "jacobian_max_element_error": 4.996003610813204e-16,
+      "inertia_max_element_error_kg_m2": 2.220446049250313e-16,
+      "gravity_torque_max_error_nm": 7.105427357601002e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 0.7485466115939583,
+        "j2_shoulder_lift": -1.2374551506623346,
+        "j3_elbow": -0.4553102343810542,
+        "j4_wrist1": -0.2645729753492536,
+        "j5_wrist2": 1.7753440303381507,
+        "j6_wrist3": -1.5339745518560477
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 5.721958498152797e-17,
+      "fk_position_max_error_m": 2.6945789820192466e-16,
+      "fk_rotation_max_element_error": 6.661338147750939e-16,
+      "jacobian_max_element_error": 4.996003610813204e-16,
+      "inertia_max_element_error_kg_m2": 3.3306690738754696e-16,
+      "gravity_torque_max_error_nm": 6.5503158452884236e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 0.8289890564813347,
+        "j2_shoulder_lift": -0.5262366922990915,
+        "j3_elbow": 1.3245411088216819,
+        "j4_wrist1": 0.8865562992332561,
+        "j5_wrist2": 2.3427380879934145,
+        "j6_wrist3": -2.1193893745827483
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 5.93873657494515e-17,
+      "fk_position_max_error_m": 8.326672684688674e-17,
+      "fk_rotation_max_element_error": 3.885780586188048e-16,
+      "jacobian_max_element_error": 6.106226635438361e-16,
+      "inertia_max_element_error_kg_m2": 1.1102230246251565e-16,
+      "gravity_torque_max_error_nm": 2.6645352591003757e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 1.0289184866391659,
+        "j2_shoulder_lift": -0.34485891653579825,
+        "j3_elbow": 1.9186077335876446,
+        "j4_wrist1": -1.3854409584856509,
+        "j5_wrist2": 1.3791089854352987,
+        "j6_wrist3": -1.7855094231577753
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 4.1777673608052095e-17,
+      "fk_position_max_error_m": 9.437916079723832e-17,
+      "fk_rotation_max_element_error": 3.3306690738754696e-16,
+      "jacobian_max_element_error": 2.220446049250313e-16,
+      "inertia_max_element_error_kg_m2": 5.551115123125783e-17,
+      "gravity_torque_max_error_nm": 4.440892098500626e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 1.0210952532350501,
+        "j2_shoulder_lift": 1.8345016565958232,
+        "j3_elbow": 1.354497018399789,
+        "j4_wrist1": -0.6877144327142821,
+        "j5_wrist2": 0.5259578693780309,
+        "j6_wrist3": 0.24129091193225483
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 4.3089637234616164e-17,
+      "fk_position_max_error_m": 2.3055512673781017e-16,
+      "fk_rotation_max_element_error": 4.440892098500626e-16,
+      "jacobian_max_element_error": 5.551115123125783e-16,
+      "inertia_max_element_error_kg_m2": 1.1102230246251565e-16,
+      "gravity_torque_max_error_nm": 1.0658141036401503e-14
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 2.1877916310183196,
+        "j2_shoulder_lift": 1.0810459602118307,
+        "j3_elbow": -1.266174863968478,
+        "j4_wrist1": -1.3053963243500553,
+        "j5_wrist2": 1.4164036340560346,
+        "j6_wrist3": -1.7339030235775277
       },
       "mass_error_kg": 0.0,
       "com_error_m": 6.206335383118183e-17,
-      "fk_position_max_error_m": 2.0062885096040707e-16,
-      "fk_rotation_max_element_error": 2.5041339082488773e-16,
+      "fk_position_max_error_m": 1.5700924586837752e-16,
+      "fk_rotation_max_element_error": 5.551115123125783e-16,
+      "jacobian_max_element_error": 3.3306690738754696e-16,
+      "inertia_max_element_error_kg_m2": 4.440892098500626e-16,
+      "gravity_torque_max_error_nm": 2.1316282072803006e-14
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 0.6309642082260885,
+        "j2_shoulder_lift": 1.6468502829537728,
+        "j3_elbow": -0.7045614984565418,
+        "j4_wrist1": 1.5755376489944886,
+        "j5_wrist2": -1.9762721819715208,
+        "j6_wrist3": 1.4086783609093234
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 5.887846720064156e-17,
+      "fk_position_max_error_m": 1.1443916996305594e-16,
+      "fk_rotation_max_element_error": 4.440892098500626e-16,
       "jacobian_max_element_error": 2.220446049250313e-16,
+      "inertia_max_element_error_kg_m2": 4.440892098500626e-16,
+      "gravity_torque_max_error_nm": 7.105427357601002e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 0.4796359753363335,
+        "j2_shoulder_lift": 0.15091374017591996,
+        "j3_elbow": -0.6890923706721799,
+        "j4_wrist1": -0.6266456016814044,
+        "j5_wrist2": 2.1459094364630276,
+        "j6_wrist3": -0.570700231829145
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 3.1031676915590914e-17,
+      "fk_position_max_error_m": 1.3877787807814457e-17,
+      "fk_rotation_max_element_error": 3.885780586188048e-16,
+      "jacobian_max_element_error": 3.3306690738754696e-16,
+      "inertia_max_element_error_kg_m2": 2.220446049250313e-16,
+      "gravity_torque_max_error_nm": 7.105427357601002e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 1.4985984096530722,
+        "j2_shoulder_lift": -0.04345838135897795,
+        "j3_elbow": -0.5536742776750838,
+        "j4_wrist1": 0.9248387269862919,
+        "j5_wrist2": -0.7550789671186469,
+        "j6_wrist3": 2.482752833037807
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 8.121767085755589e-17,
+      "fk_position_max_error_m": 3.3766115072321297e-16,
+      "fk_rotation_max_element_error": 2.220446049250313e-16,
+      "jacobian_max_element_error": 3.3306690738754696e-16,
+      "inertia_max_element_error_kg_m2": 8.881784197001252e-16,
+      "gravity_torque_max_error_nm": 1.0658141036401503e-14
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 1.5804918288887557,
+        "j2_shoulder_lift": 1.0209622844464195,
+        "j3_elbow": -0.42811527720587383,
+        "j4_wrist1": 1.5353745013557165,
+        "j5_wrist2": -1.6096230477143134,
+        "j6_wrist3": 2.1388141848368076
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 7.473417450352271e-17,
+      "fk_position_max_error_m": 2.0122792321330962e-16,
+      "fk_rotation_max_element_error": 4.440892098500626e-16,
+      "jacobian_max_element_error": 3.3306690738754696e-16,
+      "inertia_max_element_error_kg_m2": 6.661338147750939e-16,
+      "gravity_torque_max_error_nm": 2.6645352591003757e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 1.94256641723277,
+        "j2_shoulder_lift": 1.7345178770122047,
+        "j3_elbow": 0.08381668479987692,
+        "j4_wrist1": -2.3327190257816,
+        "j5_wrist2": 1.0289429601158764,
+        "j6_wrist3": 1.742046872763614
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 6.3996956157e-17,
+      "fk_position_max_error_m": 1.8619006149354548e-16,
+      "fk_rotation_max_element_error": 6.245004513516506e-16,
+      "jacobian_max_element_error": 3.0531133177191805e-16,
+      "inertia_max_element_error_kg_m2": 2.220446049250313e-16,
+      "gravity_torque_max_error_nm": 1.4210854715202004e-14
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": -1.9598559646574465,
+        "j2_shoulder_lift": 0.864606624490498,
+        "j3_elbow": 1.0086644411188206,
+        "j4_wrist1": -0.14525281189340422,
+        "j5_wrist2": -2.4477348161516925,
+        "j6_wrist3": 1.3850843668957804
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 3.94053425015214e-17,
+      "fk_position_max_error_m": 9.819209125020507e-17,
+      "fk_rotation_max_element_error": 3.400058012914542e-16,
+      "jacobian_max_element_error": 2.498001805406602e-16,
+      "inertia_max_element_error_kg_m2": 2.220446049250313e-16,
+      "gravity_torque_max_error_nm": 1.0658141036401503e-14
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": -2.4268780298505654,
+        "j2_shoulder_lift": -0.16942181005965495,
+        "j3_elbow": 1.7322543531120536,
+        "j4_wrist1": -1.906721120287613,
+        "j5_wrist2": 2.2256862793733228,
+        "j6_wrist3": 1.418339536948194
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 4.617632199345855e-17,
+      "fk_position_max_error_m": 1.9006110469902328e-16,
+      "fk_rotation_max_element_error": 3.3306690738754696e-16,
+      "jacobian_max_element_error": 4.440892098500626e-16,
+      "inertia_max_element_error_kg_m2": 2.220446049250313e-16,
+      "gravity_torque_max_error_nm": 4.440892098500626e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": -1.3957278160552051,
+        "j2_shoulder_lift": -1.3044403536269442,
+        "j3_elbow": 1.1437862208577063,
+        "j4_wrist1": 0.1532502536676672,
+        "j5_wrist2": 1.4817172964333922,
+        "j6_wrist3": -0.6559784220144869
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 5.887846720064156e-17,
+      "fk_position_max_error_m": 7.850462293418876e-17,
+      "fk_rotation_max_element_error": 4.440892098500626e-16,
+      "jacobian_max_element_error": 3.3306690738754696e-16,
+      "inertia_max_element_error_kg_m2": 1.1102230246251565e-16,
+      "gravity_torque_max_error_nm": 3.552713678800501e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": -1.5550643326709481,
+        "j2_shoulder_lift": -0.33028375083138606,
+        "j3_elbow": -0.9584167643953794,
+        "j4_wrist1": 0.006634313557572824,
+        "j5_wrist2": 1.943499502204411,
+        "j6_wrist3": 0.6576792177754256
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 0.0,
+      "fk_position_max_error_m": 5.721958498152797e-17,
+      "fk_rotation_max_element_error": 4.440892098500626e-16,
+      "jacobian_max_element_error": 4.475586568020162e-16,
+      "inertia_max_element_error_kg_m2": 1.1102230246251565e-16,
+      "gravity_torque_max_error_nm": 3.552713678800501e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 1.993231457033596,
+        "j2_shoulder_lift": -1.3820674780406725,
+        "j3_elbow": 1.019563091701035,
+        "j4_wrist1": -0.5609259718071042,
+        "j5_wrist2": 1.1917742815369894,
+        "j6_wrist3": 1.3462643911854002
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 2.2215299868541707e-17,
+      "fk_position_max_error_m": 2.486410087150353e-16,
+      "fk_rotation_max_element_error": 4.579669976578771e-16,
+      "jacobian_max_element_error": 3.3306690738754696e-16,
+      "inertia_max_element_error_kg_m2": 7.771561172376096e-16,
+      "gravity_torque_max_error_nm": 5.329070518200751e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 0.6180974779954371,
+        "j2_shoulder_lift": 1.1033526257380382,
+        "j3_elbow": 0.5181508611319434,
+        "j4_wrist1": 1.7622201706286202,
+        "j5_wrist2": -1.5572220503501772,
+        "j6_wrist3": 1.9685709813197927
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 5.1925927263190304e-17,
+      "fk_position_max_error_m": 1.3597399555105182e-16,
+      "fk_rotation_max_element_error": 2.7755575615628914e-16,
+      "jacobian_max_element_error": 2.220446049250313e-16,
+      "inertia_max_element_error_kg_m2": 2.220446049250313e-16,
+      "gravity_torque_max_error_nm": 1.3322676295501878e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": -1.124071923177067,
+        "j2_shoulder_lift": 0.10234511326988649,
+        "j3_elbow": 1.192067166590955,
+        "j4_wrist1": 1.1884774604364852,
+        "j5_wrist2": 1.2167048026899034,
+        "j6_wrist3": -1.653381513397528
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 4.163336342344337e-17,
+      "fk_position_max_error_m": 1.2412670766236366e-16,
+      "fk_rotation_max_element_error": 3.3306690738754696e-16,
+      "jacobian_max_element_error": 6.661338147750939e-16,
+      "inertia_max_element_error_kg_m2": 1.6653345369377348e-16,
+      "gravity_torque_max_error_nm": 8.881784197001252e-16
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": -1.9673542451037926,
+        "j2_shoulder_lift": -0.6790370939928125,
+        "j3_elbow": -0.19374934604144678,
+        "j4_wrist1": -1.5294599719032527,
+        "j5_wrist2": 1.7602322722834622,
+        "j6_wrist3": -1.9022627462054955
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 5.594315114139762e-17,
+      "fk_position_max_error_m": 6.206335383118183e-17,
+      "fk_rotation_max_element_error": 3.885780586188048e-16,
+      "jacobian_max_element_error": 3.3306690738754696e-16,
+      "inertia_max_element_error_kg_m2": 4.440892098500626e-16,
+      "gravity_torque_max_error_nm": 3.552713678800501e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 1.736975669828079,
+        "j2_shoulder_lift": -1.7034085863576263,
+        "j3_elbow": -0.11471297456053087,
+        "j4_wrist1": -0.5909677255486745,
+        "j5_wrist2": -1.2344851464455646,
+        "j6_wrist3": 0.8883745581467148
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 5.647850449853784e-17,
+      "fk_position_max_error_m": 8.326672684688674e-17,
+      "fk_rotation_max_element_error": 2.220446049250313e-16,
+      "jacobian_max_element_error": 2.220446049250313e-16,
+      "inertia_max_element_error_kg_m2": 2.220446049250313e-16,
+      "gravity_torque_max_error_nm": 7.105427357601002e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 1.829443557833803,
+        "j2_shoulder_lift": 0.4717087627869503,
+        "j3_elbow": 0.33311379743283576,
+        "j4_wrist1": 0.1611895099110381,
+        "j5_wrist2": -0.696384852630688,
+        "j6_wrist3": -0.9138057907135988
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 6.206335383118183e-17,
+      "fk_position_max_error_m": 1.2412670766236366e-16,
+      "fk_rotation_max_element_error": 5.551115123125783e-16,
+      "jacobian_max_element_error": 4.440892098500626e-16,
+      "inertia_max_element_error_kg_m2": 2.220446049250313e-16,
+      "gravity_torque_max_error_nm": 7.105427357601002e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": -1.9936755074851915,
+        "j2_shoulder_lift": 1.5917624448493826,
+        "j3_elbow": 0.8463774107622672,
+        "j4_wrist1": 0.4734783691760387,
+        "j5_wrist2": 1.6269160388789419,
+        "j6_wrist3": -2.047161388742597
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 4.5111149621169534e-17,
+      "fk_position_max_error_m": 1.594436429147036e-16,
+      "fk_rotation_max_element_error": 2.220446049250313e-16,
+      "jacobian_max_element_error": 3.3306690738754696e-16,
+      "inertia_max_element_error_kg_m2": 1.1102230246251565e-16,
+      "gravity_torque_max_error_nm": 7.105427357601002e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": -0.474082530243106,
+        "j2_shoulder_lift": -0.8992152158326474,
+        "j3_elbow": 0.6682139580601039,
+        "j4_wrist1": -1.0497294662779921,
+        "j5_wrist2": 1.9852122725072294,
+        "j6_wrist3": 1.3866218138936586
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 5.637184056103667e-17,
+      "fk_position_max_error_m": 1.6667795129466247e-16,
+      "fk_rotation_max_element_error": 4.996003610813204e-16,
+      "jacobian_max_element_error": 3.3306690738754696e-16,
+      "inertia_max_element_error_kg_m2": 2.7755575615628914e-16,
+      "gravity_torque_max_error_nm": 1.7763568394002505e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 0.7796153674890642,
+        "j2_shoulder_lift": 0.8593898905556163,
+        "j3_elbow": 0.28138717459685214,
+        "j4_wrist1": -1.6907182052913166,
+        "j5_wrist2": -0.02549048835921397,
+        "j6_wrist3": -2.003970478181085
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 8.326672684688674e-17,
+      "fk_position_max_error_m": 3.2398021848425308e-16,
+      "fk_rotation_max_element_error": 3.3306690738754696e-16,
+      "jacobian_max_element_error": 3.3306690738754696e-16,
+      "inertia_max_element_error_kg_m2": 8.881784197001252e-16,
+      "gravity_torque_max_error_nm": 1.4210854715202004e-14
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": -1.0282309371018585,
+        "j2_shoulder_lift": -0.03492766346600207,
+        "j3_elbow": 1.851016658148986,
+        "j4_wrist1": 0.6011838818132311,
+        "j5_wrist2": -1.9579495974675354,
+        "j6_wrist3": -1.0164052914676052
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 6.216025217875883e-17,
+      "fk_position_max_error_m": 9.813077866773594e-17,
+      "fk_rotation_max_element_error": 4.996003610813204e-16,
+      "jacobian_max_element_error": 5.551115123125783e-16,
+      "inertia_max_element_error_kg_m2": 2.220446049250313e-16,
+      "gravity_torque_max_error_nm": 6.217248937900877e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 0.1382282152223806,
+        "j2_shoulder_lift": -0.19569479091863795,
+        "j3_elbow": -0.7721903344626997,
+        "j4_wrist1": 0.29989507168284835,
+        "j5_wrist2": -0.6838589106552602,
+        "j6_wrist3": -1.8543261897950585
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 6.359601310784502e-17,
+      "fk_position_max_error_m": 6.206335383118183e-17,
+      "fk_rotation_max_element_error": 3.3306690738754696e-16,
+      "jacobian_max_element_error": 1.1102230246251565e-16,
+      "inertia_max_element_error_kg_m2": 4.440892098500626e-16,
+      "gravity_torque_max_error_nm": 3.552713678800501e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": -0.29534058938978136,
+        "j2_shoulder_lift": 0.1071676841807987,
+        "j3_elbow": 0.41822540638395056,
+        "j4_wrist1": -2.490823281903574,
+        "j5_wrist2": 1.6732175870770507,
+        "j6_wrist3": 2.3364268143547107
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 3.028478903623981e-17,
+      "fk_position_max_error_m": 1.6653345369377348e-16,
+      "fk_rotation_max_element_error": 6.661338147750939e-16,
+      "jacobian_max_element_error": 4.996003610813204e-16,
+      "inertia_max_element_error_kg_m2": 1.1102230246251565e-16,
+      "gravity_torque_max_error_nm": 2.886579864025407e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 2.404589154248274,
+        "j2_shoulder_lift": -1.0928447999447728,
+        "j3_elbow": 0.8248414823863714,
+        "j4_wrist1": 0.8874198146408969,
+        "j5_wrist2": 1.3363205292199027,
+        "j6_wrist3": -0.8661952020034787
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 5.627165949633123e-17,
+      "fk_position_max_error_m": 1.3597399555105182e-16,
+      "fk_rotation_max_element_error": 6.661338147750939e-16,
+      "jacobian_max_element_error": 5.551115123125783e-16,
       "inertia_max_element_error_kg_m2": 6.661338147750939e-16,
       "gravity_torque_max_error_nm": 7.105427357601002e-15
     },
     {
       "pose": {
-        "j1_shoulder_pan": 0.03333333333333333,
-        "j2_shoulder_lift": 0.06666666666666667,
-        "j3_elbow": 0.10000000000000002,
-        "j4_wrist1": 0.13333333333333333,
-        "j5_wrist2": 0.16666666666666666,
-        "j6_wrist3": 0.20000000000000004
+        "j1_shoulder_pan": 1.5079349119104646,
+        "j2_shoulder_lift": -0.6996984732704028,
+        "j3_elbow": 1.957088162736821,
+        "j4_wrist1": 0.7090415930432101,
+        "j5_wrist2": -0.1493225246796075,
+        "j6_wrist3": 0.3091722804426027
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 5.96906223549092e-17,
+      "fk_position_max_error_m": 1.7772239894833365e-16,
+      "fk_rotation_max_element_error": 4.0245584642661925e-16,
+      "jacobian_max_element_error": 3.95516952522712e-16,
+      "inertia_max_element_error_kg_m2": 2.220446049250313e-16,
+      "gravity_torque_max_error_nm": 4.440892098500626e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 1.8843749844693725,
+        "j2_shoulder_lift": -0.5129574168641489,
+        "j3_elbow": 0.12840183317927778,
+        "j4_wrist1": 1.1244462628699123,
+        "j5_wrist2": -0.520336202197285,
+        "j6_wrist3": -0.2918587967884232
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 3.7367087251761353e-17,
+      "fk_position_max_error_m": 1.5700924586837752e-16,
+      "fk_rotation_max_element_error": 4.440892098500626e-16,
+      "jacobian_max_element_error": 4.996003610813204e-16,
+      "inertia_max_element_error_kg_m2": 4.440892098500626e-16,
+      "gravity_torque_max_error_nm": 7.105427357601002e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 1.9646385783875995,
+        "j2_shoulder_lift": -1.6536207698129246,
+        "j3_elbow": 1.7941330126536115,
+        "j4_wrist1": 0.6985288196807335,
+        "j5_wrist2": -1.8781355641261401,
+        "j6_wrist3": -2.104237995930365
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 4.71975509383937e-17,
+      "fk_position_max_error_m": 1.6653345369377348e-16,
+      "fk_rotation_max_element_error": 3.3306690738754696e-16,
+      "jacobian_max_element_error": 3.885780586188048e-16,
+      "inertia_max_element_error_kg_m2": 2.7755575615628914e-16,
+      "gravity_torque_max_error_nm": 7.105427357601002e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 1.6211235096014245,
+        "j2_shoulder_lift": 1.0033497153205364,
+        "j3_elbow": -0.34856303849422,
+        "j4_wrist1": 0.46749472765567424,
+        "j5_wrist2": -0.7738076839547814,
+        "j6_wrist3": -1.7378392687908943
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 6.359601310784502e-17,
+      "fk_position_max_error_m": 1.1295700899707568e-16,
+      "fk_rotation_max_element_error": 3.885780586188048e-16,
+      "jacobian_max_element_error": 3.3306690738754696e-16,
+      "inertia_max_element_error_kg_m2": 2.220446049250313e-16,
+      "gravity_torque_max_error_nm": 1.4210854715202004e-14
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": -1.1156337759969552,
+        "j2_shoulder_lift": -0.6923016335393981,
+        "j3_elbow": 1.3188193497852225,
+        "j4_wrist1": -1.2036101601192135,
+        "j5_wrist2": 1.204391791596103,
+        "j6_wrist3": -2.183586415131443
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 1.1842267402805125e-16,
+      "fk_position_max_error_m": 2.0955000055363631e-16,
+      "fk_rotation_max_element_error": 4.440892098500626e-16,
+      "jacobian_max_element_error": 2.220446049250313e-16,
+      "inertia_max_element_error_kg_m2": 1.6653345369377348e-16,
+      "gravity_torque_max_error_nm": 7.993605777301127e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": -2.2175120236607038,
+        "j2_shoulder_lift": -1.6895227503549546,
+        "j3_elbow": -1.8209586717249255,
+        "j4_wrist1": -0.4146623474471762,
+        "j5_wrist2": 0.8874955336875341,
+        "j6_wrist3": 1.0174550767873334
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 1.5202354861220294e-16,
+      "fk_position_max_error_m": 3.6821932062951477e-16,
+      "fk_rotation_max_element_error": 4.440892098500626e-16,
+      "jacobian_max_element_error": 6.661338147750939e-16,
+      "inertia_max_element_error_kg_m2": 1.3322676295501878e-15,
+      "gravity_torque_max_error_nm": 2.842170943040401e-14
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": -0.9996611532896527,
+        "j2_shoulder_lift": -0.9737327305038638,
+        "j3_elbow": 1.3199531991691913,
+        "j4_wrist1": -0.45798033514922887,
+        "j5_wrist2": 0.7014884703156019,
+        "j6_wrist3": 1.289799816390873
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 5.96906223549092e-17,
+      "fk_position_max_error_m": 8.804469334467935e-17,
+      "fk_rotation_max_element_error": 3.885780586188048e-16,
+      "jacobian_max_element_error": 3.3306690738754696e-16,
+      "inertia_max_element_error_kg_m2": 2.220446049250313e-16,
+      "gravity_torque_max_error_nm": 1.7763568394002505e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 0.16031877435632413,
+        "j2_shoulder_lift": 1.8580861506875357,
+        "j3_elbow": -1.3914422446795394,
+        "j4_wrist1": 0.06295503012390347,
+        "j5_wrist2": -2.3309746533370523,
+        "j6_wrist3": -1.790298540734247
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 3.469446951953614e-17,
+      "fk_position_max_error_m": 8.777083671441753e-17,
+      "fk_rotation_max_element_error": 2.220446049250313e-16,
+      "jacobian_max_element_error": 2.220446049250313e-16,
+      "inertia_max_element_error_kg_m2": 2.220446049250313e-16,
+      "gravity_torque_max_error_nm": 1.4210854715202004e-14
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 0.9957347376076267,
+        "j2_shoulder_lift": 1.6907078831163587,
+        "j3_elbow": -1.1123080998412118,
+        "j4_wrist1": -0.433766871706847,
+        "j5_wrist2": -0.9141410397401801,
+        "j6_wrist3": 2.135501961080213
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 5.979136609301385e-17,
+      "fk_position_max_error_m": 2.0014830212433605e-16,
+      "fk_rotation_max_element_error": 2.914335439641036e-16,
+      "jacobian_max_element_error": 2.220446049250313e-16,
+      "inertia_max_element_error_kg_m2": 6.661338147750939e-16,
+      "gravity_torque_max_error_nm": 1.4210854715202004e-14
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 0.006012952995182008,
+        "j2_shoulder_lift": -0.8237209146897115,
+        "j3_elbow": 1.665693957307922,
+        "j4_wrist1": 2.1272603260042566,
+        "j5_wrist2": 1.561452995258494,
+        "j6_wrist3": 2.496233004525164
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 5.815852873680767e-17,
+      "fk_position_max_error_m": 5.721958498152797e-17,
+      "fk_rotation_max_element_error": 7.771561172376096e-16,
+      "jacobian_max_element_error": 6.661338147750939e-16,
+      "inertia_max_element_error_kg_m2": 8.326672684688674e-17,
+      "gravity_torque_max_error_nm": 8.881784197001252e-16
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 0.3521203333383913,
+        "j2_shoulder_lift": 0.44224733896583257,
+        "j3_elbow": -1.744943368471788,
+        "j4_wrist1": -0.8361404304411217,
+        "j5_wrist2": -1.678085739041638,
+        "j6_wrist3": -1.225292946891778
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 2.7755575615628914e-17,
+      "fk_position_max_error_m": 1.5700924586837752e-16,
+      "fk_rotation_max_element_error": 4.440892098500626e-16,
+      "jacobian_max_element_error": 2.220446049250313e-16,
+      "inertia_max_element_error_kg_m2": 4.440892098500626e-16,
+      "gravity_torque_max_error_nm": 7.105427357601002e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": -2.2246729068344355,
+        "j2_shoulder_lift": 1.1452394421495782,
+        "j3_elbow": -1.2370876840042202,
+        "j4_wrist1": -1.6010780086634213,
+        "j5_wrist2": 0.2340147977820326,
+        "j6_wrist3": -0.23512521420439914
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 6.359601310784502e-17,
+      "fk_position_max_error_m": 1.4946834900704541e-16,
+      "fk_rotation_max_element_error": 3.3306690738754696e-16,
+      "jacobian_max_element_error": 5.551115123125783e-16,
+      "inertia_max_element_error_kg_m2": 4.440892098500626e-16,
+      "gravity_torque_max_error_nm": 7.105427357601002e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 0.705546929860625,
+        "j2_shoulder_lift": 0.14565947278610758,
+        "j3_elbow": -0.7974083994335373,
+        "j4_wrist1": -2.0341395509104396,
+        "j5_wrist2": -1.8845982699498467,
+        "j6_wrist3": 0.10971019479249833
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 3.1031676915590914e-17,
+      "fk_position_max_error_m": 1.2412670766236366e-16,
+      "fk_rotation_max_element_error": 5.551115123125783e-16,
+      "jacobian_max_element_error": 5.551115123125783e-16,
+      "inertia_max_element_error_kg_m2": 4.440892098500626e-16,
+      "gravity_torque_max_error_nm": 7.105427357601002e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": -2.35098349782351,
+        "j2_shoulder_lift": 1.4320248386065753,
+        "j3_elbow": -0.3747621101352827,
+        "j4_wrist1": -1.6888491809378638,
+        "j5_wrist2": -0.059254136483988695,
+        "j6_wrist3": 1.5938547769853222
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 3.179800655392251e-17,
+      "fk_position_max_error_m": 1.594436429147036e-16,
+      "fk_rotation_max_element_error": 4.440892098500626e-16,
+      "jacobian_max_element_error": 2.220446049250313e-16,
+      "inertia_max_element_error_kg_m2": 4.440892098500626e-16,
+      "gravity_torque_max_error_nm": 1.4210854715202004e-14
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": -0.5651800104982749,
+        "j2_shoulder_lift": 0.07046756796041853,
+        "j3_elbow": -0.4915100995260655,
+        "j4_wrist1": -1.4998389681365654,
+        "j5_wrist2": -1.7388331397357066,
+        "j6_wrist3": 1.4180778069143583
       },
       "mass_error_kg": 0.0,
       "com_error_m": 6.206335383118183e-17,
-      "fk_position_max_error_m": 1.2719202621569003e-16,
+      "fk_position_max_error_m": 2.482534153247273e-16,
+      "fk_rotation_max_element_error": 3.3306690738754696e-16,
+      "jacobian_max_element_error": 4.996003610813204e-16,
+      "inertia_max_element_error_kg_m2": 8.881784197001252e-16,
+      "gravity_torque_max_error_nm": 1.1102230246251565e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": -1.4546663842665073,
+        "j2_shoulder_lift": -0.27673168274170457,
+        "j3_elbow": 1.6971649945587943,
+        "j4_wrist1": -0.4971718044558724,
+        "j5_wrist2": -0.26125508877504977,
+        "j6_wrist3": 0.8371228454651232
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 3.98609107286759e-17,
+      "fk_position_max_error_m": 1.3092278833360675e-16,
+      "fk_rotation_max_element_error": 4.440892098500626e-16,
+      "jacobian_max_element_error": 2.914335439641036e-16,
+      "inertia_max_element_error_kg_m2": 1.1102230246251565e-16,
+      "gravity_torque_max_error_nm": 5.329070518200751e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 1.006753237034561,
+        "j2_shoulder_lift": 0.744772886135306,
+        "j3_elbow": 1.1457831401228464,
+        "j4_wrist1": 0.1225563695224694,
+        "j5_wrist2": -0.0770356305627038,
+        "j6_wrist3": 2.153631892140147
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 2.797157557069881e-17,
+      "fk_position_max_error_m": 1.4169622320385585e-16,
+      "fk_rotation_max_element_error": 3.3306690738754696e-16,
+      "jacobian_max_element_error": 4.440892098500626e-16,
+      "inertia_max_element_error_kg_m2": 1.1102230246251565e-16,
+      "gravity_torque_max_error_nm": 7.105427357601002e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 0.7823091143165928,
+        "j2_shoulder_lift": 0.8839676330753374,
+        "j3_elbow": 0.7933620357373052,
+        "j4_wrist1": -2.1834477805780423,
+        "j5_wrist2": -0.14213906273723564,
+        "j6_wrist3": -2.2205191804968836
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 3.925231146709438e-17,
+      "fk_position_max_error_m": 1.760893866893587e-16,
+      "fk_rotation_max_element_error": 4.440892098500626e-16,
+      "jacobian_max_element_error": 2.220446049250313e-16,
+      "inertia_max_element_error_kg_m2": 3.3306690738754696e-16,
+      "gravity_torque_max_error_nm": 7.105427357601002e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 1.87942439019259,
+        "j2_shoulder_lift": -1.448338242225163,
+        "j3_elbow": -0.25700900494475176,
+        "j4_wrist1": -0.012238460233910509,
+        "j5_wrist2": 1.7032643497358433,
+        "j6_wrist3": -0.14678677998259948
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 3.331801082211445e-17,
+      "fk_position_max_error_m": 1.716587549445839e-16,
+      "fk_rotation_max_element_error": 4.440892098500626e-16,
+      "jacobian_max_element_error": 4.163336342344337e-16,
+      "inertia_max_element_error_kg_m2": 4.440892098500626e-16,
+      "gravity_torque_max_error_nm": 4.163336342344337e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 0.9507414120721225,
+        "j2_shoulder_lift": 0.7989235888100332,
+        "j3_elbow": 1.0757671986253041,
+        "j4_wrist1": -2.1417205016800085,
+        "j5_wrist2": 1.9906938349095786,
+        "j6_wrist3": 0.3957490643093746
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 6.546139416680338e-17,
+      "fk_position_max_error_m": 1.3947004136484323e-16,
+      "fk_rotation_max_element_error": 4.440892098500626e-16,
+      "jacobian_max_element_error": 4.440892098500626e-16,
+      "inertia_max_element_error_kg_m2": 1.1102230246251565e-16,
+      "gravity_torque_max_error_nm": 3.552713678800501e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 1.0524655954053346,
+        "j2_shoulder_lift": -1.6326271188917603,
+        "j3_elbow": 0.9995336301402702,
+        "j4_wrist1": -1.6878201039302094,
+        "j5_wrist2": -1.266334760076459,
+        "j6_wrist3": 0.009855043361694626
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 6.245004513516506e-17,
+      "fk_position_max_error_m": 1.8670653977139892e-16,
+      "fk_rotation_max_element_error": 3.3306690738754696e-16,
+      "jacobian_max_element_error": 3.3306690738754696e-16,
+      "inertia_max_element_error_kg_m2": 4.440892098500626e-16,
+      "gravity_torque_max_error_nm": 5.329070518200751e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 1.2756333724389957,
+        "j2_shoulder_lift": 0.7486211398453999,
+        "j3_elbow": -1.5626388436445882,
+        "j4_wrist1": -2.4935288646798073,
+        "j5_wrist2": -1.9472044973625025,
+        "j6_wrist3": 1.1796952819007105
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 8.441528768080324e-17,
+      "fk_position_max_error_m": 1.2412670766236366e-16,
+      "fk_rotation_max_element_error": 4.440892098500626e-16,
+      "jacobian_max_element_error": 6.661338147750939e-16,
+      "inertia_max_element_error_kg_m2": 4.440892098500626e-16,
+      "gravity_torque_max_error_nm": 2.1316282072803006e-14
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": -1.9043180978186889,
+        "j2_shoulder_lift": -0.4419173692109444,
+        "j3_elbow": -0.78703067545362,
+        "j4_wrist1": 1.7795354034614372,
+        "j5_wrist2": -0.3864408766123071,
+        "j6_wrist3": 1.872463924234244
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 6.938893903907228e-18,
+      "fk_position_max_error_m": 8.441528768080324e-17,
+      "fk_rotation_max_element_error": 4.440892098500626e-16,
+      "jacobian_max_element_error": 4.440892098500626e-16,
+      "inertia_max_element_error_kg_m2": 8.881784197001252e-16,
+      "gravity_torque_max_error_nm": 1.1102230246251565e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 2.0233654292927867,
+        "j2_shoulder_lift": -1.2686267027712181,
+        "j3_elbow": 1.306261780930977,
+        "j4_wrist1": 2.3275929544024883,
+        "j5_wrist2": 1.4839439167432316,
+        "j6_wrist3": -0.17542343252350046
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 6.938893903907228e-18,
+      "fk_position_max_error_m": 1.1443916996305594e-16,
+      "fk_rotation_max_element_error": 4.440892098500626e-16,
+      "jacobian_max_element_error": 6.661338147750939e-16,
+      "inertia_max_element_error_kg_m2": 2.220446049250313e-16,
+      "gravity_torque_max_error_nm": 3.552713678800501e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": -1.533009952955303,
+        "j2_shoulder_lift": 1.3576984893088444,
+        "j3_elbow": -1.301653329828589,
+        "j4_wrist1": -2.158604140911237,
+        "j5_wrist2": -0.3087698014837259,
+        "j6_wrist3": 2.4803542217237067
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 6.691626947686432e-17,
+      "fk_position_max_error_m": 3.532708032038494e-16,
+      "fk_rotation_max_element_error": 7.771561172376096e-16,
+      "jacobian_max_element_error": 1.2212453270876722e-15,
+      "inertia_max_element_error_kg_m2": 1.7763568394002505e-15,
+      "gravity_torque_max_error_nm": 7.105427357601002e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": -0.9358290449143276,
+        "j2_shoulder_lift": -0.21202708994012398,
+        "j3_elbow": 0.912816705593265,
+        "j4_wrist1": -1.8438446635841237,
+        "j5_wrist2": -1.3128498697852484,
+        "j6_wrist3": 1.1031051869665687
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 1.3877787807814457e-17,
+      "fk_position_max_error_m": 1.3877787807814457e-16,
+      "fk_rotation_max_element_error": 4.163336342344337e-16,
+      "jacobian_max_element_error": 2.220446049250313e-16,
+      "inertia_max_element_error_kg_m2": 4.440892098500626e-16,
+      "gravity_torque_max_error_nm": 3.552713678800501e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 2.482825713852993,
+        "j2_shoulder_lift": -1.288341527409648,
+        "j3_elbow": -0.254057937537282,
+        "j4_wrist1": -2.404524260931326,
+        "j5_wrist2": 1.7980543268981566,
+        "j6_wrist3": -1.173299655754794
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 2.7755575615628914e-17,
+      "fk_position_max_error_m": 1.3597399555105182e-16,
       "fk_rotation_max_element_error": 5.551115123125783e-16,
+      "jacobian_max_element_error": 7.771561172376096e-16,
+      "inertia_max_element_error_kg_m2": 1.1102230246251565e-16,
+      "gravity_torque_max_error_nm": 7.716050021144838e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 1.9102964856115716,
+        "j2_shoulder_lift": -0.7478060243229665,
+        "j3_elbow": 1.8818322436259773,
+        "j4_wrist1": -1.0248078265819953,
+        "j5_wrist2": -1.1688423038176314,
+        "j6_wrist3": 1.807618814667212
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 6.691626947686432e-17,
+      "fk_position_max_error_m": 1.8670653977139892e-16,
+      "fk_rotation_max_element_error": 5.551115123125783e-16,
+      "jacobian_max_element_error": 2.220446049250313e-16,
+      "inertia_max_element_error_kg_m2": 2.220446049250313e-16,
+      "gravity_torque_max_error_nm": 6.217248937900877e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": -1.3145289371245295,
+        "j2_shoulder_lift": -1.5274790270590113,
+        "j3_elbow": 1.5842359213632453,
+        "j4_wrist1": 1.067967505322633,
+        "j5_wrist2": -0.12897260318575965,
+        "j6_wrist3": -0.31812767844368617
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 3.179800655392251e-17,
+      "fk_position_max_error_m": 1.1274368112207335e-16,
+      "fk_rotation_max_element_error": 4.440892098500626e-16,
+      "jacobian_max_element_error": 3.3306690738754696e-16,
+      "inertia_max_element_error_kg_m2": 5.551115123125783e-17,
+      "gravity_torque_max_error_nm": 3.552713678800501e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 1.9198433162920563,
+        "j2_shoulder_lift": -0.76646967155286,
+        "j3_elbow": -1.9733366200637878,
+        "j4_wrist1": 1.2301931303174691,
+        "j5_wrist2": 2.2556780709984863,
+        "j6_wrist3": -1.6613881266303037
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 6.477397993409834e-17,
+      "fk_position_max_error_m": 2.618455766672135e-16,
+      "fk_rotation_max_element_error": 4.440892098500626e-16,
+      "jacobian_max_element_error": 3.3306690738754696e-16,
+      "inertia_max_element_error_kg_m2": 1.3322676295501878e-15,
+      "gravity_torque_max_error_nm": 1.4210854715202004e-14
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": -2.0014142266128405,
+        "j2_shoulder_lift": 1.8383641681996352,
+        "j3_elbow": 0.7270711181399823,
+        "j4_wrist1": 2.1402753200762716,
+        "j5_wrist2": -1.606751774972896,
+        "j6_wrist3": 1.9895467819509487
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 3.332294980281256e-17,
+      "fk_position_max_error_m": 1.415262216750919e-16,
+      "fk_rotation_max_element_error": 3.885780586188048e-16,
+      "jacobian_max_element_error": 4.440892098500626e-16,
+      "inertia_max_element_error_kg_m2": 4.440892098500626e-16,
+      "gravity_torque_max_error_nm": 5.329070518200751e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 2.4597956960683818,
+        "j2_shoulder_lift": -0.8785558319306532,
+        "j3_elbow": -1.5697557546218044,
+        "j4_wrist1": 0.26695863983975787,
+        "j5_wrist2": -2.186803435721985,
+        "j6_wrist3": 0.1842037492399906
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 6.938893903907228e-17,
+      "fk_position_max_error_m": 1.8619006149354548e-16,
+      "fk_rotation_max_element_error": 4.440892098500626e-16,
+      "jacobian_max_element_error": 5.551115123125783e-16,
+      "inertia_max_element_error_kg_m2": 4.440892098500626e-16,
+      "gravity_torque_max_error_nm": 1.0658141036401503e-14
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": -0.13866528713098525,
+        "j2_shoulder_lift": 0.7934511337985366,
+        "j3_elbow": 0.5139426978819093,
+        "j4_wrist1": 1.0614686980060863,
+        "j5_wrist2": -1.7804812815119104,
+        "j6_wrist3": 2.4617865209263647
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 3.1031676915590914e-17,
+      "fk_position_max_error_m": 1.9242142079520307e-16,
+      "fk_rotation_max_element_error": 4.440892098500626e-16,
+      "jacobian_max_element_error": 3.3306690738754696e-16,
+      "inertia_max_element_error_kg_m2": 4.440892098500626e-16,
+      "gravity_torque_max_error_nm": 5.995204332975845e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": -0.0772093040648052,
+        "j2_shoulder_lift": 0.872865101774716,
+        "j3_elbow": 1.3127420729393502,
+        "j4_wrist1": 2.311866092689479,
+        "j5_wrist2": 2.3083088101057077,
+        "j6_wrist3": 1.968659783979986
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 5.594315114139762e-17,
+      "fk_position_max_error_m": 1.6768594809361232e-16,
+      "fk_rotation_max_element_error": 4.440892098500626e-16,
+      "jacobian_max_element_error": 8.604228440844963e-16,
+      "inertia_max_element_error_kg_m2": 2.220446049250313e-16,
+      "gravity_torque_max_error_nm": 1.7763568394002505e-14
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 0.8296103052786701,
+        "j2_shoulder_lift": 0.45072343906383217,
+        "j3_elbow": -1.5418945132433544,
+        "j4_wrist1": -1.1243231705692789,
+        "j5_wrist2": -0.42140872272638674,
+        "j6_wrist3": 0.7491921612227532
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 5.721958498152797e-17,
+      "fk_position_max_error_m": 5.551115123125783e-17,
+      "fk_rotation_max_element_error": 3.3306690738754696e-16,
+      "jacobian_max_element_error": 3.3306690738754696e-16,
+      "inertia_max_element_error_kg_m2": 1.1102230246251565e-16,
+      "gravity_torque_max_error_nm": 1.7763568394002505e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": -2.3271468671846156,
+        "j2_shoulder_lift": 1.1394476651616874,
+        "j3_elbow": -1.8065004746606945,
+        "j4_wrist1": 2.163226253745424,
+        "j5_wrist2": -1.4590726062821582,
+        "j6_wrist3": 1.1881962445325187
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 7.473417450352271e-17,
+      "fk_position_max_error_m": 2.2887833992611187e-16,
+      "fk_rotation_max_element_error": 3.3306690738754696e-16,
+      "jacobian_max_element_error": 5.551115123125783e-16,
+      "inertia_max_element_error_kg_m2": 6.661338147750939e-16,
+      "gravity_torque_max_error_nm": 7.105427357601002e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 0.9691768393684157,
+        "j2_shoulder_lift": 0.01713476429428118,
+        "j3_elbow": 0.5012794494827086,
+        "j4_wrist1": -1.2165145599719718,
+        "j5_wrist2": 0.5948001772059714,
+        "j6_wrist3": -1.5181237717036526
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 6.245004513516506e-17,
+      "fk_position_max_error_m": 1.3877787807814457e-16,
+      "fk_rotation_max_element_error": 2.220446049250313e-16,
       "jacobian_max_element_error": 2.220446049250313e-16,
       "inertia_max_element_error_kg_m2": 6.661338147750939e-16,
       "gravity_torque_max_error_nm": 3.552713678800501e-15
     },
     {
       "pose": {
-        "j1_shoulder_pan": -0.049999999999999996,
-        "j2_shoulder_lift": -0.09999999999999999,
-        "j3_elbow": -0.15,
-        "j4_wrist1": -0.19999999999999998,
-        "j5_wrist2": -0.25,
-        "j6_wrist3": -0.3
+        "j1_shoulder_pan": 0.6318697755371181,
+        "j2_shoulder_lift": 0.29265745413683386,
+        "j3_elbow": -0.8424296314830306,
+        "j4_wrist1": -2.2513586098075136,
+        "j5_wrist2": 1.27255074739367,
+        "j6_wrist3": -1.8032375835383432
       },
       "mass_error_kg": 0.0,
-      "com_error_m": 5.928593550334434e-17,
-      "fk_position_max_error_m": 6.206335383118183e-17,
+      "com_error_m": 6.206335383118183e-17,
+      "fk_position_max_error_m": 2.482534153247273e-16,
+      "fk_rotation_max_element_error": 6.661338147750939e-16,
+      "jacobian_max_element_error": 6.661338147750939e-16,
+      "inertia_max_element_error_kg_m2": 8.881784197001252e-16,
+      "gravity_torque_max_error_nm": 1.4210854715202004e-14
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 0.49723294809218466,
+        "j2_shoulder_lift": 1.7953637085766798,
+        "j3_elbow": 0.9408098202647541,
+        "j4_wrist1": 1.3417527902524813,
+        "j5_wrist2": 1.3024978055709413,
+        "j6_wrist3": 0.0107823590111491
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 5.721958498152797e-17,
+      "fk_position_max_error_m": 1.6883057536160649e-16,
       "fk_rotation_max_element_error": 4.440892098500626e-16,
-      "jacobian_max_element_error": 7.771561172376096e-16,
+      "jacobian_max_element_error": 4.440892098500626e-16,
+      "inertia_max_element_error_kg_m2": 1.6653345369377348e-16,
+      "gravity_torque_max_error_nm": 7.105427357601002e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": -2.429872775244516,
+        "j2_shoulder_lift": 0.40759468759130635,
+        "j3_elbow": -0.794668627618947,
+        "j4_wrist1": -0.8998134870765628,
+        "j5_wrist2": -0.45584477687176994,
+        "j6_wrist3": -0.1748905477719469
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 6.798699777552591e-17,
+      "fk_position_max_error_m": 2.0014830212433605e-16,
+      "fk_rotation_max_element_error": 5.551115123125783e-16,
+      "jacobian_max_element_error": 5.551115123125783e-16,
+      "inertia_max_element_error_kg_m2": 2.220446049250313e-16,
+      "gravity_torque_max_error_nm": 7.105427357601002e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": -2.0904177601809937,
+        "j2_shoulder_lift": 0.8491279625979649,
+        "j3_elbow": 0.23636766720799374,
+        "j4_wrist1": -1.3789354713495727,
+        "j5_wrist2": 0.9634768829000153,
+        "j6_wrist3": 2.3713962929608585
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 3.925231146709438e-17,
+      "fk_position_max_error_m": 1.2412670766236366e-16,
+      "fk_rotation_max_element_error": 4.440892098500626e-16,
+      "jacobian_max_element_error": 3.3306690738754696e-16,
+      "inertia_max_element_error_kg_m2": 4.440892098500626e-16,
+      "gravity_torque_max_error_nm": 7.105427357601002e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 1.0297562920825163,
+        "j2_shoulder_lift": 0.9433893240329454,
+        "j3_elbow": -0.18017015940028314,
+        "j4_wrist1": 0.7380087844731755,
+        "j5_wrist2": -0.3852298105606349,
+        "j6_wrist3": 1.528792091137618
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 1.3877787807814457e-17,
+      "fk_position_max_error_m": 2.0770370905276122e-16,
+      "fk_rotation_max_element_error": 2.9083723276923656e-16,
+      "jacobian_max_element_error": 3.3306690738754696e-16,
+      "inertia_max_element_error_kg_m2": 4.440892098500626e-16,
+      "gravity_torque_max_error_nm": 7.105427357601002e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 0.34833097071339614,
+        "j2_shoulder_lift": 1.2189589103709115,
+        "j3_elbow": -0.44096601009957803,
+        "j4_wrist1": -0.7750286598281155,
+        "j5_wrist2": 2.368952892446887,
+        "j6_wrist3": 1.974040931231214
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 4.8074067159589095e-17,
+      "fk_position_max_error_m": 8.326672684688674e-17,
+      "fk_rotation_max_element_error": 3.0227556568895864e-16,
+      "jacobian_max_element_error": 3.0227556568895864e-16,
+      "inertia_max_element_error_kg_m2": 2.220446049250313e-16,
+      "gravity_torque_max_error_nm": 7.105427357601002e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": -1.3911614877203253,
+        "j2_shoulder_lift": 0.11144462680216316,
+        "j3_elbow": 1.5497369646691928,
+        "j4_wrist1": 0.8912306794816298,
+        "j5_wrist2": 0.2798620234258258,
+        "j6_wrist3": 0.5276409500686339
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 3.98609107286759e-17,
+      "fk_position_max_error_m": 6.938893903907228e-17,
+      "fk_rotation_max_element_error": 5.551115123125783e-16,
+      "jacobian_max_element_error": 2.498001805406602e-16,
+      "inertia_max_element_error_kg_m2": 1.1102230246251565e-16,
+      "gravity_torque_max_error_nm": 3.552713678800501e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": -0.69332408436636,
+        "j2_shoulder_lift": -1.2508770683207455,
+        "j3_elbow": -1.3248740187438859,
+        "j4_wrist1": 0.043978804667759164,
+        "j5_wrist2": -2.3907132588184026,
+        "j6_wrist3": -1.4687312640005155
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 2.7755575615628914e-17,
+      "fk_position_max_error_m": 3.554447978966673e-16,
+      "fk_rotation_max_element_error": 2.7755575615628914e-16,
+      "jacobian_max_element_error": 3.3306690738754696e-16,
+      "inertia_max_element_error_kg_m2": 1.1102230246251565e-15,
+      "gravity_torque_max_error_nm": 7.105427357601002e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": -1.9443606885733833,
+        "j2_shoulder_lift": 0.3144811000442551,
+        "j3_elbow": 1.6336918424629858,
+        "j4_wrist1": 1.1842934495444752,
+        "j5_wrist2": 1.1548770161598259,
+        "j6_wrist3": -0.5383626442059037
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 3.146503395892913e-17,
+      "fk_position_max_error_m": 1.0031442548020353e-16,
+      "fk_rotation_max_element_error": 6.661338147750939e-16,
+      "jacobian_max_element_error": 5.551115123125783e-16,
+      "inertia_max_element_error_kg_m2": 2.220446049250313e-16,
+      "gravity_torque_max_error_nm": 3.552713678800501e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 2.4675377298754513,
+        "j2_shoulder_lift": -1.1711968711017062,
+        "j3_elbow": -0.3931112196512003,
+        "j4_wrist1": 1.8333354124511074,
+        "j5_wrist2": 1.696924338836165,
+        "j6_wrist3": -1.373958655674868
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 1.2566871346510768e-16,
+      "fk_position_max_error_m": 2.387624894196368e-16,
+      "fk_rotation_max_element_error": 3.885780586188048e-16,
+      "jacobian_max_element_error": 2.498001805406602e-16,
+      "inertia_max_element_error_kg_m2": 4.440892098500626e-16,
+      "gravity_torque_max_error_nm": 7.105427357601002e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": -0.252198033207768,
+        "j2_shoulder_lift": 0.9987836150152887,
+        "j3_elbow": 1.856416412517857,
+        "j4_wrist1": -1.9200825355140232,
+        "j5_wrist2": 1.781206862234987,
+        "j6_wrist3": 2.388586322210547
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 2.797157557069881e-17,
+      "fk_position_max_error_m": 8.886119947416683e-17,
+      "fk_rotation_max_element_error": 5.551115123125783e-16,
+      "jacobian_max_element_error": 4.440892098500626e-16,
+      "inertia_max_element_error_kg_m2": 1.1102230246251565e-16,
+      "gravity_torque_max_error_nm": 5.329070518200751e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 2.2133465127341796,
+        "j2_shoulder_lift": 0.5546311556090193,
+        "j3_elbow": 1.0928878951128356,
+        "j4_wrist1": 1.1970135977619858,
+        "j5_wrist2": 1.4838059489762503,
+        "j6_wrist3": 0.6926907015291559
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 8.554842949272357e-17,
+      "fk_position_max_error_m": 2.0770370905276122e-16,
+      "fk_rotation_max_element_error": 4.440892098500626e-16,
+      "jacobian_max_element_error": 5.551115123125783e-16,
+      "inertia_max_element_error_kg_m2": 2.220446049250313e-16,
+      "gravity_torque_max_error_nm": 3.552713678800501e-15
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": -2.0744864488859553,
+        "j2_shoulder_lift": -0.34023684823954503,
+        "j3_elbow": -1.5154201853817235,
+        "j4_wrist1": -0.3168080591317235,
+        "j5_wrist2": -1.1183544391175158,
+        "j6_wrist3": 2.1378061451444634
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 6.938893903907228e-18,
+      "fk_position_max_error_m": 3.469446951953614e-17,
+      "fk_rotation_max_element_error": 5.551115123125783e-16,
+      "jacobian_max_element_error": 5.551115123125783e-16,
+      "inertia_max_element_error_kg_m2": 3.122502256758253e-17,
+      "gravity_torque_max_error_nm": 6.661338147750939e-16
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 2.033918158484378,
+        "j2_shoulder_lift": 1.702072538731959,
+        "j3_elbow": -1.1927339225084468,
+        "j4_wrist1": -1.5133614295385565,
+        "j5_wrist2": -0.423155218935066,
+        "j6_wrist3": 0.5350623728358093
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 1.0408340855860843e-17,
+      "fk_position_max_error_m": 1.2412670766236366e-16,
+      "fk_rotation_max_element_error": 3.3306690738754696e-16,
+      "jacobian_max_element_error": 2.220446049250313e-16,
+      "inertia_max_element_error_kg_m2": 2.220446049250313e-16,
+      "gravity_torque_max_error_nm": 1.4210854715202004e-14
+    },
+    {
+      "pose": {
+        "j1_shoulder_pan": 1.9024270710131108,
+        "j2_shoulder_lift": 0.7434576357356704,
+        "j3_elbow": 0.404979871081109,
+        "j4_wrist1": 0.3451706030772974,
+        "j5_wrist2": -0.43126020890549777,
+        "j6_wrist3": -1.1738250106351367
+      },
+      "mass_error_kg": 0.0,
+      "com_error_m": 1.3877787807814457e-17,
+      "fk_position_max_error_m": 1.2412670766236366e-16,
+      "fk_rotation_max_element_error": 1.0824674490095276e-15,
+      "jacobian_max_element_error": 4.440892098500626e-16,
       "inertia_max_element_error_kg_m2": 2.220446049250313e-16,
       "gravity_torque_max_error_nm": 7.105427357601002e-15
     }

@@ -1,0 +1,282 @@
+[
+  {
+    "model": "dynamixel_2r/dynamixel_2r.xml",
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "reference": "MuJoCo",
+    "seed": 20261223,
+    "configuration_count": 100,
+    "floating_base_configuration": "MuJoCo default pose, held fixed",
+    "tolerances": {
+      "mass_error_kg": 1e-08,
+      "com_error_m": 1e-08,
+      "fk_position_max_error_m": 1e-08,
+      "fk_rotation_max_element_error": 1e-08,
+      "jacobian_max_element_error": 1e-08,
+      "inertia_max_element_error_kg_m2": 1e-08,
+      "gravity_load_max_error": 1e-08
+    },
+    "summary": {
+      "mass_error_kg": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "rms": 0.0
+      },
+      "com_error_m": {
+        "maximum": 2.363033435129999e-16,
+        "mean": 9.109949987881206e-17,
+        "rms": 1.006228806302849e-16
+      },
+      "fk_position_max_error_m": {
+        "maximum": 1.2412670766236366e-16,
+        "mean": 6.438746277401936e-17,
+        "rms": 6.969617228807606e-17
+      },
+      "fk_rotation_max_element_error": {
+        "maximum": 6.661338147750939e-16,
+        "mean": 3.357777909309131e-16,
+        "rms": 3.439428128717609e-16
+      },
+      "jacobian_max_element_error": {
+        "maximum": 4.440892098500626e-16,
+        "mean": 2.375877272697835e-16,
+        "rms": 2.4171266163139073e-16
+      },
+      "inertia_max_element_error_kg_m2": {
+        "maximum": 4.163336342344337e-17,
+        "mean": 2.069308266405834e-17,
+        "rms": 2.2325057539801077e-17
+      },
+      "gravity_load_max_error": {
+        "maximum": 3.552713678800501e-15,
+        "mean": 1.124100812432971e-15,
+        "rms": 1.3333138352641322e-15
+      }
+    },
+    "passed": true
+  },
+  {
+    "model": "fanuc_crx5ia/crx5ia.xml",
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "reference": "MuJoCo",
+    "seed": 20261223,
+    "configuration_count": 100,
+    "floating_base_configuration": "MuJoCo default pose, held fixed",
+    "tolerances": {
+      "mass_error_kg": 1e-08,
+      "com_error_m": 1e-08,
+      "fk_position_max_error_m": 1e-08,
+      "fk_rotation_max_element_error": 1e-08,
+      "jacobian_max_element_error": 1e-08,
+      "inertia_max_element_error_kg_m2": 1e-08,
+      "gravity_load_max_error": 1e-08
+    },
+    "summary": {
+      "mass_error_kg": {
+        "maximum": 3.552713678800501e-15,
+        "mean": 3.552713678800501e-15,
+        "rms": 3.552713678800501e-15
+      },
+      "com_error_m": {
+        "maximum": 2.254873622441467e-16,
+        "mean": 6.56344974670698e-17,
+        "rms": 7.84440824160917e-17
+      },
+      "fk_position_max_error_m": {
+        "maximum": 3.376789744267131e-16,
+        "mean": 1.4227801814524304e-16,
+        "rms": 1.6039861507515947e-16
+      },
+      "fk_rotation_max_element_error": {
+        "maximum": 5.551115123125783e-16,
+        "mean": 3.382190361111981e-16,
+        "rms": 3.5079493033399836e-16
+      },
+      "jacobian_max_element_error": {
+        "maximum": 9.992007221626409e-16,
+        "mean": 3.277413063162982e-16,
+        "rms": 3.6144124040518833e-16
+      },
+      "inertia_max_element_error_kg_m2": {
+        "maximum": 2.6645352591003757e-15,
+        "mean": 6.475375791126225e-16,
+        "rms": 8.101823520949205e-16
+      },
+      "gravity_load_max_error": {
+        "maximum": 4.263256414560601e-14,
+        "mean": 9.506839759865215e-15,
+        "rms": 1.155678177063543e-14
+      }
+    },
+    "passed": true
+  },
+  {
+    "model": "franka_emika_panda/panda.xml",
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "reference": "MuJoCo",
+    "seed": 20261223,
+    "configuration_count": 100,
+    "floating_base_configuration": "MuJoCo default pose, held fixed",
+    "tolerances": {
+      "mass_error_kg": 1e-08,
+      "com_error_m": 1e-08,
+      "fk_position_max_error_m": 1e-08,
+      "fk_rotation_max_element_error": 1e-08,
+      "jacobian_max_element_error": 1e-08,
+      "inertia_max_element_error_kg_m2": 1e-08,
+      "gravity_load_max_error": 1e-08
+    },
+    "summary": {
+      "mass_error_kg": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "rms": 0.0
+      },
+      "com_error_m": {
+        "maximum": 4.665599982471358e-16,
+        "mean": 2.4283600395918757e-16,
+        "rms": 2.552784866608333e-16
+      },
+      "fk_position_max_error_m": {
+        "maximum": 1.5386205145001774e-15,
+        "mean": 7.711080025023768e-16,
+        "rms": 8.068947140390631e-16
+      },
+      "fk_rotation_max_element_error": {
+        "maximum": 2.55351295663786e-15,
+        "mean": 1.7853427070058104e-15,
+        "rms": 1.8219843198011476e-15
+      },
+      "jacobian_max_element_error": {
+        "maximum": 3.552713678800501e-15,
+        "mean": 2.061423948207519e-15,
+        "rms": 2.138091075711753e-15
+      },
+      "inertia_max_element_error_kg_m2": {
+        "maximum": 5.10702591327572e-15,
+        "mean": 3.2929214910382143e-15,
+        "rms": 3.3907817940061204e-15
+      },
+      "gravity_load_max_error": {
+        "maximum": 6.394884621840902e-14,
+        "mean": 3.112177182629239e-14,
+        "rms": 3.394857966108844e-14
+      }
+    },
+    "passed": true
+  },
+  {
+    "model": "agilex_piper/piper.xml",
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "reference": "MuJoCo",
+    "seed": 20261223,
+    "configuration_count": 100,
+    "floating_base_configuration": "MuJoCo default pose, held fixed",
+    "tolerances": {
+      "mass_error_kg": 1e-08,
+      "com_error_m": 1e-08,
+      "fk_position_max_error_m": 1e-08,
+      "fk_rotation_max_element_error": 1e-08,
+      "jacobian_max_element_error": 1e-08,
+      "inertia_max_element_error_kg_m2": 1e-08,
+      "gravity_load_max_error": 1e-08
+    },
+    "summary": {
+      "mass_error_kg": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "rms": 0.0
+      },
+      "com_error_m": {
+        "maximum": 3.7263863056628965e-16,
+        "mean": 1.6324461125151653e-16,
+        "rms": 1.7456334745074462e-16
+      },
+      "fk_position_max_error_m": {
+        "maximum": 5.266250202865052e-16,
+        "mean": 3.33469809236545e-16,
+        "rms": 3.4935213210098356e-16
+      },
+      "fk_rotation_max_element_error": {
+        "maximum": 2.0539125955565396e-15,
+        "mean": 1.2716563912995581e-15,
+        "rms": 1.296562777249232e-15
+      },
+      "jacobian_max_element_error": {
+        "maximum": 2.4980018054066022e-15,
+        "mean": 1.1926744314383341e-15,
+        "rms": 1.2320410733857372e-15
+      },
+      "inertia_max_element_error_kg_m2": {
+        "maximum": 1.3877787807814457e-16,
+        "mean": 4.724519386822834e-17,
+        "rms": 5.4360577879063305e-17
+      },
+      "gravity_load_max_error": {
+        "maximum": 7.993605777301127e-15,
+        "mean": 2.921413111423021e-15,
+        "rms": 3.2896449299039758e-15
+      }
+    },
+    "passed": true
+  },
+  {
+    "model": "anybotics_anymal_b/anymal_b.xml",
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "reference": "MuJoCo",
+    "seed": 20261223,
+    "configuration_count": 100,
+    "floating_base_configuration": "MuJoCo default pose, held fixed",
+    "tolerances": {
+      "mass_error_kg": 1e-08,
+      "com_error_m": 1e-08,
+      "fk_position_max_error_m": 1e-08,
+      "fk_rotation_max_element_error": 1e-08,
+      "jacobian_max_element_error": 1e-08,
+      "inertia_max_element_error_kg_m2": 1e-08,
+      "gravity_load_max_error": 1e-08
+    },
+    "summary": {
+      "mass_error_kg": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "rms": 0.0
+      },
+      "com_error_m": {
+        "maximum": 4.446379599196655e-16,
+        "mean": 1.2975949744013421e-16,
+        "rms": 1.6519811143540967e-16
+      },
+      "fk_position_max_error_m": {
+        "maximum": 1.9229626863835638e-16,
+        "mean": 1.0655764419192734e-16,
+        "rms": 1.1070961189562706e-16
+      },
+      "fk_rotation_max_element_error": {
+        "maximum": 5.551115123125783e-16,
+        "mean": 2.874354416798933e-16,
+        "rms": 2.973831952888069e-16
+      },
+      "jacobian_max_element_error": {
+        "maximum": 4.440892098500626e-16,
+        "mean": 1.746323375984023e-16,
+        "rms": 1.8949779999065271e-16
+      },
+      "inertia_max_element_error_kg_m2": {
+        "maximum": 2.220446049250313e-15,
+        "mean": 6.947220576591917e-16,
+        "rms": 7.792529235431853e-16
+      },
+      "gravity_load_max_error": {
+        "maximum": 3.552713678800501e-15,
+        "mean": 1.6669998714746726e-15,
+        "rms": 1.799203675353398e-15
+      }
+    },
+    "passed": true
+  }
+]
