@@ -25,8 +25,12 @@ def compare() -> dict[str, object]:
     model.opt.gravity[:] = [0.0, 0.0, GRAVITY]
     data = mujoco.MjData(model)
     rows = []
-    for scale in (0.0, 0.2, -0.3):
-        positions = {name: scale * (i + 1) / 6 for i, name in enumerate(robot.joints)}
+    rng = np.random.default_rng(20261223)
+    for _ in range(100):
+        positions = {
+            name: float(rng.uniform(joint.lower * 0.8, joint.upper * 0.8))
+            for name, joint in robot.joints.items()
+        }
         for name, value in positions.items():
             jid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, name)
             data.qpos[model.jnt_qposadr[jid]] = value
@@ -87,8 +91,25 @@ def compare() -> dict[str, object]:
         "gravity_torque_max_error_nm": 1e-9,
     }
     passed = all(row[key] <= tolerance for row in rows for key, tolerance in tolerances.items())
-    return {"model": str(MODEL_PATH), "reference": "MuJoCo", "tolerances": tolerances,
-            "poses": rows, "passed": passed}
+    summary = {}
+    for key in tolerances:
+        values = np.array([row[key] for row in rows], dtype=float)
+        summary[key] = {
+            "maximum": float(np.max(values)),
+            "mean": float(np.mean(values)),
+            "rms": float(np.sqrt(np.mean(np.square(values)))),
+        }
+    return {
+        "model": str(MODEL_PATH),
+        "reference": "MuJoCo",
+        "configuration_seed": 20261223,
+        "configuration_count": len(rows),
+        "configuration_sampling": "uniform within 80% of each joint's declared range",
+        "tolerances": tolerances,
+        "summary": summary,
+        "poses": rows,
+        "passed": passed,
+    }
 
 
 if __name__ == "__main__":

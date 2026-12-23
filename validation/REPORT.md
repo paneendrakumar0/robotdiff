@@ -87,16 +87,23 @@ constitute a representative performance guarantee.
 ## Independent numerical comparison
 
 [`numerical_results.json`](numerical_results.json) records an independent
-MuJoCo 3.x comparison on the equivalent six-DOF MJCF example at three poses.
+MuJoCo 3.x comparison on the equivalent six-DOF MJCF example at 100 seeded
+valid poses.
 With matching gravity `[0, 0, -9.80665]`, RobotDiff gravitational load equals
 the negative of MuJoCo's bias compensation torque. Mass, CoM, all body FK
 positions/rotations, end-effector geometric Jacobian, total inertia about CoM,
 and all gravity torques passed a `1e-9` absolute tolerance. Maximum observed
-errors were below `8e-15` in the corresponding units.
+errors were below `3e-14` in the corresponding units; maximum, mean, and RMS
+values are recorded for every measured quantity.
 
-This establishes agreement for the compared model and poses. Pinocchio
-comparison, other joint types, collision geometry against an independent
-library, and independent workspace-volume verification remain outstanding.
+[`numerical_external_results.json`](numerical_external_results.json) adds five
+pinned MuJoCo Menagerie robots at 100 deterministic configurations each,
+including prismatic joints and a branched floating-base quadruped whose base
+remained at its default pose. All measured mass, CoM, FK, rotation, one
+end-effector Jacobian, composite inertia, and gravity-load quantities passed
+the recorded `1e-8` absolute tolerance. Pinocchio comparison, moving-base
+poses, collision geometry against an independent library, and independent
+workspace-volume verification remain outstanding.
 `--sweep` reports sampled workspace and torque estimates; its values are not
 guaranteed global maxima or complete reachability proofs.
 
