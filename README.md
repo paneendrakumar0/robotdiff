@@ -17,7 +17,9 @@ RobotDiff turns those changes into a reviewable structural and calculated
 physical diff. Treat collision, workspace, and torque-sweep outputs as
 model-based estimates; they do not establish controller stability or hardware
 safety. See the [measured compatibility matrix](validation/COMPATIBILITY.md)
-before relying on a particular input format or feature.
+before relying on a particular input format or feature. Three
+[reproducible reviews](docs/VALIDATION_DEMOS.md) cover payload, joint-limit, and
+GitHub PR changes.
 
 ## Quickstart
 
