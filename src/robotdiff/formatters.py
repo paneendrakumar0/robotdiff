@@ -2232,7 +2232,7 @@ def _tool_version() -> str:
     try:
         return importlib.metadata.version("robotdiff")
     except importlib.metadata.PackageNotFoundError:
-        return "1.4.0"
+        return "0+unknown"
 
 
 def _pascal_case(code: str) -> str:

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+from importlib.metadata import version
 from pathlib import Path
 
 import numpy as np
@@ -24,7 +25,7 @@ runner = CliRunner()
 
 
 def test_public_api_version_and_json_schema_version() -> None:
-    assert robotdiff.__version__ == "1.4.0"
+    assert robotdiff.__version__ == version("robotdiff")
     for sym in (
         "load_robot",
         "compute_kinematics",
@@ -43,7 +44,7 @@ def test_public_api_version_and_json_schema_version() -> None:
 
     res = runner.invoke(app, ["--version"])
     assert res.exit_code == 0
-    assert "robotdiff 1.4.0" in res.stdout
+    assert f"robotdiff {version('robotdiff')}" in res.stdout
 
     v1 = load_robot(FIXTURES / "arm_v1.urdf")
     v2 = load_robot(FIXTURES / "arm_v2.urdf")

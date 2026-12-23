@@ -1,5 +1,7 @@
 """robotdiff: zero-ROS semantic, kinematic, and physical diff tool for robot models."""
 
+from importlib.metadata import PackageNotFoundError, version
+
 from robotdiff.analysis import (
     JacobianDiff,
     JacobianMetrics,
@@ -105,7 +107,10 @@ from robotdiff.srdf import (
     validate_srdf,
 )
 
-__version__ = "1.4.0"
+try:
+    __version__ = version("robotdiff")
+except PackageNotFoundError:
+    __version__ = "0+unknown"
 
 __all__ = [
     "__version__",

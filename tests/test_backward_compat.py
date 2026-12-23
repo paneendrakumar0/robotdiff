@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from importlib.metadata import version
 from pathlib import Path
 
 import pytest
@@ -148,7 +149,7 @@ def test_cli_v1_flags_backward_compatible(tmp_path: Path) -> None:
 
     ver = runner.invoke(app, ["--version"])
     assert ver.exit_code == 0
-    assert "robotdiff 1.4.0" in ver.stdout
+    assert f"robotdiff {version('robotdiff')}" in ver.stdout
 
     json_out = tmp_path / "diff.json"
     md_out = tmp_path / "diff.md"
