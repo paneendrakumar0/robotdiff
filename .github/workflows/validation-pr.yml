@@ -1,0 +1,41 @@
+name: RobotDiff validation PR
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  robotdiff:
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref == 'validation/engineering-rc'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ./
+        with:
+          files: examples/six_dof_arm/v2.urdf
+          config: validation/pr_demo_policy.yml
+          fail-on-regression: 'true'
+          upload-images-branch: robotdiff-validation-assets
+          sarif-output: robotdiff-validation.sarif
+      - name: Upload SARIF
+        if: always() && hashFiles('robotdiff-validation.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: robotdiff-validation.sarif
+
+  fork_safety:
+    if: github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Skip privileged processing of fork code
+        run: echo 'Fork PRs do not receive the privileged RobotDiff validation job.'
