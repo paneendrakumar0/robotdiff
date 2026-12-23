@@ -130,7 +130,7 @@ jobs:
           sarif-output: "robotdiff.sarif"
           fail-on-regression: "true"
       - if: always() && hashFiles('robotdiff.sarif') != ''
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: robotdiff.sarif
 ```
