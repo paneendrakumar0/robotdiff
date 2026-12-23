@@ -297,8 +297,12 @@ def _iter_uri_root_candidates(
             else:
                 if root.name == name:
                     candidates.append(root)
+                if scheme == "package://" and _package_xml_matches(root, name):
+                    candidates.append(root)
                 candidates.append(root / name)
                 if scheme == "model://":
+                    if _model_config_matches(root, name):
+                        candidates.append(root)
                     candidates.append(root / "models" / name)
     return candidates
 
