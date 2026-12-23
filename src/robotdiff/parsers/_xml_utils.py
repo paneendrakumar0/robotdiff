@@ -16,10 +16,29 @@ from scipy.spatial.transform import Rotation
 
 from robotdiff.exceptions import ParseError
 
+DEFAULT_MAX_XML_BYTES = 16 * 1024 * 1024
+
+
+def _max_xml_bytes() -> int:
+    raw = os.environ.get("ROBOTDIFF_MAX_XML_BYTES", str(DEFAULT_MAX_XML_BYTES))
+    try:
+        value = int(raw)
+    except ValueError as exc:
+        raise ParseError("ROBOTDIFF_MAX_XML_BYTES must be a positive integer") from exc
+    if value <= 0:
+        raise ParseError("ROBOTDIFF_MAX_XML_BYTES must be a positive integer")
+    return value
+
 
 def create_xml_parser() -> etree.XMLParser:
     """Create a secure lxml XMLParser with line numbers preserved and entities disabled."""
-    return etree.XMLParser(remove_comments=True, resolve_entities=False, huge_tree=True)
+    return etree.XMLParser(
+        remove_comments=True,
+        resolve_entities=False,
+        load_dtd=False,
+        no_network=True,
+        huge_tree=False,
+    )
 
 
 def parse_xml_file(file_path: Path) -> etree._Element:
@@ -28,8 +47,10 @@ def parse_xml_file(file_path: Path) -> etree._Element:
         raise ParseError("File does not exist", file_path=file_path)
     if not file_path.is_file():
         raise ParseError("Path is not a regular file", file_path=file_path)
+    maximum = _max_xml_bytes()
     try:
-        content = file_path.read_bytes()
+        with file_path.open("rb") as stream:
+            content = stream.read(maximum + 1)
     except OSError as exc:
         raise ParseError(f"Failed to read file: {exc}", file_path=file_path) from exc
     return parse_xml_bytes(content, file_path=file_path)
@@ -38,6 +59,13 @@ def parse_xml_file(file_path: Path) -> etree._Element:
 def parse_xml_bytes(content: bytes | str, *, file_path: Path | None = None) -> etree._Element:
     """Parse XML bytes or string into an lxml root element."""
     raw = content.encode("utf-8") if isinstance(content, str) else content
+    maximum = _max_xml_bytes()
+    if len(raw) > maximum:
+        raise ParseError(
+            f"XML input exceeds {maximum} bytes; set ROBOTDIFF_MAX_XML_BYTES "
+            "for trusted larger models",
+            file_path=file_path,
+        )
     parser = create_xml_parser()
     try:
         return etree.fromstring(raw, parser=parser)

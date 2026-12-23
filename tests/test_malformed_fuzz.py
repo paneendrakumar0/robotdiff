@@ -7,7 +7,8 @@ import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
-from robotdiff.exceptions import RobotDiffError, XacroExpansionError
+from robotdiff.exceptions import ParseError, RobotDiffError, XacroExpansionError
+from robotdiff.parsers._xml_utils import parse_xml_bytes
 from robotdiff.parsers.loader import load_robot
 
 
@@ -77,3 +78,22 @@ def test_invalid_numeric_attribute_never_escapes_as_raw_exception(
     path.write_text(content)
     with suppress(RobotDiffError):
         load_robot(path, use_xacro_cli=False)
+
+
+def test_xml_size_limit_applies_to_files_and_bytes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("ROBOTDIFF_MAX_XML_BYTES", "40")
+    payload = b'<robot name="fuzz"><link name="base"/></robot>'
+    path = tmp_path / "large.urdf"
+    path.write_bytes(payload)
+    with pytest.raises(ParseError, match="exceeds 40 bytes"):
+        load_robot(path)
+    with pytest.raises(ParseError, match="exceeds 40 bytes"):
+        parse_xml_bytes(payload)
+
+
+def test_deep_xml_rejected_with_actionable_error() -> None:
+    payload = "<robot>" + "<x>" * 300 + "</x>" * 300 + "</robot>"
+    with pytest.raises(ParseError, match="XML syntax error"):
+        parse_xml_bytes(payload)

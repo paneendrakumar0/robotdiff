@@ -7,6 +7,7 @@ Manifest entries: {repository, commit, license, model, category}.
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -17,7 +18,17 @@ from pathlib import Path, PurePosixPath
 def _worker(
     model_path: Path, render_path: Path, xacro_args: dict[str, str] | None = None
 ) -> dict[str, object]:
-    import resource
+    try:
+        import resource
+    except ImportError:
+        resource = None
+
+    memory_mib = _positive_env_int("ROBOTDIFF_BENCHMARK_MEMORY_MIB", default=None)
+    if memory_mib is not None:
+        if resource is None:
+            raise RuntimeError("Benchmark memory limits require a POSIX resource module")
+        ceiling = memory_mib * 1024 * 1024
+        resource.setrlimit(resource.RLIMIT_AS, (ceiling, ceiling))
 
     from robotdiff.diff_engine import audit_model
     from robotdiff.parsers.loader import load_robot
@@ -40,6 +51,9 @@ def _worker(
             "total_mass_kg": report.kinematics.total_mass_kg,
             "com_world_m": report.kinematics.com_world_m.tolist(),
         }
+        result["peak_rss_after_audit_kib_linux"] = (
+            resource.getrusage(resource.RUSAGE_SELF).ru_maxrss if resource is not None else None
+        )
         try:
             render_ghost_diff(model, model, render_path, report=report, fmt="png")
             result["render_success"] = render_path.is_file() and render_path.stat().st_size > 0
@@ -50,8 +64,23 @@ def _worker(
         result["error"] = f"{type(exc).__name__}: {exc}"
     result["execution_seconds"] = round(time.perf_counter() - started, 4)
     # Linux ru_maxrss is KiB; other platforms report different units.
-    result["peak_rss_kib_linux"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    result["peak_rss_kib_linux"] = (
+        resource.getrusage(resource.RUSAGE_SELF).ru_maxrss if resource is not None else None
+    )
     return result
+
+
+def _positive_env_int(name: str, *, default: int | None) -> int | None:
+    raw = os.environ.get(name)
+    if raw is None:
+        return default
+    try:
+        value = int(raw)
+    except ValueError as exc:
+        raise ValueError(f"{name} must be a positive integer") from exc
+    if value <= 0:
+        raise ValueError(f"{name} must be a positive integer")
+    return value
 
 
 def _download(repository: str, commit: str, cache: Path, model_dirs: set[str]) -> Path:
@@ -88,6 +117,8 @@ def _download(repository: str, commit: str, cache: Path, model_dirs: set[str]) -
 
 
 def run(manifest_path: Path, output_path: Path) -> None:
+    timeout_seconds = _positive_env_int("ROBOTDIFF_BENCHMARK_TIMEOUT_SECONDS", default=120)
+    _positive_env_int("ROBOTDIFF_BENCHMARK_MEMORY_MIB", default=None)
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     cache = output_path.parent / ".model-cache"
     cache.mkdir(parents=True, exist_ok=True)
@@ -135,7 +166,7 @@ def run(manifest_path: Path, output_path: Path) -> None:
                     ],
                     capture_output=True,
                     text=True,
-                    timeout=120,
+                    timeout=timeout_seconds,
                     check=False,
                 )
             if process.returncode:
