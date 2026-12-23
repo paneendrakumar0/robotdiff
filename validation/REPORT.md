@@ -25,6 +25,11 @@ it under `validation/.model-cache/`. Each worker runs in a subprocess with a
 120-second timeout. The manifest records the repository, commit, path, category,
 and upstream reported license identifier. `NOASSERTION` requires per-model
 license review before redistribution. The benchmark redistributes no models.
+After the XML size/depth safeguards were added, the 100 entries were rerun in
+[`results_recheck.json`](results_recheck.json). The corresponding
+[`normalized_recheck.json`](normalized_recheck.json) has identical status
+counts to the original run: 36 PASS, 43 expected non-standalone, one missing
+dependency, 18 unsupported, and two failures.
 
 ## Coverage
 

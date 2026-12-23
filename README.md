@@ -11,6 +11,14 @@
 
 > See the bot live in action on [Demo PR #1: Extend forearm link and payload mass](https://github.com/paneendrakumar0/robotdiff/pull/1).
 
+Robot description changes can shift the center of mass, change static joint
+loads, or narrow a joint's allowed motion while looking like small XML edits.
+RobotDiff turns those changes into a reviewable structural and calculated
+physical diff. Treat collision, workspace, and torque-sweep outputs as
+model-based estimates; they do not establish controller stability or hardware
+safety. See the [measured compatibility matrix](validation/COMPATIBILITY.md)
+before relying on a particular input format or feature.
+
 ## Quickstart
 
 From a clean machine with Git and [uv](https://docs.astral.sh/uv/) installed (ROS is not required):
@@ -39,6 +47,7 @@ uv run robotdiff examples/six_dof_arm/v1.urdf examples/six_dof_arm/v2.urdf \
 # Optional, cautious engineering-impact interpretation
 uv run robotdiff examples/six_dof_arm/v1.urdf examples/six_dof_arm/v2.urdf \
   --impact-output impact.json
+
 ```
 
 The package is not currently available on PyPI. To run the source-hosted CLI without
@@ -59,6 +68,10 @@ uvx --from git+https://github.com/paneendrakumar0/robotdiff.git robotdiff old.ur
 | **OpenUSD** | `.usda`, `.usd`, `.usdc` | Pure-Python ASCII `.usda` parser for OpenUSD Physics / REP-0158 (`Xform`, `xformOp:*`, `PhysicsMassAPI`, shapes/`Mesh`, `Physics*Joint` + `drive:*`, `Camera`); optional `usd-core` support for binary `.usd`/`.usdc`. |
 
 All 5 formats normalize into one IR ([`examples/six_dof_arm/`](examples/six_dof_arm/) includes parity models `v1.urdf`, `v1.xml`, `v1.sdf`, and `v1.usda`), allowing cross-format diffing such as `robotdiff v1.urdf v1.usda`.
+For a Xacro that declares caller arguments, repeat `--xacro-arg NAME=VALUE`
+as needed. The pinned Universal Robots UR10 benchmark supplies five arguments;
+see [`validation/manifest_extra.json`](validation/manifest_extra.json) for its
+exact model and configuration paths.
 
 ## Analysis & Visualization Capabilities
 
