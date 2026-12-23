@@ -6,11 +6,12 @@ import math
 import sys
 from contextlib import ExitStack
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
 import typer
 import yaml
 from rich.console import Console
+from typer.core import TyperGroup
 
 from robotdiff.config import audit_policy, discover_config, evaluate_policy, load_config
 from robotdiff.diff_engine import AuditReport, DiffReport
@@ -21,15 +22,32 @@ from robotdiff.html_renderer import render_html_diff
 from robotdiff.parsers.loader import load_robot
 from robotdiff.renderer import RenderViews, render_ghost_diff
 from robotdiff.srdf import SrdfModel, find_sibling_srdf, parse_srdf
+from robotdiff.zoo.cli import benchmark_command, models_app, resolve_zoo_robot_input
+
+
+class _RobotDiffGroup(TyperGroup):
+    """Route legacy `robotdiff OLD [NEW] [OPTIONS...]` invocations to `diff`."""
+
+    def parse_args(self, ctx: Any, args: list[str]) -> list[str]:
+        if args and args[0] not in ("--help", "-h"):
+            first = args[0]
+            is_subcommand = first in self.commands and not Path(first).is_file()
+            if not is_subcommand:
+                args = ["diff", *args]
+        return super().parse_args(ctx, args)
+
 
 app = typer.Typer(
     name="robotdiff",
+    cls=_RobotDiffGroup,
     help=(
         "Compute semantic, kinematic, and physical diffs or standalone audits for robot models "
-        "(URDF, Xacro, MJCF, SDF, OpenUSD)."
+        "(URDF, Xacro, MJCF, SDF, OpenUSD) and browse/validate the RobotDiff Model Zoo."
     ),
     add_completion=False,
 )
+app.add_typer(models_app, name="models")
+app.command("benchmark")(benchmark_command)
 
 
 def _write_stdout_text(text: str) -> None:
@@ -168,12 +186,38 @@ def _load_optional_srdf(
     return None
 
 
+def _resolve_input_with_zoo(
+    spec: str,
+    *,
+    stack: ExitStack,
+    cache_dir: Path | None,
+    offline: bool,
+    registry: Path | None,
+    cli_xacro_args: dict[str, str],
+) -> tuple[Path, dict[str, str]]:
+    zoo_hit = resolve_zoo_robot_input(
+        spec,
+        stack=stack,
+        cache_dir=cache_dir,
+        offline=offline,
+        registry_path=registry,
+    )
+    if zoo_hit is not None:
+        resolved_path, _, zoo_xacro_args = zoo_hit
+        return resolved_path, {**zoo_xacro_args, **cli_xacro_args}
+    resolved_path, _ = resolve_robot_input(spec, stack=stack)
+    return resolved_path, dict(cli_xacro_args)
+
+
 @app.command()
 def diff(
     old: Annotated[
         str,
         typer.Argument(
-            help="Path or git rev-spec (e.g. HEAD~1:robots/arm.urdf) to baseline or audited robot."
+            help=(
+                "Path, git rev-spec (e.g. HEAD~1:robots/arm.urdf), or Model Zoo ID "
+                "(e.g. zoo:panda@urdf) to baseline or audited robot."
+            )
         ),
     ],
     new: Annotated[
@@ -293,6 +337,27 @@ def diff(
             help="Exit with code 1 if any physical regression of Severity.ERROR is detected.",
         ),
     ] = False,
+    cache_dir: Annotated[
+        Path | None,
+        typer.Option(
+            "--cache-dir",
+            help="Override local cache directory when resolving Model Zoo identifiers.",
+        ),
+    ] = None,
+    offline: Annotated[
+        bool,
+        typer.Option(
+            "--offline",
+            help="Resolve Model Zoo identifiers strictly from cached local files.",
+        ),
+    ] = False,
+    registry: Annotated[
+        Path | None,
+        typer.Option(
+            "--registry",
+            help="Custom Model Zoo registry JSON path.",
+        ),
+    ] = None,
     version: Annotated[
         bool,
         typer.Option(
@@ -320,8 +385,15 @@ def diff(
             if impact_output is not None and new_spec is None:
                 raise RobotDiffError("--impact-output requires two robot inputs")
             joint_positions = parse_pose_inputs(pose, pose_file)
-            old_path, _ = resolve_robot_input(old_spec, stack=stack)
-            old_model = load_robot(old_path, xacro_args=xacro_args)
+            old_path, old_xacro_args = _resolve_input_with_zoo(
+                old_spec,
+                stack=stack,
+                cache_dir=cache_dir,
+                offline=offline,
+                registry=registry,
+                cli_xacro_args=xacro_args,
+            )
+            old_model = load_robot(old_path, xacro_args=old_xacro_args)
 
             if new_spec is None:
                 if len(srdf_specs) > 1:
@@ -348,14 +420,21 @@ def diff(
                 )
                 new_model = old_model
             else:
-                new_path, _ = resolve_robot_input(new_spec, stack=stack)
+                new_path, new_xacro_args = _resolve_input_with_zoo(
+                    new_spec,
+                    stack=stack,
+                    cache_dir=cache_dir,
+                    offline=offline,
+                    registry=registry,
+                    cli_xacro_args=xacro_args,
+                )
                 discovered = (
                     config
                     if config is not None
                     else (discover_config(new_path.parent) or discover_config(Path.cwd()))
                 )
                 cfg = load_config(discovered)
-                new_model = load_robot(new_path, xacro_args=xacro_args)
+                new_model = load_robot(new_path, xacro_args=new_xacro_args)
 
                 if len(srdf_specs) == 2:
                     srdf_old_spec: str | None = srdf_specs[0]
@@ -411,7 +490,7 @@ def diff(
             except ValueError:
                 raw_spec = str(sarif_spec)
                 if (
-                    not raw_spec.startswith("file://")
+                    not raw_spec.startswith(("file://", "zoo:", "model:"))
                     and not is_windows_drive_path(raw_spec)
                     and ":" in raw_spec
                 ):
