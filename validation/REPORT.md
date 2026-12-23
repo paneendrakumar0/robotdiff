@@ -111,7 +111,8 @@ virtual environment. Local tests and Ruff pass. Hosted CI run [51349647714](http
 for commit `4a9e183` passed Ubuntu 3.10/3.11/3.12/3.13 and Windows 3.12.
 The `macos-latest` job was cancelled before runner acquisition after 15 minutes;
 GitHub reported macOS arm64 runner capacity constraints. CI now targets the
-documented `macos-15-intel` runner label and requires a fresh hosted result. The real
+documented `macos-15-intel` label. The replacement [CI run 51358471484](https://github.com/paneendrakumar0/robotdiff/actions/runs/51358471484)
+passed all six jobs: Ubuntu 3.10/3.11/3.12/3.13, Windows 3.12, and macOS 3.12. The real
 `pre-commit try-repo` audit hook passed. The installed wheel produced SARIF
 and completed a hook audit; local MCP and SARIF lifecycle tests passed. The
 demo PR confirms an Action run and sticky comment. SARIF upload and inline
@@ -119,7 +120,7 @@ annotations have not been verified on a PR for these commits.
 
 ## Release decision
 
-**NOT READY for v1.5.0.** Verify the replacement macOS CI job, Action and
+**NOT READY for v1.5.0.** Verify Action and
 SARIF behavior on a PR, test MCP and pre-commit from installed artifacts, add an
 articulated OpenUSD robot to the corpus, review `NOASSERTION` licenses, and
 broaden independent numerical and resource-limit validation. No release tag or
