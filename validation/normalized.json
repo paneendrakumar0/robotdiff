@@ -1,0 +1,3532 @@
+[
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur10_macro.xacro",
+    "category": "industrial_manipulator",
+    "status": "EXPECTED_NON_STANDALONE",
+    "reason": "Upstream Xacro macro library has no robot links",
+    "measured": {
+      "repository": "https://github.com/ros-industrial/universal_robot",
+      "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+      "license": "NOASSERTION",
+      "model": "ur_description/urdf/inc/ur10_macro.xacro",
+      "category": "industrial_manipulator",
+      "parse_success": false,
+      "render_success": false,
+      "format": "xacro",
+      "links": 0,
+      "joints": 0,
+      "warnings": [],
+      "errors": [
+        "Robot model contains no links"
+      ],
+      "numerical_results": {
+        "total_mass_kg": 0.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.1627,
+      "peak_rss_kib_linux": 133284,
+      "error": "No robot links; this file is not a standalone model"
+    }
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur10e_macro.xacro",
+    "category": "industrial_manipulator",
+    "status": "EXPECTED_NON_STANDALONE",
+    "reason": "Upstream Xacro macro library has no robot links",
+    "measured": {
+      "repository": "https://github.com/ros-industrial/universal_robot",
+      "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+      "license": "NOASSERTION",
+      "model": "ur_description/urdf/inc/ur10e_macro.xacro",
+      "category": "industrial_manipulator",
+      "parse_success": false,
+      "render_success": false,
+      "format": "xacro",
+      "links": 0,
+      "joints": 0,
+      "warnings": [],
+      "errors": [
+        "Robot model contains no links"
+      ],
+      "numerical_results": {
+        "total_mass_kg": 0.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.1572,
+      "peak_rss_kib_linux": 133008,
+      "error": "No robot links; this file is not a standalone model"
+    }
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur12e_macro.xacro",
+    "category": "industrial_manipulator",
+    "status": "EXPECTED_NON_STANDALONE",
+    "reason": "Upstream Xacro macro library has no robot links",
+    "measured": {
+      "repository": "https://github.com/ros-industrial/universal_robot",
+      "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+      "license": "NOASSERTION",
+      "model": "ur_description/urdf/inc/ur12e_macro.xacro",
+      "category": "industrial_manipulator",
+      "parse_success": false,
+      "render_success": false,
+      "format": "xacro",
+      "links": 0,
+      "joints": 0,
+      "warnings": [],
+      "errors": [
+        "Robot model contains no links"
+      ],
+      "numerical_results": {
+        "total_mass_kg": 0.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.2135,
+      "peak_rss_kib_linux": 133684,
+      "error": "No robot links; this file is not a standalone model"
+    }
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur15_macro.xacro",
+    "category": "industrial_manipulator",
+    "status": "EXPECTED_NON_STANDALONE",
+    "reason": "Upstream Xacro macro library has no robot links",
+    "measured": {
+      "repository": "https://github.com/ros-industrial/universal_robot",
+      "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+      "license": "NOASSERTION",
+      "model": "ur_description/urdf/inc/ur15_macro.xacro",
+      "category": "industrial_manipulator",
+      "parse_success": false,
+      "render_success": false,
+      "format": "xacro",
+      "links": 0,
+      "joints": 0,
+      "warnings": [],
+      "errors": [
+        "Robot model contains no links"
+      ],
+      "numerical_results": {
+        "total_mass_kg": 0.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.1637,
+      "peak_rss_kib_linux": 133128,
+      "error": "No robot links; this file is not a standalone model"
+    }
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur16e_macro.xacro",
+    "category": "industrial_manipulator",
+    "status": "EXPECTED_NON_STANDALONE",
+    "reason": "Upstream Xacro macro library has no robot links",
+    "measured": {
+      "repository": "https://github.com/ros-industrial/universal_robot",
+      "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+      "license": "NOASSERTION",
+      "model": "ur_description/urdf/inc/ur16e_macro.xacro",
+      "category": "industrial_manipulator",
+      "parse_success": false,
+      "render_success": false,
+      "format": "xacro",
+      "links": 0,
+      "joints": 0,
+      "warnings": [],
+      "errors": [
+        "Robot model contains no links"
+      ],
+      "numerical_results": {
+        "total_mass_kg": 0.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.1942,
+      "peak_rss_kib_linux": 133432,
+      "error": "No robot links; this file is not a standalone model"
+    }
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur18_macro.xacro",
+    "category": "industrial_manipulator",
+    "status": "EXPECTED_NON_STANDALONE",
+    "reason": "Upstream Xacro macro library has no robot links",
+    "measured": {
+      "repository": "https://github.com/ros-industrial/universal_robot",
+      "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+      "license": "NOASSERTION",
+      "model": "ur_description/urdf/inc/ur18_macro.xacro",
+      "category": "industrial_manipulator",
+      "parse_success": false,
+      "render_success": false,
+      "format": "xacro",
+      "links": 0,
+      "joints": 0,
+      "warnings": [],
+      "errors": [
+        "Robot model contains no links"
+      ],
+      "numerical_results": {
+        "total_mass_kg": 0.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.134,
+      "peak_rss_kib_linux": 133776,
+      "error": "No robot links; this file is not a standalone model"
+    }
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur20_macro.xacro",
+    "category": "industrial_manipulator",
+    "status": "EXPECTED_NON_STANDALONE",
+    "reason": "Upstream Xacro macro library has no robot links",
+    "measured": {
+      "repository": "https://github.com/ros-industrial/universal_robot",
+      "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+      "license": "NOASSERTION",
+      "model": "ur_description/urdf/inc/ur20_macro.xacro",
+      "category": "industrial_manipulator",
+      "parse_success": false,
+      "render_success": false,
+      "format": "xacro",
+      "links": 0,
+      "joints": 0,
+      "warnings": [],
+      "errors": [
+        "Robot model contains no links"
+      ],
+      "numerical_results": {
+        "total_mass_kg": 0.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.178,
+      "peak_rss_kib_linux": 133524,
+      "error": "No robot links; this file is not a standalone model"
+    }
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur30_macro.xacro",
+    "category": "industrial_manipulator",
+    "status": "EXPECTED_NON_STANDALONE",
+    "reason": "Upstream Xacro macro library has no robot links",
+    "measured": {
+      "repository": "https://github.com/ros-industrial/universal_robot",
+      "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+      "license": "NOASSERTION",
+      "model": "ur_description/urdf/inc/ur30_macro.xacro",
+      "category": "industrial_manipulator",
+      "parse_success": false,
+      "render_success": false,
+      "format": "xacro",
+      "links": 0,
+      "joints": 0,
+      "warnings": [],
+      "errors": [
+        "Robot model contains no links"
+      ],
+      "numerical_results": {
+        "total_mass_kg": 0.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.1546,
+      "peak_rss_kib_linux": 133648,
+      "error": "No robot links; this file is not a standalone model"
+    }
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur3_macro.xacro",
+    "category": "industrial_manipulator",
+    "status": "EXPECTED_NON_STANDALONE",
+    "reason": "Upstream Xacro macro library has no robot links",
+    "measured": {
+      "repository": "https://github.com/ros-industrial/universal_robot",
+      "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+      "license": "NOASSERTION",
+      "model": "ur_description/urdf/inc/ur3_macro.xacro",
+      "category": "industrial_manipulator",
+      "parse_success": false,
+      "render_success": false,
+      "format": "xacro",
+      "links": 0,
+      "joints": 0,
+      "warnings": [],
+      "errors": [
+        "Robot model contains no links"
+      ],
+      "numerical_results": {
+        "total_mass_kg": 0.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.2313,
+      "peak_rss_kib_linux": 133392,
+      "error": "No robot links; this file is not a standalone model"
+    }
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur3e_macro.xacro",
+    "category": "industrial_manipulator",
+    "status": "EXPECTED_NON_STANDALONE",
+    "reason": "Upstream Xacro macro library has no robot links",
+    "measured": {
+      "repository": "https://github.com/ros-industrial/universal_robot",
+      "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+      "license": "NOASSERTION",
+      "model": "ur_description/urdf/inc/ur3e_macro.xacro",
+      "category": "industrial_manipulator",
+      "parse_success": false,
+      "render_success": false,
+      "format": "xacro",
+      "links": 0,
+      "joints": 0,
+      "warnings": [],
+      "errors": [
+        "Robot model contains no links"
+      ],
+      "numerical_results": {
+        "total_mass_kg": 0.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.1881,
+      "peak_rss_kib_linux": 133668,
+      "error": "No robot links; this file is not a standalone model"
+    }
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur5_macro.xacro",
+    "category": "industrial_manipulator",
+    "status": "EXPECTED_NON_STANDALONE",
+    "reason": "Upstream Xacro macro library has no robot links",
+    "measured": {
+      "repository": "https://github.com/ros-industrial/universal_robot",
+      "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+      "license": "NOASSERTION",
+      "model": "ur_description/urdf/inc/ur5_macro.xacro",
+      "category": "industrial_manipulator",
+      "parse_success": false,
+      "render_success": false,
+      "format": "xacro",
+      "links": 0,
+      "joints": 0,
+      "warnings": [],
+      "errors": [
+        "Robot model contains no links"
+      ],
+      "numerical_results": {
+        "total_mass_kg": 0.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.1942,
+      "peak_rss_kib_linux": 133444,
+      "error": "No robot links; this file is not a standalone model"
+    }
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur5e_macro.xacro",
+    "category": "industrial_manipulator",
+    "status": "EXPECTED_NON_STANDALONE",
+    "reason": "Upstream Xacro macro library has no robot links",
+    "measured": {
+      "repository": "https://github.com/ros-industrial/universal_robot",
+      "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+      "license": "NOASSERTION",
+      "model": "ur_description/urdf/inc/ur5e_macro.xacro",
+      "category": "industrial_manipulator",
+      "parse_success": false,
+      "render_success": false,
+      "format": "xacro",
+      "links": 0,
+      "joints": 0,
+      "warnings": [],
+      "errors": [
+        "Robot model contains no links"
+      ],
+      "numerical_results": {
+        "total_mass_kg": 0.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.1972,
+      "peak_rss_kib_linux": 133824,
+      "error": "No robot links; this file is not a standalone model"
+    }
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur7e_macro.xacro",
+    "category": "industrial_manipulator",
+    "status": "EXPECTED_NON_STANDALONE",
+    "reason": "Upstream Xacro macro library has no robot links",
+    "measured": {
+      "repository": "https://github.com/ros-industrial/universal_robot",
+      "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+      "license": "NOASSERTION",
+      "model": "ur_description/urdf/inc/ur7e_macro.xacro",
+      "category": "industrial_manipulator",
+      "parse_success": false,
+      "render_success": false,
+      "format": "xacro",
+      "links": 0,
+      "joints": 0,
+      "warnings": [],
+      "errors": [
+        "Robot model contains no links"
+      ],
+      "numerical_results": {
+        "total_mass_kg": 0.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.2119,
+      "peak_rss_kib_linux": 132612,
+      "error": "No robot links; this file is not a standalone model"
+    }
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur8long_macro.xacro",
+    "category": "industrial_manipulator",
+    "status": "EXPECTED_NON_STANDALONE",
+    "reason": "Upstream Xacro macro library has no robot links",
+    "measured": {
+      "repository": "https://github.com/ros-industrial/universal_robot",
+      "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+      "license": "NOASSERTION",
+      "model": "ur_description/urdf/inc/ur8long_macro.xacro",
+      "category": "industrial_manipulator",
+      "parse_success": false,
+      "render_success": false,
+      "format": "xacro",
+      "links": 0,
+      "joints": 0,
+      "warnings": [],
+      "errors": [
+        "Robot model contains no links"
+      ],
+      "numerical_results": {
+        "total_mass_kg": 0.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.1313,
+      "peak_rss_kib_linux": 133392,
+      "error": "No robot links; this file is not a standalone model"
+    }
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur_common.xacro",
+    "category": "industrial_manipulator",
+    "status": "EXPECTED_NON_STANDALONE",
+    "reason": "Upstream Xacro macro library has no robot links",
+    "measured": {
+      "repository": "https://github.com/ros-industrial/universal_robot",
+      "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+      "license": "NOASSERTION",
+      "model": "ur_description/urdf/inc/ur_common.xacro",
+      "category": "industrial_manipulator",
+      "parse_success": false,
+      "render_success": false,
+      "format": "xacro",
+      "links": 0,
+      "joints": 0,
+      "warnings": [],
+      "errors": [
+        "Robot model contains no links"
+      ],
+      "numerical_results": {
+        "total_mass_kg": 0.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.1532,
+      "peak_rss_kib_linux": 133432,
+      "error": "No robot links; this file is not a standalone model"
+    }
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur_macro.xacro",
+    "category": "industrial_manipulator",
+    "status": "EXPECTED_NON_STANDALONE",
+    "reason": "Upstream Xacro macro library has no robot links",
+    "measured": {
+      "repository": "https://github.com/ros-industrial/universal_robot",
+      "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+      "license": "NOASSERTION",
+      "model": "ur_description/urdf/inc/ur_macro.xacro",
+      "category": "industrial_manipulator",
+      "parse_success": false,
+      "render_success": false,
+      "format": "xacro",
+      "links": 0,
+      "joints": 0,
+      "warnings": [
+        "ParseWarning(message='xacro CLI failed (when processing file: validation/.model-cache/ros-industrial_universal_robot-39ad110d8f2e8f66856a201cca88aa7a7025e3eb/ur_description/urdf/inc/ur_macro.xacro); expanded using built-in fallback expander', line=None, link_name=None, code='xacro_fallback')"
+      ],
+      "errors": [
+        "Robot model contains no links"
+      ],
+      "numerical_results": {
+        "total_mass_kg": 0.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.2112,
+      "peak_rss_kib_linux": 133156,
+      "error": "No robot links; this file is not a standalone model"
+    }
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/inc/ur_transmissions.xacro",
+    "category": "industrial_manipulator",
+    "status": "EXPECTED_NON_STANDALONE",
+    "reason": "Upstream Xacro macro library has no robot links",
+    "measured": {
+      "repository": "https://github.com/ros-industrial/universal_robot",
+      "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+      "license": "NOASSERTION",
+      "model": "ur_description/urdf/inc/ur_transmissions.xacro",
+      "category": "industrial_manipulator",
+      "parse_success": false,
+      "render_success": false,
+      "format": "xacro",
+      "links": 0,
+      "joints": 0,
+      "warnings": [],
+      "errors": [
+        "Robot model contains no links"
+      ],
+      "numerical_results": {
+        "total_mass_kg": 0.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.1951,
+      "peak_rss_kib_linux": 133360,
+      "error": "No robot links; this file is not a standalone model"
+    }
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/ur.xacro",
+    "category": "industrial_manipulator",
+    "status": "MISSING_DEPENDENCY",
+    "reason": "Requires the caller to supply robot_model Xacro argument",
+    "measured": {
+      "repository": "https://github.com/ros-industrial/universal_robot",
+      "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+      "license": "NOASSERTION",
+      "model": "ur_description/urdf/ur.xacro",
+      "category": "industrial_manipulator",
+      "parse_success": false,
+      "render_success": false,
+      "error": "XacroExpansionError: /home/paneendra/projects/urdfdiff/validation/.model-cache/ros-industrial_universal_robot-39ad110d8f2e8f66856a201cca88aa7a7025e3eb/ur_description/urdf/ur.xacro:2: Undefined xacro arg 'robot_model'",
+      "execution_seconds": 0.0675,
+      "peak_rss_kib_linux": 123908
+    }
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/ur10.xacro",
+    "category": "industrial_manipulator",
+    "status": "PASS",
+    "reason": "Parsed, audited, and rendered",
+    "measured": {
+      "repository": "https://github.com/ros-industrial/universal_robot",
+      "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+      "license": "NOASSERTION",
+      "model": "ur_description/urdf/ur10.xacro",
+      "category": "industrial_manipulator",
+      "parse_success": true,
+      "render_success": true,
+      "execution_seconds": 0.2732,
+      "peak_rss_kib_linux": 136272,
+      "format": "xacro",
+      "links": 11,
+      "joints": 10,
+      "warnings": [
+        "ParseWarning(message='xacro CLI failed (when processing file: validation/.model-cache/ros-industrial_universal_robot-39ad110d8f2e8f66856a201cca88aa7a7025e3eb/ur_description/urdf/ur10.xacro); expanded using built-in fallback expander', line=None, link_name=None, code='xacro_fallback')"
+      ],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 32.434999999999995,
+        "com_world_m": [
+          0.36993773701248656,
+          0.10107678325531409,
+          0.10248635731029807
+        ]
+      }
+    }
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/ur10e.xacro",
+    "category": "industrial_manipulator",
+    "status": "PASS",
+    "reason": "Parsed, audited, and rendered",
+    "measured": {
+      "repository": "https://github.com/ros-industrial/universal_robot",
+      "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+      "license": "NOASSERTION",
+      "model": "ur_description/urdf/ur10e.xacro",
+      "category": "industrial_manipulator",
+      "parse_success": true,
+      "render_success": true,
+      "execution_seconds": 0.2305,
+      "peak_rss_kib_linux": 139144,
+      "format": "xacro",
+      "links": 11,
+      "joints": 10,
+      "warnings": [
+        "ParseWarning(message='xacro CLI failed (when processing file: validation/.model-cache/ros-industrial_universal_robot-39ad110d8f2e8f66856a201cca88aa7a7025e3eb/ur_description/urdf/ur10e.xacro); expanded using built-in fallback expander', line=None, link_name=None, code='xacro_fallback')"
+      ],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 33.104000000000006,
+        "com_world_m": [
+          0.36880394212179796,
+          0.10439631162005653,
+          0.14874764527926151
+        ]
+      }
+    }
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "agilex_piper/piper.xml",
+    "category": "simulation",
+    "status": "PASS",
+    "reason": "Parsed, audited, and rendered",
+    "measured": {
+      "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+      "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+      "license": "NOASSERTION",
+      "model": "agilex_piper/piper.xml",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "execution_seconds": 2.6089,
+      "peak_rss_kib_linux": 290096,
+      "format": "mjcf",
+      "links": 9,
+      "joints": 8,
+      "warnings": [],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 2.3669165,
+        "com_world_m": [
+          0.004963702569221328,
+          0.00708199851674813,
+          0.17549316497117143
+        ]
+      }
+    }
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "agility_cassie/cassie.xml",
+    "category": "humanoid",
+    "status": "PASS",
+    "reason": "Parsed, audited, and rendered",
+    "measured": {
+      "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+      "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+      "license": "NOASSERTION",
+      "model": "agility_cassie/cassie.xml",
+      "category": "humanoid",
+      "parse_success": true,
+      "render_success": true,
+      "format": "mjcf",
+      "links": 26,
+      "joints": 25,
+      "warnings": [
+        "ParseWarning(message=\"Approximating MJCF ellipsoid geom on 'cassie-pelvis' by bounding box\", line=63, link_name='cassie-pelvis', code='approximated_ellipsoid')"
+      ],
+      "errors": [
+        "Self-collision between links 'cassie-pelvis' and 'left-hip-yaw'",
+        "Self-collision between links 'cassie-pelvis' and 'left-hip-pitch'",
+        "Self-collision between links 'cassie-pelvis' and 'left-achilles-rod'",
+        "Self-collision between links 'cassie-pelvis' and 'right-hip-yaw'",
+        "Self-collision between links 'cassie-pelvis' and 'right-hip-pitch'",
+        "Self-collision between links 'cassie-pelvis' and 'right-achilles-rod'",
+        "Self-collision between links 'left-hip-pitch' and 'left-hip-roll'",
+        "Self-collision between links 'left-hip-pitch' and 'left-shin'",
+        "Self-collision between links 'left-achilles-rod' and 'left-knee-spring'",
+        "Self-collision between links 'left-achilles-rod' and 'left-shin'",
+        "Self-collision between links 'left-knee-spring' and 'left-shin'",
+        "Self-collision between links 'left-plantar-rod' and 'left-tarsus'",
+        "Self-collision between links 'left-foot' and 'left-plantar-rod'",
+        "Self-collision between links 'right-hip-pitch' and 'right-hip-roll'",
+        "Self-collision between links 'right-hip-pitch' and 'right-shin'",
+        "Self-collision between links 'right-achilles-rod' and 'right-knee-spring'",
+        "Self-collision between links 'right-achilles-rod' and 'right-shin'",
+        "Self-collision between links 'right-knee-spring' and 'right-shin'",
+        "Self-collision between links 'right-plantar-rod' and 'right-tarsus'",
+        "Self-collision between links 'right-foot' and 'right-plantar-rod'"
+      ],
+      "numerical_results": {
+        "total_mass_kg": 33.312,
+        "com_world_m": [
+          -0.0636432980460249,
+          0.00011822106147933922,
+          1.000580296673516
+        ]
+      },
+      "execution_seconds": 1.3124,
+      "peak_rss_kib_linux": 207552
+    }
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "aloha/aloha.xml",
+    "category": "simulation",
+    "status": "PASS",
+    "reason": "Parsed, audited, and rendered",
+    "measured": {
+      "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+      "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+      "license": "NOASSERTION",
+      "model": "aloha/aloha.xml",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "mjcf",
+      "links": 21,
+      "joints": 20,
+      "warnings": [],
+      "errors": [
+        "Self-collision between links 'left/lower_forearm_link' and 'right/left_finger_link'",
+        "Self-collision between links 'left/lower_forearm_link' and 'right/right_finger_link'",
+        "Self-collision between links 'left/gripper_base' and 'left/wrist_link'",
+        "Self-collision between links 'left/wrist_link' and 'right/left_finger_link'",
+        "Self-collision between links 'left/wrist_link' and 'right/right_finger_link'",
+        "Self-collision between links 'left/gripper_base' and 'right/gripper_base'",
+        "Self-collision between links 'left/gripper_base' and 'right/left_finger_link'",
+        "Self-collision between links 'left/gripper_base' and 'right/right_finger_link'",
+        "Self-collision between links 'left/left_finger_link' and 'left/right_finger_link'",
+        "Self-collision between links 'left/left_finger_link' and 'right/lower_forearm_link'",
+        "Self-collision between links 'left/left_finger_link' and 'right/wrist_link'",
+        "Self-collision between links 'left/left_finger_link' and 'right/gripper_base'",
+        "Self-collision between links 'left/right_finger_link' and 'right/lower_forearm_link'",
+        "Self-collision between links 'left/right_finger_link' and 'right/wrist_link'",
+        "Self-collision between links 'left/right_finger_link' and 'right/gripper_base'",
+        "Self-collision between links 'right/gripper_base' and 'right/wrist_link'",
+        "Self-collision between links 'right/left_finger_link' and 'right/right_finger_link'"
+      ],
+      "numerical_results": {
+        "total_mass_kg": 8.517009800000002,
+        "com_world_m": [
+          0.0,
+          -0.01899999999999999,
+          0.28167705043397495
+        ]
+      },
+      "execution_seconds": 2.1579,
+      "peak_rss_kib_linux": 399204
+    }
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "aloha/filtered_cartesian_actuators.xml",
+    "category": "simulation",
+    "status": "EXPECTED_NON_STANDALONE",
+    "reason": "MJCF actuator fragment has no robot joints",
+    "measured": {
+      "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+      "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+      "license": "NOASSERTION",
+      "model": "aloha/filtered_cartesian_actuators.xml",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "mjcf",
+      "links": 1,
+      "joints": 0,
+      "warnings": [],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 0.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.1552,
+      "peak_rss_kib_linux": 133872
+    }
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "aloha/joint_position_actuators.xml",
+    "category": "simulation",
+    "status": "EXPECTED_NON_STANDALONE",
+    "reason": "MJCF actuator or keyframe fragment has no worldbody",
+    "measured": {
+      "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+      "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+      "license": "NOASSERTION",
+      "model": "aloha/joint_position_actuators.xml",
+      "category": "simulation",
+      "parse_success": false,
+      "render_success": false,
+      "error": "ParseError: validation/.model-cache/google-deepmind_mujoco_menagerie-c78175e250ba36b0c131b8886bdce64eb77bb22a/aloha/joint_position_actuators.xml:1: MJCF file is missing <worldbody> element",
+      "execution_seconds": 0.0004,
+      "peak_rss_kib_linux": 123116
+    }
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "aloha/keyframe_ctrl.xml",
+    "category": "simulation",
+    "status": "EXPECTED_NON_STANDALONE",
+    "reason": "MJCF actuator or keyframe fragment has no worldbody",
+    "measured": {
+      "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+      "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+      "license": "NOASSERTION",
+      "model": "aloha/keyframe_ctrl.xml",
+      "category": "simulation",
+      "parse_success": false,
+      "render_success": false,
+      "error": "ParseError: validation/.model-cache/google-deepmind_mujoco_menagerie-c78175e250ba36b0c131b8886bdce64eb77bb22a/aloha/keyframe_ctrl.xml:1: MJCF file is missing <worldbody> element",
+      "execution_seconds": 0.0003,
+      "peak_rss_kib_linux": 123504
+    }
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "aloha/keyframe_no_act.xml",
+    "category": "simulation",
+    "status": "EXPECTED_NON_STANDALONE",
+    "reason": "MJCF actuator or keyframe fragment has no worldbody",
+    "measured": {
+      "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+      "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+      "license": "NOASSERTION",
+      "model": "aloha/keyframe_no_act.xml",
+      "category": "simulation",
+      "parse_success": false,
+      "render_success": false,
+      "error": "ParseError: validation/.model-cache/google-deepmind_mujoco_menagerie-c78175e250ba36b0c131b8886bdce64eb77bb22a/aloha/keyframe_no_act.xml:1: MJCF file is missing <worldbody> element",
+      "execution_seconds": 0.0003,
+      "peak_rss_kib_linux": 123940
+    }
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "anybotics_anymal_b/anymal_b.xml",
+    "category": "quadruped",
+    "status": "PASS",
+    "reason": "Parsed, audited, and rendered",
+    "measured": {
+      "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+      "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+      "license": "NOASSERTION",
+      "model": "anybotics_anymal_b/anymal_b.xml",
+      "category": "quadruped",
+      "parse_success": true,
+      "render_success": true,
+      "execution_seconds": 5.0956,
+      "peak_rss_kib_linux": 479440,
+      "format": "mjcf",
+      "links": 14,
+      "joints": 13,
+      "warnings": [],
+      "errors": [
+        "Self-collision between links 'LF_THIGH' and 'base'",
+        "Self-collision between links 'RF_THIGH' and 'base'",
+        "Self-collision between links 'LH_THIGH' and 'base'",
+        "Self-collision between links 'RH_THIGH' and 'base'"
+      ],
+      "numerical_results": {
+        "total_mass_kg": 33.330552,
+        "com_world_m": [
+          -0.0014403826855312822,
+          0.0,
+          0.5440797771350945
+        ]
+      }
+    }
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "anybotics_anymal_c/anymal_c.xml",
+    "category": "quadruped",
+    "status": "PASS",
+    "reason": "Parsed, audited, and rendered",
+    "measured": {
+      "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+      "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+      "license": "NOASSERTION",
+      "model": "anybotics_anymal_c/anymal_c.xml",
+      "category": "quadruped",
+      "parse_success": true,
+      "render_success": true,
+      "format": "mjcf",
+      "links": 14,
+      "joints": 13,
+      "warnings": [],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 44.96517999999998,
+        "com_world_m": [
+          -0.0010676872637894411,
+          -1.2345363953009384e-17,
+          0.5550664286363521
+        ]
+      },
+      "execution_seconds": 0.8144,
+      "peak_rss_kib_linux": 177772
+    }
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "anybotics_anymal_c/anymal_c_mjx.xml",
+    "category": "quadruped",
+    "status": "PASS",
+    "reason": "Parsed, audited, and rendered",
+    "measured": {
+      "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+      "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+      "license": "NOASSERTION",
+      "model": "anybotics_anymal_c/anymal_c_mjx.xml",
+      "category": "quadruped",
+      "parse_success": true,
+      "render_success": true,
+      "format": "mjcf",
+      "links": 14,
+      "joints": 13,
+      "warnings": [],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 44.96517999999998,
+        "com_world_m": [
+          -0.0010676872637894411,
+          -1.2345363953009384e-17,
+          0.5550664286363521
+        ]
+      },
+      "execution_seconds": 1.0695,
+      "peak_rss_kib_linux": 177156
+    }
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "anybotics_anymal_c/scene_mjx.xml",
+    "category": "quadruped",
+    "status": "PASS",
+    "reason": "Parsed, audited, and rendered",
+    "measured": {
+      "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+      "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+      "license": "NOASSERTION",
+      "model": "anybotics_anymal_c/scene_mjx.xml",
+      "category": "quadruped",
+      "parse_success": true,
+      "render_success": true,
+      "format": "mjcf",
+      "links": 14,
+      "joints": 13,
+      "warnings": [
+        "ParseWarning(message=\"Skipping MJCF infinite/plane geom on 'world'\", line=19, link_name='world', code='skipped_plane_geom')"
+      ],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 44.96517999999998,
+        "com_world_m": [
+          -0.0010676872637894411,
+          -1.2345363953009384e-17,
+          0.5550664286363521
+        ]
+      },
+      "execution_seconds": 1.109,
+      "peak_rss_kib_linux": 176876
+    }
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "apptronik_apollo/apptronik_apollo.xml",
+    "category": "simulation",
+    "status": "PASS",
+    "reason": "Parsed, audited, and rendered",
+    "measured": {
+      "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+      "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+      "license": "NOASSERTION",
+      "model": "apptronik_apollo/apptronik_apollo.xml",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "mjcf",
+      "links": 37,
+      "joints": 36,
+      "warnings": [],
+      "errors": [
+        "Self-collision between links 'base_link' and 'l_hip_aa_link'",
+        "Self-collision between links 'base_link' and 'l_hip_fe_link'",
+        "Self-collision between links 'base_link' and 'r_hip_aa_link'",
+        "Self-collision between links 'base_link' and 'r_hip_fe_link'",
+        "Self-collision between links 'torso_link' and 'torso_roll_link'",
+        "Self-collision between links 'l_shoulder_ie_link' and 'torso_link'",
+        "Self-collision between links 'l_shoulder_fe_link' and 'torso_link'",
+        "Self-collision between links 'r_shoulder_ie_link' and 'torso_link'",
+        "Self-collision between links 'r_shoulder_fe_link' and 'torso_link'",
+        "Self-collision between links 'neck_pitch_link' and 'neck_yaw_link'",
+        "Self-collision between links 'l_shoulder_aa_link' and 'l_shoulder_fe_link'",
+        "Self-collision between links 'l_shoulder_fe_link' and 'l_wrist_roll_link'",
+        "Self-collision between links 'l_wrist_pitch_link' and 'l_wrist_roll_link'",
+        "Self-collision between links 'l_hip_fe_link' and 'l_wrist_roll_link'",
+        "Self-collision between links 'l_hip_fe_link' and 'l_wrist_pitch_link'",
+        "Self-collision between links 'r_shoulder_aa_link' and 'r_shoulder_fe_link'",
+        "Self-collision between links 'r_shoulder_fe_link' and 'r_wrist_roll_link'",
+        "Self-collision between links 'r_wrist_pitch_link' and 'r_wrist_roll_link'",
+        "Self-collision between links 'r_hip_fe_link' and 'r_wrist_roll_link'",
+        "Self-collision between links 'r_hip_fe_link' and 'r_wrist_pitch_link'",
+        "Self-collision between links 'l_hip_fe_link' and 'l_hip_ie_link'",
+        "Self-collision between links 'l_foot_link' and 'l_knee_fe_link'",
+        "Self-collision between links 'r_hip_fe_link' and 'r_hip_ie_link'",
+        "Self-collision between links 'r_foot_link' and 'r_knee_fe_link'"
+      ],
+      "numerical_results": {
+        "total_mass_kg": 80.89781590000003,
+        "com_world_m": [
+          -0.017880513107889812,
+          0.00032758910104021443,
+          0.9324688576027956
+        ]
+      },
+      "execution_seconds": 7.9005,
+      "peak_rss_kib_linux": 1255148
+    }
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "arx_l5/arx_l5.xml",
+    "category": "simulation",
+    "status": "PASS",
+    "reason": "Parsed, audited, and rendered",
+    "measured": {
+      "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+      "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+      "license": "NOASSERTION",
+      "model": "arx_l5/arx_l5.xml",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "execution_seconds": 1.2883,
+      "peak_rss_kib_linux": 215616,
+      "format": "mjcf",
+      "links": 9,
+      "joints": 8,
+      "warnings": [],
+      "errors": [
+        "Self-collision between links 'link7' and 'link8'"
+      ],
+      "numerical_results": {
+        "total_mass_kg": 3.4672401999999996,
+        "com_world_m": [
+          -0.017525131610122865,
+          -0.0010956418731609366,
+          0.14593397366182417
+        ]
+      }
+    }
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "berkeley_humanoid/berkeley_humanoid.xml",
+    "category": "humanoid",
+    "status": "PASS",
+    "reason": "Parsed, audited, and rendered",
+    "measured": {
+      "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+      "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+      "license": "NOASSERTION",
+      "model": "berkeley_humanoid/berkeley_humanoid.xml",
+      "category": "humanoid",
+      "parse_success": true,
+      "render_success": true,
+      "format": "mjcf",
+      "links": 14,
+      "joints": 13,
+      "warnings": [],
+      "errors": [
+        "Self-collision between links 'll_hfe' and 'll_hr'",
+        "Self-collision between links 'lr_hfe' and 'lr_hr'"
+      ],
+      "numerical_results": {
+        "total_mass_kg": 16.0567651,
+        "com_world_m": [
+          0.007081470671010469,
+          -0.0007890230174694226,
+          0.5119149490369009
+        ]
+      },
+      "execution_seconds": 2.5581,
+      "peak_rss_kib_linux": 564036
+    }
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "bitcraze_crazyflie_2/cf2.xml",
+    "category": "simulation",
+    "status": "PASS",
+    "reason": "Parsed, audited, and rendered",
+    "measured": {
+      "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+      "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+      "license": "NOASSERTION",
+      "model": "bitcraze_crazyflie_2/cf2.xml",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "mjcf",
+      "links": 2,
+      "joints": 1,
+      "warnings": [],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 0.027,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.1
+        ]
+      },
+      "execution_seconds": 0.3056,
+      "peak_rss_kib_linux": 142760
+    }
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "booster_t1/t1.xml",
+    "category": "simulation",
+    "status": "PASS",
+    "reason": "Parsed, audited, and rendered",
+    "measured": {
+      "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+      "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+      "license": "NOASSERTION",
+      "model": "booster_t1/t1.xml",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "mjcf",
+      "links": 25,
+      "joints": 24,
+      "warnings": [],
+      "errors": [
+        "Self-collision between links 'Hip_Pitch_Left' and 'Hip_Yaw_Left'",
+        "Self-collision between links 'Hip_Pitch_Right' and 'Hip_Yaw_Right'"
+      ],
+      "numerical_results": {
+        "total_mass_kg": 31.614357000000002,
+        "com_world_m": [
+          0.05566102497791399,
+          -0.00021432457215562028,
+          0.6311748995957002
+        ]
+      },
+      "execution_seconds": 0.974,
+      "peak_rss_kib_linux": 261184
+    }
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "boston_dynamics_spot/scene_arm.xml",
+    "category": "simulation",
+    "status": "PASS",
+    "reason": "Parsed, audited, and rendered",
+    "measured": {
+      "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+      "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+      "license": "NOASSERTION",
+      "model": "boston_dynamics_spot/scene_arm.xml",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "mjcf",
+      "links": 22,
+      "joints": 21,
+      "warnings": [
+        "ParseWarning(message=\"Skipping MJCF infinite/plane geom on 'world'\", line=23, link_name='world', code='skipped_plane_geom')"
+      ],
+      "errors": [
+        "Self-collision between links 'body' and 'fl_uleg'",
+        "Self-collision between links 'body' and 'fr_uleg'",
+        "Self-collision between links 'body' and 'hl_uleg'",
+        "Self-collision between links 'body' and 'hr_uleg'",
+        "Self-collision between links 'arm_link_hr0' and 'arm_link_sh0'",
+        "Self-collision between links 'arm_link_el0' and 'arm_link_sh1'"
+      ],
+      "numerical_results": {
+        "total_mass_kg": 56.35100100000001,
+        "com_world_m": [
+          0.07722846404243003,
+          -0.00043986210683469415,
+          0.7411924355473553
+        ]
+      },
+      "execution_seconds": 3.6331,
+      "peak_rss_kib_linux": 272184
+    }
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "boston_dynamics_spot/spot.xml",
+    "category": "simulation",
+    "status": "PASS",
+    "reason": "Parsed, audited, and rendered",
+    "measured": {
+      "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+      "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+      "license": "NOASSERTION",
+      "model": "boston_dynamics_spot/spot.xml",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "mjcf",
+      "links": 14,
+      "joints": 13,
+      "warnings": [],
+      "errors": [
+        "Self-collision between links 'body' and 'fl_uleg'",
+        "Self-collision between links 'body' and 'fr_uleg'",
+        "Self-collision between links 'body' and 'hl_uleg'",
+        "Self-collision between links 'body' and 'hr_uleg'"
+      ],
+      "numerical_results": {
+        "total_mass_kg": 50.34000000000002,
+        "com_world_m": [
+          0.005888233675009934,
+          -6.276856130313812e-05,
+          0.714187303812872
+        ]
+      },
+      "execution_seconds": 3.8138,
+      "peak_rss_kib_linux": 270484
+    }
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "boston_dynamics_spot/spot_arm.xml",
+    "category": "simulation",
+    "status": "PASS",
+    "reason": "Parsed, audited, and rendered",
+    "measured": {
+      "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+      "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+      "license": "NOASSERTION",
+      "model": "boston_dynamics_spot/spot_arm.xml",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "mjcf",
+      "links": 22,
+      "joints": 21,
+      "warnings": [],
+      "errors": [
+        "Self-collision between links 'body' and 'fl_uleg'",
+        "Self-collision between links 'body' and 'fr_uleg'",
+        "Self-collision between links 'body' and 'hl_uleg'",
+        "Self-collision between links 'body' and 'hr_uleg'",
+        "Self-collision between links 'arm_link_hr0' and 'arm_link_sh0'",
+        "Self-collision between links 'arm_link_el0' and 'arm_link_sh1'"
+      ],
+      "numerical_results": {
+        "total_mass_kg": 56.35100100000001,
+        "com_world_m": [
+          0.07722846404243003,
+          -0.00043986210683469415,
+          0.7411924355473553
+        ]
+      },
+      "execution_seconds": 4.2568,
+      "peak_rss_kib_linux": 270092
+    }
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "dyna_taku/taku.xml",
+    "category": "simulation",
+    "status": "PASS",
+    "reason": "Parsed, audited, and rendered",
+    "measured": {
+      "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+      "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+      "license": "NOASSERTION",
+      "model": "dyna_taku/taku.xml",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "mjcf",
+      "links": 36,
+      "joints": 35,
+      "warnings": [],
+      "errors": [
+        "Self-collision between links 'agv_base_link' and 'agv_right_back_wheel_link'",
+        "Self-collision between links 'agv_base_link' and 'agv_right_front_wheel_link'",
+        "Self-collision between links 'agv_base_link' and 'agv_left_front_wheel_link'",
+        "Self-collision between links 'agv_base_link' and 'agv_left_back_wheel_link'",
+        "Self-collision between links 'head_roll_link' and 'torso_body_link'",
+        "Self-collision between links 'right_wrist_roll_link' and 'right_wrist_yaw_link'",
+        "Self-collision between links 'left_wrist_roll_link' and 'left_wrist_yaw_link'"
+      ],
+      "numerical_results": {
+        "total_mass_kg": 99.94650940000002,
+        "com_world_m": [
+          -0.06766177211532612,
+          -0.0026333512189975375,
+          0.3861404193776789
+        ]
+      },
+      "execution_seconds": 7.0829,
+      "peak_rss_kib_linux": 621672
+    }
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "dynamixel_2r/dynamixel_2r.xml",
+    "category": "simulation",
+    "status": "PASS",
+    "reason": "Parsed, audited, and rendered",
+    "measured": {
+      "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+      "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+      "license": "NOASSERTION",
+      "model": "dynamixel_2r/dynamixel_2r.xml",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "mjcf",
+      "links": 3,
+      "joints": 2,
+      "warnings": [],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 1.653141,
+        "com_world_m": [
+          3.4842655005374486e-07,
+          -4.622862509616386e-05,
+          0.2881421103711057
+        ]
+      },
+      "execution_seconds": 1.6657,
+      "peak_rss_kib_linux": 265556
+    }
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "fanuc_crx5ia/crx5ia.xml",
+    "category": "simulation",
+    "status": "PASS",
+    "reason": "Parsed, audited, and rendered",
+    "measured": {
+      "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+      "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+      "license": "NOASSERTION",
+      "model": "fanuc_crx5ia/crx5ia.xml",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "mjcf",
+      "links": 7,
+      "joints": 6,
+      "warnings": [],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 23.229,
+        "com_world_m": [
+          0.11923982005252057,
+          -0.05886606181927762,
+          0.38514912221791725
+        ]
+      },
+      "execution_seconds": 0.995,
+      "peak_rss_kib_linux": 207072
+    }
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "flexiv_rizon4/assets/link0/link0.xml",
+    "category": "simulation",
+    "status": "EXPECTED_NON_STANDALONE",
+    "reason": "MJCF asset fragment has no actuated robot",
+    "measured": {
+      "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+      "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+      "license": "NOASSERTION",
+      "model": "flexiv_rizon4/assets/link0/link0.xml",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "mjcf",
+      "links": 1,
+      "joints": 0,
+      "warnings": [],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 0.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.2383,
+      "peak_rss_kib_linux": 138872
+    }
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "flexiv_rizon4/assets/link1/link1.xml",
+    "category": "simulation",
+    "status": "EXPECTED_NON_STANDALONE",
+    "reason": "MJCF asset fragment has no actuated robot",
+    "measured": {
+      "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+      "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+      "license": "NOASSERTION",
+      "model": "flexiv_rizon4/assets/link1/link1.xml",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "mjcf",
+      "links": 1,
+      "joints": 0,
+      "warnings": [],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 0.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.2427,
+      "peak_rss_kib_linux": 139480
+    }
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "flexiv_rizon4/assets/link2/link2.xml",
+    "category": "simulation",
+    "status": "EXPECTED_NON_STANDALONE",
+    "reason": "MJCF asset fragment has no actuated robot",
+    "measured": {
+      "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+      "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+      "license": "NOASSERTION",
+      "model": "flexiv_rizon4/assets/link2/link2.xml",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "mjcf",
+      "links": 1,
+      "joints": 0,
+      "warnings": [],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 0.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.22,
+      "peak_rss_kib_linux": 139220
+    }
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "flexiv_rizon4/assets/link3/link3.xml",
+    "category": "simulation",
+    "status": "EXPECTED_NON_STANDALONE",
+    "reason": "MJCF asset fragment has no actuated robot",
+    "measured": {
+      "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+      "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+      "license": "NOASSERTION",
+      "model": "flexiv_rizon4/assets/link3/link3.xml",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "mjcf",
+      "links": 1,
+      "joints": 0,
+      "warnings": [],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 0.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.2314,
+      "peak_rss_kib_linux": 139408
+    }
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "flexiv_rizon4/assets/link4/link4.xml",
+    "category": "simulation",
+    "status": "EXPECTED_NON_STANDALONE",
+    "reason": "MJCF asset fragment has no actuated robot",
+    "measured": {
+      "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+      "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+      "license": "NOASSERTION",
+      "model": "flexiv_rizon4/assets/link4/link4.xml",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "mjcf",
+      "links": 1,
+      "joints": 0,
+      "warnings": [],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 0.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.2271,
+      "peak_rss_kib_linux": 139304
+    }
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "flexiv_rizon4/assets/link5/link5.xml",
+    "category": "simulation",
+    "status": "EXPECTED_NON_STANDALONE",
+    "reason": "MJCF asset fragment has no actuated robot",
+    "measured": {
+      "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+      "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+      "license": "NOASSERTION",
+      "model": "flexiv_rizon4/assets/link5/link5.xml",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "mjcf",
+      "links": 1,
+      "joints": 0,
+      "warnings": [],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 0.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.2274,
+      "peak_rss_kib_linux": 139476
+    }
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "flexiv_rizon4/assets/link6/link6.xml",
+    "category": "simulation",
+    "status": "EXPECTED_NON_STANDALONE",
+    "reason": "MJCF asset fragment has no actuated robot",
+    "measured": {
+      "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+      "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+      "license": "NOASSERTION",
+      "model": "flexiv_rizon4/assets/link6/link6.xml",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "mjcf",
+      "links": 1,
+      "joints": 0,
+      "warnings": [],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 0.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.2905,
+      "peak_rss_kib_linux": 141128
+    }
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "flexiv_rizon4/assets/link7/link7.xml",
+    "category": "simulation",
+    "status": "EXPECTED_NON_STANDALONE",
+    "reason": "MJCF asset fragment has no actuated robot",
+    "measured": {
+      "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+      "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+      "license": "NOASSERTION",
+      "model": "flexiv_rizon4/assets/link7/link7.xml",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "mjcf",
+      "links": 1,
+      "joints": 0,
+      "warnings": [],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 0.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.2281,
+      "peak_rss_kib_linux": 140312
+    }
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "flexiv_rizon4/flexiv_rizon4.xml",
+    "category": "simulation",
+    "status": "PASS",
+    "reason": "Parsed, audited, and rendered",
+    "measured": {
+      "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+      "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+      "license": "NOASSERTION",
+      "model": "flexiv_rizon4/flexiv_rizon4.xml",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "mjcf",
+      "links": 8,
+      "joints": 7,
+      "warnings": [],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 16.295,
+        "com_world_m": [
+          0.0019499846578705058,
+          -0.04196494630254678,
+          0.7507901564897207
+        ]
+      },
+      "execution_seconds": 0.8539,
+      "peak_rss_kib_linux": 168440
+    }
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "flexiv_rizon4s/flexiv_rizon4s.xml",
+    "category": "simulation",
+    "status": "PASS",
+    "reason": "Parsed, audited, and rendered",
+    "measured": {
+      "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+      "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+      "license": "NOASSERTION",
+      "model": "flexiv_rizon4s/flexiv_rizon4s.xml",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "mjcf",
+      "links": 8,
+      "joints": 7,
+      "warnings": [],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 16.93,
+        "com_world_m": [
+          0.005781783815711746,
+          -0.04463757235676313,
+          0.7696881393975192
+        ]
+      },
+      "execution_seconds": 0.7292,
+      "peak_rss_kib_linux": 169084
+    }
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "flybody/fruitfly.xml",
+    "category": "simulation",
+    "status": "PASS",
+    "reason": "Parsed, audited, and rendered",
+    "measured": {
+      "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+      "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+      "license": "NOASSERTION",
+      "model": "flybody/fruitfly.xml",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "mjcf",
+      "links": 104,
+      "joints": 103,
+      "warnings": [
+        "ParseWarning(message=\"Approximating MJCF ellipsoid geom on 'thorax' by bounding box\", line=312, link_name='thorax', code='approximated_ellipsoid')",
+        "ParseWarning(message=\"Approximating MJCF ellipsoid geom on 'thorax' by bounding box\", line=314, link_name='thorax', code='approximated_ellipsoid')",
+        "ParseWarning(message=\"Approximating MJCF ellipsoid geom on 'head' by bounding box\", line=322, link_name='head', code='approximated_ellipsoid')",
+        "ParseWarning(message=\"Approximating MJCF ellipsoid geom on 'rostrum' by bounding box\", line=340, link_name='rostrum', code='approximated_ellipsoid')",
+        "ParseWarning(message=\"Approximating MJCF ellipsoid geom on 'labrum_left' by bounding box\", line=356, link_name='labrum_left', code='approximated_ellipsoid')",
+        "ParseWarning(message=\"Approximating MJCF ellipsoid geom on 'labrum_right' by bounding box\", line=363, link_name='labrum_right', code='approximated_ellipsoid')",
+        "ParseWarning(message=\"Approximating MJCF ellipsoid geom on 'wing_left' by bounding box\", line=395, link_name='wing_left', code='approximated_ellipsoid')",
+        "ParseWarning(message=\"Approximating MJCF ellipsoid geom on 'wing_left' by bounding box\", line=399, link_name='wing_left', code='approximated_ellipsoid')",
+        "ParseWarning(message=\"Approximating MJCF ellipsoid geom on 'wing_left' by bounding box\", line=401, link_name='wing_left', code='approximated_ellipsoid')",
+        "ParseWarning(message=\"Approximating MJCF ellipsoid geom on 'wing_right' by bounding box\", line=412, link_name='wing_right', code='approximated_ellipsoid')",
+        "ParseWarning(message=\"Approximating MJCF ellipsoid geom on 'wing_right' by bounding box\", line=416, link_name='wing_right', code='approximated_ellipsoid')",
+        "ParseWarning(message=\"Approximating MJCF ellipsoid geom on 'wing_right' by bounding box\", line=418, link_name='wing_right', code='approximated_ellipsoid')",
+        "ParseWarning(message=\"Approximating MJCF ellipsoid geom on 'coxa_T1_left' by bounding box\", line=503, link_name='coxa_T1_left', code='approximated_ellipsoid')",
+        "ParseWarning(message=\"Approximating MJCF ellipsoid geom on 'coxa_T1_right' by bounding box\", line=562, link_name='coxa_T1_right', code='approximated_ellipsoid')",
+        "ParseWarning(message=\"Approximating MJCF ellipsoid geom on 'coxa_T2_left' by bounding box\", line=622, link_name='coxa_T2_left', code='approximated_ellipsoid')",
+        "ParseWarning(message=\"Approximating MJCF ellipsoid geom on 'coxa_T2_right' by bounding box\", line=681, link_name='coxa_T2_right', code='approximated_ellipsoid')",
+        "ParseWarning(message=\"Approximating MJCF ellipsoid geom on 'coxa_T3_left' by bounding box\", line=741, link_name='coxa_T3_left', code='approximated_ellipsoid')",
+        "ParseWarning(message=\"Approximating MJCF ellipsoid geom on 'coxa_T3_right' by bounding box\", line=801, link_name='coxa_T3_right', code='approximated_ellipsoid')"
+      ],
+      "errors": [
+        "Link 'thorax' has a non-positive-definite inertia matrix (min eigenvalue = 0)",
+        "Moving link 'head' has zero or non-positive mass (0 kg)",
+        "Link 'head' has a non-positive-definite inertia matrix (min eigenvalue = 0)",
+        "Moving link 'head__virtual_joint_0' has zero or non-positive mass (0 kg)",
+        "Moving link 'head__virtual_joint_1' has zero or non-positive mass (0 kg)",
+        "Moving link 'rostrum' has zero or non-positive mass (0 kg)",
+        "Moving link 'haustellum' has zero or non-positive mass (0 kg)",
+        "Link 'haustellum' has a non-positive-definite inertia matrix (min eigenvalue = 0)",
+        "Moving link 'haustellum__virtual_joint_0' has zero or non-positive mass (0 kg)",
+        "Moving link 'labrum_left' has zero or non-positive mass (0 kg)",
+        "Moving link 'labrum_right' has zero or non-positive mass (0 kg)",
+        "Moving link 'antenna_left' has zero or non-positive mass (0 kg)",
+        "Link 'antenna_left' has a non-positive-definite inertia matrix (min eigenvalue = 0)",
+        "Moving link 'antenna_left__virtual_joint_0' has zero or non-positive mass (0 kg)",
+        "Moving link 'antenna_left__virtual_joint_1' has zero or non-positive mass (0 kg)",
+        "Moving link 'antenna_right' has zero or non-positive mass (0 kg)",
+        "Link 'antenna_right' has a non-positive-definite inertia matrix (min eigenvalue = 0)",
+        "Moving link 'antenna_right__virtual_joint_0' has zero or non-positive mass (0 kg)",
+        "Moving link 'antenna_right__virtual_joint_1' has zero or non-positive mass (0 kg)",
+        "Moving link 'wing_left__virtual_joint_0' has zero or non-positive mass (0 kg)",
+        "Moving link 'wing_left__virtual_joint_1' has zero or non-positive mass (0 kg)",
+        "Moving link 'wing_right__virtual_joint_0' has zero or non-positive mass (0 kg)",
+        "Moving link 'wing_right__virtual_joint_1' has zero or non-positive mass (0 kg)",
+        "Moving link 'abdomen' has zero or non-positive mass (0 kg)",
+        "Moving link 'abdomen__virtual_joint_0' has zero or non-positive mass (0 kg)",
+        "Moving link 'abdomen_2' has zero or non-positive mass (0 kg)",
+        "Moving link 'abdomen_2__virtual_joint_0' has zero or non-positive mass (0 kg)",
+        "Moving link 'abdomen_3' has zero or non-positive mass (0 kg)",
+        "Moving link 'abdomen_3__virtual_joint_0' has zero or non-positive mass (0 kg)",
+        "Moving link 'abdomen_4' has zero or non-positive mass (0 kg)",
+        "Moving link 'abdomen_4__virtual_joint_0' has zero or non-positive mass (0 kg)",
+        "Moving link 'abdomen_5' has zero or non-positive mass (0 kg)",
+        "Moving link 'abdomen_5__virtual_joint_0' has zero or non-positive mass (0 kg)",
+        "Moving link 'abdomen_6' has zero or non-positive mass (0 kg)",
+        "Moving link 'abdomen_6__virtual_joint_0' has zero or non-positive mass (0 kg)",
+        "Moving link 'abdomen_7' has zero or non-positive mass (0 kg)",
+        "Moving link 'abdomen_7__virtual_joint_0' has zero or non-positive mass (0 kg)",
+        "Moving link 'haltere_left' has zero or non-positive mass (0 kg)",
+        "Moving link 'haltere_right' has zero or non-positive mass (0 kg)",
+        "Moving link 'coxa_T1_left' has zero or non-positive mass (0 kg)",
+        "Moving link 'coxa_T1_left__virtual_joint_0' has zero or non-positive mass (0 kg)",
+        "Moving link 'coxa_T1_left__virtual_joint_1' has zero or non-positive mass (0 kg)",
+        "Moving link 'femur_T1_left' has zero or non-positive mass (0 kg)",
+        "Moving link 'femur_T1_left__virtual_joint_0' has zero or non-positive mass (0 kg)",
+        "Moving link 'tibia_T1_left' has zero or non-positive mass (0 kg)",
+        "Moving link 'tarsus_T1_left' has zero or non-positive mass (0 kg)",
+        "Moving link 'tarsus2_T1_left' has zero or non-positive mass (0 kg)",
+        "Moving link 'tarsus3_T1_left' has zero or non-positive mass (0 kg)",
+        "Moving link 'tarsus4_T1_left' has zero or non-positive mass (0 kg)",
+        "Moving link 'claw_T1_left' has zero or non-positive mass (0 kg)",
+        "Moving link 'coxa_T1_right' has zero or non-positive mass (0 kg)",
+        "Moving link 'coxa_T1_right__virtual_joint_0' has zero or non-positive mass (0 kg)",
+        "Moving link 'coxa_T1_right__virtual_joint_1' has zero or non-positive mass (0 kg)",
+        "Moving link 'femur_T1_right' has zero or non-positive mass (0 kg)",
+        "Moving link 'femur_T1_right__virtual_joint_0' has zero or non-positive mass (0 kg)",
+        "Moving link 'tibia_T1_right' has zero or non-positive mass (0 kg)",
+        "Moving link 'tarsus_T1_right' has zero or non-positive mass (0 kg)",
+        "Moving link 'tarsus2_T1_right' has zero or non-positive mass (0 kg)",
+        "Moving link 'tarsus3_T1_right' has zero or non-positive mass (0 kg)",
+        "Moving link 'tarsus4_T1_right' has zero or non-positive mass (0 kg)",
+        "Moving link 'claw_T1_right' has zero or non-positive mass (0 kg)",
+        "Moving link 'coxa_T2_left' has zero or non-positive mass (0 kg)",
+        "Moving link 'coxa_T2_left__virtual_joint_0' has zero or non-positive mass (0 kg)",
+        "Moving link 'coxa_T2_left__virtual_joint_1' has zero or non-positive mass (0 kg)",
+        "Moving link 'femur_T2_left' has zero or non-positive mass (0 kg)",
+        "Moving link 'femur_T2_left__virtual_joint_0' has zero or non-positive mass (0 kg)",
+        "Moving link 'tibia_T2_left' has zero or non-positive mass (0 kg)",
+        "Moving link 'tarsus_T2_left' has zero or non-positive mass (0 kg)",
+        "Moving link 'tarsus2_T2_left' has zero or non-positive mass (0 kg)",
+        "Moving link 'tarsus3_T2_left' has zero or non-positive mass (0 kg)",
+        "Moving link 'tarsus4_T2_left' has zero or non-positive mass (0 kg)",
+        "Moving link 'claw_T2_left' has zero or non-positive mass (0 kg)",
+        "Moving link 'coxa_T2_right' has zero or non-positive mass (0 kg)",
+        "Moving link 'coxa_T2_right__virtual_joint_0' has zero or non-positive mass (0 kg)",
+        "Moving link 'coxa_T2_right__virtual_joint_1' has zero or non-positive mass (0 kg)",
+        "Moving link 'femur_T2_right' has zero or non-positive mass (0 kg)",
+        "Moving link 'femur_T2_right__virtual_joint_0' has zero or non-positive mass (0 kg)",
+        "Moving link 'tibia_T2_right' has zero or non-positive mass (0 kg)",
+        "Moving link 'tarsus_T2_right' has zero or non-positive mass (0 kg)",
+        "Moving link 'tarsus2_T2_right' has zero or non-positive mass (0 kg)",
+        "Moving link 'tarsus3_T2_right' has zero or non-positive mass (0 kg)",
+        "Moving link 'tarsus4_T2_right' has zero or non-positive mass (0 kg)",
+        "Moving link 'claw_T2_right' has zero or non-positive mass (0 kg)",
+        "Moving link 'coxa_T3_left' has zero or non-positive mass (0 kg)",
+        "Moving link 'coxa_T3_left__virtual_joint_0' has zero or non-positive mass (0 kg)",
+        "Moving link 'coxa_T3_left__virtual_joint_1' has zero or non-positive mass (0 kg)",
+        "Moving link 'femur_T3_left' has zero or non-positive mass (0 kg)",
+        "Moving link 'femur_T3_left__virtual_joint_0' has zero or non-positive mass (0 kg)",
+        "Moving link 'tibia_T3_left' has zero or non-positive mass (0 kg)",
+        "Moving link 'tarsus_T3_left' has zero or non-positive mass (0 kg)",
+        "Moving link 'tarsus2_T3_left' has zero or non-positive mass (0 kg)",
+        "Moving link 'tarsus3_T3_left' has zero or non-positive mass (0 kg)",
+        "Moving link 'tarsus4_T3_left' has zero or non-positive mass (0 kg)",
+        "Moving link 'claw_T3_left' has zero or non-positive mass (0 kg)",
+        "Moving link 'coxa_T3_right' has zero or non-positive mass (0 kg)",
+        "Moving link 'coxa_T3_right__virtual_joint_0' has zero or non-positive mass (0 kg)",
+        "Moving link 'coxa_T3_right__virtual_joint_1' has zero or non-positive mass (0 kg)",
+        "Moving link 'femur_T3_right' has zero or non-positive mass (0 kg)",
+        "Moving link 'femur_T3_right__virtual_joint_0' has zero or non-positive mass (0 kg)",
+        "Moving link 'tibia_T3_right' has zero or non-positive mass (0 kg)",
+        "Moving link 'tarsus_T3_right' has zero or non-positive mass (0 kg)",
+        "Moving link 'tarsus2_T3_right' has zero or non-positive mass (0 kg)",
+        "Moving link 'tarsus3_T3_right' has zero or non-positive mass (0 kg)",
+        "Moving link 'tarsus4_T3_right' has zero or non-positive mass (0 kg)",
+        "Moving link 'claw_T3_right' has zero or non-positive mass (0 kg)",
+        "Self-collision between links 'head' and 'thorax'",
+        "Self-collision between links 'rostrum' and 'thorax'",
+        "Self-collision between links 'thorax' and 'wing_left'",
+        "Self-collision between links 'thorax' and 'wing_right'",
+        "Self-collision between links 'abdomen' and 'thorax'",
+        "Self-collision between links 'abdomen_2' and 'thorax'",
+        "Self-collision between links 'coxa_T1_left' and 'thorax'",
+        "Self-collision between links 'coxa_T1_right' and 'thorax'",
+        "Self-collision between links 'coxa_T2_left' and 'thorax'",
+        "Self-collision between links 'femur_T2_left' and 'thorax'",
+        "Self-collision between links 'coxa_T2_right' and 'thorax'",
+        "Self-collision between links 'femur_T2_right' and 'thorax'",
+        "Self-collision between links 'coxa_T3_left' and 'thorax'",
+        "Self-collision between links 'coxa_T3_right' and 'thorax'",
+        "Self-collision between links 'haustellum' and 'head'",
+        "Self-collision between links 'antenna_left' and 'head'",
+        "Self-collision between links 'antenna_right' and 'head'",
+        "Self-collision between links 'femur_T1_left' and 'head'",
+        "Self-collision between links 'femur_T1_right' and 'head'",
+        "Self-collision between links 'haustellum' and 'rostrum'",
+        "Self-collision between links 'labrum_left' and 'rostrum'",
+        "Self-collision between links 'labrum_right' and 'rostrum'",
+        "Self-collision between links 'labrum_left' and 'labrum_right'",
+        "Self-collision between links 'abdomen' and 'abdomen_2'",
+        "Self-collision between links 'abdomen_2' and 'abdomen_3'",
+        "Self-collision between links 'abdomen_3' and 'abdomen_4'",
+        "Self-collision between links 'abdomen_4' and 'abdomen_5'",
+        "Self-collision between links 'abdomen_5' and 'abdomen_6'",
+        "Self-collision between links 'abdomen_5' and 'abdomen_7'",
+        "Self-collision between links 'abdomen_6' and 'abdomen_7'",
+        "Self-collision between links 'coxa_T1_left' and 'femur_T1_left'",
+        "Self-collision between links 'coxa_T1_left' and 'coxa_T1_right'",
+        "Self-collision between links 'coxa_T1_right' and 'femur_T1_right'",
+        "Self-collision between links 'coxa_T2_left' and 'femur_T2_left'",
+        "Self-collision between links 'coxa_T2_left' and 'coxa_T2_right'",
+        "Self-collision between links 'coxa_T2_right' and 'femur_T2_right'",
+        "Self-collision between links 'coxa_T3_left' and 'femur_T3_left'",
+        "Self-collision between links 'coxa_T3_left' and 'coxa_T3_right'",
+        "Self-collision between links 'coxa_T3_right' and 'femur_T3_right'"
+      ],
+      "numerical_results": {
+        "total_mass_kg": 0.000356,
+        "com_world_m": [
+          -0.009622603299099607,
+          0.0,
+          -0.11706769592277516
+        ]
+      },
+      "execution_seconds": 9.3968,
+      "peak_rss_kib_linux": 399620
+    }
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "fourier_n1/n1.xml",
+    "category": "simulation",
+    "status": "PASS",
+    "reason": "Parsed, audited, and rendered",
+    "measured": {
+      "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+      "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+      "license": "NOASSERTION",
+      "model": "fourier_n1/n1.xml",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "mjcf",
+      "links": 30,
+      "joints": 29,
+      "warnings": [],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 39.727,
+        "com_world_m": [
+          0.006973298589850031,
+          4.390757897065403e-05,
+          0.6402797021305664
+        ]
+      },
+      "execution_seconds": 7.7135,
+      "peak_rss_kib_linux": 1076948
+    }
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "franka_emika_panda/hand.xml",
+    "category": "simulation",
+    "status": "PASS",
+    "reason": "Parsed, audited, and rendered",
+    "measured": {
+      "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+      "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+      "license": "NOASSERTION",
+      "model": "franka_emika_panda/hand.xml",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "mjcf",
+      "links": 3,
+      "joints": 2,
+      "warnings": [],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 0.76,
+        "com_world_m": [
+          -0.009605263157894737,
+          0.0,
+          0.03112105263157894
+        ]
+      },
+      "execution_seconds": 0.4932,
+      "peak_rss_kib_linux": 143940
+    }
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "franka_emika_panda/mjx_hand.xml",
+    "category": "simulation",
+    "status": "PASS",
+    "reason": "Parsed, audited, and rendered",
+    "measured": {
+      "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+      "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+      "license": "NOASSERTION",
+      "model": "franka_emika_panda/mjx_hand.xml",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "mjcf",
+      "links": 3,
+      "joints": 2,
+      "warnings": [],
+      "errors": [
+        "Self-collision between links 'left_finger' and 'right_finger'"
+      ],
+      "numerical_results": {
+        "total_mass_kg": 0.76,
+        "com_world_m": [
+          -0.009605263157894737,
+          0.0,
+          0.03112105263157894
+        ]
+      },
+      "execution_seconds": 0.4387,
+      "peak_rss_kib_linux": 142152
+    }
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "franka_emika_panda/mjx_panda.xml",
+    "category": "simulation",
+    "status": "PASS",
+    "reason": "Parsed, audited, and rendered",
+    "measured": {
+      "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+      "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+      "license": "NOASSERTION",
+      "model": "franka_emika_panda/mjx_panda.xml",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "mjcf",
+      "links": 11,
+      "joints": 10,
+      "warnings": [],
+      "errors": [
+        "Self-collision between links 'link5' and 'link7'",
+        "Self-collision between links 'hand' and 'link5'",
+        "Self-collision between links 'left_finger' and 'right_finger'"
+      ],
+      "numerical_results": {
+        "total_mass_kg": 17.451901000000003,
+        "com_world_m": [
+          0.023220544951640873,
+          0.0061070778844428564,
+          0.6062237547343411
+        ]
+      },
+      "execution_seconds": 4.5452,
+      "peak_rss_kib_linux": 248912
+    }
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "franka_emika_panda/mjx_panda_nohand.xml",
+    "category": "simulation",
+    "status": "PASS",
+    "reason": "Parsed, audited, and rendered",
+    "measured": {
+      "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+      "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+      "license": "NOASSERTION",
+      "model": "franka_emika_panda/mjx_panda_nohand.xml",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "mjcf",
+      "links": 8,
+      "joints": 7,
+      "warnings": [],
+      "errors": [
+        "Self-collision between links 'link5' and 'link7'"
+      ],
+      "numerical_results": {
+        "total_mass_kg": 16.691901,
+        "com_world_m": [
+          0.020580312053432383,
+          0.006694384178350703,
+          0.5930809769044282
+        ]
+      },
+      "execution_seconds": 4.2729,
+      "peak_rss_kib_linux": 249424
+    }
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "franka_emika_panda/mjx_single_cube.xml",
+    "category": "simulation",
+    "status": "PASS",
+    "reason": "Parsed, audited, and rendered",
+    "measured": {
+      "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+      "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+      "license": "NOASSERTION",
+      "model": "franka_emika_panda/mjx_single_cube.xml",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "mjcf",
+      "links": 14,
+      "joints": 13,
+      "warnings": [
+        "ParseWarning(message=\"Skipping MJCF infinite/plane geom on 'world'\", line=29, link_name='world', code='skipped_plane_geom')"
+      ],
+      "errors": [
+        "Moving link 'box' has zero or non-positive mass (0 kg)",
+        "Self-collision between links 'link5' and 'link7'",
+        "Self-collision between links 'hand' and 'link5'",
+        "Self-collision between links 'left_finger' and 'right_finger'"
+      ],
+      "numerical_results": {
+        "total_mass_kg": 17.451901000000003,
+        "com_world_m": [
+          0.023220544951640873,
+          0.0061070778844428564,
+          0.6062237547343411
+        ]
+      },
+      "execution_seconds": 4.2754,
+      "peak_rss_kib_linux": 248076
+    }
+  },
+  {
+    "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+    "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+    "license": "NOASSERTION",
+    "model": "franka_emika_panda/panda.xml",
+    "category": "simulation",
+    "status": "PASS",
+    "reason": "Parsed, audited, and rendered",
+    "measured": {
+      "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+      "commit": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+      "license": "NOASSERTION",
+      "model": "franka_emika_panda/panda.xml",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "mjcf",
+      "links": 11,
+      "joints": 10,
+      "warnings": [],
+      "errors": [
+        "Self-collision between links 'hand' and 'link5'"
+      ],
+      "numerical_results": {
+        "total_mass_kg": 17.451901000000003,
+        "com_world_m": [
+          0.023220544951640873,
+          0.0061070778844428564,
+          0.6062237547343411
+        ]
+      },
+      "execution_seconds": 2.8446,
+      "peak_rss_kib_linux": 246020
+    }
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/plugin/command_actor/command_actor.sdf",
+    "category": "simulation",
+    "status": "UNSUPPORTED",
+    "reason": "SDF world has multiple models; only one was analyzed",
+    "measured": {
+      "repository": "https://github.com/gazebosim/gz-sim",
+      "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+      "license": "Apache-2.0",
+      "model": "examples/plugin/command_actor/command_actor.sdf",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "sdf",
+      "links": 1,
+      "joints": 0,
+      "warnings": [
+        "ParseWarning(message='SDF world contains 2 model/include entries; only the first resolvable model is analyzed', line=3, link_name=None, code='unsupported_multi_model_world')",
+        "ParseWarning(message=\"Skipping SDF <plane> geom on 'link'\", line=39, link_name='link', code='skipped_plane_geom')",
+        "ParseWarning(message=\"Skipping SDF <plane> geom on 'link'\", line=32, link_name='link', code='skipped_plane_geom')"
+      ],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 0.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.1445,
+      "peak_rss_kib_linux": 134400
+    }
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/plugin/custom_component/custom_component.sdf",
+    "category": "simulation",
+    "status": "EXPECTED_NON_STANDALONE",
+    "reason": "SDF plugin or world fragment has no robot model",
+    "measured": {
+      "repository": "https://github.com/gazebosim/gz-sim",
+      "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+      "license": "Apache-2.0",
+      "model": "examples/plugin/custom_component/custom_component.sdf",
+      "category": "simulation",
+      "parse_success": false,
+      "render_success": false,
+      "error": "ParseError: validation/.model-cache/gazebosim_gz-sim-d56688cf00324ffe37fd5d95caee18f77908b3be/examples/plugin/custom_component/custom_component.sdf:2: SDF document contains no <model> element",
+      "execution_seconds": 0.0004,
+      "peak_rss_kib_linux": 123252
+    }
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/plugin/custom_sensor_system/odometer.sdf",
+    "category": "simulation",
+    "status": "FAIL",
+    "reason": "ParseError: validation/.model-cache/gazebosim_gz-sim-d56688cf00324ffe37fd5d95caee18f77908b3be/examples/plugin/custom_sensor_system/odometer.sdf:89:68: XML syntax error: Namespace prefix gz for type on sensor is not defined, line 89, column 68",
+    "measured": {
+      "repository": "https://github.com/gazebosim/gz-sim",
+      "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+      "license": "Apache-2.0",
+      "model": "examples/plugin/custom_sensor_system/odometer.sdf",
+      "category": "simulation",
+      "parse_success": false,
+      "render_success": false,
+      "error": "ParseError: validation/.model-cache/gazebosim_gz-sim-d56688cf00324ffe37fd5d95caee18f77908b3be/examples/plugin/custom_sensor_system/odometer.sdf:89:68: XML syntax error: Namespace prefix gz for type on sensor is not defined, line 89, column 68",
+      "execution_seconds": 0.001,
+      "peak_rss_kib_linux": 123024
+    }
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/plugin/hello_world/hello_world_plugin.sdf",
+    "category": "simulation",
+    "status": "EXPECTED_NON_STANDALONE",
+    "reason": "SDF plugin or world fragment has no robot model",
+    "measured": {
+      "repository": "https://github.com/gazebosim/gz-sim",
+      "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+      "license": "Apache-2.0",
+      "model": "examples/plugin/hello_world/hello_world_plugin.sdf",
+      "category": "simulation",
+      "parse_success": false,
+      "render_success": false,
+      "error": "ParseError: validation/.model-cache/gazebosim_gz-sim-d56688cf00324ffe37fd5d95caee18f77908b3be/examples/plugin/hello_world/hello_world_plugin.sdf:2: SDF document contains no <model> element",
+      "execution_seconds": 0.0003,
+      "peak_rss_kib_linux": 123020
+    }
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/plugin/priority_printer_plugin/priority_printer_plugin.sdf",
+    "category": "simulation",
+    "status": "FAIL",
+    "reason": "ParseError: validation/.model-cache/gazebosim_gz-sim-d56688cf00324ffe37fd5d95caee18f77908b3be/examples/plugin/priority_printer_plugin/priority_printer_plugin.sdf:9:26: XML syntax error: Namespace prefix gz on system_priority is not defined, line 9, column 26",
+    "measured": {
+      "repository": "https://github.com/gazebosim/gz-sim",
+      "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+      "license": "Apache-2.0",
+      "model": "examples/plugin/priority_printer_plugin/priority_printer_plugin.sdf",
+      "category": "simulation",
+      "parse_success": false,
+      "render_success": false,
+      "error": "ParseError: validation/.model-cache/gazebosim_gz-sim-d56688cf00324ffe37fd5d95caee18f77908b3be/examples/plugin/priority_printer_plugin/priority_printer_plugin.sdf:9:26: XML syntax error: Namespace prefix gz on system_priority is not defined, line 9, column 26",
+      "execution_seconds": 0.0003,
+      "peak_rss_kib_linux": 123124
+    }
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/plugin/rendering_plugins/rendering_plugins.sdf",
+    "category": "simulation",
+    "status": "UNSUPPORTED",
+    "reason": "SDF world has multiple models; only one was analyzed",
+    "measured": {
+      "repository": "https://github.com/gazebosim/gz-sim",
+      "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+      "license": "Apache-2.0",
+      "model": "examples/plugin/rendering_plugins/rendering_plugins.sdf",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "sdf",
+      "links": 1,
+      "joints": 0,
+      "warnings": [
+        "ParseWarning(message='SDF world contains 2 model/include entries; only the first resolvable model is analyzed', line=3, link_name=None, code='unsupported_multi_model_world')"
+      ],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 0.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.1679,
+      "peak_rss_kib_linux": 134404
+    }
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/plugin/reset_plugin/joint_position_randomizer.sdf",
+    "category": "simulation",
+    "status": "UNSUPPORTED",
+    "reason": "SDF world has multiple models; only one was analyzed",
+    "measured": {
+      "repository": "https://github.com/gazebosim/gz-sim",
+      "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+      "license": "Apache-2.0",
+      "model": "examples/plugin/reset_plugin/joint_position_randomizer.sdf",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "sdf",
+      "links": 1,
+      "joints": 0,
+      "warnings": [
+        "ParseWarning(message='SDF world contains 2 model/include entries; only the first resolvable model is analyzed', line=9, link_name=None, code='unsupported_multi_model_world')",
+        "ParseWarning(message=\"Skipping SDF <plane> geom on 'link'\", line=27, link_name='link', code='skipped_plane_geom')",
+        "ParseWarning(message=\"Skipping SDF <plane> geom on 'link'\", line=19, link_name='link', code='skipped_plane_geom')"
+      ],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 0.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.1026,
+      "peak_rss_kib_linux": 133728
+    }
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/plugin/system_plugin/sample_system.sdf",
+    "category": "simulation",
+    "status": "EXPECTED_NON_STANDALONE",
+    "reason": "SDF plugin or world fragment has no robot model",
+    "measured": {
+      "repository": "https://github.com/gazebosim/gz-sim",
+      "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+      "license": "Apache-2.0",
+      "model": "examples/plugin/system_plugin/sample_system.sdf",
+      "category": "simulation",
+      "parse_success": false,
+      "render_success": false,
+      "error": "ParseError: validation/.model-cache/gazebosim_gz-sim-d56688cf00324ffe37fd5d95caee18f77908b3be/examples/plugin/system_plugin/sample_system.sdf:2: SDF document contains no <model> element",
+      "execution_seconds": 0.0005,
+      "peak_rss_kib_linux": 123252
+    }
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/scripts/distributed/primary.sdf",
+    "category": "simulation",
+    "status": "UNSUPPORTED",
+    "reason": "SDF world has multiple models; only one was analyzed",
+    "measured": {
+      "repository": "https://github.com/gazebosim/gz-sim",
+      "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+      "license": "Apache-2.0",
+      "model": "examples/scripts/distributed/primary.sdf",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "sdf",
+      "links": 1,
+      "joints": 0,
+      "warnings": [
+        "ParseWarning(message='SDF world contains 4 model/include entries; only the first resolvable model is analyzed', line=3, link_name=None, code='unsupported_multi_model_world')",
+        "ParseWarning(message=\"Skipping SDF <plane> geom on 'link'\", line=43, link_name='link', code='skipped_plane_geom')",
+        "ParseWarning(message=\"Skipping SDF <plane> geom on 'link'\", line=36, link_name='link', code='skipped_plane_geom')"
+      ],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 0.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.1479,
+      "peak_rss_kib_linux": 135016
+    }
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/scripts/distributed/secondary.sdf",
+    "category": "simulation",
+    "status": "UNSUPPORTED",
+    "reason": "SDF world has multiple models; only one was analyzed",
+    "measured": {
+      "repository": "https://github.com/gazebosim/gz-sim",
+      "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+      "license": "Apache-2.0",
+      "model": "examples/scripts/distributed/secondary.sdf",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "sdf",
+      "links": 1,
+      "joints": 0,
+      "warnings": [
+        "ParseWarning(message='SDF world contains 4 model/include entries; only the first resolvable model is analyzed', line=3, link_name=None, code='unsupported_multi_model_world')",
+        "ParseWarning(message=\"Skipping SDF <plane> geom on 'link'\", line=37, link_name='link', code='skipped_plane_geom')",
+        "ParseWarning(message=\"Skipping SDF <plane> geom on 'link'\", line=29, link_name='link', code='skipped_plane_geom')"
+      ],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 0.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.1243,
+      "peak_rss_kib_linux": 134504
+    }
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/scripts/distributed/standalone.sdf",
+    "category": "simulation",
+    "status": "UNSUPPORTED",
+    "reason": "SDF world has multiple models; only one was analyzed",
+    "measured": {
+      "repository": "https://github.com/gazebosim/gz-sim",
+      "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+      "license": "Apache-2.0",
+      "model": "examples/scripts/distributed/standalone.sdf",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "sdf",
+      "links": 1,
+      "joints": 0,
+      "warnings": [
+        "ParseWarning(message='SDF world contains 4 model/include entries; only the first resolvable model is analyzed', line=3, link_name=None, code='unsupported_multi_model_world')",
+        "ParseWarning(message=\"Skipping SDF <plane> geom on 'link'\", line=48, link_name='link', code='skipped_plane_geom')",
+        "ParseWarning(message=\"Skipping SDF <plane> geom on 'link'\", line=40, link_name='link', code='skipped_plane_geom')"
+      ],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 0.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.1477,
+      "peak_rss_kib_linux": 133840
+    }
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/scripts/distributed_levels/primary.sdf",
+    "category": "simulation",
+    "status": "UNSUPPORTED",
+    "reason": "SDF world has multiple models; only one was analyzed",
+    "measured": {
+      "repository": "https://github.com/gazebosim/gz-sim",
+      "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+      "license": "Apache-2.0",
+      "model": "examples/scripts/distributed_levels/primary.sdf",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "sdf",
+      "links": 1,
+      "joints": 0,
+      "warnings": [
+        "ParseWarning(message='SDF world contains 26 model/include entries; only the first resolvable model is analyzed', line=11, link_name=None, code='unsupported_multi_model_world')"
+      ],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 3.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.11,
+      "peak_rss_kib_linux": 133724
+    }
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/scripts/distributed_levels/secondary.sdf",
+    "category": "simulation",
+    "status": "UNSUPPORTED",
+    "reason": "SDF world has multiple models; only one was analyzed",
+    "measured": {
+      "repository": "https://github.com/gazebosim/gz-sim",
+      "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+      "license": "Apache-2.0",
+      "model": "examples/scripts/distributed_levels/secondary.sdf",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "sdf",
+      "links": 1,
+      "joints": 0,
+      "warnings": [
+        "ParseWarning(message='SDF world contains 26 model/include entries; only the first resolvable model is analyzed', line=11, link_name=None, code='unsupported_multi_model_world')"
+      ],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 3.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.1136,
+      "peak_rss_kib_linux": 134092
+    }
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/scripts/distributed_levels/standalone.sdf",
+    "category": "simulation",
+    "status": "UNSUPPORTED",
+    "reason": "SDF world has multiple models; only one was analyzed",
+    "measured": {
+      "repository": "https://github.com/gazebosim/gz-sim",
+      "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+      "license": "Apache-2.0",
+      "model": "examples/scripts/distributed_levels/standalone.sdf",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "sdf",
+      "links": 1,
+      "joints": 0,
+      "warnings": [
+        "ParseWarning(message='SDF world contains 26 model/include entries; only the first resolvable model is analyzed', line=11, link_name=None, code='unsupported_multi_model_world')"
+      ],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 3.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.1068,
+      "peak_rss_kib_linux": 134760
+    }
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/scripts/log_video_recorder/log_video_recorder.sdf",
+    "category": "simulation",
+    "status": "EXPECTED_NON_STANDALONE",
+    "reason": "SDF plugin or world fragment has no robot model",
+    "measured": {
+      "repository": "https://github.com/gazebosim/gz-sim",
+      "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+      "license": "Apache-2.0",
+      "model": "examples/scripts/log_video_recorder/log_video_recorder.sdf",
+      "category": "simulation",
+      "parse_success": false,
+      "render_success": false,
+      "error": "ParseError: validation/.model-cache/gazebosim_gz-sim-d56688cf00324ffe37fd5d95caee18f77908b3be/examples/scripts/log_video_recorder/log_video_recorder.sdf:11: SDF document contains no <model> element",
+      "execution_seconds": 0.0005,
+      "peak_rss_kib_linux": 123156
+    }
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/scripts/python_api/gravity.sdf",
+    "category": "simulation",
+    "status": "PASS",
+    "reason": "Parsed, audited, and rendered",
+    "measured": {
+      "repository": "https://github.com/gazebosim/gz-sim",
+      "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+      "license": "Apache-2.0",
+      "model": "examples/scripts/python_api/gravity.sdf",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "sdf",
+      "links": 1,
+      "joints": 0,
+      "warnings": [],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 1.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.1481,
+      "peak_rss_kib_linux": 132932
+    }
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/scripts/reinforcement_learning/simple_cart_pole/cart_pole.sdf",
+    "category": "simulation",
+    "status": "UNSUPPORTED",
+    "reason": "SDF world has multiple models; only one was analyzed",
+    "measured": {
+      "repository": "https://github.com/gazebosim/gz-sim",
+      "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+      "license": "Apache-2.0",
+      "model": "examples/scripts/reinforcement_learning/simple_cart_pole/cart_pole.sdf",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "sdf",
+      "links": 1,
+      "joints": 0,
+      "warnings": [
+        "ParseWarning(message='SDF world contains 2 model/include entries; only the first resolvable model is analyzed', line=7, link_name=None, code='unsupported_multi_model_world')",
+        "ParseWarning(message=\"Skipping SDF <plane> geom on 'link'\", line=69, link_name='link', code='skipped_plane_geom')",
+        "ParseWarning(message=\"Skipping SDF <plane> geom on 'link'\", line=61, link_name='link', code='skipped_plane_geom')"
+      ],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 0.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.0994,
+      "peak_rss_kib_linux": 134236
+    }
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/scripts/websocket_server/websocket_server.sdf",
+    "category": "simulation",
+    "status": "UNSUPPORTED",
+    "reason": "SDF world has multiple models; only one was analyzed",
+    "measured": {
+      "repository": "https://github.com/gazebosim/gz-sim",
+      "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+      "license": "Apache-2.0",
+      "model": "examples/scripts/websocket_server/websocket_server.sdf",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "sdf",
+      "links": 1,
+      "joints": 0,
+      "warnings": [
+        "ParseWarning(message='SDF world contains 7 model/include entries; only the first resolvable model is analyzed', line=6, link_name=None, code='unsupported_multi_model_world')",
+        "ParseWarning(message=\"Skipping SDF <plane> geom on 'link'\", line=75, link_name='link', code='skipped_plane_geom')",
+        "ParseWarning(message=\"Skipping SDF <plane> geom on 'link'\", line=67, link_name='link', code='skipped_plane_geom')"
+      ],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 0.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.1555,
+      "peak_rss_kib_linux": 134412
+    }
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/standalone/gtest_setup/command.sdf",
+    "category": "simulation",
+    "status": "PASS",
+    "reason": "Parsed, audited, and rendered",
+    "measured": {
+      "repository": "https://github.com/gazebosim/gz-sim",
+      "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+      "license": "Apache-2.0",
+      "model": "examples/standalone/gtest_setup/command.sdf",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "sdf",
+      "links": 1,
+      "joints": 0,
+      "warnings": [],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 1.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.109,
+      "peak_rss_kib_linux": 134120
+    }
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/standalone/gtest_setup/gravity.sdf",
+    "category": "simulation",
+    "status": "PASS",
+    "reason": "Parsed, audited, and rendered",
+    "measured": {
+      "repository": "https://github.com/gazebosim/gz-sim",
+      "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+      "license": "Apache-2.0",
+      "model": "examples/standalone/gtest_setup/gravity.sdf",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "sdf",
+      "links": 1,
+      "joints": 0,
+      "warnings": [],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 1.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.0956,
+      "peak_rss_kib_linux": 133668
+    }
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/standalone/joy_to_twist/joy_to_twist.sdf",
+    "category": "simulation",
+    "status": "EXPECTED_NON_STANDALONE",
+    "reason": "SDF plugin or world fragment has no robot model",
+    "measured": {
+      "repository": "https://github.com/gazebosim/gz-sim",
+      "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+      "license": "Apache-2.0",
+      "model": "examples/standalone/joy_to_twist/joy_to_twist.sdf",
+      "category": "simulation",
+      "parse_success": false,
+      "render_success": false,
+      "error": "ParseError: validation/.model-cache/gazebosim_gz-sim-d56688cf00324ffe37fd5d95caee18f77908b3be/examples/standalone/joy_to_twist/joy_to_twist.sdf:2: SDF document contains no <model> element",
+      "execution_seconds": 0.0003,
+      "peak_rss_kib_linux": 122964
+    }
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/standalone/joystick/joystick.sdf",
+    "category": "simulation",
+    "status": "EXPECTED_NON_STANDALONE",
+    "reason": "SDF plugin or world fragment has no robot model",
+    "measured": {
+      "repository": "https://github.com/gazebosim/gz-sim",
+      "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+      "license": "Apache-2.0",
+      "model": "examples/standalone/joystick/joystick.sdf",
+      "category": "simulation",
+      "parse_success": false,
+      "render_success": false,
+      "error": "ParseError: validation/.model-cache/gazebosim_gz-sim-d56688cf00324ffe37fd5d95caee18f77908b3be/examples/standalone/joystick/joystick.sdf:2: SDF document contains no <model> element",
+      "execution_seconds": 0.0003,
+      "peak_rss_kib_linux": 123496
+    }
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/standalone/keyboard/keyboard.sdf",
+    "category": "simulation",
+    "status": "EXPECTED_NON_STANDALONE",
+    "reason": "SDF plugin or world fragment has no robot model",
+    "measured": {
+      "repository": "https://github.com/gazebosim/gz-sim",
+      "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+      "license": "Apache-2.0",
+      "model": "examples/standalone/keyboard/keyboard.sdf",
+      "category": "simulation",
+      "parse_success": false,
+      "render_success": false,
+      "error": "ParseError: validation/.model-cache/gazebosim_gz-sim-d56688cf00324ffe37fd5d95caee18f77908b3be/examples/standalone/keyboard/keyboard.sdf:2: SDF document contains no <model> element",
+      "execution_seconds": 0.0004,
+      "peak_rss_kib_linux": 123128
+    }
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/worlds/3k_shapes.sdf",
+    "category": "simulation",
+    "status": "UNSUPPORTED",
+    "reason": "SDF world has multiple models; only one was analyzed",
+    "measured": {
+      "repository": "https://github.com/gazebosim/gz-sim",
+      "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+      "license": "Apache-2.0",
+      "model": "examples/worlds/3k_shapes.sdf",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "sdf",
+      "links": 1,
+      "joints": 0,
+      "warnings": [
+        "ParseWarning(message='SDF world contains 3004 model/include entries; only the first resolvable model is analyzed', line=6, link_name=None, code='unsupported_multi_model_world')",
+        "ParseWarning(message=\"Skipping SDF <plane> geom on 'link'\", line=56, link_name='link', code='skipped_plane_geom')",
+        "ParseWarning(message=\"Skipping SDF <plane> geom on 'link'\", line=48, link_name='link', code='skipped_plane_geom')"
+      ],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 0.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.205,
+      "peak_rss_kib_linux": 157408
+    }
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/worlds/ackermann_steering.sdf",
+    "category": "simulation",
+    "status": "UNSUPPORTED",
+    "reason": "SDF world has multiple models; only one was analyzed",
+    "measured": {
+      "repository": "https://github.com/gazebosim/gz-sim",
+      "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+      "license": "Apache-2.0",
+      "model": "examples/worlds/ackermann_steering.sdf",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "sdf",
+      "links": 1,
+      "joints": 0,
+      "warnings": [
+        "ParseWarning(message='SDF world contains 2 model/include entries; only the first resolvable model is analyzed', line=15, link_name=None, code='unsupported_multi_model_world')",
+        "ParseWarning(message=\"Skipping SDF <plane> geom on 'link'\", line=72, link_name='link', code='skipped_plane_geom')",
+        "ParseWarning(message=\"Skipping SDF <plane> geom on 'link'\", line=53, link_name='link', code='skipped_plane_geom')"
+      ],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 0.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.1085,
+      "peak_rss_kib_linux": 134072
+    }
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/worlds/acoustic_comms.sdf",
+    "category": "simulation",
+    "status": "UNSUPPORTED",
+    "reason": "SDF world has multiple models; only one was analyzed",
+    "measured": {
+      "repository": "https://github.com/gazebosim/gz-sim",
+      "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+      "license": "Apache-2.0",
+      "model": "examples/worlds/acoustic_comms.sdf",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "sdf",
+      "links": 1,
+      "joints": 0,
+      "warnings": [
+        "ParseWarning(message='SDF world contains 5 model/include entries; only the first resolvable model is analyzed', line=6, link_name=None, code='unsupported_multi_model_world')",
+        "ParseWarning(message=\"Skipping SDF <plane> geom on 'link'\", line=58, link_name='link', code='skipped_plane_geom')",
+        "ParseWarning(message=\"Skipping SDF <plane> geom on 'link'\", line=50, link_name='link', code='skipped_plane_geom')"
+      ],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 0.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.1032,
+      "peak_rss_kib_linux": 134208
+    }
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/worlds/acoustic_comms_demo.sdf",
+    "category": "simulation",
+    "status": "EXPECTED_NON_STANDALONE",
+    "reason": "SDF plugin or world fragment has no robot model",
+    "measured": {
+      "repository": "https://github.com/gazebosim/gz-sim",
+      "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+      "license": "Apache-2.0",
+      "model": "examples/worlds/acoustic_comms_demo.sdf",
+      "category": "simulation",
+      "parse_success": false,
+      "render_success": false,
+      "error": "ParseError: validation/.model-cache/gazebosim_gz-sim-d56688cf00324ffe37fd5d95caee18f77908b3be/examples/worlds/acoustic_comms_demo.sdf:6: SDF document contains no <model> element",
+      "execution_seconds": 0.0009,
+      "peak_rss_kib_linux": 123160
+    }
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/worlds/acoustic_comms_moving_targets.sdf",
+    "category": "simulation",
+    "status": "UNSUPPORTED",
+    "reason": "SDF world has multiple models; only one was analyzed",
+    "measured": {
+      "repository": "https://github.com/gazebosim/gz-sim",
+      "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+      "license": "Apache-2.0",
+      "model": "examples/worlds/acoustic_comms_moving_targets.sdf",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "sdf",
+      "links": 1,
+      "joints": 0,
+      "warnings": [
+        "ParseWarning(message='SDF world contains 5 model/include entries; only the first resolvable model is analyzed', line=6, link_name=None, code='unsupported_multi_model_world')",
+        "ParseWarning(message=\"Skipping SDF <plane> geom on 'link'\", line=58, link_name='link', code='skipped_plane_geom')",
+        "ParseWarning(message=\"Skipping SDF <plane> geom on 'link'\", line=50, link_name='link', code='skipped_plane_geom')"
+      ],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 0.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.1031,
+      "peak_rss_kib_linux": 134152
+    }
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/worlds/acoustic_comms_packet_collision.sdf",
+    "category": "simulation",
+    "status": "UNSUPPORTED",
+    "reason": "SDF world has multiple models; only one was analyzed",
+    "measured": {
+      "repository": "https://github.com/gazebosim/gz-sim",
+      "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+      "license": "Apache-2.0",
+      "model": "examples/worlds/acoustic_comms_packet_collision.sdf",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "sdf",
+      "links": 1,
+      "joints": 0,
+      "warnings": [
+        "ParseWarning(message='SDF world contains 5 model/include entries; only the first resolvable model is analyzed', line=6, link_name=None, code='unsupported_multi_model_world')",
+        "ParseWarning(message=\"Skipping SDF <plane> geom on 'link'\", line=60, link_name='link', code='skipped_plane_geom')",
+        "ParseWarning(message=\"Skipping SDF <plane> geom on 'link'\", line=52, link_name='link', code='skipped_plane_geom')"
+      ],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 0.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.0979,
+      "peak_rss_kib_linux": 134180
+    }
+  },
+  {
+    "repository": "https://github.com/gazebosim/gz-sim",
+    "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+    "license": "Apache-2.0",
+    "model": "examples/worlds/acoustic_comms_propagation.sdf",
+    "category": "simulation",
+    "status": "UNSUPPORTED",
+    "reason": "SDF world has multiple models; only one was analyzed",
+    "measured": {
+      "repository": "https://github.com/gazebosim/gz-sim",
+      "commit": "d56688cf00324ffe37fd5d95caee18f77908b3be",
+      "license": "Apache-2.0",
+      "model": "examples/worlds/acoustic_comms_propagation.sdf",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "sdf",
+      "links": 1,
+      "joints": 0,
+      "warnings": [
+        "ParseWarning(message='SDF world contains 5 model/include entries; only the first resolvable model is analyzed', line=6, link_name=None, code='unsupported_multi_model_world')",
+        "ParseWarning(message=\"Skipping SDF <plane> geom on 'link'\", line=68, link_name='link', code='skipped_plane_geom')",
+        "ParseWarning(message=\"Skipping SDF <plane> geom on 'link'\", line=60, link_name='link', code='skipped_plane_geom')"
+      ],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 0.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.0949,
+      "peak_rss_kib_linux": 134000
+    }
+  },
+  {
+    "repository": "https://github.com/PixarAnimationStudios/OpenUSD",
+    "commit": "114ff24e4917c914f4d7d9eb413f597e39eb33dd",
+    "license": "NOASSERTION",
+    "model": "extras/exec/examples/irExample/assets/shot.usda",
+    "category": "simulation",
+    "status": "UNSUPPORTED",
+    "reason": "General OpenUSD composition stage exceeds the supported USD subset",
+    "measured": {
+      "repository": "https://github.com/PixarAnimationStudios/OpenUSD",
+      "commit": "114ff24e4917c914f4d7d9eb413f597e39eb33dd",
+      "license": "NOASSERTION",
+      "model": "extras/exec/examples/irExample/assets/shot.usda",
+      "category": "simulation",
+      "parse_success": false,
+      "render_success": false,
+      "error": "ParseError: validation/.model-cache/PixarAnimationStudios_OpenUSD-114ff24e4917c914f4d7d9eb413f597e39eb33dd/extras/exec/examples/irExample/assets/shot.usda:15: Expected metadata key, found '/Rig'",
+      "execution_seconds": 0.0004,
+      "peak_rss_kib_linux": 122056
+    }
+  },
+  {
+    "repository": "https://github.com/PixarAnimationStudios/OpenUSD",
+    "commit": "114ff24e4917c914f4d7d9eb413f597e39eb33dd",
+    "license": "NOASSERTION",
+    "model": "extras/exec/examples/irExample/assets/waddlerRig.usda",
+    "category": "simulation",
+    "status": "EXPECTED_NON_STANDALONE",
+    "reason": "Generic USD stage has no robot articulation",
+    "measured": {
+      "repository": "https://github.com/PixarAnimationStudios/OpenUSD",
+      "commit": "114ff24e4917c914f4d7d9eb413f597e39eb33dd",
+      "license": "NOASSERTION",
+      "model": "extras/exec/examples/irExample/assets/waddlerRig.usda",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "usd",
+      "links": 1,
+      "joints": 0,
+      "warnings": [],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 0.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.1392,
+      "peak_rss_kib_linux": 133632
+    }
+  },
+  {
+    "repository": "https://github.com/PixarAnimationStudios/OpenUSD",
+    "commit": "114ff24e4917c914f4d7d9eb413f597e39eb33dd",
+    "license": "NOASSERTION",
+    "model": "extras/usd/examples/usdDancingCubesExample/dancingCubes.usda",
+    "category": "simulation",
+    "status": "EXPECTED_NON_STANDALONE",
+    "reason": "Generic USD stage has no robot articulation",
+    "measured": {
+      "repository": "https://github.com/PixarAnimationStudios/OpenUSD",
+      "commit": "114ff24e4917c914f4d7d9eb413f597e39eb33dd",
+      "license": "NOASSERTION",
+      "model": "extras/usd/examples/usdDancingCubesExample/dancingCubes.usda",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "usd",
+      "links": 1,
+      "joints": 0,
+      "warnings": [],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 0.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.1373,
+      "peak_rss_kib_linux": 133312
+    }
+  },
+  {
+    "repository": "https://github.com/PixarAnimationStudios/OpenUSD",
+    "commit": "114ff24e4917c914f4d7d9eb413f597e39eb33dd",
+    "license": "NOASSERTION",
+    "model": "extras/usd/examples/usdGeomExamples/basisCurves.usda",
+    "category": "simulation",
+    "status": "EXPECTED_NON_STANDALONE",
+    "reason": "Generic USD stage has no robot articulation",
+    "measured": {
+      "repository": "https://github.com/PixarAnimationStudios/OpenUSD",
+      "commit": "114ff24e4917c914f4d7d9eb413f597e39eb33dd",
+      "license": "NOASSERTION",
+      "model": "extras/usd/examples/usdGeomExamples/basisCurves.usda",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "usd",
+      "links": 1,
+      "joints": 0,
+      "warnings": [
+        "ParseWarning(message=\"OpenUSD stage declares upAxis='Y'; link/joint coordinates preserved verbatim\", line=1, link_name=None, code='up_axis_y')"
+      ],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 0.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.1419,
+      "peak_rss_kib_linux": 134088
+    }
+  },
+  {
+    "repository": "https://github.com/PixarAnimationStudios/OpenUSD",
+    "commit": "114ff24e4917c914f4d7d9eb413f597e39eb33dd",
+    "license": "NOASSERTION",
+    "model": "extras/usd/examples/usdRecursivePayloadsExample/params.usda",
+    "category": "simulation",
+    "status": "EXPECTED_NON_STANDALONE",
+    "reason": "Generic USD stage has no robot articulation",
+    "measured": {
+      "repository": "https://github.com/PixarAnimationStudios/OpenUSD",
+      "commit": "114ff24e4917c914f4d7d9eb413f597e39eb33dd",
+      "license": "NOASSERTION",
+      "model": "extras/usd/examples/usdRecursivePayloadsExample/params.usda",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "usd",
+      "links": 1,
+      "joints": 0,
+      "warnings": [],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 0.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.1769,
+      "peak_rss_kib_linux": 132984
+    }
+  },
+  {
+    "repository": "https://github.com/PixarAnimationStudios/OpenUSD",
+    "commit": "114ff24e4917c914f4d7d9eb413f597e39eb33dd",
+    "license": "NOASSERTION",
+    "model": "extras/usd/examples/usdRecursivePayloadsExample/payload.usda",
+    "category": "simulation",
+    "status": "EXPECTED_NON_STANDALONE",
+    "reason": "Generic USD stage has no robot articulation",
+    "measured": {
+      "repository": "https://github.com/PixarAnimationStudios/OpenUSD",
+      "commit": "114ff24e4917c914f4d7d9eb413f597e39eb33dd",
+      "license": "NOASSERTION",
+      "model": "extras/usd/examples/usdRecursivePayloadsExample/payload.usda",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "usd",
+      "links": 1,
+      "joints": 0,
+      "warnings": [],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 0.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.1878,
+      "peak_rss_kib_linux": 133168
+    }
+  },
+  {
+    "repository": "https://github.com/PixarAnimationStudios/OpenUSD",
+    "commit": "114ff24e4917c914f4d7d9eb413f597e39eb33dd",
+    "license": "NOASSERTION",
+    "model": "extras/usd/examples/usdRecursivePayloadsExample/root.usda",
+    "category": "simulation",
+    "status": "EXPECTED_NON_STANDALONE",
+    "reason": "Generic USD stage has no robot articulation",
+    "measured": {
+      "repository": "https://github.com/PixarAnimationStudios/OpenUSD",
+      "commit": "114ff24e4917c914f4d7d9eb413f597e39eb33dd",
+      "license": "NOASSERTION",
+      "model": "extras/usd/examples/usdRecursivePayloadsExample/root.usda",
+      "category": "simulation",
+      "parse_success": true,
+      "render_success": true,
+      "format": "usd",
+      "links": 1,
+      "joints": 0,
+      "warnings": [],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 0.0,
+        "com_world_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "execution_seconds": 0.1522,
+      "peak_rss_kib_linux": 133272
+    }
+  },
+  {
+    "repository": "https://github.com/ROBOTIS-GIT/turtlebot3",
+    "commit": "248434dc4aa08f454e91eff4e047fbab6ddb7f9b",
+    "license": "Apache-2.0",
+    "model": "turtlebot3_description/urdf/turtlebot3_burger.urdf",
+    "category": "mobile_robot",
+    "status": "PASS",
+    "reason": "Parsed, audited, and rendered",
+    "measured": {
+      "repository": "https://github.com/ROBOTIS-GIT/turtlebot3",
+      "commit": "248434dc4aa08f454e91eff4e047fbab6ddb7f9b",
+      "license": "Apache-2.0",
+      "model": "turtlebot3_description/urdf/turtlebot3_burger.urdf",
+      "category": "mobile_robot",
+      "parse_success": true,
+      "render_success": true,
+      "format": "xacro",
+      "links": 7,
+      "joints": 6,
+      "warnings": [],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 1.00173292,
+        "com_world_m": [
+          -0.004045988625391287,
+          0.0,
+          0.030862797680643258
+        ]
+      },
+      "execution_seconds": 0.991,
+      "peak_rss_kib_linux": 250016
+    }
+  },
+  {
+    "repository": "https://github.com/ROBOTIS-GIT/turtlebot3",
+    "commit": "248434dc4aa08f454e91eff4e047fbab6ddb7f9b",
+    "license": "Apache-2.0",
+    "model": "turtlebot3_description/urdf/turtlebot3_waffle.urdf",
+    "category": "mobile_robot",
+    "status": "PASS",
+    "reason": "Parsed, audited, and rendered",
+    "measured": {
+      "repository": "https://github.com/ROBOTIS-GIT/turtlebot3",
+      "commit": "248434dc4aa08f454e91eff4e047fbab6ddb7f9b",
+      "license": "Apache-2.0",
+      "model": "turtlebot3_description/urdf/turtlebot3_waffle.urdf",
+      "category": "mobile_robot",
+      "parse_success": true,
+      "render_success": true,
+      "format": "xacro",
+      "links": 13,
+      "joints": 12,
+      "warnings": [],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 1.55390748,
+        "com_world_m": [
+          -0.005834324190266464,
+          0.0,
+          0.01976824645956399
+        ]
+      },
+      "execution_seconds": 1.9603,
+      "peak_rss_kib_linux": 422352
+    }
+  },
+  {
+    "repository": "https://github.com/ROBOTIS-GIT/turtlebot3",
+    "commit": "248434dc4aa08f454e91eff4e047fbab6ddb7f9b",
+    "license": "Apache-2.0",
+    "model": "turtlebot3_description/urdf/turtlebot3_waffle_pi.urdf",
+    "category": "mobile_robot",
+    "status": "PASS",
+    "reason": "Parsed, audited, and rendered",
+    "measured": {
+      "repository": "https://github.com/ROBOTIS-GIT/turtlebot3",
+      "commit": "248434dc4aa08f454e91eff4e047fbab6ddb7f9b",
+      "license": "Apache-2.0",
+      "model": "turtlebot3_description/urdf/turtlebot3_waffle_pi.urdf",
+      "category": "mobile_robot",
+      "parse_success": true,
+      "render_success": true,
+      "format": "xacro",
+      "links": 11,
+      "joints": 10,
+      "warnings": [],
+      "errors": [],
+      "numerical_results": {
+        "total_mass_kg": 1.55390748,
+        "com_world_m": [
+          -0.005834324190266464,
+          0.0,
+          0.01976824645956399
+        ]
+      },
+      "execution_seconds": 1.3177,
+      "peak_rss_kib_linux": 292804
+    }
+  }
+]

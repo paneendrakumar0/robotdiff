@@ -11,8 +11,6 @@ import subprocess
 import sys
 import tempfile
 import time
-import urllib.request
-import zipfile
 from pathlib import Path, PurePosixPath
 
 
@@ -54,33 +52,36 @@ def _worker(model_path: Path, render_path: Path) -> dict[str, object]:
     return result
 
 
-def _download(repository: str, commit: str, cache: Path) -> Path:
+def _download(repository: str, commit: str, cache: Path, model_dirs: set[str]) -> Path:
     owner_repo = repository.removeprefix("https://github.com/").removesuffix(".git").strip("/")
     if len(owner_repo.split("/")) != 2 or not all(c in "0123456789abcdef" for c in commit):
         raise ValueError("Expected a GitHub owner/repo and a pinned commit SHA")
     destination = cache / f"{owner_repo.replace('/', '_')}-{commit}"
     if destination.is_dir():
         return destination
-    url = f"https://api.github.com/repos/{owner_repo}/zipball/{commit}"
-    with urllib.request.urlopen(url, timeout=60) as response, tempfile.TemporaryFile() as tmp:
-        total = 0
-        while chunk := response.read(1024 * 1024):
-            total += len(chunk)
-            if total > 512 * 1024 * 1024:
-                raise ValueError("Source archive exceeds 512 MiB benchmark download limit")
-            tmp.write(chunk)
-        tmp.seek(0)
-        with zipfile.ZipFile(tmp) as archive:
-            if sum(info.file_size for info in archive.infolist()) > 2 * 1024 * 1024 * 1024:
-                raise ValueError("Source archive exceeds 2 GiB unpacked limit")
-            destination.mkdir(parents=True)
-            for info in archive.infolist():
-                parts = PurePosixPath(info.filename).parts[1:]
-                if not parts or ".." in parts or info.is_dir():
-                    continue
-                target = destination.joinpath(*parts)
-                target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(archive.read(info))
+    if not model_dirs or any(".." in PurePosixPath(d).parts for d in model_dirs):
+        raise ValueError("No safe model directories supplied")
+    with tempfile.TemporaryDirectory(dir=cache, prefix="checkout-") as temp:
+        worktree = Path(temp)
+
+        def git(*args: str) -> None:
+            proc = subprocess.run(
+                ["git", "-C", str(worktree), *args],
+                capture_output=True,
+                text=True,
+                timeout=240,
+                check=False,
+            )
+            if proc.returncode:
+                raise RuntimeError(f"git {' '.join(args[:2])} failed: {proc.stderr[-500:]}")
+
+        git("init", "-q")
+        git("remote", "add", "origin", repository)
+        git("fetch", "--depth", "1", "--filter=blob:none", "origin", commit)
+        git("sparse-checkout", "init", "--no-cone")
+        git("sparse-checkout", "set", "--no-cone", *(f"{d}/" for d in sorted(model_dirs)))
+        git("checkout", "--detach", "FETCH_HEAD")
+        worktree.rename(destination)
     return destination
 
 
@@ -93,6 +94,10 @@ def run(manifest_path: Path, output_path: Path) -> None:
     )
     completed = {(row["repository"], row["commit"], row["model"]) for row in rows}
     failed_repos: dict[tuple[str, str], str] = {}
+    repo_dirs: dict[tuple[str, str], set[str]] = {}
+    for item in manifest:
+        key = (item["repository"], item["commit"])
+        repo_dirs.setdefault(key, set()).add(str(PurePosixPath(item["model"]).parent))
     for index, item in enumerate(manifest, start=1):
         key = (item["repository"], item["commit"], item["model"])
         if key in completed:
@@ -103,7 +108,7 @@ def run(manifest_path: Path, output_path: Path) -> None:
             if repo_key in failed_repos:
                 raise ValueError(failed_repos[repo_key])
             try:
-                root = _download(item["repository"], item["commit"], cache)
+                root = _download(item["repository"], item["commit"], cache, repo_dirs[repo_key])
             except Exception as exc:
                 failed_repos[repo_key] = f"Source download failed: {type(exc).__name__}: {exc}"
                 raise
