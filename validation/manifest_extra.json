@@ -1,0 +1,79 @@
+[
+  {
+    "repository": "https://github.com/newton-physics/newton",
+    "commit": "c0ce39013f72dfbd832d0560cb398c13c6376ee4",
+    "license": "Apache-2.0",
+    "model": "newton/examples/assets/cartpole.usda",
+    "category": "simulation",
+    "asset_dirs": [
+      "newton/examples/assets"
+    ]
+  },
+  {
+    "repository": "https://github.com/newton-physics/newton",
+    "commit": "c0ce39013f72dfbd832d0560cb398c13c6376ee4",
+    "license": "Apache-2.0",
+    "model": "newton/examples/assets/boxes_fourbar.usda",
+    "category": "simulation",
+    "asset_dirs": [
+      "newton/examples/assets"
+    ]
+  },
+  {
+    "repository": "https://github.com/unitreerobotics/unitree_ros",
+    "commit": "743b282fe037feace1e4a4b7e3439fbbdb16c4b6",
+    "license": "BSD-3-Clause",
+    "model": "robots/go2_description/urdf/go2_description.urdf",
+    "category": "quadruped",
+    "asset_dirs": [
+      "robots/go2_description"
+    ]
+  },
+  {
+    "repository": "https://github.com/unitreerobotics/unitree_ros",
+    "commit": "743b282fe037feace1e4a4b7e3439fbbdb16c4b6",
+    "license": "BSD-3-Clause",
+    "model": "robots/g1_description/g1_23dof.urdf",
+    "category": "humanoid",
+    "asset_dirs": [
+      "robots/g1_description"
+    ]
+  },
+  {
+    "repository": "https://github.com/Kinovarobotics/ros_kortex",
+    "commit": "c3280d8a6a6b5d96590d51538e3f265710a6c77d",
+    "license": "NOASSERTION",
+    "model": "kortex_description/arms/gen3_lite/6dof/urdf/GEN3-LITE.urdf",
+    "category": "industrial_manipulator",
+    "asset_dirs": [
+      "kortex_description/arms/gen3_lite"
+    ]
+  },
+  {
+    "repository": "https://github.com/Kinovarobotics/ros_kortex",
+    "commit": "c3280d8a6a6b5d96590d51538e3f265710a6c77d",
+    "license": "NOASSERTION",
+    "model": "kortex_description/arms/gen3/7dof/urdf/GEN3-7DOF-NOVISION_FOR_URDF_ARM_V12.urdf",
+    "category": "industrial_manipulator",
+    "asset_dirs": [
+      "kortex_description/arms/gen3/7dof"
+    ]
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/ur.xacro",
+    "category": "industrial_manipulator",
+    "asset_dirs": [
+      "ur_description"
+    ],
+    "xacro_args": {
+      "robot_model": "ur10",
+      "joint_limit_params": "{repo_root}/ur_description/config/ur10/joint_limits.yaml",
+      "kinematics_params": "{repo_root}/ur_description/config/ur10/default_kinematics.yaml",
+      "physical_params": "{repo_root}/ur_description/config/ur10/physical_parameters.yaml",
+      "visual_params": "{repo_root}/ur_description/config/ur10/visual_parameters.yaml"
+    }
+  }
+]

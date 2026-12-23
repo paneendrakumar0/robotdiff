@@ -1,0 +1,219 @@
+[
+  {
+    "repository": "https://github.com/newton-physics/newton",
+    "commit": "c0ce39013f72dfbd832d0560cb398c13c6376ee4",
+    "license": "Apache-2.0",
+    "model": "newton/examples/assets/cartpole.usda",
+    "category": "simulation",
+    "asset_dirs": [
+      "newton/examples/assets"
+    ],
+    "parse_success": true,
+    "render_success": true,
+    "format": "usd",
+    "links": 5,
+    "joints": 4,
+    "warnings": [],
+    "errors": [],
+    "numerical_results": {
+      "total_mass_kg": 1.5,
+      "com_world_m": [
+        0.18333333333333335,
+        0.0,
+        0.3333333333333333
+      ]
+    },
+    "execution_seconds": 0.0936,
+    "peak_rss_kib_linux": 134800
+  },
+  {
+    "repository": "https://github.com/newton-physics/newton",
+    "commit": "c0ce39013f72dfbd832d0560cb398c13c6376ee4",
+    "license": "Apache-2.0",
+    "model": "newton/examples/assets/boxes_fourbar.usda",
+    "category": "simulation",
+    "asset_dirs": [
+      "newton/examples/assets"
+    ],
+    "parse_success": true,
+    "render_success": true,
+    "format": "usd",
+    "links": 4,
+    "joints": 4,
+    "warnings": [],
+    "errors": [
+      "Joint 'joint_4' forms a kinematic cycle or duplicate child link"
+    ],
+    "numerical_results": {
+      "total_mass_kg": 4.0,
+      "com_world_m": [
+        0.0,
+        0.0,
+        0.05600000265985727
+      ]
+    },
+    "execution_seconds": 0.1028,
+    "peak_rss_kib_linux": 135352
+  },
+  {
+    "repository": "https://github.com/unitreerobotics/unitree_ros",
+    "commit": "743b282fe037feace1e4a4b7e3439fbbdb16c4b6",
+    "license": "BSD-3-Clause",
+    "model": "robots/go2_description/urdf/go2_description.urdf",
+    "category": "quadruped",
+    "asset_dirs": [
+      "robots/go2_description"
+    ],
+    "parse_success": true,
+    "render_success": true,
+    "format": "urdf",
+    "links": 42,
+    "joints": 41,
+    "warnings": [],
+    "errors": [],
+    "numerical_results": {
+      "total_mass_kg": 16.087,
+      "com_world_m": [
+        0.008257345185553554,
+        -3.2350161173185933e-19,
+        -0.028492723689935974
+      ]
+    },
+    "execution_seconds": 0.1524,
+    "peak_rss_kib_linux": 136712
+  },
+  {
+    "repository": "https://github.com/unitreerobotics/unitree_ros",
+    "commit": "743b282fe037feace1e4a4b7e3439fbbdb16c4b6",
+    "license": "BSD-3-Clause",
+    "model": "robots/g1_description/g1_23dof.urdf",
+    "category": "humanoid",
+    "asset_dirs": [
+      "robots/g1_description"
+    ],
+    "parse_success": true,
+    "render_success": true,
+    "format": "urdf",
+    "links": 33,
+    "joints": 32,
+    "warnings": [],
+    "errors": [
+      "Self-collision between links 'pelvis' and 'waist_yaw_fixed_link'"
+    ],
+    "numerical_results": {
+      "total_mass_kg": 34.13385728,
+      "com_world_m": [
+        0.015100269181371976,
+        7.443393418911118e-05,
+        -0.07584700953905894
+      ]
+    },
+    "execution_seconds": 1.958,
+    "peak_rss_kib_linux": 425352
+  },
+  {
+    "repository": "https://github.com/Kinovarobotics/ros_kortex",
+    "commit": "c3280d8a6a6b5d96590d51538e3f265710a6c77d",
+    "license": "NOASSERTION",
+    "model": "kortex_description/arms/gen3_lite/6dof/urdf/GEN3-LITE.urdf",
+    "category": "industrial_manipulator",
+    "asset_dirs": [
+      "kortex_description/arms/gen3_lite"
+    ],
+    "parse_success": true,
+    "render_success": true,
+    "format": "urdf",
+    "links": 8,
+    "joints": 7,
+    "warnings": [
+      "ParseWarning(message=\"Mesh file not found for link 'BASE': 'package://kortex_description/gen3_lite/meshes/BASE.STL'\", line=11, link_name='BASE', code='missing_mesh')",
+      "ParseWarning(message=\"Mesh file not found for link 'BASE': 'package://kortex_description/gen3_lite/meshes/BASE.STL'\", line=17, link_name='BASE', code='missing_mesh')",
+      "ParseWarning(message=\"Mesh file not found for link 'SHOULDER': 'package://kortex_description/gen3_lite/meshes/SHOULDER.STL'\", line=30, link_name='SHOULDER', code='missing_mesh')",
+      "ParseWarning(message=\"Mesh file not found for link 'SHOULDER': 'package://kortex_description/gen3_lite/meshes/SHOULDER.STL'\", line=36, link_name='SHOULDER', code='missing_mesh')",
+      "ParseWarning(message=\"Mesh file not found for link 'ARM': 'package://kortex_description/gen3_lite/meshes/ARM.STL'\", line=59, link_name='ARM', code='missing_mesh')",
+      "ParseWarning(message=\"Mesh file not found for link 'ARM': 'package://kortex_description/gen3_lite/meshes/ARM.STL'\", line=65, link_name='ARM', code='missing_mesh')",
+      "ParseWarning(message=\"Mesh file not found for link 'FOREARM': 'package://kortex_description/gen3_lite/meshes/FOREARM.STL'\", line=88, link_name='FOREARM', code='missing_mesh')",
+      "ParseWarning(message=\"Mesh file not found for link 'FOREARM': 'package://kortex_description/gen3_lite/meshes/FOREARM.STL'\", line=94, link_name='FOREARM', code='missing_mesh')",
+      "ParseWarning(message=\"Mesh file not found for link 'LOWER_WRIST': 'package://kortex_description/gen3_lite/meshes/LOWER_WRIST.STL'\", line=117, link_name='LOWER_WRIST', code='missing_mesh')",
+      "ParseWarning(message=\"Mesh file not found for link 'LOWER_WRIST': 'package://kortex_description/gen3_lite/meshes/LOWER_WRIST.STL'\", line=123, link_name='LOWER_WRIST', code='missing_mesh')",
+      "ParseWarning(message=\"Mesh file not found for link 'UPPER_WRIST': 'package://kortex_description/gen3_lite/meshes/UPPER_WRIST.STL'\", line=146, link_name='UPPER_WRIST', code='missing_mesh')",
+      "ParseWarning(message=\"Mesh file not found for link 'UPPER_WRIST': 'package://kortex_description/gen3_lite/meshes/UPPER_WRIST.STL'\", line=152, link_name='UPPER_WRIST', code='missing_mesh')"
+    ],
+    "errors": [
+      "Moving link 'END_EFFECTOR' has zero or non-positive mass (0 kg)"
+    ],
+    "numerical_results": {
+      "total_mass_kg": 4.988974450000001,
+      "com_world_m": [
+        0.017362869732362365,
+        -0.016215599654481872,
+        0.38157601798310625
+      ]
+    },
+    "execution_seconds": 0.1031,
+    "peak_rss_kib_linux": 135500
+  },
+  {
+    "repository": "https://github.com/Kinovarobotics/ros_kortex",
+    "commit": "c3280d8a6a6b5d96590d51538e3f265710a6c77d",
+    "license": "NOASSERTION",
+    "model": "kortex_description/arms/gen3/7dof/urdf/GEN3-7DOF-NOVISION_FOR_URDF_ARM_V12.urdf",
+    "category": "industrial_manipulator",
+    "asset_dirs": [
+      "kortex_description/arms/gen3/7dof"
+    ],
+    "parse_success": true,
+    "render_success": true,
+    "format": "urdf",
+    "links": 9,
+    "joints": 8,
+    "warnings": [],
+    "errors": [],
+    "numerical_results": {
+      "total_mass_kg": 8.05,
+      "com_world_m": [
+        -0.00015936732919258847,
+        -0.010815753460489092,
+        0.5154949184716732
+      ]
+    },
+    "execution_seconds": 0.5212,
+    "peak_rss_kib_linux": 210672
+  },
+  {
+    "repository": "https://github.com/ros-industrial/universal_robot",
+    "commit": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+    "license": "NOASSERTION",
+    "model": "ur_description/urdf/ur.xacro",
+    "category": "industrial_manipulator",
+    "asset_dirs": [
+      "ur_description"
+    ],
+    "xacro_args": {
+      "robot_model": "ur10",
+      "joint_limit_params": "{repo_root}/ur_description/config/ur10/joint_limits.yaml",
+      "kinematics_params": "{repo_root}/ur_description/config/ur10/default_kinematics.yaml",
+      "physical_params": "{repo_root}/ur_description/config/ur10/physical_parameters.yaml",
+      "visual_params": "{repo_root}/ur_description/config/ur10/visual_parameters.yaml"
+    },
+    "parse_success": true,
+    "render_success": true,
+    "format": "xacro",
+    "links": 11,
+    "joints": 10,
+    "warnings": [
+      "ParseWarning(message='xacro CLI failed (when processing file: validation/.model-cache/ros-industrial_universal_robot-39ad110d8f2e8f66856a201cca88aa7a7025e3eb/ur_description/urdf/ur.xacro); expanded using built-in fallback expander', line=None, link_name=None, code='xacro_fallback')"
+    ],
+    "errors": [],
+    "numerical_results": {
+      "total_mass_kg": 32.434999999999995,
+      "com_world_m": [
+        0.36993773701248656,
+        0.10107678325531409,
+        0.10248635731029807
+      ]
+    },
+    "execution_seconds": 0.1898,
+    "peak_rss_kib_linux": 135668
+  }
+]

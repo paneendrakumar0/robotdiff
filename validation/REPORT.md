@@ -12,6 +12,8 @@ measurement. Upstream files were not edited.
 uv sync --locked
 uv run python scripts/benchmark_models.py validation/manifest.json validation/results.json
 python3 scripts/normalize_benchmark.py validation/manifest.json validation/results.json validation/normalized.json
+uv run python scripts/benchmark_models.py validation/manifest_extra.json validation/results_extra.json
+python3 scripts/normalize_benchmark.py validation/manifest_extra.json validation/results_extra.json validation/normalized_extra.json
 uv run --with mujoco python validation/compare_mujoco.py
 uv run ruff check .
 uv run pytest -q
@@ -50,8 +52,8 @@ non-standalone inputs. They do not count as parser failures or robot successes.
 ## Exact failures and root causes
 
 - `ur_description/urdf/ur.xacro` requires a caller-supplied `robot_model` Xacro
-  argument. RobotDiff's CLI does not currently expose Xacro arguments. Status:
-  `MISSING_DEPENDENCY`.
+  argument. The original baseline remains `MISSING_DEPENDENCY`; the expanded
+  benchmark supplies the arguments and parses the model.
 - `agilex_piper/piper.xml` and `arx_l5/arx_l5.xml` exposed inherited MJCF
   capsule types overriding explicit mesh attributes. `anybotics_anymal_b.xml`
   exposed inherited quaternion overriding explicit Euler orientation. MuJoCo
@@ -115,13 +117,28 @@ documented `macos-15-intel` label. The replacement [CI run 51358471484](https://
 passed all six jobs: Ubuntu 3.10/3.11/3.12/3.13, Windows 3.12, and macOS 3.12. The real
 `pre-commit try-repo` audit hook passed. The installed wheel produced SARIF
 and completed a hook audit; local MCP and SARIF lifecycle tests passed. The
-demo PR confirms an Action run and sticky comment. SARIF upload and inline
-annotations have not been verified on a PR for these commits.
+draft [demonstration PR #2](GITHUB_INTEGRATION.md) verified the Action failure
+gate, SARIF upload, a code-scanning alert, sticky comment update, inline image,
+and report artifact. Actual fork PR behavior remains untested.
+
+## Expanded pinned model set
+
+The separate [`manifest_extra.json`](manifest_extra.json) contains seven more
+standalone inputs at exact upstream commits, preserving the 100-entry baseline.
+All seven parsed, audited, and rendered in the recorded
+[`results_extra.json`](results_extra.json). These include articulated Newton
+cartpole and four-bar OpenUSD assets, Unitree Go2 and G1, Kinova Gen3 Lite and
+Gen3, and the top-level Universal Robots UR10 Xacro. The two OpenUSD assets
+have 5/4 and 4/4 links/joints, respectively; they establish parsing and
+rendering of these exact articulations, not general OpenUSD compatibility.
+The UR10 expanded through RobotDiff's fallback after the upstream Xacro CLI
+could not resolve a ROS package. Gen3 Lite reports 12 unresolved mesh paths;
+its geometry compatibility is partial despite successful parsing/rendering.
+No independent numerical reference has yet been run for these seven models.
 
 ## Release decision
 
-**NOT READY for v1.5.0.** Verify Action and
-SARIF behavior on a PR, test MCP and pre-commit from installed artifacts, add an
-articulated OpenUSD robot to the corpus, review `NOASSERTION` licenses, and
-broaden independent numerical and resource-limit validation. No release tag or
-package publication is authorized or performed.
+**NOT READY for v1.5.0.** Test an actual fork PR safely, test MCP from installed
+artifacts, review `NOASSERTION` licenses, resolve or classify model geometry
+gaps, and broaden independent numerical and resource-limit validation. No
+release tag or package publication is authorized or performed.
