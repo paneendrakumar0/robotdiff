@@ -28,6 +28,7 @@ MODELS = (
     UNITREE_ROOT / "robots/g1_description/g1_23dof.urdf",
 )
 TOLERANCES = {
+    "joint_limit_max_error": 1e-12,
     "mass_error_kg": 1e-8,
     "com_error_m": 1e-8,
     "fk_position_max_error_m": 1e-8,
@@ -48,6 +49,26 @@ def compare(path: Path) -> dict[str, object]:
     ee = find_default_ee_link(robot)
     if ee is None:
         raise ValueError("No actuated end link found")
+    actuated = [
+        (name, joint) for name, joint in robot.joints.items()
+        if joint.joint_type in (JointType.REVOLUTE, JointType.PRISMATIC)
+    ]
+    if len(actuated) != model.njoints - 2:
+        raise ValueError("Actuated joint counts differ from Pinocchio")
+    limit_errors = []
+    for name, joint in actuated:
+        jid = model.getJointId(name)
+        if jid == 0 or model.joints[jid].nq != 1:
+            raise ValueError(f"Cannot map one-DOF joint '{name}' to Pinocchio")
+        if joint.lower is None or joint.upper is None:
+            raise ValueError(f"No finite limits for joint '{name}'")
+        limit_errors.extend(
+            (
+                abs(joint.lower - model.lowerPositionLimit[model.idx_qs[jid]]),
+                abs(joint.upper - model.upperPositionLimit[model.idx_qs[jid]]),
+            )
+        )
+    limit_error = float(max(limit_errors))
     rows = []
     for _ in range(100):
         q = pin.neutral(model)
@@ -94,6 +115,7 @@ def compare(path: Path) -> dict[str, object]:
             raise ValueError("No gravity loads were compared")
         rows.append(
             {
+                "joint_limit_max_error": limit_error,
                 "mass_error_kg": abs(kin.total_mass_kg - pin.computeTotalMass(model)),
                 "com_error_m": float(np.linalg.norm(kin.com_world_m - pin_com)),
                 "fk_position_max_error_m": float(max(position_errors)),
@@ -119,6 +141,8 @@ def compare(path: Path) -> dict[str, object]:
         "unitree_commit": UNITREE_COMMIT if path.is_relative_to(UNITREE_ROOT) else None,
         "seed": 20261223,
         "configuration_count": len(rows),
+        "link_count": len(robot.links),
+        "actuated_joint_count": len(actuated),
         "root_pose": "neutral, held fixed",
         "tolerances": TOLERANCES,
         "summary": summary,
