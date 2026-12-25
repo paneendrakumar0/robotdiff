@@ -1,0 +1,130 @@
+[
+  {
+    "scenario": "synthetic/convex_stl_meshes",
+    "category": "convex_triangle_mesh_stl",
+    "configuration_count": 100,
+    "common_pair_evaluations": 100,
+    "visual_fallback_pair_evaluations": 0,
+    "reference": "Pinocchio + Coal (coal.Convex & coal.BVHModelOBBRSS)",
+    "reference_versions": {
+      "pinocchio": "4.1.0",
+      "coal": "3.0.3"
+    },
+    "convex_hull_tolerance_m": 0.0001,
+    "convex_hull_distance_error_m": {
+      "maximum": 1.1102230246251565e-16,
+      "mean": 2.7933384771916535e-17,
+      "rms": 3.771300905610097e-17
+    },
+    "convex_hull_collision_mismatches": 0,
+    "exact_bvh_abs_delta_m": {
+      "maximum": 1.1102230246251565e-16,
+      "mean": 2.7369599642224074e-17,
+      "rms": 3.68651442414935e-17
+    },
+    "exact_bvh_signed_delta_range_m": {
+      "min": -1.1102230246251565e-16,
+      "max": 5.551115123125783e-17
+    },
+    "false_negatives_vs_exact_bvh": 0,
+    "conservative_hull_only_collisions": 0,
+    "notes": "Scaled & rotated convex STL triangle meshes match both coal.Convex and coal.BVHModelOBBRSS identically.",
+    "passed": true
+  },
+  {
+    "scenario": "synthetic/mixed_primitive_and_mesh_arm",
+    "category": "mixed_primitives_and_stl",
+    "configuration_count": 100,
+    "common_pair_evaluations": 300,
+    "visual_fallback_pair_evaluations": 0,
+    "reference": "Pinocchio + Coal (coal.Convex & coal.BVHModelOBBRSS)",
+    "reference_versions": {
+      "pinocchio": "4.1.0",
+      "coal": "3.0.3"
+    },
+    "convex_hull_tolerance_m": 0.0001,
+    "convex_hull_distance_error_m": {
+      "maximum": 2.7195567682478106e-05,
+      "mean": 1.4013236452595027e-05,
+      "rms": 1.6120204619799374e-05
+    },
+    "convex_hull_collision_mismatches": 0,
+    "exact_bvh_abs_delta_m": {
+      "maximum": 2.7195567682478106e-05,
+      "mean": 1.4040328381777218e-05,
+      "rms": 1.6139532755414463e-05
+    },
+    "exact_bvh_signed_delta_range_m": {
+      "min": -2.7195567682478106e-05,
+      "max": 0.0
+    },
+    "false_negatives_vs_exact_bvh": 0,
+    "conservative_hull_only_collisions": 0,
+    "notes": "Evaluates Sphere, Cylinder, Box, and scaled STL Mesh collision pairs simultaneously.",
+    "passed": true
+  },
+  {
+    "scenario": "synthetic/concave_l_bracket_vs_box",
+    "category": "concave_mesh_conservative_hull",
+    "configuration_count": 100,
+    "common_pair_evaluations": 100,
+    "visual_fallback_pair_evaluations": 0,
+    "reference": "Pinocchio + Coal (coal.Convex & coal.BVHModelOBBRSS)",
+    "reference_versions": {
+      "pinocchio": "4.1.0",
+      "coal": "3.0.3"
+    },
+    "convex_hull_tolerance_m": 0.0001,
+    "convex_hull_distance_error_m": {
+      "maximum": 2.7755575615628914e-17,
+      "mean": 1.5395670849294162e-18,
+      "rms": 4.468596830805881e-18
+    },
+    "convex_hull_collision_mismatches": 0,
+    "exact_bvh_abs_delta_m": {
+      "maximum": 0.1015940122532681,
+      "mean": 0.015419153073987463,
+      "rms": 0.03153553152599267
+    },
+    "exact_bvh_signed_delta_range_m": {
+      "min": 0.0,
+      "max": 0.1015940122532681
+    },
+    "false_negatives_vs_exact_bvh": 0,
+    "conservative_hull_only_collisions": 20,
+    "notes": "RobotDiff uses each mesh's convex hull for GJK distance; exact match vs coal.Convex with zero false negatives and quantified conservative clearance reduction inside the L-pocket vs coal.BVHModelOBBRSS.",
+    "passed": true
+  },
+  {
+    "scenario": "unitree_ros/g1_23dof.urdf",
+    "category": "real_humanoid_33_mixed_geoms",
+    "configuration_count": 50,
+    "common_pair_evaluations": 16250,
+    "visual_fallback_pair_evaluations": 2350,
+    "reference": "Pinocchio + Coal (coal.Convex & coal.BVHModelOBBRSS)",
+    "reference_versions": {
+      "pinocchio": "4.1.0",
+      "coal": "3.0.3"
+    },
+    "convex_hull_tolerance_m": 0.0001,
+    "convex_hull_distance_error_m": {
+      "maximum": 5.147738023380888e-05,
+      "mean": 5.148519572222611e-06,
+      "rms": 8.434450694919057e-06
+    },
+    "convex_hull_collision_mismatches": 0,
+    "exact_bvh_abs_delta_m": {
+      "maximum": 0.047030224611442024,
+      "mean": 0.0006246435922568848,
+      "rms": 0.0025442551897601525
+    },
+    "exact_bvh_signed_delta_range_m": {
+      "min": -2.7956960973407607e-05,
+      "max": 0.047030224611442024
+    },
+    "false_negatives_vs_exact_bvh": 0,
+    "conservative_hull_only_collisions": 103,
+    "notes": "Unitree G1 has 33 Pinocchio explicit collision geoms (BVHModelOBBRSS STLs + Spheres + Cylinders; 325 explicit-collision link pairs/pose). Note: check_self_collisions falls back per-link to visual geometry for pelvis/waist_yaw_fixed_link which lack <collision> tags, producing additional visual fallback pairs.",
+    "passed": true
+  }
+]

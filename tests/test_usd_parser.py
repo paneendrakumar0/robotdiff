@@ -341,3 +341,35 @@ def Xform "branches" {
 """
     )
     assert any(w.code == "unsupported_multi_parent_articulation" for w in model.warnings)
+
+
+def test_usd_localpos1_pivot_rotates_around_joint_not_body_origin() -> None:
+    model = parse_usd_string(
+        """#usda 1.0
+def Xform "pendulum" {
+    def Xform "cart" (prepend apiSchemas = ["PhysicsRigidBodyAPI"]) {
+        double3 xformOp:translate = (0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+    def Xform "pole" (prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]) {
+        float physics:mass = 2.0
+        double3 xformOp:translate = (0.1, 0, 0.5)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+    def PhysicsRevoluteJoint "hinge" {
+        rel physics:body0 = </pendulum/cart>
+        rel physics:body1 = </pendulum/pole>
+        uniform token physics:axis = "X"
+        point3f physics:localPos0 = (0.1, 0, 0)
+        point3f physics:localPos1 = (0, 0, -0.5)
+    }
+}
+"""
+    )
+    rest = compute_kinematics(model)
+    assert np.allclose(rest.link_transforms["pole"][:3, 3], [0.1, 0.0, 0.5], atol=1e-9)
+
+    rot90 = compute_kinematics(model, joint_positions={"hinge": np.pi / 2.0})
+    # Swinging +90 deg around +X at (0.1, 0, 0) sends local (0, 0, +0.5) to (0.1, -0.5, 0)
+    assert np.allclose(rot90.link_transforms["pole"][:3, 3], [0.1, -0.5, 0.0], atol=1e-9)
+
