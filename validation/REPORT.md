@@ -147,6 +147,9 @@ and completed a hook audit; local MCP and SARIF lifecycle tests passed. The
 draft [demonstration PR #2](GITHUB_INTEGRATION.md) verified the Action failure
 gate, SARIF upload, a code-scanning alert, sticky comment update, inline image,
 and report artifact. Actual fork PR behavior remains untested.
+[Draft validation PR #3](https://github.com/paneendrakumar0/robotdiff/pull/3)
+ran the complete six-job hosted CI matrix successfully on commit `8105cb1`:
+[workflow run 51755921993](https://github.com/paneendrakumar0/robotdiff/actions/runs/51755921993).
 
 ## Expanded pinned model set
 
