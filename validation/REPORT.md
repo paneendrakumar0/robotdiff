@@ -137,9 +137,10 @@ Xacro, SDF, MJCF, and USDA, plus 30 invalid-numeric cases per XML-based format.
 A cyclic Xacro include has a deterministic regression test. The current cases
 terminate without uncaught parser exceptions. Extreme nesting, very large files,
 resource exhaustion, and broader unsupported-construct fuzzing remain open.
-The benchmark has a 120-second worker timeout and 240-second Git timeout; it
-does not enforce a per-worker memory ceiling. The maximum observed RSS above
-makes that an important remaining robustness task.
+The benchmark has a 120-second worker timeout and 240-second Git timeout.
+An optional POSIX virtual-address limit can be set with
+`ROBOTDIFF_BENCHMARK_MEMORY_MIB`; it is not an RSS ceiling. The measured
+rendering peak above remains a resource-planning concern.
 
 ## Installation and integrations
 
@@ -158,6 +159,8 @@ and report artifact. Actual fork PR behavior remains untested.
 [Draft validation PR #3](https://github.com/paneendrakumar0/robotdiff/pull/3)
 ran the complete six-job hosted CI matrix successfully on commit `8105cb1`:
 [workflow run 51755921993](https://github.com/paneendrakumar0/robotdiff/actions/runs/51755921993).
+The latest validation commit `4bf2012` also passed all six jobs in
+[workflow run 51758233209](https://github.com/paneendrakumar0/robotdiff/actions/runs/51758233209).
 
 ## Expanded pinned model set
 
@@ -188,14 +191,14 @@ unsupported.
 A separate local worktree built `1.5.0rc1` wheel and source distribution.
 Both passed metadata checks and fresh Python 3.11 installation and CLI audit.
 The installed wheel completed MCP initialization and hook audit; the real
-pre-commit engine passed `try-repo`. The candidate suite passed 117 tests and
+pre-commit engine passed `try-repo`. The candidate suite passed 118 tests and
 Ruff after fixing a hard-coded version mismatch found by the first RC run.
 See the [release checklist](RELEASE_CHECKLIST.md) for artifact hashes and
 remaining gates. No upload, release tag, or floating-tag change occurred.
 
 ## Release decision
 
-**NOT READY for v1.5.0.** Test an actual fork PR safely, test MCP from installed
-artifacts, review `NOASSERTION` licenses, resolve or classify model geometry
-gaps, and broaden independent numerical and resource-limit validation. No
+**NOT READY for v1.5.0.** Test an actual fork PR safely, review `NOASSERTION`
+licenses, resolve or classify model geometry gaps, and broaden independent
+numerical and resource-limit validation. No
 release tag or package publication is authorized or performed.
