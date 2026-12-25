@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib.metadata
 import json
 import math
+import os
 import sys
 from collections.abc import Callable, Mapping
 from contextlib import ExitStack
@@ -22,6 +23,24 @@ from robotdiff.renderer import render_ghost_diff
 from robotdiff.srdf import parse_srdf, validate_srdf
 
 _SUPPORTED_PROTOCOL_VERSIONS = ("2025-03-26", "2024-11-05")
+_DEFAULT_MAX_MESSAGE_BYTES = 16 * 1024 * 1024
+
+
+class _InputTooLarge(Exception):
+    def __init__(self, message: str, *, framed: bool) -> None:
+        super().__init__(message)
+        self.framed = framed
+
+
+def _max_message_bytes() -> int:
+    raw = os.environ.get("ROBOTDIFF_MCP_MAX_MESSAGE_BYTES", str(_DEFAULT_MAX_MESSAGE_BYTES))
+    try:
+        maximum = int(raw)
+    except ValueError as exc:
+        raise ValueError("ROBOTDIFF_MCP_MAX_MESSAGE_BYTES must be a positive integer") from exc
+    if maximum <= 0:
+        raise ValueError("ROBOTDIFF_MCP_MAX_MESSAGE_BYTES must be a positive integer")
+    return maximum
 
 
 def _server_version() -> str:
@@ -463,18 +482,25 @@ def handle_jsonrpc_message(msg: Any) -> dict[str, Any] | None:
 
 def _read_next_message(stream: BinaryIO) -> tuple[bytes | None, bool]:
     """Read next JSON-RPC payload supporting newline-delimited JSON or Content-Length framing."""
+    maximum = _max_message_bytes()
     while True:
-        line = stream.readline()
+        line = stream.readline(maximum + 1)
         if not line:
             return None, False
+        if len(line) > maximum:
+            raise _InputTooLarge(f"MCP message exceeds {maximum} bytes", framed=False)
         stripped = line.strip()
         if not stripped:
             continue
         if stripped.lower().startswith(b"content-length:"):
+            if len(line) > 8192:
+                raise _InputTooLarge("MCP headers exceed limits", framed=True)
             length: int | None = None
             headers = [stripped]
             while True:
-                hdr = stream.readline()
+                hdr = stream.readline(8193)
+                if len(hdr) > 8192 or len(headers) >= 32:
+                    raise _InputTooLarge("MCP headers exceed limits", framed=True)
                 if not hdr or hdr in (b"\r\n", b"\n"):
                     break
                 headers.append(hdr.strip())
@@ -486,6 +512,8 @@ def _read_next_message(stream: BinaryIO) -> tuple[bytes | None, bool]:
                         length = None
             if length is None or length < 0:
                 return b"", True
+            if length > maximum:
+                raise _InputTooLarge(f"MCP message exceeds {maximum} bytes", framed=True)
             body = stream.read(length)
             return body, True
         return stripped, False
@@ -510,7 +538,15 @@ def serve(
     out_stream = stdout if stdout is not None else sys.stdout.buffer
 
     while True:
-        raw_bytes, framed = _read_next_message(in_stream)
+        try:
+            raw_bytes, framed = _read_next_message(in_stream)
+        except _InputTooLarge as exc:
+            _write_message(
+                out_stream,
+                _jsonrpc_error(None, -32700, str(exc)),
+                framed=exc.framed,
+            )
+            break
         if raw_bytes is None:
             break
         try:

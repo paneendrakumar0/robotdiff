@@ -257,3 +257,21 @@ def test_mcp_error_handling_framed_transport_and_subprocess() -> None:
     assert len(lines) == 2
     assert lines[0]["result"]["serverInfo"]["name"] == "robotdiff"
     assert abs(lines[1]["result"]["structuredContent"]["summary"]["mass_delta_kg"]) < 1e-9
+
+
+def test_mcp_rejects_oversized_messages_without_reading_declared_body(monkeypatch) -> None:
+    monkeypatch.setenv("ROBOTDIFF_MCP_MAX_MESSAGE_BYTES", "128")
+
+    ndjson_out = io.BytesIO()
+    serve(stdin=io.BytesIO(b"{" + b"x" * 200 + b"}\n"), stdout=ndjson_out)
+    ndjson_error = json.loads(ndjson_out.getvalue())
+    assert ndjson_error["error"]["code"] == -32700
+    assert "exceeds 128 bytes" in ndjson_error["error"]["message"]
+
+    framed_out = io.BytesIO()
+    serve(stdin=io.BytesIO(b"Content-Length: 1000000\r\n\r\n"), stdout=framed_out)
+    header, body = framed_out.getvalue().split(b"\r\n\r\n", 1)
+    assert header.startswith(b"Content-Length:")
+    framed_error = json.loads(body)
+    assert framed_error["error"]["code"] == -32700
+    assert "exceeds 128 bytes" in framed_error["error"]["message"]
