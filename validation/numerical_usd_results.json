@@ -1,0 +1,61 @@
+[
+  {
+    "model": "cartpole.usda",
+    "repository": "https://github.com/newton-physics/newton",
+    "commit": "c0ce39013f72dfbd832d0560cb398c13c6376ee4",
+    "reference": "OpenUSD usd-core",
+    "reference_version": [
+      0,
+      26,
+      11
+    ],
+    "rigid_body_count": 4,
+    "joint_count": 4,
+    "joint_edges_match": true,
+    "max_explicit_mass_error_kg": 0.0,
+    "max_explicit_inertia_diagonal_error_kg_m2": 4.619359963986547e-10,
+    "max_joint_axis_error": 0.0,
+    "max_joint_limit_error": 0.0,
+    "static_fk_max_position_error_m": 5.960464621868056e-10,
+    "missing_explicit_mass_links": [
+      "rail"
+    ],
+    "missing_explicit_inertia_links": [
+      "rail"
+    ],
+    "warning_codes": [
+      "usd_inertia_unspecified",
+      "usd_mass_unspecified"
+    ],
+    "closed_loop_unsupported": false,
+    "mesh_resolution": "not applicable: these two assets use inline primitives",
+    "passed": true
+  },
+  {
+    "model": "boxes_fourbar.usda",
+    "repository": "https://github.com/newton-physics/newton",
+    "commit": "c0ce39013f72dfbd832d0560cb398c13c6376ee4",
+    "reference": "OpenUSD usd-core",
+    "reference_version": [
+      0,
+      26,
+      11
+    ],
+    "rigid_body_count": 4,
+    "joint_count": 4,
+    "joint_edges_match": true,
+    "max_explicit_mass_error_kg": 0.0,
+    "max_explicit_inertia_diagonal_error_kg_m2": 0.0,
+    "max_joint_axis_error": 0.0,
+    "max_joint_limit_error": 0.0,
+    "static_fk_max_position_error_m": null,
+    "missing_explicit_mass_links": [],
+    "missing_explicit_inertia_links": [],
+    "warning_codes": [
+      "unsupported_closed_loop_articulation"
+    ],
+    "closed_loop_unsupported": true,
+    "mesh_resolution": "not applicable: these two assets use inline primitives",
+    "passed": true
+  }
+]
