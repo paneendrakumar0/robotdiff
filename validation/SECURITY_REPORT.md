@@ -1,6 +1,6 @@
 # Security and robustness validation
 
-Date: 2026-12-23. This report records tests performed; it is not a security certification.
+Updated: 2026-12-25. This report records tests performed; it is not a security certification.
 
 ## Implemented safeguards
 
@@ -16,6 +16,12 @@ Date: 2026-12-23. This report records tests performed; it is not a security cert
   commits are pinned, and output preserves parser errors and warnings.
 - Malformed numeric values and cyclic Xacro includes have regression tests.
   Hypothesis exercises bounded malformed inputs for five formats.
+- MCP stdio messages now have a 16 MiB default payload ceiling, configurable
+  with `ROBOTDIFF_MCP_MAX_MESSAGE_BYTES`; framed requests over the limit are
+  rejected before reading the claimed body. Headers are bounded to 8 KiB per
+  line and 32 lines. An oversized message produces a JSON-RPC parse error
+  and closes the stream. Regression tests cover oversized NDJSON and framed
+  requests with an absent advertised body.
 
 ## Measured memory investigation
 
@@ -39,8 +45,8 @@ the limit must be sized against process virtual memory, not measured RSS.
 - Xacro expressions and third-party package resolution need a dedicated
   untrusted-input threat review; the benchmark process boundary is not a
   sandbox for arbitrary hostile source repositories.
-- Path traversal, unsafe OpenUSD references, malformed MCP requests, large
-  descriptions, and memory exhaustion require broader adversarial testing.
+- Path traversal, unsafe OpenUSD references, broader malformed MCP requests,
+  large descriptions, and memory exhaustion require adversarial testing.
 - The optional benchmark memory limit has not been validated on macOS; Windows
   lacks the POSIX `resource` module and cannot apply that limit.
 - No claim is made that the current parser is safe for untrusted remote models.
