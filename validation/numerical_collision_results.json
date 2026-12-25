@@ -1,0 +1,1740 @@
+{
+  "model": "examples/six_dof_arm/v1.urdf",
+  "reference": "Coal",
+  "reference_version": "3.0.3",
+  "seed": 20261223,
+  "configuration_count": 100,
+  "geometry": "one URDF cylinder or box collision primitive per link",
+  "pair_exclusions": "adjacent links and fixed joint clusters, shared convention",
+  "clearance_tolerance_m": 0.0001,
+  "clearance_error_summary_m": {
+    "maximum": 3.176553241448506e-05,
+    "mean": 1.4875520127711316e-05,
+    "rms": 1.761260689780885e-05
+  },
+  "collision_pair_mismatch_indices": [],
+  "checked_pair_count_mismatch_indices": [],
+  "rows": [
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [
+        [
+          "forearm_link",
+          "shoulder_link"
+        ],
+        [
+          "shoulder_link",
+          "wrist1_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist1_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist2_link"
+        ]
+      ],
+      "robotdiff_collision_pairs": [
+        [
+          "forearm_link",
+          "shoulder_link"
+        ],
+        [
+          "shoulder_link",
+          "wrist1_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist1_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist2_link"
+        ]
+      ],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.0,
+      "robotdiff_clearance_m": 0.0,
+      "clearance_abs_error_m": 0.0
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.015000354880005977,
+      "robotdiff_clearance_m": 0.015020158891980254,
+      "clearance_abs_error_m": 1.9804011974277475e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.015000282115111875,
+      "robotdiff_clearance_m": 0.015020040411649884,
+      "clearance_abs_error_m": 1.9758296538009354e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.015000727645951808,
+      "robotdiff_clearance_m": 0.015020078214129843,
+      "clearance_abs_error_m": 1.9350568178035446e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.01500018278922639,
+      "robotdiff_clearance_m": 0.01502036310731149,
+      "clearance_abs_error_m": 2.0180318085099777e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [
+        [
+          "ee_gripper_link",
+          "upper_arm_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist2_link"
+        ]
+      ],
+      "robotdiff_collision_pairs": [
+        [
+          "ee_gripper_link",
+          "upper_arm_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist2_link"
+        ]
+      ],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.0,
+      "robotdiff_clearance_m": 0.0,
+      "clearance_abs_error_m": 0.0
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.015000089623656072,
+      "robotdiff_clearance_m": 0.015020007144257443,
+      "clearance_abs_error_m": 1.9917520601370545e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [
+        [
+          "upper_arm_link",
+          "wrist1_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist2_link"
+        ]
+      ],
+      "robotdiff_collision_pairs": [
+        [
+          "upper_arm_link",
+          "wrist1_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist2_link"
+        ]
+      ],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.0,
+      "robotdiff_clearance_m": 0.0,
+      "clearance_abs_error_m": 0.0
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [
+        [
+          "forearm_link",
+          "shoulder_link"
+        ],
+        [
+          "shoulder_link",
+          "wrist1_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist1_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist2_link"
+        ]
+      ],
+      "robotdiff_collision_pairs": [
+        [
+          "forearm_link",
+          "shoulder_link"
+        ],
+        [
+          "shoulder_link",
+          "wrist1_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist1_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist2_link"
+        ]
+      ],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.0,
+      "robotdiff_clearance_m": 0.0,
+      "clearance_abs_error_m": 0.0
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.01500000001020634,
+      "robotdiff_clearance_m": 0.015020004633623288,
+      "clearance_abs_error_m": 2.0004623416947087e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [
+        [
+          "base_link",
+          "ee_gripper_link"
+        ],
+        [
+          "base_link",
+          "forearm_link"
+        ],
+        [
+          "base_link",
+          "wrist2_link"
+        ]
+      ],
+      "robotdiff_collision_pairs": [
+        [
+          "base_link",
+          "ee_gripper_link"
+        ],
+        [
+          "base_link",
+          "forearm_link"
+        ],
+        [
+          "base_link",
+          "wrist2_link"
+        ]
+      ],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.0,
+      "robotdiff_clearance_m": 0.0,
+      "clearance_abs_error_m": 0.0
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [
+        [
+          "base_link",
+          "upper_arm_link"
+        ]
+      ],
+      "robotdiff_collision_pairs": [
+        [
+          "base_link",
+          "upper_arm_link"
+        ]
+      ],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.0,
+      "robotdiff_clearance_m": 0.0,
+      "clearance_abs_error_m": 0.0
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.01500001761697187,
+      "robotdiff_clearance_m": 0.015020198266019988,
+      "clearance_abs_error_m": 2.0180649048117186e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [
+        [
+          "base_link",
+          "ee_gripper_link"
+        ],
+        [
+          "base_link",
+          "forearm_link"
+        ],
+        [
+          "base_link",
+          "wrist1_link"
+        ],
+        [
+          "base_link",
+          "wrist2_link"
+        ]
+      ],
+      "robotdiff_collision_pairs": [
+        [
+          "base_link",
+          "ee_gripper_link"
+        ],
+        [
+          "base_link",
+          "forearm_link"
+        ],
+        [
+          "base_link",
+          "wrist1_link"
+        ],
+        [
+          "base_link",
+          "wrist2_link"
+        ]
+      ],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.0,
+      "robotdiff_clearance_m": 0.0,
+      "clearance_abs_error_m": 0.0
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.0003902687510782519,
+      "robotdiff_clearance_m": 0.00042203428349273694,
+      "clearance_abs_error_m": 3.176553241448506e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.015000000007372276,
+      "robotdiff_clearance_m": 0.01502009086030851,
+      "clearance_abs_error_m": 2.009085293623418e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [
+        [
+          "ee_gripper_link",
+          "shoulder_link"
+        ],
+        [
+          "ee_gripper_link",
+          "upper_arm_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist2_link"
+        ]
+      ],
+      "robotdiff_collision_pairs": [
+        [
+          "ee_gripper_link",
+          "shoulder_link"
+        ],
+        [
+          "ee_gripper_link",
+          "upper_arm_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist2_link"
+        ]
+      ],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.0,
+      "robotdiff_clearance_m": 0.0,
+      "clearance_abs_error_m": 0.0
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.004798275113498264,
+      "robotdiff_clearance_m": 0.004818752977160981,
+      "clearance_abs_error_m": 2.047786366271738e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.015000306544243575,
+      "robotdiff_clearance_m": 0.015020096147802257,
+      "clearance_abs_error_m": 1.9789603558681423e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.015000000034944077,
+      "robotdiff_clearance_m": 0.015020000378796843,
+      "clearance_abs_error_m": 2.0000343852766625e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.011320398417219229,
+      "robotdiff_clearance_m": 0.011344133725268874,
+      "clearance_abs_error_m": 2.3735308049645243e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.015000852452177364,
+      "robotdiff_clearance_m": 0.015020007179776529,
+      "clearance_abs_error_m": 1.915472759916534e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [
+        [
+          "ee_gripper_link",
+          "upper_arm_link"
+        ]
+      ],
+      "robotdiff_collision_pairs": [
+        [
+          "ee_gripper_link",
+          "upper_arm_link"
+        ]
+      ],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.0,
+      "robotdiff_clearance_m": 0.0,
+      "clearance_abs_error_m": 0.0
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [
+        [
+          "base_link",
+          "ee_gripper_link"
+        ],
+        [
+          "ee_gripper_link",
+          "shoulder_link"
+        ],
+        [
+          "shoulder_link",
+          "wrist1_link"
+        ],
+        [
+          "shoulder_link",
+          "wrist2_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist1_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist2_link"
+        ]
+      ],
+      "robotdiff_collision_pairs": [
+        [
+          "base_link",
+          "ee_gripper_link"
+        ],
+        [
+          "ee_gripper_link",
+          "shoulder_link"
+        ],
+        [
+          "shoulder_link",
+          "wrist1_link"
+        ],
+        [
+          "shoulder_link",
+          "wrist2_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist1_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist2_link"
+        ]
+      ],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.0,
+      "robotdiff_clearance_m": 0.0,
+      "clearance_abs_error_m": 0.0
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [
+        [
+          "base_link",
+          "ee_gripper_link"
+        ],
+        [
+          "base_link",
+          "forearm_link"
+        ],
+        [
+          "base_link",
+          "upper_arm_link"
+        ],
+        [
+          "base_link",
+          "wrist1_link"
+        ],
+        [
+          "base_link",
+          "wrist2_link"
+        ]
+      ],
+      "robotdiff_collision_pairs": [
+        [
+          "base_link",
+          "ee_gripper_link"
+        ],
+        [
+          "base_link",
+          "forearm_link"
+        ],
+        [
+          "base_link",
+          "upper_arm_link"
+        ],
+        [
+          "base_link",
+          "wrist1_link"
+        ],
+        [
+          "base_link",
+          "wrist2_link"
+        ]
+      ],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.0,
+      "robotdiff_clearance_m": 0.0,
+      "clearance_abs_error_m": 0.0
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.015000374987198917,
+      "robotdiff_clearance_m": 0.015020063350607103,
+      "clearance_abs_error_m": 1.9688363408185833e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.011232865404757082,
+      "robotdiff_clearance_m": 0.011253213947524222,
+      "clearance_abs_error_m": 2.0348542767140154e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.015000617846108642,
+      "robotdiff_clearance_m": 0.015020025396572708,
+      "clearance_abs_error_m": 1.9407550464065754e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.015000340897596562,
+      "robotdiff_clearance_m": 0.01502000117834595,
+      "clearance_abs_error_m": 1.9660280749388484e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.003364997840455537,
+      "robotdiff_clearance_m": 0.0033891858631891173,
+      "clearance_abs_error_m": 2.4188022733580283e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.004639247252609654,
+      "robotdiff_clearance_m": 0.004663522134963913,
+      "clearance_abs_error_m": 2.4274882354259446e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [
+        [
+          "base_link",
+          "ee_gripper_link"
+        ]
+      ],
+      "robotdiff_collision_pairs": [
+        [
+          "base_link",
+          "ee_gripper_link"
+        ]
+      ],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.0,
+      "robotdiff_clearance_m": 0.0,
+      "clearance_abs_error_m": 0.0
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [
+        [
+          "shoulder_link",
+          "wrist1_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist1_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist2_link"
+        ]
+      ],
+      "robotdiff_collision_pairs": [
+        [
+          "shoulder_link",
+          "wrist1_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist1_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist2_link"
+        ]
+      ],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.0,
+      "robotdiff_clearance_m": 0.0,
+      "clearance_abs_error_m": 0.0
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.015000000049201906,
+      "robotdiff_clearance_m": 0.015020005748385013,
+      "clearance_abs_error_m": 2.0005699183107267e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.015000000416432653,
+      "robotdiff_clearance_m": 0.015020184977557964,
+      "clearance_abs_error_m": 2.0184561125310627e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.015000223607782442,
+      "robotdiff_clearance_m": 0.01502055195683879,
+      "clearance_abs_error_m": 2.0328349056348075e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.01500001083795539,
+      "robotdiff_clearance_m": 0.015020053638006592,
+      "clearance_abs_error_m": 2.0042800051202e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [
+        [
+          "ee_gripper_link",
+          "upper_arm_link"
+        ]
+      ],
+      "robotdiff_collision_pairs": [
+        [
+          "ee_gripper_link",
+          "upper_arm_link"
+        ]
+      ],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.0,
+      "robotdiff_clearance_m": 0.0,
+      "clearance_abs_error_m": 0.0
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.015000289145342335,
+      "robotdiff_clearance_m": 0.015020560820632996,
+      "clearance_abs_error_m": 2.027167529066072e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.015000435336379852,
+      "robotdiff_clearance_m": 0.015020127987325485,
+      "clearance_abs_error_m": 1.969265094563244e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.015000000050195295,
+      "robotdiff_clearance_m": 0.015020005708018069,
+      "clearance_abs_error_m": 2.0005657822773706e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [
+        [
+          "base_link",
+          "ee_gripper_link"
+        ]
+      ],
+      "robotdiff_collision_pairs": [
+        [
+          "base_link",
+          "ee_gripper_link"
+        ]
+      ],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.0,
+      "robotdiff_clearance_m": 0.0,
+      "clearance_abs_error_m": 0.0
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.015000778677799004,
+      "robotdiff_clearance_m": 0.015020257242735658,
+      "clearance_abs_error_m": 1.9478564936654605e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.0150002599056521,
+      "robotdiff_clearance_m": 0.015020455607839553,
+      "clearance_abs_error_m": 2.019570218745291e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [
+        [
+          "ee_gripper_link",
+          "upper_arm_link"
+        ],
+        [
+          "shoulder_link",
+          "wrist1_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist1_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist2_link"
+        ]
+      ],
+      "robotdiff_collision_pairs": [
+        [
+          "ee_gripper_link",
+          "upper_arm_link"
+        ],
+        [
+          "shoulder_link",
+          "wrist1_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist1_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist2_link"
+        ]
+      ],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.0,
+      "robotdiff_clearance_m": 0.0,
+      "clearance_abs_error_m": 0.0
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.015000000010776046,
+      "robotdiff_clearance_m": 0.015020004546389139,
+      "clearance_abs_error_m": 2.0004535613092622e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.01500012522312629,
+      "robotdiff_clearance_m": 0.015020390399719674,
+      "clearance_abs_error_m": 2.0265176593384226e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.015000967820983134,
+      "robotdiff_clearance_m": 0.015020001264475585,
+      "clearance_abs_error_m": 1.9033443492450994e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [
+        [
+          "ee_gripper_link",
+          "upper_arm_link"
+        ],
+        [
+          "shoulder_link",
+          "wrist1_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist1_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist2_link"
+        ]
+      ],
+      "robotdiff_collision_pairs": [
+        [
+          "ee_gripper_link",
+          "upper_arm_link"
+        ],
+        [
+          "shoulder_link",
+          "wrist1_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist1_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist2_link"
+        ]
+      ],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.0,
+      "robotdiff_clearance_m": 0.0,
+      "clearance_abs_error_m": 0.0
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.015000309599030918,
+      "robotdiff_clearance_m": 0.01502000456895058,
+      "clearance_abs_error_m": 1.9694969919660868e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [
+        [
+          "ee_gripper_link",
+          "upper_arm_link"
+        ],
+        [
+          "forearm_link",
+          "shoulder_link"
+        ],
+        [
+          "shoulder_link",
+          "wrist1_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist1_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist2_link"
+        ]
+      ],
+      "robotdiff_collision_pairs": [
+        [
+          "ee_gripper_link",
+          "upper_arm_link"
+        ],
+        [
+          "forearm_link",
+          "shoulder_link"
+        ],
+        [
+          "shoulder_link",
+          "wrist1_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist1_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist2_link"
+        ]
+      ],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.0,
+      "robotdiff_clearance_m": 0.0,
+      "clearance_abs_error_m": 0.0
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.015000000022068704,
+      "robotdiff_clearance_m": 0.015020003527193546,
+      "clearance_abs_error_m": 2.0003505124842336e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.01500028260849058,
+      "robotdiff_clearance_m": 0.01502023722038912,
+      "clearance_abs_error_m": 1.9954611898541363e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.015000497756214462,
+      "robotdiff_clearance_m": 0.015020194990389419,
+      "clearance_abs_error_m": 1.969723417495628e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.015000702913181951,
+      "robotdiff_clearance_m": 0.015020256839836758,
+      "clearance_abs_error_m": 1.9553926654806986e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [
+        [
+          "base_link",
+          "upper_arm_link"
+        ]
+      ],
+      "robotdiff_collision_pairs": [
+        [
+          "base_link",
+          "upper_arm_link"
+        ]
+      ],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.0,
+      "robotdiff_clearance_m": 0.0,
+      "clearance_abs_error_m": 0.0
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.009376076218354991,
+      "robotdiff_clearance_m": 0.009400515459648682,
+      "clearance_abs_error_m": 2.443924129369099e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.0004804313850957624,
+      "robotdiff_clearance_m": 0.0005027346988232586,
+      "clearance_abs_error_m": 2.230331372749623e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.015000210256305305,
+      "robotdiff_clearance_m": 0.015020338605502202,
+      "clearance_abs_error_m": 2.012834919689656e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.015000406760216134,
+      "robotdiff_clearance_m": 0.01502051543933533,
+      "clearance_abs_error_m": 2.0108679119196227e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.015000606800679387,
+      "robotdiff_clearance_m": 0.015020154848411224,
+      "clearance_abs_error_m": 1.954804773183702e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.015000245613527117,
+      "robotdiff_clearance_m": 0.015020440611015007,
+      "clearance_abs_error_m": 2.0194997487890318e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.015000220942961528,
+      "robotdiff_clearance_m": 0.015020128658144326,
+      "clearance_abs_error_m": 1.9907715182797964e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [
+        [
+          "ee_gripper_link",
+          "shoulder_link"
+        ],
+        [
+          "ee_gripper_link",
+          "upper_arm_link"
+        ],
+        [
+          "shoulder_link",
+          "wrist1_link"
+        ],
+        [
+          "shoulder_link",
+          "wrist2_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist1_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist2_link"
+        ]
+      ],
+      "robotdiff_collision_pairs": [
+        [
+          "ee_gripper_link",
+          "shoulder_link"
+        ],
+        [
+          "ee_gripper_link",
+          "upper_arm_link"
+        ],
+        [
+          "shoulder_link",
+          "wrist1_link"
+        ],
+        [
+          "shoulder_link",
+          "wrist2_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist1_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist2_link"
+        ]
+      ],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.0,
+      "robotdiff_clearance_m": 0.0,
+      "clearance_abs_error_m": 0.0
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [
+        [
+          "base_link",
+          "ee_gripper_link"
+        ]
+      ],
+      "robotdiff_collision_pairs": [
+        [
+          "base_link",
+          "ee_gripper_link"
+        ]
+      ],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.0,
+      "robotdiff_clearance_m": 0.0,
+      "clearance_abs_error_m": 0.0
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.015000704417206287,
+      "robotdiff_clearance_m": 0.015020041504257056,
+      "clearance_abs_error_m": 1.933708705076885e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.015000001903409001,
+      "robotdiff_clearance_m": 0.015020249597340916,
+      "clearance_abs_error_m": 2.024769393191468e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.015000058343784931,
+      "robotdiff_clearance_m": 0.015020088336598021,
+      "clearance_abs_error_m": 2.0029992813089953e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.01500023797653803,
+      "robotdiff_clearance_m": 0.015020374064484324,
+      "clearance_abs_error_m": 2.013608794629307e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.015000443380889607,
+      "robotdiff_clearance_m": 0.01502037961941931,
+      "clearance_abs_error_m": 1.9936238529702846e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.0031309672567523465,
+      "robotdiff_clearance_m": 0.003151805919627589,
+      "clearance_abs_error_m": 2.0838662875242563e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.015000283014845555,
+      "robotdiff_clearance_m": 0.015020001124609697,
+      "clearance_abs_error_m": 1.9718109764142386e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.01500027418123568,
+      "robotdiff_clearance_m": 0.015020175872266592,
+      "clearance_abs_error_m": 1.99016910309123e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.015000267366057387,
+      "robotdiff_clearance_m": 0.015020309428914164,
+      "clearance_abs_error_m": 2.0042062856776705e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.015000396757272516,
+      "robotdiff_clearance_m": 0.015020142279030028,
+      "clearance_abs_error_m": 1.9745521757512027e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [
+        [
+          "base_link",
+          "ee_gripper_link"
+        ],
+        [
+          "ee_gripper_link",
+          "shoulder_link"
+        ],
+        [
+          "shoulder_link",
+          "wrist1_link"
+        ],
+        [
+          "shoulder_link",
+          "wrist2_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist1_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist2_link"
+        ]
+      ],
+      "robotdiff_collision_pairs": [
+        [
+          "base_link",
+          "ee_gripper_link"
+        ],
+        [
+          "ee_gripper_link",
+          "shoulder_link"
+        ],
+        [
+          "shoulder_link",
+          "wrist1_link"
+        ],
+        [
+          "shoulder_link",
+          "wrist2_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist1_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist2_link"
+        ]
+      ],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.0,
+      "robotdiff_clearance_m": 0.0,
+      "clearance_abs_error_m": 0.0
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [
+        [
+          "ee_gripper_link",
+          "upper_arm_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist2_link"
+        ]
+      ],
+      "robotdiff_collision_pairs": [
+        [
+          "ee_gripper_link",
+          "upper_arm_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist2_link"
+        ]
+      ],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.0,
+      "robotdiff_clearance_m": 0.0,
+      "clearance_abs_error_m": 0.0
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.004138234314058651,
+      "robotdiff_clearance_m": 0.004163142090611862,
+      "clearance_abs_error_m": 2.490777655321085e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [
+        [
+          "base_link",
+          "upper_arm_link"
+        ]
+      ],
+      "robotdiff_collision_pairs": [
+        [
+          "base_link",
+          "upper_arm_link"
+        ]
+      ],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.0,
+      "robotdiff_clearance_m": 0.0,
+      "clearance_abs_error_m": 0.0
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.015000000009305384,
+      "robotdiff_clearance_m": 0.015020004781209047,
+      "clearance_abs_error_m": 2.0004771903663066e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.011998709568143405,
+      "robotdiff_clearance_m": 0.012023696337807312,
+      "clearance_abs_error_m": 2.498676966390667e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.01500036992392301,
+      "robotdiff_clearance_m": 0.015020599596818942,
+      "clearance_abs_error_m": 2.0229672895931763e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.015000520357490605,
+      "robotdiff_clearance_m": 0.015020025650997835,
+      "clearance_abs_error_m": 1.9505293507230195e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.012761173389789935,
+      "robotdiff_clearance_m": 0.012786076888501322,
+      "clearance_abs_error_m": 2.4903498711386154e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.015000063715401723,
+      "robotdiff_clearance_m": 0.015020102368593087,
+      "clearance_abs_error_m": 2.0038653191363845e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.015000355429179242,
+      "robotdiff_clearance_m": 0.01502009537087881,
+      "clearance_abs_error_m": 1.9739941699566804e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [
+        [
+          "base_link",
+          "upper_arm_link"
+        ]
+      ],
+      "robotdiff_collision_pairs": [
+        [
+          "base_link",
+          "upper_arm_link"
+        ]
+      ],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.0,
+      "robotdiff_clearance_m": 0.0,
+      "clearance_abs_error_m": 0.0
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.015000356279060321,
+      "robotdiff_clearance_m": 0.01502041557683228,
+      "clearance_abs_error_m": 2.0059297771959222e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.015000368363519435,
+      "robotdiff_clearance_m": 0.015020072742950164,
+      "clearance_abs_error_m": 1.9704379430728752e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.01500057696172706,
+      "robotdiff_clearance_m": 0.01502000182237567,
+      "clearance_abs_error_m": 1.942486064860846e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.015000367307922544,
+      "robotdiff_clearance_m": 0.015020565406148967,
+      "clearance_abs_error_m": 2.0198098226422573e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [
+        [
+          "ee_gripper_link",
+          "upper_arm_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist2_link"
+        ]
+      ],
+      "robotdiff_collision_pairs": [
+        [
+          "ee_gripper_link",
+          "upper_arm_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist2_link"
+        ]
+      ],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.0,
+      "robotdiff_clearance_m": 0.0,
+      "clearance_abs_error_m": 0.0
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.015000000007494435,
+      "robotdiff_clearance_m": 0.015020104376469768,
+      "clearance_abs_error_m": 2.010436897533288e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [
+        [
+          "ee_gripper_link",
+          "upper_arm_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist2_link"
+        ]
+      ],
+      "robotdiff_collision_pairs": [
+        [
+          "ee_gripper_link",
+          "upper_arm_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist2_link"
+        ]
+      ],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.0,
+      "robotdiff_clearance_m": 0.0,
+      "clearance_abs_error_m": 0.0
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.01500012262572609,
+      "robotdiff_clearance_m": 0.015020015199924172,
+      "clearance_abs_error_m": 1.9892574198081964e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [
+        [
+          "base_link",
+          "ee_gripper_link"
+        ],
+        [
+          "ee_gripper_link",
+          "shoulder_link"
+        ],
+        [
+          "forearm_link",
+          "shoulder_link"
+        ],
+        [
+          "shoulder_link",
+          "wrist1_link"
+        ],
+        [
+          "shoulder_link",
+          "wrist2_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist1_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist2_link"
+        ]
+      ],
+      "robotdiff_collision_pairs": [
+        [
+          "base_link",
+          "ee_gripper_link"
+        ],
+        [
+          "ee_gripper_link",
+          "shoulder_link"
+        ],
+        [
+          "forearm_link",
+          "shoulder_link"
+        ],
+        [
+          "shoulder_link",
+          "wrist1_link"
+        ],
+        [
+          "shoulder_link",
+          "wrist2_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist1_link"
+        ],
+        [
+          "upper_arm_link",
+          "wrist2_link"
+        ]
+      ],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.0,
+      "robotdiff_clearance_m": 0.0,
+      "clearance_abs_error_m": 0.0
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.012995115194899206,
+      "robotdiff_clearance_m": 0.013018068206638025,
+      "clearance_abs_error_m": 2.2953011738819154e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.015000398515453659,
+      "robotdiff_clearance_m": 0.015020466141565995,
+      "clearance_abs_error_m": 2.0067626112335937e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.008143380638661884,
+      "robotdiff_clearance_m": 0.00816745321866428,
+      "clearance_abs_error_m": 2.4072580002395053e-05
+    },
+    {
+      "checked_pairs_reference": 15,
+      "checked_pairs_robotdiff": 15,
+      "reference_collision_pairs": [],
+      "robotdiff_collision_pairs": [],
+      "collision_pair_match": true,
+      "reference_clearance_m": 0.015000000013157563,
+      "robotdiff_clearance_m": 0.01502000443193854,
+      "clearance_abs_error_m": 2.000441878097746e-05
+    }
+  ],
+  "passed": true
+}

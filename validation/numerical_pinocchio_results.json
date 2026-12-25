@@ -1,0 +1,152 @@
+[
+  {
+    "model": "examples/six_dof_arm/v1.urdf",
+    "reference": "Pinocchio",
+    "reference_version": "4.1.0",
+    "unitree_commit": null,
+    "seed": 20261223,
+    "configuration_count": 100,
+    "root_pose": "neutral, held fixed",
+    "tolerances": {
+      "mass_error_kg": 1e-08,
+      "com_error_m": 1e-08,
+      "fk_position_max_error_m": 1e-08,
+      "fk_rotation_max_element_error": 1e-08,
+      "jacobian_max_element_error": 1e-08,
+      "gravity_load_max_error_nm": 1e-08
+    },
+    "summary": {
+      "mass_error_kg": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "rms": 0.0
+      },
+      "com_error_m": {
+        "maximum": 1.1816510524180758e-16,
+        "mean": 5.013046197959174e-17,
+        "rms": 5.802882027550928e-17
+      },
+      "fk_position_max_error_m": {
+        "maximum": 4.041272810440265e-16,
+        "mean": 1.469197316793899e-16,
+        "rms": 1.6585535026152196e-16
+      },
+      "fk_rotation_max_element_error": {
+        "maximum": 7.771561172376096e-16,
+        "mean": 3.8039016381219426e-16,
+        "rms": 3.97034511073185e-16
+      },
+      "jacobian_max_element_error": {
+        "maximum": 5.551115123125783e-16,
+        "mean": 2.6765048510846155e-16,
+        "rms": 2.848663678958408e-16
+      },
+      "gravity_load_max_error_nm": {
+        "maximum": 3.552713678800501e-14,
+        "mean": 6.385714179657497e-15,
+        "rms": 8.366964802260025e-15
+      }
+    },
+    "passed": true
+  },
+  {
+    "model": "validation/.model-cache/unitreerobotics_unitree_ros-743b282fe037feace1e4a4b7e3439fbbdb16c4b6/robots/go2_description/urdf/go2_description.urdf",
+    "reference": "Pinocchio",
+    "reference_version": "4.1.0",
+    "unitree_commit": "743b282fe037feace1e4a4b7e3439fbbdb16c4b6",
+    "seed": 20261223,
+    "configuration_count": 100,
+    "root_pose": "neutral, held fixed",
+    "tolerances": {
+      "mass_error_kg": 1e-08,
+      "com_error_m": 1e-08,
+      "fk_position_max_error_m": 1e-08,
+      "fk_rotation_max_element_error": 1e-08,
+      "jacobian_max_element_error": 1e-08,
+      "gravity_load_max_error_nm": 1e-08
+    },
+    "summary": {
+      "mass_error_kg": {
+        "maximum": 3.552713678800501e-15,
+        "mean": 3.552713678800501e-15,
+        "rms": 3.552713678800501e-15
+      },
+      "com_error_m": {
+        "maximum": 2.6322678248018175e-17,
+        "mean": 1.0620843761432203e-17,
+        "rms": 1.156464628531793e-17
+      },
+      "fk_position_max_error_m": {
+        "maximum": 2.2291027918243403e-16,
+        "mean": 1.0590132918850548e-16,
+        "rms": 1.1086141904031599e-16
+      },
+      "fk_rotation_max_element_error": {
+        "maximum": 7.771561172376096e-16,
+        "mean": 4.476974346800943e-16,
+        "rms": 4.605836856797745e-16
+      },
+      "jacobian_max_element_error": {
+        "maximum": 4.440892098500626e-16,
+        "mean": 1.3105835861004777e-16,
+        "rms": 1.5307821561749538e-16
+      },
+      "gravity_load_max_error_nm": {
+        "maximum": 8.881784197001252e-16,
+        "mean": 3.987782326575484e-16,
+        "rms": 4.3382739368082273e-16
+      }
+    },
+    "passed": true
+  },
+  {
+    "model": "validation/.model-cache/unitreerobotics_unitree_ros-743b282fe037feace1e4a4b7e3439fbbdb16c4b6/robots/g1_description/g1_23dof.urdf",
+    "reference": "Pinocchio",
+    "reference_version": "4.1.0",
+    "unitree_commit": "743b282fe037feace1e4a4b7e3439fbbdb16c4b6",
+    "seed": 20261223,
+    "configuration_count": 100,
+    "root_pose": "neutral, held fixed",
+    "tolerances": {
+      "mass_error_kg": 1e-08,
+      "com_error_m": 1e-08,
+      "fk_position_max_error_m": 1e-08,
+      "fk_rotation_max_element_error": 1e-08,
+      "jacobian_max_element_error": 1e-08,
+      "gravity_load_max_error_nm": 1e-08
+    },
+    "summary": {
+      "mass_error_kg": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "rms": 0.0
+      },
+      "com_error_m": {
+        "maximum": 5.815852873680767e-17,
+        "mean": 2.7594236819541507e-17,
+        "rms": 3.0105183025469736e-17
+      },
+      "fk_position_max_error_m": {
+        "maximum": 4.552252871008668e-16,
+        "mean": 1.7763277646828361e-16,
+        "rms": 1.8742890420473088e-16
+      },
+      "fk_rotation_max_element_error": {
+        "maximum": 8.881784197001252e-16,
+        "mean": 5.272171588188712e-16,
+        "rms": 5.427350692044009e-16
+      },
+      "jacobian_max_element_error": {
+        "maximum": 5.551115123125783e-16,
+        "mean": 3.024663852713161e-16,
+        "rms": 3.2623798379283413e-16
+      },
+      "gravity_load_max_error_nm": {
+        "maximum": 1.2434497875801753e-14,
+        "mean": 3.796407632705723e-15,
+        "rms": 4.319641528265712e-15
+      }
+    },
+    "passed": true
+  }
+]
