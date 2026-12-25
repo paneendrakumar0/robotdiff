@@ -3,10 +3,12 @@
 Updated: 2026-12-25. Machine-readable measurements are in
 [`numerical_results.json`](numerical_results.json),
 [`numerical_external_results.json`](numerical_external_results.json),
-[`numerical_pinocchio_results.json`](numerical_pinocchio_results.json), and
-[`numerical_collision_results.json`](numerical_collision_results.json), and
-[`numerical_workspace_results.json`](numerical_workspace_results.json), and
-[`numerical_usd_results.json`](numerical_usd_results.json).
+[`numerical_pinocchio_results.json`](numerical_pinocchio_results.json),
+[`numerical_collision_results.json`](numerical_collision_results.json),
+[`numerical_workspace_results.json`](numerical_workspace_results.json),
+[`numerical_usd_results.json`](numerical_usd_results.json),
+[`numerical_floating_base_results.json`](numerical_floating_base_results.json), and
+[`numerical_mesh_collision_results.json`](numerical_mesh_collision_results.json).
 
 ## Verified comparison
 
@@ -84,27 +86,76 @@ declared bounds, seed, and topological sample order; the FK and gravity
 calculations are independent. These are sampled estimates, not guaranteed
 global extrema.
 
-Moving floating-base poses and workspace comparisons on other formats remain open.
 The MuJoCo comparisons use equivalent MJCF
 files, and the Pinocchio comparisons use equivalent URDF files, so these tests
-do not establish arbitrary cross-format equivalence or geometry resolution.
+do not establish arbitrary cross-format equivalence without explicit model
+correspondence.
 
-## OpenUSD structural and static reference
+## OpenUSD structural and articulated reference
 
-OpenUSD 26.11 independently read the two pinned Newton assets in
-[`numerical_usd_results.json`](numerical_usd_results.json). Cartpole's four
-joint body relationships, axes and authored limits matched; its four rigid
-body stage positions at zero pose matched RobotDiff within `6e-10` m after
-correcting a scaled-parent joint anchor. Explicit mass and inertia fields
-matched within `5e-10` in their units. The fixed rail has no authored mass or
-inertia, so RobotDiff's zero placeholders are warned and total physical mass
-or inertia cannot be claimed verified. The four-bar's four-joint cycle was
-confirmed against OpenUSD; RobotDiff now labels its tree-based kinematics
-unsupported. The `passed` flag for four-bar means that detection and
-classification matched the reference, not that its FK is correct. These
-assets have inline primitives and do not test external mesh resolution.
+OpenUSD 26.11 independently validated both the pinned Newton assets and articulated
+configurations in [`numerical_usd_results.json`](numerical_usd_results.json):
+
+- **Static & topology checks:** Cartpole's four joint body relationships, axes,
+  authored limits, zero-pose positions (`<= 5.96e-10` m), and explicit mass/inertia
+  (`<= 4.62e-10`) matched `usd-core`. Its fixed rail omits mass/inertia, triggering
+  explicit warnings rather than unverified claims. Four-bar's loop is detected and
+  flagged `unsupported_closed_loop_articulation`.
+- **Articulated 100-pose sweep (`cartpole.usda`):** [`compare_usd_core.py`](compare_usd_core.py)
+  uncovered a kinematic pivot defect where `usd_parser.py` had folded `physics:localPos1` /
+  `physics:localRot1` into pre-motion `origin_xyz`/`origin_rpy` instead of applying it
+  post-motion. Adding `child_origin_xyz`/`child_origin_rpy` on `Joint` reduced articulated
+  error across 100 random poses (including non-unit `cart` scale) to `4.02e-9` m FK
+  position, `9.99e-16` FK rotation, `1.11e-15` Jacobian, `1.34e-9` m CoM, `1.34e-9` kg·m²
+  composite inertia, and `3.11e-15` N/N·m gravity load against independent `pxr.UsdPhysics`
+  traversal (tolerance `1e-5` for IEEE-754 float32 stage attributes).
+- **Cross-validated articulated arm (`examples/six_dof_arm/v1.usda`, 100 poses):**
+  Matched `pxr.UsdPhysics` within `3.23e-8` m FK, `3.15e-8` Jacobian, and
+  `2.18e-6` N·m gravity (float32 USD stage attr precision), and matched Pinocchio 4.1.0
+  on the companion `v1.urdf` within `4.60e-13` m FK, `8.67e-13` Jacobian, `9.47e-14` m CoM,
+  `1.06e-12` kg·m² inertia, and `1.85e-11` N·m gravity (tolerance `1e-10`).
+
+## Moving floating-base poses (Pinocchio 4.1.0 & MuJoCo 4.2.0)
+
+[`numerical_floating_base_results.json`](numerical_floating_base_results.json) records
+100 deterministic randomized $SE(3)$ floating-base plus joint poses per model across
+five robots (seed `20261225`, tolerance `1e-8`, world gravity `[0, 0, -9.80665]` m/s²):
+
+| Model | Reference | Velocity frame | Max FK pos (m) | Max FK rot | Max Inertia (kg·m²) | Max Floating Jac | Max Gravity (N·m) |
+|---|---|---|---:|---:|---:|---:|---:|
+| `six_dof_arm/v1.urdf` | Pinocchio 4.1.0 | `body` | `1.14e-15` | `8.88e-16` | `4.44e-15` | `1.11e-15` | `3.20e-14` |
+| `unitree_ros/go2_description.urdf` | Pinocchio 4.1.0 | `body` | `7.11e-16` | `1.22e-15` | `1.11e-15` | `9.99e-16` | `3.00e-15` |
+| `unitree_ros/g1_23dof.urdf` | Pinocchio 4.1.0 | `body` | `8.17e-16` | `1.22e-15` | `7.55e-15` | `1.33e-15` | `2.84e-14` |
+| `anybotics_anymal_b/anymal_b.xml` | MuJoCo 4.2.0 | `mixed` | `7.29e-16` | `8.88e-16` | `4.88e-15` | `7.22e-16` | `7.99e-15` |
+| `boston_dynamics_spot/spot.xml` | MuJoCo 4.2.0 | `mixed` | `6.21e-16` | `7.77e-16` | `2.66e-15` | `9.99e-16` | `8.88e-15` |
+
+Mean and RMS errors are recorded in JSON. During MuJoCo validation, `compute_jacobian` was
+updated so floating-base twist columns anchor at the chain's `JointType.FLOATING` child
+body (`base` / `body`) rather than `world` when MJCF `<freejoint/>` defines a static root
+offset.
+
+## Triangle-mesh and mixed-geometry collision vs. Coal 3.0.3
+
+[`numerical_mesh_collision_results.json`](numerical_mesh_collision_results.json) checks
+mesh and mixed primitive+mesh collision detection and per-pair minimum clearance
+(`pair_distances`, convex tolerance `1e-4` m):
+
+| Scenario | Poses | Link-pair evals | Max err vs `coal.Convex` (m) | Max delta vs `coal.BVHModelOBBRSS` (m) | False negatives vs BVH |
+|---|---:|---:|---:|---:|---:|
+| `synthetic/convex_stl_meshes` | 100 | 100 | `1.11e-16` | `1.11e-16` | `0` |
+| `synthetic/mixed_primitive_and_mesh_arm` | 100 | 300 | `2.72e-05` | `2.72e-05` | `0` |
+| `synthetic/concave_l_bracket_vs_box` | 100 | 100 | `2.78e-17` | `1.02e-01` | `0` |
+| `unitree_ros/g1_23dof.urdf` | 50 | 16,250 | `5.15e-05` | `4.70e-02` | `0` |
+
+Unitree G1 contributes 33 Pinocchio explicit collision geometries (`BVHModelOBBRSS` STLs,
+spheres, and cylinders; 325 explicit-collision pairs/pose). Note two documented modeling
+behaviors: (1) RobotDiff's GJK engine operates on convex hulls of triangle meshes, producing
+zero false negatives (`0` misses) and conservative pocket/concavity clearances up to
+`0.102` m (synthetic L-bracket) and `0.047` m (G1 concave STLs); (2) `check_self_collisions`
+falls back per link to visual geometry when a link omits `<collision>` tags (e.g., G1
+`pelvis` / `waist_yaw_fixed_link`), yielding `2,350` visual fallback pair evaluations in
+addition to the `16,250` explicit-collision pairs.
 
 RobotDiff's sampled maximum torque and workspace estimates are numerical
 samples, not mathematically guaranteed global extrema or reachability proofs.
-The current numerical evidence is insufficient to establish broad engineering
-correctness.
+

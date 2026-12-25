@@ -51,14 +51,21 @@ listing must disclose that limit and show a safe permissions pattern.
   against Pinocchio at the same 100 poses for three URDF robots.
 - Verified SARIF, sticky comment updates, rendered images, artifacts, and a
   regression failure gate on a real draft PR, then closed it without merge.
-- Added XML size/depth safeguards and configurable benchmark worker limits.
+- Added XML depth/element/URI/STL-header bounds, Xacro expression/include
+  confinement, OpenUSD finite/size limits, MCP framing bounds, rendering
+  triangle budgets (cutting peak Linux render RSS by ~80%), and fork-PR Action
+  permission isolation.
+- Validated 100 randomized floating-base SE(3) poses against Pinocchio 4.1.0 and
+  MuJoCo 4.2.0 (`<= 3.20e-14`), triangle-mesh and mixed-geometry collision pairs
+  against Coal 3.0.3 (including Unitree G1 325 pairs/pose), and 100 articulated
+  poses each on OpenUSD `cartpole.usda` and `six_dof_arm/v1.usda`.
 
-**Known limits:** Multi-model SDF world analysis and closed-loop OpenUSD
-kinematics are unsupported; general USD composition is incomplete; the
-cartpole rail's physical mass/inertia are unspecified; one Kinova Gen3 Lite
-model has unresolved meshes;
-mesh collision and moving floating-base checks remain
-pending. The release decision is [NOT READY](../validation/RELEASE_CHECKLIST.md).
+**Known limits & release gates:** Multi-model SDF world analysis and closed-loop
+OpenUSD kinematics remain explicitly unsupported (`unsupported_multi_model_world`,
+`unsupported_closed_loop_articulation`); concave mesh collision uses conservative
+convex hulls (`0` false negatives vs exact BVH); `NOASSERTION` benchmark repos are
+unbundled; cross-account external fork-PR live testing is blocked by single-account
+access. See [release checklist](../validation/RELEASE_CHECKLIST.md).
 
 ## Short demonstration script
 

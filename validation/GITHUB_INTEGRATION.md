@@ -20,6 +20,28 @@ The branch changed `examples/six_dof_arm/v2.urdf` base mass from 6.0 kg to 9.0 k
 
 The first Action run exposed an artifact packaging defect: `actions/upload-artifact` did not include the hidden `.robotdiff-out` directory. The Action now writes to visible `robotdiff-out`, and the second run uploaded the artifact successfully. The validation workflow used CodeQL upload-sarif v4. The Action output directory fix and README v4 example were carried onto `main`; the controlled model change and PR-only workflow were not merged.
 
-## Permission boundary
+## Permission boundary and fork-PR hardening
 
-The demonstration workflow used `pull_request`, never `pull_request_target`. Its write-permission job was guarded to the same-repository branch `validation/engineering-rc`. A separate fork job had only `contents: read` and did not execute PR code or access write credentials. Actual fork-triggered behavior remains unverified; no fork account was available in this session. Future production workflows should keep privileged comment/image publishing out of untrusted fork code.
+- [`ci.yml`](../.github/workflows/ci.yml) declares top-level
+  `permissions: contents: read`, and the release verification job in
+  [`release.yml`](../.github/workflows/release.yml) explicitly restricts itself
+  to `contents: read`.
+- [`ci.py`](../src/robotdiff/ci.py) detects fork PRs (`_is_fork_pr` inspecting
+  `head.repo.fork` or mismatched `head.repo.full_name`), disables
+  `use_xacro_cli` on untrusted fork PRs (using only the pure-Python expander),
+  skips `upload_images_branch` git pushes on fork PRs, writes SARIF, Markdown
+  summary, and `GITHUB_STEP_SUMMARY` before any token-gated API upload, validates
+  `GITHUB_API_URL` (`_validate_github_base_url`), escapes Markdown metacharacters,
+  and treats HTTP 401/403/404 from `post_or_update_pr_comment` gracefully.
+- [`tests/test_security_and_action.py`](../tests/test_security_and_action.py)
+  verifies fork-PR detection, disabled CLI execution, skipped asset pushes,
+  and intact SARIF/artifact generation under simulated restricted fork tokens.
+
+### External fork-PR blocker
+
+A genuine cross-account external fork PR was **not** executed live because
+`gh auth status` in this environment has credentials only for the repository
+owner (`paneendrakumar0`), with no independent second GitHub account available.
+This remains an explicit external environment blocker rather than an unverified
+claim.
+
