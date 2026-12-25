@@ -267,3 +267,56 @@ def test_malformed_usda_reports_line_number(tmp_path: Path) -> None:
         load_robot(bad)
     assert exc_info.value.line is not None
     assert exc_info.value.line >= 3
+
+
+def test_scaled_rigid_body_joint_anchor_matches_authored_pose() -> None:
+    model = parse_usd_string(
+        """#usda 1.0
+def Xform "bot" {
+    def Xform "cart" (prepend apiSchemas = ["PhysicsRigidBodyAPI"]) {
+        float3 xformOp:scale = (0.2, 1, 1)
+        uniform token[] xformOpOrder = ["xformOp:scale"]
+    }
+    def Xform "pole" (prepend apiSchemas = ["PhysicsRigidBodyAPI"]) {
+        double3 xformOp:translate = (0.11, 0, 0.5)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+    def PhysicsFixedJoint "cart_pole" {
+        rel physics:body0 = </bot/cart>
+        rel physics:body1 = </bot/pole>
+        point3f physics:localPos0 = (0.55, 0, 0)
+        point3f physics:localPos1 = (0, 0, -0.5)
+    }
+}
+"""
+    )
+    pose = compute_kinematics(model).link_transforms["pole"]
+    assert np.allclose(pose[:3, 3], [0.11, 0.0, 0.5], atol=1e-9)
+    assert {"usd_mass_unspecified", "usd_inertia_unspecified"} <= {
+        warning.code for warning in model.warnings
+    }
+
+
+def test_closed_loop_usd_articulation_warns_explicitly() -> None:
+    model = parse_usd_string(
+        """#usda 1.0
+def Xform "loop" {
+    def Xform "a" (prepend apiSchemas = ["PhysicsRigidBodyAPI"]) {}
+    def Xform "b" (prepend apiSchemas = ["PhysicsRigidBodyAPI"]) {}
+    def Xform "c" (prepend apiSchemas = ["PhysicsRigidBodyAPI"]) {}
+    def PhysicsRevoluteJoint "ab" {
+        rel physics:body0 = </loop/a>
+        rel physics:body1 = </loop/b>
+    }
+    def PhysicsRevoluteJoint "bc" {
+        rel physics:body0 = </loop/b>
+        rel physics:body1 = </loop/c>
+    }
+    def PhysicsRevoluteJoint "ca" {
+        rel physics:body0 = </loop/c>
+        rel physics:body1 = </loop/a>
+    }
+}
+"""
+    )
+    assert any(w.code == "unsupported_closed_loop_articulation" for w in model.warnings)
