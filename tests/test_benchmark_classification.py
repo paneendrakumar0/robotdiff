@@ -35,3 +35,5 @@ def test_closed_loop_usd_is_unsupported_even_when_rendered() -> None:
         "warnings": ["ParseWarning(code='unsupported_closed_loop_articulation')"],
     }
     assert classify(item, measured)[0] == "UNSUPPORTED"
+    measured["warnings"] = ["ParseWarning(code='unsupported_multi_parent_articulation')"]
+    assert classify(item, measured)[0] == "UNSUPPORTED"
