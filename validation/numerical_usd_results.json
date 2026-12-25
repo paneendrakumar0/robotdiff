@@ -57,5 +57,123 @@
     "closed_loop_unsupported": true,
     "mesh_resolution": "not applicable: these two assets use inline primitives",
     "passed": true
+  },
+  {
+    "model": "cartpole.usda (articulated 100 poses)",
+    "reference": "OpenUSD usd-core (articulated pxr.UsdPhysics)",
+    "reference_version": [
+      0,
+      26,
+      11
+    ],
+    "configuration_count": 100,
+    "seed": 20261225,
+    "usd_tolerance": 1e-05,
+    "summary_vs_usd_physics": {
+      "fk_position_error_m": {
+        "maximum": 4.023313543433356e-09,
+        "mean": 4.023313543433117e-09,
+        "rms": 4.023313543433117e-09
+      },
+      "fk_rotation_error": {
+        "maximum": 9.992007221626409e-16,
+        "mean": 2.1316282072803005e-16,
+        "rms": 2.9352751488081555e-16
+      },
+      "jacobian_error": {
+        "maximum": 1.1102230246251565e-15,
+        "mean": 2.0004831124964538e-16,
+        "rms": 2.886321311928046e-16
+      },
+      "com_error_m": {
+        "maximum": 1.341104512164813e-09,
+        "mean": 1.34110451216474e-09,
+        "rms": 1.3411045121647404e-09
+      },
+      "composite_inertia_error_kg_m2": {
+        "maximum": 1.3407239901619405e-09,
+        "mean": 1.0088999259638688e-09,
+        "rms": 1.0262876974094524e-09
+      },
+      "gravity_load_error_nm": {
+        "maximum": 3.1086244689504383e-15,
+        "mean": 3.7844727351910023e-16,
+        "rms": 7.264872799229333e-16
+      }
+    },
+    "passed": true
+  },
+  {
+    "model": "examples/six_dof_arm/v1.usda (articulated 100 poses)",
+    "reference": "OpenUSD usd-core (articulated pxr.UsdPhysics)",
+    "reference_version": [
+      0,
+      26,
+      11
+    ],
+    "configuration_count": 100,
+    "seed": 20261225,
+    "usd_tolerance": 1e-05,
+    "summary_vs_usd_physics": {
+      "fk_position_error_m": {
+        "maximum": 3.228454405340888e-08,
+        "mean": 2.0393840905750812e-08,
+        "rms": 2.1550448801926168e-08
+      },
+      "fk_rotation_error": {
+        "maximum": 7.246074851252615e-09,
+        "mean": 6.887035826396229e-09,
+        "rms": 6.901268574002088e-09
+      },
+      "jacobian_error": {
+        "maximum": 3.151113768529168e-08,
+        "mean": 1.8161796472213313e-08,
+        "rms": 1.906285371919638e-08
+      },
+      "com_error_m": {
+        "maximum": 1.0433566495934212e-08,
+        "mean": 6.021967575642114e-09,
+        "rms": 6.554383019566859e-09
+      },
+      "composite_inertia_error_kg_m2": {
+        "maximum": 6.368533589373726e-08,
+        "mean": 3.3055876891494026e-08,
+        "rms": 3.593876796184194e-08
+      },
+      "gravity_load_error_nm": {
+        "maximum": 2.1838581467648055e-06,
+        "mean": 1.089401939429191e-06,
+        "rms": 1.2242521423165914e-06
+      }
+    },
+    "passed": true,
+    "pinocchio_urdf_cross_check_tolerance": 1e-10,
+    "summary_vs_pinocchio_urdf": {
+      "fk_position_error_m": {
+        "maximum": 4.595401563397166e-13,
+        "mean": 3.652083595724073e-13,
+        "rms": 3.688819649984525e-13
+      },
+      "jacobian_error": {
+        "maximum": 8.671952045347098e-13,
+        "mean": 7.539996751959598e-13,
+        "rms": 7.595942759850008e-13
+      },
+      "com_error_m": {
+        "maximum": 9.466198063858126e-14,
+        "mean": 7.085214239301428e-14,
+        "rms": 7.282019810087634e-14
+      },
+      "composite_inertia_error_kg_m2": {
+        "maximum": 1.057154364048074e-12,
+        "mean": 5.868885932791556e-13,
+        "rms": 6.45385403781643e-13
+      },
+      "gravity_load_error_nm": {
+        "maximum": 1.8477663843441405e-11,
+        "mean": 1.0258904281634784e-11,
+        "rms": 1.1124270124388182e-11
+      }
+    }
   }
 ]

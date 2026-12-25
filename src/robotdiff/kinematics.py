@@ -136,8 +136,16 @@ def compute_kinematics(
     model: RobotModel,
     *,
     joint_positions: Mapping[str, float] | None = None,
+    base_transform: ArrayLike | None = None,
 ) -> KinematicsSummary:
     """Compute FK transforms, total mass, CoM, Parallel Axis inertia, workspace bbox, and DOFs."""
+    if base_transform is None:
+        t_base = np.eye(4, dtype=np.float64)
+    else:
+        t_base = np.asarray(base_transform, dtype=np.float64)
+        if t_base.shape != (4, 4) or not np.all(np.isfinite(t_base)):
+            raise ValueError("base_transform must be a finite 4x4 SE(3) matrix")
+
     if not model.links or model.root_link is None or model.root_link not in model.links:
         zeros3 = np.zeros(3, dtype=np.float64)
         return KinematicsSummary(
@@ -160,7 +168,7 @@ def compute_kinematics(
         if joint.parent in children_joints:
             children_joints[joint.parent].append(joint)
 
-    link_transforms: dict[str, NDArray[np.float64]] = {model.root_link: np.eye(4, dtype=np.float64)}
+    link_transforms: dict[str, NDArray[np.float64]] = {model.root_link: t_base.copy()}
     joint_origin_transforms: dict[str, NDArray[np.float64]] = {}
     tree_children: dict[str, list[str]] = {name: [] for name in model.links}
     cycle_joints: list[str] = []
@@ -193,7 +201,12 @@ def compute_kinematics(
             t_joint_origin = t_parent @ t_origin
             t_motion = _joint_motion_transform(joint, q)
             joint_origin_transforms[joint.name] = t_joint_origin
-            link_transforms[joint.child] = t_joint_origin @ t_motion
+            t_child = t_joint_origin @ t_motion
+            if np.any(joint.child_origin_xyz) or np.any(joint.child_origin_rpy):
+                t_child = t_child @ se3_from_xyz_rpy(
+                    joint.child_origin_xyz, joint.child_origin_rpy
+                )
+            link_transforms[joint.child] = t_child
             tree_children[parent_name].append(joint.child)
             traversed_joints.append(joint)
             queue.append(joint.child)

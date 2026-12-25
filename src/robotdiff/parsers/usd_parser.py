@@ -1495,12 +1495,14 @@ def _parse_usd_joint(
 
     t_local1_inv = np.linalg.inv(t_local1)
     if has_local0:
-        t_origin = t_local0 @ t_local1_inv
+        t_origin = t_local0
     else:
-        t_origin = np.linalg.inv(body0_transform) @ body1_transform @ t_local1_inv
+        t_origin = np.linalg.inv(body0_transform) @ body1_transform @ t_local1
 
     origin_xyz = t_origin[:3, 3].copy()
     origin_rpy = rotation_matrix_to_rpy(t_origin[:3, :3])
+    child_origin_xyz = t_local1_inv[:3, 3].copy()
+    child_origin_rpy = rotation_matrix_to_rpy(t_local1_inv[:3, :3])
 
     raw_axis_prop = props.get("physics:axis", "X")
     if isinstance(raw_axis_prop, list):
@@ -1516,7 +1518,7 @@ def _parse_usd_joint(
                 line=jp.line,
             )
         axis_local_j = _AXIS_VECTORS[axis_tok]
-    axis = (t_local1[:3, :3] @ axis_local_j).astype(np.float64)
+    axis = axis_local_j.astype(np.float64)
 
     lower_raw = _finite_or_none(_coerce_opt_float(props.get("physics:lowerLimit")))
     upper_raw = _finite_or_none(_coerce_opt_float(props.get("physics:upperLimit")))
@@ -1558,6 +1560,8 @@ def _parse_usd_joint(
         velocity=None,
         damping=damping,
         friction=friction,
+        child_origin_xyz=child_origin_xyz,
+        child_origin_rpy=child_origin_rpy,
         source_line=jp.line,
     )
 
