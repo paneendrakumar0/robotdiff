@@ -23,8 +23,25 @@ from robotdiff.models import (
     SensorMount,
     SourceFormat,
 )
-from robotdiff.parsers._xml_utils import resolve_mesh_path, rotation_matrix_to_rpy
+from robotdiff.parsers._xml_utils import (
+    DEFAULT_MAX_MESH_FACES,
+    DEFAULT_MAX_MESH_VERTICES,
+    DEFAULT_MAX_XML_BYTES,
+    _positive_env_int,
+    resolve_mesh_path,
+    rotation_matrix_to_rpy,
+)
 from robotdiff.parsers.urdf_parser import determine_root_link
+
+_MAX_USD_TOKENS = 2_000_000
+_MAX_USD_DEPTH = 128
+
+
+def _max_usd_bytes() -> int:
+    return _positive_env_int(
+        "ROBOTDIFF_MAX_USD_BYTES",
+        _positive_env_int("ROBOTDIFF_MAX_XML_BYTES", DEFAULT_MAX_XML_BYTES),
+    )
 
 _SHAPE_TYPES = frozenset({"Cube", "Sphere", "Cylinder", "Capsule", "Mesh"})
 _JOINT_TYPE_MAP: dict[str, JointType] = {
@@ -90,19 +107,27 @@ def parse_usd(path: str | Path) -> RobotModel:
     if not file_path.is_file():
         raise ParseError("Path is not a regular file", file_path=file_path)
 
+    max_bytes = _max_usd_bytes()
     try:
+        size_bytes = file_path.stat().st_size
+        if size_bytes > max_bytes:
+            raise ParseError(
+                f"OpenUSD input exceeds {max_bytes} bytes; "
+                "set ROBOTDIFF_MAX_USD_BYTES for larger assets",
+                file_path=file_path,
+            )
         raw_bytes = file_path.read_bytes()
     except OSError as exc:
         raise ParseError(f"Failed to read file: {exc}", file_path=file_path) from exc
 
     if _is_binary_usd(raw_bytes, file_path):
-        ascii_text = _load_binary_usd_via_pxr(file_path)
+        ascii_text = _load_binary_usd_via_pxr(file_path, max_bytes=max_bytes)
         return parse_usd_string(ascii_text, source_path=file_path)
 
     try:
         text = raw_bytes.decode("utf-8-sig")
     except UnicodeDecodeError:
-        ascii_text = _load_binary_usd_via_pxr(file_path)
+        ascii_text = _load_binary_usd_via_pxr(file_path, max_bytes=max_bytes)
         return parse_usd_string(ascii_text, source_path=file_path)
 
     return parse_usd_string(text, source_path=file_path)
@@ -112,6 +137,13 @@ def parse_usd_string(usda_content: str, *, source_path: Path | None = None) -> R
     """Parse ASCII OpenUSD (.usda) content into a unified RobotModel."""
     if not usda_content.strip():
         raise ParseError("Empty OpenUSD document", file_path=source_path, line=1)
+    max_bytes = _max_usd_bytes()
+    if len(usda_content.encode("utf-8")) > max_bytes:
+        raise ParseError(
+            f"OpenUSD input exceeds {max_bytes} bytes; "
+            "set ROBOTDIFF_MAX_USD_BYTES for larger assets",
+            file_path=source_path,
+        )
 
     tokens = _tokenize(usda_content, file_path=source_path)
     stage_meta, top_prims = _Parser(tokens, file_path=source_path).parse_stage()
@@ -129,7 +161,7 @@ def _is_binary_usd(raw_bytes: bytes, file_path: Path) -> bool:
     return file_path.suffix.lower() == ".usdc"
 
 
-def _load_binary_usd_via_pxr(file_path: Path) -> str:
+def _load_binary_usd_via_pxr(file_path: Path, *, max_bytes: int | None = None) -> str:
     try:
         from pxr import Usd  # type: ignore[import-not-found]
     except ImportError as exc:
@@ -149,9 +181,14 @@ def _load_binary_usd_via_pxr(file_path: Path) -> str:
         raise ParseError(
             f"Failed to export binary OpenUSD stage: {exc}", file_path=file_path
         ) from exc
-    if not isinstance(exported, str):
-        return str(exported)
-    return exported
+    out = exported if isinstance(exported, str) else str(exported)
+    limit = _max_usd_bytes() if max_bytes is None else max_bytes
+    if len(out.encode("utf-8")) > limit:
+        raise ParseError(
+            f"Flattened OpenUSD stage exceeds {limit} bytes",
+            file_path=file_path,
+        )
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -254,6 +291,12 @@ def _tokenize(text: str, *, file_path: Path | None) -> list[_Token]:
                 word += "[]"
                 j += 2
             tokens.append(_Token("IDENT", word, line))
+            if len(tokens) > _MAX_USD_TOKENS:
+                raise ParseError(
+                    f"OpenUSD token count exceeds {_MAX_USD_TOKENS}",
+                    file_path=file_path,
+                    line=line,
+                )
             i = j
             continue
 
@@ -312,7 +355,17 @@ class _Parser:
     def __init__(self, tokens: list[_Token], *, file_path: Path | None) -> None:
         self.tokens = tokens
         self.pos = 0
+        self.depth = 0
         self.file_path = file_path
+
+    def _enter_block(self, line: int) -> None:
+        self.depth += 1
+        if self.depth > _MAX_USD_DEPTH:
+            raise ParseError(
+                f"OpenUSD nesting depth exceeds {_MAX_USD_DEPTH}",
+                file_path=self.file_path,
+                line=line,
+            )
 
     def _peek(self, offset: int = 0) -> _Token | None:
         idx = self.pos + offset
@@ -363,83 +416,95 @@ class _Parser:
         return stage_meta, prims
 
     def _parse_metadata(self) -> dict[str, Any]:
-        self._expect("(")
-        meta: dict[str, Any] = {}
-        while (tok := self._peek()) is not None and tok.kind != ")":
-            if tok.kind in (",", ";"):
-                self._next()
-                continue
-            if tok.kind == "STRING":
-                # Doc string metadata comment without key
-                self._next()
-                continue
-            if tok.kind != "IDENT":
-                raise ParseError(
-                    f"Expected metadata key, found '{tok.value}'",
-                    file_path=self.file_path,
-                    line=tok.line,
-                )
-            while (p := self._peek()) is not None and p.kind == "IDENT" and p.value in _QUALIFIERS:
-                self._next()
-            key_tok = self._expect("IDENT")
-            if self._peek() is not None and self._peek().kind == "=":
-                self._next()
-                meta[key_tok.value] = self._parse_value()
-            else:
-                meta[key_tok.value] = True
-        self._expect(")")
-        return meta
+        open_tok = self._expect("(")
+        self._enter_block(open_tok.line)
+        try:
+            meta: dict[str, Any] = {}
+            while (tok := self._peek()) is not None and tok.kind != ")":
+                if tok.kind in (",", ";"):
+                    self._next()
+                    continue
+                if tok.kind == "STRING":
+                    # Doc string metadata comment without key
+                    self._next()
+                    continue
+                if tok.kind != "IDENT":
+                    raise ParseError(
+                        f"Expected metadata key, found '{tok.value}'",
+                        file_path=self.file_path,
+                        line=tok.line,
+                    )
+                while (
+                    (p := self._peek()) is not None
+                    and p.kind == "IDENT"
+                    and p.value in _QUALIFIERS
+                ):
+                    self._next()
+                key_tok = self._expect("IDENT")
+                if self._peek() is not None and self._peek().kind == "=":
+                    self._next()
+                    meta[key_tok.value] = self._parse_value()
+                else:
+                    meta[key_tok.value] = True
+            self._expect(")")
+            return meta
+        finally:
+            self.depth -= 1
 
     def _parse_prim(self, *, parent_path: str) -> _UsdPrim:
         spec_tok = self._expect("IDENT")
-        nxt = self._peek()
-        if nxt is None:
-            raise ParseError(
-                f"Expected prim name after '{spec_tok.value}'",
-                file_path=self.file_path,
+        self._enter_block(spec_tok.line)
+        try:
+            nxt = self._peek()
+            if nxt is None:
+                raise ParseError(
+                    f"Expected prim name after '{spec_tok.value}'",
+                    file_path=self.file_path,
+                    line=spec_tok.line,
+                )
+            if nxt.kind == "STRING":
+                type_name = ""
+                name_tok = self._next()
+            elif nxt.kind == "IDENT":
+                type_name = self._next().value
+                name_tok = self._expect("STRING")
+            else:
+                raise ParseError(
+                    f"Expected prim type or name after '{spec_tok.value}', found '{nxt.value}'",
+                    file_path=self.file_path,
+                    line=nxt.line,
+                )
+
+            prim_name = name_tok.value
+            prim_path = f"{parent_path}/{prim_name}" if parent_path else f"/{prim_name}"
+            meta = self._parse_metadata() if self._peek() and self._peek().kind == "(" else {}
+            prim = _UsdPrim(
+                specifier=spec_tok.value,
+                type_name=type_name,
+                name=prim_name,
+                path=prim_path,
+                metadata=meta,
                 line=spec_tok.line,
             )
-        if nxt.kind == "STRING":
-            type_name = ""
-            name_tok = self._next()
-        elif nxt.kind == "IDENT":
-            type_name = self._next().value
-            name_tok = self._expect("STRING")
-        else:
-            raise ParseError(
-                f"Expected prim type or name after '{spec_tok.value}', found '{nxt.value}'",
-                file_path=self.file_path,
-                line=nxt.line,
-            )
 
-        prim_name = name_tok.value
-        prim_path = f"{parent_path}/{prim_name}" if parent_path else f"/{prim_name}"
-        meta = self._parse_metadata() if self._peek() and self._peek().kind == "(" else {}
-        prim = _UsdPrim(
-            specifier=spec_tok.value,
-            type_name=type_name,
-            name=prim_name,
-            path=prim_path,
-            metadata=meta,
-            line=spec_tok.line,
-        )
-
-        self._expect("{")
-        while (tok := self._peek()) is not None and tok.kind != "}":
-            if tok.kind in (",", ";"):
-                self._next()
-                continue
-            if tok.kind == "IDENT" and tok.value in ("def", "over", "class"):
-                prim.children.append(self._parse_prim(parent_path=prim_path))
-                continue
-            if tok.kind == "IDENT" and tok.value in ("variantSet", "variant"):
-                self._skip_variant_block()
-                continue
-            prop_name, prop_val = self._parse_property()
-            if prop_name is not None:
-                prim.properties[prop_name] = prop_val
-        self._expect("}")
-        return prim
+            self._expect("{")
+            while (tok := self._peek()) is not None and tok.kind != "}":
+                if tok.kind in (",", ";"):
+                    self._next()
+                    continue
+                if tok.kind == "IDENT" and tok.value in ("def", "over", "class"):
+                    prim.children.append(self._parse_prim(parent_path=prim_path))
+                    continue
+                if tok.kind == "IDENT" and tok.value in ("variantSet", "variant"):
+                    self._skip_variant_block()
+                    continue
+                prop_name, prop_val = self._parse_property()
+                if prop_name is not None:
+                    prim.properties[prop_name] = prop_val
+            self._expect("}")
+            return prim
+        finally:
+            self.depth -= 1
 
     def _skip_variant_block(self) -> None:
         while (tok := self._peek()) is not None and tok.kind != "{":
@@ -527,39 +592,47 @@ class _Parser:
         )
 
     def _parse_seq(self, open_ch: str, close_ch: str) -> list[Any]:
-        self._expect(open_ch)
-        items: list[Any] = []
-        while (tok := self._peek()) is not None and tok.kind != close_ch:
-            if tok.kind == ",":
-                self._next()
-                continue
-            items.append(self._parse_value())
-            if (comma := self._peek()) is not None and comma.kind == ",":
-                self._next()
-        self._expect(close_ch)
-        return items
+        open_tok = self._expect(open_ch)
+        self._enter_block(open_tok.line)
+        try:
+            items: list[Any] = []
+            while (tok := self._peek()) is not None and tok.kind != close_ch:
+                if tok.kind == ",":
+                    self._next()
+                    continue
+                items.append(self._parse_value())
+                if (comma := self._peek()) is not None and comma.kind == ",":
+                    self._next()
+            self._expect(close_ch)
+            return items
+        finally:
+            self.depth -= 1
 
     def _parse_dict_literal(self) -> dict[Any, Any]:
-        self._expect("{")
-        mapping: dict[Any, Any] = {}
-        while (tok := self._peek()) is not None and tok.kind != "}":
-            if tok.kind in (",", ";"):
-                self._next()
-                continue
-            if tok.kind == "IDENT" and tok.value in ("def", "over", "class"):
-                self._parse_prim(parent_path="")
-                continue
-            # Either `key = value`, `type key = value`, or `t: value`
-            key_or_type = self._parse_value()
-            nxt = self._peek()
-            key = self._next().value if nxt is not None and nxt.kind == "IDENT" else key_or_type
-            if (sep := self._peek()) is not None and (sep.kind == "=" or sep.value == ":"):
-                self._next()
-                mapping[key] = self._parse_value()
-            else:
-                mapping[key] = None
-        self._expect("}")
-        return mapping
+        open_tok = self._expect("{")
+        self._enter_block(open_tok.line)
+        try:
+            mapping: dict[Any, Any] = {}
+            while (tok := self._peek()) is not None and tok.kind != "}":
+                if tok.kind in (",", ";"):
+                    self._next()
+                    continue
+                if tok.kind == "IDENT" and tok.value in ("def", "over", "class"):
+                    self._parse_prim(parent_path="")
+                    continue
+                # Either `key = value`, `type key = value`, or `t: value`
+                key_or_type = self._parse_value()
+                nxt = self._peek()
+                key = self._next().value if nxt is not None and nxt.kind == "IDENT" else key_or_type
+                if (sep := self._peek()) is not None and (sep.kind == "=" or sep.value == ":"):
+                    self._next()
+                    mapping[key] = self._parse_value()
+                else:
+                    mapping[key] = None
+            self._expect("}")
+            return mapping
+        finally:
+            self.depth -= 1
 
 
 def _parse_usd_float(raw: str, *, line: int, file_path: Path | None) -> float:
@@ -958,7 +1031,12 @@ def _parse_usd_link(
     has_inertial = "PhysicsMassAPI" in link_prim.api_schemas or any(
         k in props for k in ("physics:mass", "physics:centerOfMass", "physics:diagonalInertia")
     )
-    mass = float(_coerce_opt_float(props.get("physics:mass")) or 0.0)
+    raw_mass = props.get("physics:mass")
+    mass = (
+        _as_float(raw_mass, field_name="physics:mass", line=link_prim.line, file_path=file_path)
+        if raw_mass is not None
+        else 0.0
+    )
 
     com_local = np.zeros(3, dtype=np.float64)
     if (com_val := props.get("physics:centerOfMass")) is not None:
@@ -1176,18 +1254,47 @@ def _parse_usd_shape(
         idx_raw = props.get("faceVertexIndices")
         cnt_raw = props.get("faceVertexCounts")
         if isinstance(pts_raw, list) and isinstance(idx_raw, list):
-            verts = (
-                _parse_point3_array(pts_raw, line=shape_prim.line, file_path=file_path)
-                * meters_per_unit
-            )
+            max_verts = _positive_env_int("ROBOTDIFF_MAX_MESH_VERTICES", DEFAULT_MAX_MESH_VERTICES)
+            max_faces = _positive_env_int("ROBOTDIFF_MAX_MESH_FACES", DEFAULT_MAX_MESH_FACES)
+            if len(pts_raw) > max_verts:
+                raise ParseError(
+                    f"Inline USD mesh '{shape_prim.name}' has {len(pts_raw)} vertices "
+                    f"(limit {max_verts})",
+                    file_path=file_path,
+                    line=shape_prim.line,
+                )
             counts = (
                 [int(c) for c in cnt_raw]
                 if isinstance(cnt_raw, list)
                 else [3] * (len(idx_raw) // 3)
             )
+            if len(counts) > max_faces:
+                raise ParseError(
+                    f"Inline USD mesh '{shape_prim.name}' has {len(counts)} polygons "
+                    f"(limit {max_faces})",
+                    file_path=file_path,
+                    line=shape_prim.line,
+                )
+            verts = (
+                _parse_point3_array(pts_raw, line=shape_prim.line, file_path=file_path)
+                * meters_per_unit
+            )
+            if len(verts) > 0 and not np.all(np.isfinite(verts)):
+                raise ParseError(
+                    f"Inline USD mesh '{shape_prim.name}' contains non-finite vertex coordinates",
+                    file_path=file_path,
+                    line=shape_prim.line,
+                )
             faces = _triangulate_faces(
                 counts, [int(k) for k in idx_raw], line=shape_prim.line, file_path=file_path
             )
+            if len(faces) > max_faces:
+                raise ParseError(
+                    f"Inline USD mesh '{shape_prim.name}' has {len(faces)} triangles "
+                    f"(limit {max_faces})",
+                    file_path=file_path,
+                    line=shape_prim.line,
+                )
             return Geometry(
                 kind=GeometryKind.MESH,
                 mesh_path=f"usd://{shape_prim.path}",
@@ -1565,7 +1672,12 @@ def _matrix4d_to_col_major(
             raise ParseError(
                 "Expected 4x4 matrix4d rows of length 4", file_path=file_path, line=line
             )
-        rows.append([float(x) for x in row])
+        rows.append(
+            [
+                _as_float(x, field_name="xformOp:transform", line=line, file_path=file_path)
+                for x in row
+            ]
+        )
     # OpenUSD stores transforms in row-vector convention; transpose to column-vector SE(3).
     mat = np.asarray(rows, dtype=np.float64).T
     mat[:3, 3] *= meters_per_unit

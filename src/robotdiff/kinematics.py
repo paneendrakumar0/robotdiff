@@ -14,7 +14,7 @@ from numpy.typing import ArrayLike, NDArray
 from scipy.spatial.transform import Rotation
 
 from robotdiff.models import Geometry, GeometryKind, Joint, JointType, RobotModel
-from robotdiff.parsers._xml_utils import rotation_matrix_to_rpy
+from robotdiff.parsers._xml_utils import load_bounded_mesh, rotation_matrix_to_rpy
 
 GRAVITY_VECTOR = np.array([0.0, 0.0, -9.80665], dtype=np.float64)
 
@@ -122,7 +122,7 @@ def geometry_to_trimesh(geom: Geometry) -> trimesh.Trimesh | None:
         if geom.mesh_exists and geom.mesh_path is not None:
             mesh_file = Path(geom.mesh_path)
             if mesh_file.is_file():
-                loaded = trimesh.load(str(mesh_file), force="mesh")
+                loaded = load_bounded_mesh(mesh_file)
                 if isinstance(loaded, trimesh.Trimesh):
                     mesh = loaded.copy()
                     scale_arr = np.asarray(geom.scale, dtype=np.float64)
