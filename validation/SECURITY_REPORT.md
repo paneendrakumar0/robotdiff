@@ -22,6 +22,11 @@ Updated: 2026-12-25. This report records tests performed; it is not a security c
   line and 32 lines. An oversized message produces a JSON-RPC parse error
   and closes the stream. Regression tests cover oversized NDJSON and framed
   requests with an absent advertised body.
+- A pinned OpenUSD four-bar exposed a silent closed-loop calculation gap.
+  RobotDiff now emits `unsupported_closed_loop_articulation`, and benchmark
+  classification marks that asset unsupported despite successful parsing and
+  rendering. Rigid bodies without explicit mass or inertia also receive
+  warnings because zero placeholders do not verify physical properties.
 
 ## Measured memory investigation
 

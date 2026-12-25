@@ -5,7 +5,8 @@ Updated: 2026-12-25. Machine-readable measurements are in
 [`numerical_external_results.json`](numerical_external_results.json),
 [`numerical_pinocchio_results.json`](numerical_pinocchio_results.json), and
 [`numerical_collision_results.json`](numerical_collision_results.json), and
-[`numerical_workspace_results.json`](numerical_workspace_results.json).
+[`numerical_workspace_results.json`](numerical_workspace_results.json), and
+[`numerical_usd_results.json`](numerical_usd_results.json).
 
 ## Verified comparison
 
@@ -87,6 +88,21 @@ Moving floating-base poses and workspace comparisons on other formats remain ope
 The MuJoCo comparisons use equivalent MJCF
 files, and the Pinocchio comparisons use equivalent URDF files, so these tests
 do not establish arbitrary cross-format equivalence or geometry resolution.
+
+## OpenUSD structural and static reference
+
+OpenUSD 26.11 independently read the two pinned Newton assets in
+[`numerical_usd_results.json`](numerical_usd_results.json). Cartpole's four
+joint body relationships, axes and authored limits matched; its four rigid
+body stage positions at zero pose matched RobotDiff within `6e-10` m after
+correcting a scaled-parent joint anchor. Explicit mass and inertia fields
+matched within `5e-10` in their units. The fixed rail has no authored mass or
+inertia, so RobotDiff's zero placeholders are warned and total physical mass
+or inertia cannot be claimed verified. The four-bar's four-joint cycle was
+confirmed against OpenUSD; RobotDiff now labels its tree-based kinematics
+unsupported. The `passed` flag for four-bar means that detection and
+classification matched the reference, not that its FK is correct. These
+assets have inline primitives and do not test external mesh resolution.
 
 RobotDiff's sampled maximum torque and workspace estimates are numerical
 samples, not mathematically guaranteed global extrema or reachability proofs.
