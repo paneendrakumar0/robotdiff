@@ -188,7 +188,7 @@ unsupported.
 A separate local worktree built `1.5.0rc1` wheel and source distribution.
 Both passed metadata checks and fresh Python 3.11 installation and CLI audit.
 The installed wheel completed MCP initialization and hook audit; the real
-pre-commit engine passed `try-repo`. The candidate suite passed 113 tests and
+pre-commit engine passed `try-repo`. The candidate suite passed 117 tests and
 Ruff after fixing a hard-coded version mismatch found by the first RC run.
 See the [release checklist](RELEASE_CHECKLIST.md) for artifact hashes and
 remaining gates. No upload, release tag, or floating-tag change occurred.

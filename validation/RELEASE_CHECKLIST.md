@@ -11,8 +11,8 @@ has been created.
 | Independent numerical checks | Partial | Six MJCF models × 100 poses passed MuJoCo checks; three URDF models × 100 poses passed Pinocchio FK/gravity and sampled workspace checks; one primitive-only robot × 100 poses passed Coal collision checks. Mesh collision and moving floating-base poses remain pending. |
 | Robustness and security | Partial | XML size/depth, optional benchmark memory limits, and bounded MCP request parsing added; broader adversarial inputs and rendering memory budget pending. |
 | GitHub Action on real PR | Verified for same-repository PR | [Draft PR #2](GITHUB_INTEGRATION.md) closed without merge; actual fork PR behavior pending. |
-| Hosted CI matrix | Verified on draft PR #3 at `8105cb1` | [Six-job run 51755921993](https://github.com/paneendrakumar0/robotdiff/actions/runs/51755921993) passed Ubuntu 3.10–3.13, Windows 3.12, and macOS 3.12. The joint-limit evidence update needs a fresh run. |
-| Wheel, sdist, fresh install, MCP, pre-commit | Verified locally on Python 3.11 | Local branch `release/v1.5.0rc1-prep` at `2ec4f4f`; both artifacts built, passed `twine check`, installed fresh, and completed CLI audit. Installed wheel MCP initialization, audit hook, and `pre-commit try-repo` passed. |
+| Hosted CI matrix | Verified on draft PR #3 at `e925e09`; latest run pending | [Six-job run 51756510797](https://github.com/paneendrakumar0/robotdiff/actions/runs/51756510797) passed Ubuntu 3.10–3.13, Windows 3.12, and macOS 3.12. The OpenUSD changes are running in [51757764521](https://github.com/paneendrakumar0/robotdiff/actions/runs/51757764521). |
+| Wheel, sdist, fresh install, MCP, pre-commit | Verified locally on Python 3.11 | Local branch `release/v1.5.0rc1-prep` through `fa8f7b4`; both artifacts built, passed `twine check`, installed fresh, and completed CLI audit. Installed wheel MCP initialization, audit hook, and `pre-commit try-repo` passed. |
 | License and dependencies | Pending | `NOASSERTION` model licenses, transitive dependencies, and redistribution terms need review. |
 | TestPyPI and publication | Not authorized | Prepare a plan only. Do not upload, tag, or change floating `v1` without explicit approval. |
 
@@ -34,12 +34,12 @@ The final rebuilt artifacts are:
 
 | File | SHA-256 |
 |---|---|
-| `dist/robotdiff-1.5.0rc1-py3-none-any.whl` | `9383f687852a499f32e047de9bb191a090fb90282d4a2c9d06cad288bf1cb9c0` |
-| `dist/robotdiff-1.5.0rc1.tar.gz` | `2e70da83ae38b01f2212f59c1c404b456f637c7754a7f2c94361cee3a7bc41a5` |
+| `dist/robotdiff-1.5.0rc1-py3-none-any.whl` | `55c1b9329eccce04cf96c973eea60da283d3ea7473e58e21efe57d729897af03` |
+| `dist/robotdiff-1.5.0rc1.tar.gz` | `e5d58c154b279130aaed24bb88f94429f4f85bf8217051a42f11081c0520b87f` |
 
 The first candidate test run found a version mismatch between installed
 metadata and a hard-coded Python constant. Commit `f5068ea` fixed that on
 main; it was cherry-picked into the candidate branch, the artifacts were
-rebuilt with the validation commits, and the candidate suite passed 114 tests
+rebuilt with the validation commits, and the candidate suite passed 117 tests
 plus Ruff. Fresh wheel and
 sdist installs then reported `1.5.0rc1` correctly.
