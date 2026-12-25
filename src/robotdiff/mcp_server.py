@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib.metadata
 import json
 import math
+import os
 import sys
 from collections.abc import Callable, Mapping
 from contextlib import ExitStack
@@ -22,6 +23,24 @@ from robotdiff.renderer import render_ghost_diff
 from robotdiff.srdf import parse_srdf, validate_srdf
 
 _SUPPORTED_PROTOCOL_VERSIONS = ("2025-03-26", "2024-11-05")
+_DEFAULT_MAX_MESSAGE_BYTES = 16 * 1024 * 1024
+
+
+class _InputTooLarge(Exception):
+    def __init__(self, message: str, *, framed: bool) -> None:
+        super().__init__(message)
+        self.framed = framed
+
+
+def _max_message_bytes() -> int:
+    raw = os.environ.get("ROBOTDIFF_MCP_MAX_MESSAGE_BYTES", str(_DEFAULT_MAX_MESSAGE_BYTES))
+    try:
+        maximum = int(raw)
+    except ValueError as exc:
+        raise ValueError("ROBOTDIFF_MCP_MAX_MESSAGE_BYTES must be a positive integer") from exc
+    if maximum <= 0:
+        raise ValueError("ROBOTDIFF_MCP_MAX_MESSAGE_BYTES must be a positive integer")
+    return maximum
 
 
 def _server_version() -> str:
@@ -65,21 +84,38 @@ def _resolve_config_for(path_spec: str, resolved_path: Path, config_arg: Any):
     return load_config(discover_config(cwd, stop_at=repo_root))
 
 
+_MAX_STRING_ARG_CHARS = 4096
+_MAX_MCP_SWEEP_SAMPLES = 10_000
+_MAX_MCP_BATCH_SIZE = 64
+
+
 def _require_str_arg(args: Mapping[str, Any], name: str) -> str:
     val = args.get(name)
     if not isinstance(val, str) or not val.strip():
         raise RobotDiffError(f"Missing or empty required string argument '{name}'")
-    return val.strip()
+    cleaned = val.strip()
+    if len(cleaned) > _MAX_STRING_ARG_CHARS:
+        raise RobotDiffError(f"Argument '{name}' exceeds maximum length ({_MAX_STRING_ARG_CHARS})")
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in cleaned):
+        raise RobotDiffError(f"Unsafe control characters in argument '{name}'")
+    return cleaned
+
+
+def _coerce_sweep_samples(raw: Any) -> int | None:
+    if raw is None:
+        return None
+    if isinstance(raw, bool) or not isinstance(raw, int):
+        raise RobotDiffError("sweep_samples must be a non-negative integer")
+    if raw < 0 or raw > _MAX_MCP_SWEEP_SAMPLES:
+        raise RobotDiffError(f"sweep_samples must be between 0 and {_MAX_MCP_SWEEP_SAMPLES}")
+    return raw
 
 
 def _tool_audit_robot(args: Mapping[str, Any]) -> dict[str, Any]:
     raw_path = _require_str_arg(args, "path")
     pose = _coerce_pose_arg(args.get("pose"))
     ee_link = str(args["ee_link"]).strip() if args.get("ee_link") else None
-    sweep_raw = args.get("sweep_samples")
-    sweep_samples = int(sweep_raw) if sweep_raw is not None else None
-    if sweep_samples is not None and sweep_samples < 0:
-        raise RobotDiffError("sweep_samples must be non-negative")
+    sweep_samples = _coerce_sweep_samples(args.get("sweep_samples"))
 
     with ExitStack() as stack:
         resolved_path, _ = resolve_robot_input(raw_path, stack=stack)
@@ -100,10 +136,7 @@ def _tool_diff_robots(args: Mapping[str, Any]) -> dict[str, Any]:
     raw_new = _require_str_arg(args, "new_path")
     pose = _coerce_pose_arg(args.get("pose"))
     ee_link = str(args["ee_link"]).strip() if args.get("ee_link") else None
-    sweep_raw = args.get("sweep_samples")
-    sweep_samples = int(sweep_raw) if sweep_raw is not None else None
-    if sweep_samples is not None and sweep_samples < 0:
-        raise RobotDiffError("sweep_samples must be non-negative")
+    sweep_samples = _coerce_sweep_samples(args.get("sweep_samples"))
 
     with ExitStack() as stack:
         old_path, _ = resolve_robot_input(raw_old, stack=stack)
@@ -127,6 +160,8 @@ def _tool_render_robot_diff(args: Mapping[str, Any]) -> dict[str, Any]:
     raw_new = _require_str_arg(args, "new_path")
     output_str = _require_str_arg(args, "output_path")
     out_path = Path(output_str)
+    if ".." in out_path.parts:
+        raise RobotDiffError("Path traversal ('..') is disallowed in 'output_path'")
 
     raw_fmt = str(args.get("format") or "").strip().lower()
     if not raw_fmt:
@@ -390,19 +425,24 @@ def handle_jsonrpc_message(msg: Any) -> dict[str, Any] | None:
     if not isinstance(msg, dict) or msg.get("jsonrpc") != "2.0":
         return _jsonrpc_error(None, -32600, "Invalid JSON-RPC 2.0 Request")
 
+    raw_id = msg.get("id")
+    if isinstance(raw_id, bool) or (raw_id is not None and not isinstance(raw_id, (str, int))):
+        return _jsonrpc_error(None, -32600, "Invalid JSON-RPC Request id")
+
     method = msg.get("method")
     if not isinstance(method, str) or not method:
-        return _jsonrpc_error(msg.get("id"), -32600, "Request missing 'method'")
+        return _jsonrpc_error(raw_id, -32600, "Request missing 'method'")
 
     has_id = "id" in msg and msg["id"] is not None
-    req_id = msg.get("id")
-    params = msg.get("params") or {}
+    req_id = raw_id
 
     if not has_id or method.startswith("notifications/"):
         return None
 
-    if not isinstance(params, dict):
+    raw_params = msg.get("params")
+    if raw_params is not None and not isinstance(raw_params, dict):
         return _jsonrpc_error(req_id, -32602, "'params' must be a JSON object")
+    params: dict[str, Any] = raw_params if raw_params is not None else {}
 
     if method == "initialize":
         req_proto = params.get("protocolVersion")
@@ -431,11 +471,14 @@ def handle_jsonrpc_message(msg: Any) -> dict[str, Any] | None:
 
     if method == "tools/call":
         tool_name = params.get("name")
-        arguments = params.get("arguments") or {}
-        if not isinstance(tool_name, str) or not isinstance(arguments, dict):
+        raw_args = params.get("arguments")
+        if not isinstance(tool_name, str) or (
+            raw_args is not None and not isinstance(raw_args, dict)
+        ):
             return _jsonrpc_error(
                 req_id, -32602, "tools/call requires string name and object arguments"
             )
+        arguments: dict[str, Any] = raw_args if raw_args is not None else {}
         handler = _TOOL_HANDLERS.get(tool_name)
         if handler is None:
             return _jsonrpc_error(req_id, -32602, f"Unknown tool '{tool_name}'")
@@ -463,30 +506,44 @@ def handle_jsonrpc_message(msg: Any) -> dict[str, Any] | None:
 
 def _read_next_message(stream: BinaryIO) -> tuple[bytes | None, bool]:
     """Read next JSON-RPC payload supporting newline-delimited JSON or Content-Length framing."""
+    maximum = _max_message_bytes()
     while True:
-        line = stream.readline()
+        line = stream.readline(maximum + 1)
         if not line:
             return None, False
+        if len(line) > maximum:
+            raise _InputTooLarge(f"MCP message exceeds {maximum} bytes", framed=False)
         stripped = line.strip()
         if not stripped:
             continue
         if stripped.lower().startswith(b"content-length:"):
-            length: int | None = None
+            if len(line) > 8192:
+                raise _InputTooLarge("MCP headers exceed limits", framed=True)
+            lengths: list[int] = []
             headers = [stripped]
             while True:
-                hdr = stream.readline()
+                hdr = stream.readline(8193)
+                if len(hdr) > 8192 or len(headers) >= 32:
+                    raise _InputTooLarge("MCP headers exceed limits", framed=True)
                 if not hdr or hdr in (b"\r\n", b"\n"):
                     break
                 headers.append(hdr.strip())
             for h in headers:
                 if h.lower().startswith(b"content-length:"):
                     try:
-                        length = int(h.split(b":", 1)[1].strip())
+                        lengths.append(int(h.split(b":", 1)[1].strip()))
                     except ValueError:
-                        length = None
-            if length is None or length < 0:
+                        return b"", True
+            if not lengths or len(set(lengths)) > 1:
                 return b"", True
+            length = lengths[0]
+            if length <= 0:
+                return b"", True
+            if length > maximum:
+                raise _InputTooLarge(f"MCP message exceeds {maximum} bytes", framed=True)
             body = stream.read(length)
+            if len(body) < length:
+                return b"", True
             return body, True
         return stripped, False
 
@@ -510,7 +567,15 @@ def serve(
     out_stream = stdout if stdout is not None else sys.stdout.buffer
 
     while True:
-        raw_bytes, framed = _read_next_message(in_stream)
+        try:
+            raw_bytes, framed = _read_next_message(in_stream)
+        except _InputTooLarge as exc:
+            _write_message(
+                out_stream,
+                _jsonrpc_error(None, -32700, str(exc)),
+                framed=exc.framed,
+            )
+            break
         if raw_bytes is None:
             break
         try:
@@ -524,6 +589,17 @@ def serve(
             continue
 
         if isinstance(decoded, list):
+            if not decoded or len(decoded) > _MAX_MCP_BATCH_SIZE:
+                _write_message(
+                    out_stream,
+                    _jsonrpc_error(
+                        None,
+                        -32600,
+                        f"Batch size must be between 1 and {_MAX_MCP_BATCH_SIZE}",
+                    ),
+                    framed=framed,
+                )
+                continue
             responses = []
             for item in decoded:
                 resp = handle_jsonrpc_message(item)

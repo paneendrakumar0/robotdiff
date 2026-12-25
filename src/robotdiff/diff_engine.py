@@ -1319,6 +1319,11 @@ def _diff_joint(old: Joint, new: Joint) -> JointDiff | None:
     if origin_rot_deg > 1e-4:
         changed_fields.append("origin_rpy")
 
+    if float(np.linalg.norm(new.child_origin_xyz - old.child_origin_xyz) * 1000.0) > 1e-6:
+        changed_fields.append("child_origin_xyz")
+    if _rpy_angle_deg(old.child_origin_rpy, new.child_origin_rpy) > 1e-4:
+        changed_fields.append("child_origin_rpy")
+
     axis_angle_deg: float | None = None
     if old.is_moving or new.is_moving:
         angle = _vector_angle_deg(old.axis, new.axis)

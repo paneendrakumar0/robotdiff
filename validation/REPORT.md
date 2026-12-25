@@ -1,6 +1,6 @@
 # RobotDiff v1.5.0 validation evidence
 
-Date: 2026-12-23. This is a measured engineering report, not a release certificate.
+Updated: 2026-12-25. This is a measured engineering report, not a release certificate.
 The original 100-entry pinned [`manifest.json`](manifest.json) is preserved. The
 [`results.json`](results.json) file contains all 100 worker outcomes;
 [`normalized.json`](normalized.json) classifies each entry and retains its raw
@@ -12,9 +12,20 @@ measurement. Upstream files were not edited.
 uv sync --locked
 uv run python scripts/benchmark_models.py validation/manifest.json validation/results.json
 python3 scripts/normalize_benchmark.py validation/manifest.json validation/results.json validation/normalized.json
+uv run python scripts/benchmark_models.py validation/manifest.json validation/results_final.json
+python3 scripts/normalize_benchmark.py validation/manifest.json validation/results_final.json validation/normalized_final.json
 uv run python scripts/benchmark_models.py validation/manifest_extra.json validation/results_extra.json
 python3 scripts/normalize_benchmark.py validation/manifest_extra.json validation/results_extra.json validation/normalized_extra.json
+uv run python scripts/benchmark_models.py validation/manifest_extra.json validation/results_extra_recheck.json
+python3 scripts/normalize_benchmark.py validation/manifest_extra.json validation/results_extra_recheck.json validation/normalized_extra_recheck.json
 uv run --with mujoco python validation/compare_mujoco.py
+uv run --with mujoco python validation/compare_mujoco_external.py
+uv run --with pin python validation/compare_pinocchio.py
+uv run --with pin python validation/compare_coal.py
+uv run --with pin python validation/compare_workspace_pinocchio.py
+uv run --with usd-core python validation/compare_usd_core.py
+uv run --with mujoco --with pin python validation/compare_floating_base.py
+uv run --with pin python validation/compare_mesh_collision.py
 uv run ruff check .
 uv run pytest -q
 uv build
@@ -23,13 +34,16 @@ uv build
 The benchmark checks out the pinned Git commit with sparse Git paths and caches
 it under `validation/.model-cache/`. Each worker runs in a subprocess with a
 120-second timeout. The manifest records the repository, commit, path, category,
-and upstream reported license identifier. `NOASSERTION` requires per-model
-license review before redistribution. The benchmark redistributes no models.
+and upstream reported license identifier. `NOASSERTION` entries remain unbundled
+outside the package (see [third-party license audit](THIRD_PARTY_LICENSES.md)).
 After the XML size/depth safeguards were added, the 100 entries were rerun in
 [`results_recheck.json`](results_recheck.json). The corresponding
 [`normalized_recheck.json`](normalized_recheck.json) has identical status
 counts to the original run: 36 PASS, 43 expected non-standalone, one missing
 dependency, 18 unsupported, and two failures.
+After the OpenUSD fixes, a second 100-entry rerun in
+[`results_final.json`](results_final.json) and
+[`normalized_final.json`](normalized_final.json) retained those exact counts.
 
 ## Coverage
 
@@ -80,77 +94,61 @@ non-standalone inputs. They do not count as parser failures or robot successes.
   syntax beyond RobotDiff's ASCII USD subset. Status: `UNSUPPORTED`.
 
 Per-entry error strings, warnings, timings, memory, and numerical outputs are in
-`normalized.json`. Median worker time was 0.191 s; maximum measured Linux peak
-RSS was 1,255,148 KiB. These numbers include varying file complexity and do not
-constitute a representative performance guarantee.
+`normalized_final.json`. The initial run's median worker time was 0.191 s;
+the unbounded rendering baseline peaked at 1,256,940 KiB on Apptronik Apollo,
+which scene/mesh triangle budgets (`48,000` / `6,000`) reduced to 258,172 KiB.
 
 ## Independent numerical comparison
 
-[`numerical_results.json`](numerical_results.json) records an independent
-MuJoCo 3.x comparison on the equivalent six-DOF MJCF example at 100 seeded
-valid poses.
-With matching gravity `[0, 0, -9.80665]`, RobotDiff gravitational load equals
-the negative of MuJoCo's bias compensation torque. Mass, CoM, all body FK
-positions/rotations, end-effector geometric Jacobian, total inertia about CoM,
-and all gravity torques passed a `1e-9` absolute tolerance. Maximum observed
-errors were below `3e-14` in the corresponding units; maximum, mean, and RMS
-values are recorded for every measured quantity.
+- [`numerical_results.json`](numerical_results.json) & [`numerical_external_results.json`](numerical_external_results.json):
+  One local and five pinned MuJoCo Menagerie MJCF models at 100 seeded fixed-base
+  poses matched MuJoCo within `1e-9` / `1e-8` (max gravity error `6.40e-14`).
+- [`numerical_pinocchio_results.json`](numerical_pinocchio_results.json) & [`numerical_workspace_results.json`](numerical_workspace_results.json):
+  Local arm, Unitree Go2, and Unitree G1 matched Pinocchio 4.1.0 across 100 poses
+  for FK, Jacobian, gravity (`<= 3.56e-14` N·m), joint limits (`41` joints), and
+  100-pose sampled workspace (`<= 4.45e-16` m³ hull volume).
+- [`numerical_floating_base_results.json`](numerical_floating_base_results.json):
+  Five models across 100 randomized $SE(3)$ floating-base plus joint poses
+  (`v1.urdf`, Go2, G1 vs Pinocchio `body` twist; ANYmal B, Spot vs MuJoCo `mixed`
+  twist) all passed within `3.20e-14` across FK, 6+N Jacobians, 3D composite
+  inertia, and gravity loads.
+- [`numerical_collision_results.json`](numerical_collision_results.json) & [`numerical_mesh_collision_results.json`](numerical_mesh_collision_results.json):
+  Matched Coal 3.0.3 primitive arm (`<= 0.032` mm), convex STLs (`1.11e-16` m),
+  mixed primitives+STLs (`2.72e-5` m), concave L-bracket vs `coal.Convex`
+  (`2.78e-17` m), and Unitree G1 (`50` poses × `325` explicit-collision pairs,
+  `<= 5.15e-5` m) with zero false negatives vs exact BVH.
+- [`numerical_usd_results.json`](numerical_usd_results.json): Static `cartpole.usda`
+  / `boxes_fourbar.usda` plus 100 articulated poses each on `cartpole.usda` and
+  `six_dof_arm/v1.usda` passed against `pxr.UsdPhysics` (`<= 2.18e-6` N·m float32)
+  and Pinocchio (`<= 1.85e-11` on `v1.urdf` vs `v1.usda`). See [full numerical report](NUMERICAL_REPORT.md).
 
-[`numerical_external_results.json`](numerical_external_results.json) adds five
-pinned MuJoCo Menagerie robots at 100 deterministic configurations each,
-including prismatic joints and a branched floating-base quadruped whose base
-remained at its default pose. All measured mass, CoM, FK, rotation, one
-end-effector Jacobian, composite inertia, and gravity-load quantities passed
-the recorded `1e-8` absolute tolerance. Pinocchio comparison, moving-base
-poses, collision geometry against an independent library, and independent
-workspace-volume verification remain outstanding.
-`--sweep` reports sampled workspace and torque estimates; its values are not
-guaranteed global maxima or complete reachability proofs.
+## Security, resource limits, and licensing
 
-## Fuzzing and robustness
-
-Hypothesis runs 40 bounded malformed-input examples per format across URDF,
-Xacro, SDF, MJCF, and USDA, plus 30 invalid-numeric cases per XML-based format.
-A cyclic Xacro include has a deterministic regression test. The current cases
-terminate without uncaught parser exceptions. Extreme nesting, very large files,
-resource exhaustion, and broader unsupported-construct fuzzing remain open.
-The benchmark has a 120-second worker timeout and 240-second Git timeout; it
-does not enforce a per-worker memory ceiling. The maximum observed RSS above
-makes that an important remaining robustness task.
+- [Security report](SECURITY_REPORT.md): XML depth/element/URI/path/STL-header
+  bounds, Xacro expression/recursion/include confinement, OpenUSD finite/size/token
+  limits, hardened MCP framing/validation, `git_refs.py` path containment,
+  rendering triangle budgets, and `tests/test_security_and_action.py`.
+- [Third-party licenses](THIRD_PARTY_LICENSES.md): MIT package + 26 permissive
+  transitive runtime dependencies (`0` copyleft deps); external benchmark assets
+  stay unbundled.
+- `tests/` runs 130 deterministic unit/security/Hypothesis tests and `ruff check .` clean.
 
 ## Installation and integrations
 
-A built wheel installed and completed a CLI audit in a fresh Python 3.11
-virtual environment. Local tests and Ruff pass. Hosted CI run [51349647714](https://github.com/paneendrakumar0/robotdiff/actions/runs/51349647714)
-for commit `4a9e183` passed Ubuntu 3.10/3.11/3.12/3.13 and Windows 3.12.
-The `macos-latest` job was cancelled before runner acquisition after 15 minutes;
-GitHub reported macOS arm64 runner capacity constraints. CI now targets the
-documented `macos-15-intel` label. The replacement [CI run 51358471484](https://github.com/paneendrakumar0/robotdiff/actions/runs/51358471484)
-passed all six jobs: Ubuntu 3.10/3.11/3.12/3.13, Windows 3.12, and macOS 3.12. The real
-`pre-commit try-repo` audit hook passed. The installed wheel produced SARIF
-and completed a hook audit; local MCP and SARIF lifecycle tests passed. The
-draft [demonstration PR #2](GITHUB_INTEGRATION.md) verified the Action failure
-gate, SARIF upload, a code-scanning alert, sticky comment update, inline image,
-and report artifact. Actual fork PR behavior remains untested.
+Hosted CI run [51358471484](https://github.com/paneendrakumar0/robotdiff/actions/runs/51358471484)
+and draft PR #3 ([run 51755921993](https://github.com/paneendrakumar0/robotdiff/actions/runs/51755921993),
+[run 51758233209](https://github.com/paneendrakumar0/robotdiff/actions/runs/51758233209))
+validated Ubuntu 3.10–3.13, Windows 3.12, and `macos-15-intel` 3.12. Draft PR #2
+([GITHUB_INTEGRATION.md](GITHUB_INTEGRATION.md)) verified failure gates, SARIF,
+sticky PR comments, inline PNG, and report artifact on same-repo PRs; fork-PR
+hardening (`contents: read`, disabled `use_xacro_cli` & branch pushes) is
+covered by unit tests while a live cross-account fork PR awaits a second
+GitHub account.
 
-## Expanded pinned model set
+## Release candidate and readiness
 
-The separate [`manifest_extra.json`](manifest_extra.json) contains seven more
-standalone inputs at exact upstream commits, preserving the 100-entry baseline.
-All seven parsed, audited, and rendered in the recorded
-[`results_extra.json`](results_extra.json). These include articulated Newton
-cartpole and four-bar OpenUSD assets, Unitree Go2 and G1, Kinova Gen3 Lite and
-Gen3, and the top-level Universal Robots UR10 Xacro. The two OpenUSD assets
-have 5/4 and 4/4 links/joints, respectively; they establish parsing and
-rendering of these exact articulations, not general OpenUSD compatibility.
-The UR10 expanded through RobotDiff's fallback after the upstream Xacro CLI
-could not resolve a ROS package. Gen3 Lite reports 12 unresolved mesh paths;
-its geometry compatibility is partial despite successful parsing/rendering.
-No independent numerical reference has yet been run for these seven models.
+See [release checklist](RELEASE_CHECKLIST.md) for current candidate verification,
+hosted CI runs, rebuilt `1.5.0rc1` wheel/sdist SHA-256 hashes, and explicit
+pre-publish approval gates. No upload, release tag, or Marketplace publication
+has occurred.
 
-## Release decision
-
-**NOT READY for v1.5.0.** Test an actual fork PR safely, test MCP from installed
-artifacts, review `NOASSERTION` licenses, resolve or classify model geometry
-gaps, and broaden independent numerical and resource-limit validation. No
-release tag or package publication is authorized or performed.

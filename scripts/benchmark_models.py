@@ -15,6 +15,31 @@ import time
 from pathlib import Path, PurePosixPath
 
 
+def _apply_worker_memory_limit(memory_mib: int | None, resource_mod: object | None) -> str:
+    if memory_mib is None:
+        return "unbounded"
+    if resource_mod is None:
+        return f"unsupported_platform:{sys.platform}"
+    ceiling = memory_mib * 1024 * 1024
+    if sys.platform == "darwin":
+        if hasattr(resource_mod, "RLIMIT_DATA"):
+            resource_mod.setrlimit(resource_mod.RLIMIT_DATA, (ceiling, ceiling))
+            return "rlimit_data_darwin"
+        return "unsupported_platform:darwin"
+    if hasattr(resource_mod, "RLIMIT_AS"):
+        resource_mod.setrlimit(resource_mod.RLIMIT_AS, (ceiling, ceiling))
+        return "rlimit_as_posix"
+    return f"unsupported_platform:{sys.platform}"
+
+
+def _read_peak_rss_kib(resource_mod: object | None) -> int | None:
+    if resource_mod is None:
+        return None
+    raw = int(resource_mod.getrusage(resource_mod.RUSAGE_SELF).ru_maxrss)
+    # Linux reports KiB while macOS/BSD report bytes.
+    return (raw // 1024) if sys.platform == "darwin" else raw
+
+
 def _worker(
     model_path: Path, render_path: Path, xacro_args: dict[str, str] | None = None
 ) -> dict[str, object]:
@@ -24,18 +49,19 @@ def _worker(
         resource = None
 
     memory_mib = _positive_env_int("ROBOTDIFF_BENCHMARK_MEMORY_MIB", default=None)
-    if memory_mib is not None:
-        if resource is None:
-            raise RuntimeError("Benchmark memory limits require a POSIX resource module")
-        ceiling = memory_mib * 1024 * 1024
-        resource.setrlimit(resource.RLIMIT_AS, (ceiling, ceiling))
+    memory_limit_mode = _apply_worker_memory_limit(memory_mib, resource)
 
     from robotdiff.diff_engine import audit_model
     from robotdiff.parsers.loader import load_robot
     from robotdiff.renderer import render_ghost_diff
 
     started = time.perf_counter()
-    result: dict[str, object] = {"parse_success": False, "render_success": False}
+    result: dict[str, object] = {
+        "parse_success": False,
+        "render_success": False,
+        "platform": sys.platform,
+        "memory_limit_mode": memory_limit_mode,
+    }
     try:
         model = load_robot(model_path, xacro_args=xacro_args)
         result["parse_success"] = True
@@ -51,9 +77,7 @@ def _worker(
             "total_mass_kg": report.kinematics.total_mass_kg,
             "com_world_m": report.kinematics.com_world_m.tolist(),
         }
-        result["peak_rss_after_audit_kib_linux"] = (
-            resource.getrusage(resource.RUSAGE_SELF).ru_maxrss if resource is not None else None
-        )
+        result["peak_rss_after_audit_kib_linux"] = _read_peak_rss_kib(resource)
         try:
             render_ghost_diff(model, model, render_path, report=report, fmt="png")
             result["render_success"] = render_path.is_file() and render_path.stat().st_size > 0
@@ -63,10 +87,7 @@ def _worker(
         result["parse_success"] = False
         result["error"] = f"{type(exc).__name__}: {exc}"
     result["execution_seconds"] = round(time.perf_counter() - started, 4)
-    # Linux ru_maxrss is KiB; other platforms report different units.
-    result["peak_rss_kib_linux"] = (
-        resource.getrusage(resource.RUSAGE_SELF).ru_maxrss if resource is not None else None
-    )
+    result["peak_rss_kib_linux"] = _read_peak_rss_kib(resource)
     return result
 
 

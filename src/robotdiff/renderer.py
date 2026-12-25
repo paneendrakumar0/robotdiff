@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import os
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
@@ -23,6 +24,18 @@ from numpy.typing import NDArray
 from robotdiff.diff_engine import AuditReport, DiffReport, diff_models
 from robotdiff.kinematics import KinematicsSummary, geometry_to_trimesh, se3_from_xyz_rpy
 from robotdiff.models import Geometry, GeometryKind, Link, RobotModel, _StrEnum
+
+DEFAULT_MAX_RENDER_TRIANGLES_PER_MESH = 6_000
+DEFAULT_MAX_RENDER_SCENE_TRIANGLES = 48_000
+
+
+def _render_budget(name: str, default: int) -> int:
+    raw = os.environ.get(name, str(default)).strip()
+    try:
+        value = int(raw)
+    except ValueError:
+        return default
+    return value if value > 0 else default
 
 
 class RenderViews(_StrEnum):
@@ -200,6 +213,19 @@ def _extract_sharp_edges(mesh: trimesh.Trimesh, angle_deg: float = 25.0) -> NDAr
     return np.asarray(mesh.face_adjacency_edges[mask], dtype=np.int64)
 
 
+def _downsample_mesh_faces(mesh: trimesh.Trimesh, max_faces: int) -> trimesh.Trimesh:
+    if len(mesh.faces) <= max_faces or max_faces <= 0:
+        return mesh
+    idx = np.linspace(0, len(mesh.faces) - 1, max_faces, dtype=np.int64)
+    sampled_faces = np.asarray(mesh.faces[idx], dtype=np.int64)
+    uniq, inv = np.unique(sampled_faces.ravel(), return_inverse=True)
+    return trimesh.Trimesh(
+        vertices=np.asarray(mesh.vertices[uniq], dtype=np.float64),
+        faces=inv.reshape(-1, 3),
+        process=False,
+    )
+
+
 def _build_geometry_mesh(geom: Geometry) -> tuple[trimesh.Trimesh, bool]:
     """Return a local trimesh and whether sharp crease edges should be stroked."""
     if geom.kind == GeometryKind.BOX:
@@ -219,7 +245,11 @@ def _build_geometry_mesh(geom: Geometry) -> tuple[trimesh.Trimesh, bool]:
         try:
             mesh = geometry_to_trimesh(geom)
             if mesh is not None and len(mesh.faces) > 0:
-                return mesh, False
+                per_mesh_cap = _render_budget(
+                    "ROBOTDIFF_MAX_RENDER_TRIANGLES_PER_MESH",
+                    DEFAULT_MAX_RENDER_TRIANGLES_PER_MESH,
+                )
+                return _downsample_mesh_faces(mesh, per_mesh_cap), False
         except Exception:
             pass
         sx, sy, sz = (abs(v) * 0.08 or 0.08 for v in geom.scale)
@@ -411,6 +441,25 @@ def _collect_audit_items(audit: AuditReport, model: RobotModel) -> list[_MeshIte
     return items
 
 
+def _enforce_scene_triangle_budget(items: list[_MeshItem]) -> None:
+    budget = _render_budget(
+        "ROBOTDIFF_MAX_RENDER_SCENE_TRIANGLES", DEFAULT_MAX_RENDER_SCENE_TRIANGLES
+    )
+    total_faces = sum(len(item.faces) for item in items)
+    if total_faces <= budget or total_faces == 0:
+        return
+    ratio = budget / float(total_faces)
+    for item in items:
+        count = len(item.faces)
+        if count <= 200:
+            continue
+        target = max(200, int(count * ratio))
+        if target < count:
+            idx = np.linspace(0, count - 1, target, dtype=np.int64)
+            item.faces = item.faces[idx]
+            item.face_normals = item.face_normals[idx]
+
+
 def _render_with_matplotlib(
     old_model: RobotModel,
     new_model: RobotModel,
@@ -430,79 +479,101 @@ def _render_with_matplotlib(
     else:
         FigureCanvasAgg(fig)
 
-    if audit_report is not None:
-        items = _collect_audit_items(audit_report, new_model)
-    else:
-        items, _, _ = _collect_scene_items(old_model, new_model, report)
-    xlim, ylim, zlim, dims = _compute_scene_bounds(items, report)
+    try:
+        if audit_report is not None:
+            items = _collect_audit_items(audit_report, new_model)
+        else:
+            items, _, _ = _collect_scene_items(old_model, new_model, report)
+        xlim, ylim, zlim, dims = _compute_scene_bounds(items, report)
+        _enforce_scene_triangle_budget(items)
 
-    if view_mode == RenderViews.QUAD:
-        specs = [
-            (
-                "Isometric",
-                [0.020, 0.468, 0.470, 0.395],
-                (0.015, 0.512, 0.478, 0.476),
-                22.0,
-                -52.0,
-                "iso",
-            ),
-            (
-                "Top (XY)",
-                [0.510, 0.468, 0.470, 0.395],
-                (0.507, 0.512, 0.478, 0.476),
-                90.0,
-                -90.0,
-                "xy",
-            ),
-            (
-                "Front (XZ)",
-                [0.020, 0.055, 0.470, 0.395],
-                (0.015, 0.008, 0.478, 0.486),
-                0.0,
-                -90.0,
-                "xz",
-            ),
-            (
-                "Side (YZ)",
-                [0.510, 0.055, 0.470, 0.395],
-                (0.507, 0.008, 0.478, 0.486),
-                0.0,
-                0.0,
-                "yz",
-            ),
-        ]
-        bg_ax = fig.add_axes([0.0, 0.048, 1.0, 0.822], facecolor="none", zorder=0)
-        bg_ax.set_xlim(0.0, 1.0)
-        bg_ax.set_ylim(0.0, 1.0)
-        bg_ax.axis("off")
-        for label, rect, (x0, y0, w, h), elev, azim, plane in specs:
-            bg_ax.add_patch(
-                FancyBboxPatch(
-                    (x0, y0),
-                    w,
-                    h,
-                    boxstyle="round,pad=0.0,rounding_size=0.008",
-                    facecolor=_PANEL_HEX,
-                    edgecolor="#E2E8F0",
-                    linewidth=1.1,
+        if view_mode == RenderViews.QUAD:
+            specs = [
+                (
+                    "Isometric",
+                    [0.020, 0.468, 0.470, 0.395],
+                    (0.015, 0.512, 0.478, 0.476),
+                    22.0,
+                    -52.0,
+                    "iso",
+                ),
+                (
+                    "Top (XY)",
+                    [0.510, 0.468, 0.470, 0.395],
+                    (0.507, 0.512, 0.478, 0.476),
+                    90.0,
+                    -90.0,
+                    "xy",
+                ),
+                (
+                    "Front (XZ)",
+                    [0.020, 0.055, 0.470, 0.395],
+                    (0.015, 0.008, 0.478, 0.486),
+                    0.0,
+                    -90.0,
+                    "xz",
+                ),
+                (
+                    "Side (YZ)",
+                    [0.510, 0.055, 0.470, 0.395],
+                    (0.507, 0.008, 0.478, 0.486),
+                    0.0,
+                    0.0,
+                    "yz",
+                ),
+            ]
+            bg_ax = fig.add_axes([0.0, 0.048, 1.0, 0.822], facecolor="none", zorder=0)
+            bg_ax.set_xlim(0.0, 1.0)
+            bg_ax.set_ylim(0.0, 1.0)
+            bg_ax.axis("off")
+            for label, rect, (x0, y0, w, h), elev, azim, plane in specs:
+                bg_ax.add_patch(
+                    FancyBboxPatch(
+                        (x0, y0),
+                        w,
+                        h,
+                        boxstyle="round,pad=0.0,rounding_size=0.008",
+                        facecolor=_PANEL_HEX,
+                        edgecolor="#E2E8F0",
+                        linewidth=1.1,
+                    )
                 )
+                bg_ax.text(
+                    x0 + 0.016,
+                    y0 + h - 0.036,
+                    label,
+                    fontsize=10.0,
+                    fontweight="bold",
+                    color=_TEXT_HEX,
+                    va="center",
+                    bbox={
+                        "boxstyle": "round,pad=0.28",
+                        "facecolor": "#F1F5F9",
+                        "edgecolor": "#CBD5E1",
+                        "linewidth": 0.9,
+                    },
+                )
+                ax = fig.add_axes(rect, projection="3d", facecolor="none", zorder=2)
+                _populate_axis(
+                    ax,
+                    items=items,
+                    report=report,
+                    xlim=xlim,
+                    ylim=ylim,
+                    zlim=zlim,
+                    dims=dims,
+                    elev=elev,
+                    azim=azim,
+                    plane=plane,
+                    compact=True,
+                    zoom=1.12,
+                )
+            _draw_header_and_callouts(
+                fig, report, header_y=0.878, header_h=0.122, audit_report=audit_report
             )
-            bg_ax.text(
-                x0 + 0.016,
-                y0 + h - 0.036,
-                label,
-                fontsize=10.0,
-                fontweight="bold",
-                color=_TEXT_HEX,
-                va="center",
-                bbox={
-                    "boxstyle": "round,pad=0.28",
-                    "facecolor": "#F1F5F9",
-                    "edgecolor": "#CBD5E1",
-                    "linewidth": 0.9,
-                },
-            )
-            ax = fig.add_axes(rect, projection="3d", facecolor="none", zorder=2)
+            _draw_legend(fig, horizontal=True)
+        else:
+            ax = fig.add_axes([0.02, 0.02, 0.96, 0.83], projection="3d", facecolor=_BG_HEX)
             _populate_axis(
                 ax,
                 items=items,
@@ -511,39 +582,21 @@ def _render_with_matplotlib(
                 ylim=ylim,
                 zlim=zlim,
                 dims=dims,
-                elev=elev,
-                azim=azim,
-                plane=plane,
-                compact=True,
-                zoom=1.12,
+                elev=22.0,
+                azim=-52.0,
+                plane="iso",
+                compact=False,
+                zoom=1.18,
             )
-        _draw_header_and_callouts(
-            fig, report, header_y=0.878, header_h=0.122, audit_report=audit_report
-        )
-        _draw_legend(fig, horizontal=True)
-    else:
-        ax = fig.add_axes([0.02, 0.02, 0.96, 0.83], projection="3d", facecolor=_BG_HEX)
-        _populate_axis(
-            ax,
-            items=items,
-            report=report,
-            xlim=xlim,
-            ylim=ylim,
-            zlim=zlim,
-            dims=dims,
-            elev=22.0,
-            azim=-52.0,
-            plane="iso",
-            compact=False,
-            zoom=1.18,
-        )
-        _draw_header_and_callouts(
-            fig, report, header_y=0.86, header_h=0.14, audit_report=audit_report
-        )
-        _draw_legend(fig, horizontal=False)
+            _draw_header_and_callouts(
+                fig, report, header_y=0.86, header_h=0.14, audit_report=audit_report
+            )
+            _draw_legend(fig, horizontal=False)
 
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(str(output_path), format=out_fmt, dpi=dpi, facecolor=_BG_HEX)
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(str(output_path), format=out_fmt, dpi=dpi, facecolor=_BG_HEX)
+    finally:
+        fig.clear()
     return output_path
 
 

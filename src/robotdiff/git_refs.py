@@ -90,6 +90,18 @@ def git_ls_tree(ref: str, *, cwd: Path) -> list[str]:
     return [tok.decode("utf-8", errors="replace") for tok in proc.stdout.split(b"\x00") if tok]
 
 
+def _safe_dest_path(dest_dir: Path, rel_path: str) -> Path:
+    clean = rel_path.replace("\\", "/").lstrip("/")
+    posix = PurePosixPath(clean)
+    if not clean or ".." in posix.parts:
+        raise RobotDiffError(f"Unsafe repository path in snapshot: '{rel_path}'")
+    dest_root = dest_dir.resolve()
+    target = (dest_root / posix).resolve()
+    if not target.is_relative_to(dest_root):
+        raise RobotDiffError(f"Repository path escapes extraction directory: '{rel_path}'")
+    return target
+
+
 def materialize_snapshot(
     ref: str,
     robot_rel_path: str,
@@ -99,11 +111,11 @@ def materialize_snapshot(
     tree_files: list[str] | None = None,
 ) -> Path:
     """Extract target robot file and sibling/referenced assets from a git ref into dest_dir."""
+    target_out = _safe_dest_path(dest_dir, robot_rel_path)
     raw = git_show_bytes(ref, robot_rel_path, cwd=repo_root)
     if raw is None:
         raise FileNotFoundError(f"Could not read '{robot_rel_path}' from git ref '{ref}'")
 
-    target_out = dest_dir / robot_rel_path
     target_out.parent.mkdir(parents=True, exist_ok=True)
     target_out.write_bytes(raw)
 
@@ -128,6 +140,8 @@ def materialize_snapshot(
         if tree_path == robot_rel_path:
             continue
         p = PurePosixPath(tree_path)
+        if ".." in p.parts:
+            continue
         in_scope = (not scope_prefix or tree_path.startswith(scope_prefix)) and (
             p.suffix.lower() in ASSET_EXTENSIONS or p.name in {"package.xml", "model.config"}
         )
@@ -138,7 +152,7 @@ def materialize_snapshot(
             continue
         blob = git_show_bytes(ref, tree_path, cwd=repo_root)
         if blob is not None:
-            out_file = dest_dir / tree_path
+            out_file = _safe_dest_path(dest_dir, tree_path)
             out_file.parent.mkdir(parents=True, exist_ok=True)
             out_file.write_bytes(blob)
 

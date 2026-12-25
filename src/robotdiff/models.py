@@ -233,6 +233,12 @@ class Joint:
     mimic_joint: str | None = None
     mimic_multiplier: float = 1.0
     mimic_offset: float = 0.0
+    child_origin_xyz: NDArray[np.float64] = field(
+        default_factory=lambda: np.zeros(3, dtype=np.float64)
+    )
+    child_origin_rpy: NDArray[np.float64] = field(
+        default_factory=lambda: np.zeros(3, dtype=np.float64)
+    )
     source_line: int | None = None
 
     def __post_init__(self) -> None:
@@ -249,6 +255,8 @@ class Joint:
         self.default_q = float(self.default_q)
         self.mimic_multiplier = float(self.mimic_multiplier)
         self.mimic_offset = float(self.mimic_offset)
+        self.child_origin_xyz = _to_vec3(self.child_origin_xyz, "child_origin_xyz")
+        self.child_origin_rpy = _to_vec3(self.child_origin_rpy, "child_origin_rpy")
 
     @property
     def dof(self) -> int:
@@ -283,6 +291,8 @@ class Joint:
             and self.mimic_joint == other.mimic_joint
             and self.mimic_multiplier == other.mimic_multiplier
             and self.mimic_offset == other.mimic_offset
+            and np.array_equal(self.child_origin_xyz, other.child_origin_xyz)
+            and np.array_equal(self.child_origin_rpy, other.child_origin_rpy)
         )
 
 
