@@ -19,7 +19,7 @@ the numerical output or all mesh paths were independently validated.
 | Collision and clearance | Verified for sampled primitives | Local URDF arm, 100 poses, compared with Coal: collision pairs matched; max clearance error 0.032 mm. Meshes and other robots untested. |
 | Sampled workspace/torque | Verified on three sampled URDF models | Identical 100 seeded poses compared with Pinocchio for bounding box, hull volume, reach, and sampled gravity peaks. No global-extremum guarantee. |
 | GitHub Action and code scanning | Verified on same-repository PR | Draft PR #2 tested the failure gate, SARIF, sticky comment, image, artifact; actual fork PR untested. |
-| Linux/Windows/macOS package CI | Verified on draft PR #3 at `e925e09`; latest pending | Six hosted jobs passed in [run 51756510797](https://github.com/paneendrakumar0/robotdiff/actions/runs/51756510797); OpenUSD changes are running in [51757764521](https://github.com/paneendrakumar0/robotdiff/actions/runs/51757764521). |
+| Linux/Windows/macOS package CI | Verified on draft PR #3 at `4bf2012` | Six hosted jobs passed in [run 51758233209](https://github.com/paneendrakumar0/robotdiff/actions/runs/51758233209): Ubuntu 3.10–3.13, Windows 3.12, and macOS 3.12. |
 
 The original 100-entry corpus has 36 passes, 43 expected non-standalone inputs,
 18 unsupported entries, two malformed upstream SDF failures, and one Xacro

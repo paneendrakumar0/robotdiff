@@ -92,7 +92,8 @@ non-standalone inputs. They do not count as parser failures or robot successes.
   syntax beyond RobotDiff's ASCII USD subset. Status: `UNSUPPORTED`.
 
 Per-entry error strings, warnings, timings, memory, and numerical outputs are in
-`normalized.json`. Median worker time was 0.191 s; maximum measured Linux peak
+`normalized_final.json`. The initial run's median worker time was 0.191 s;
+maximum measured Linux peak
 RSS was 1,255,148 KiB. These numbers include varying file complexity and do not
 constitute a representative performance guarantee.
 
