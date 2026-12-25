@@ -6,13 +6,13 @@ has been created.
 | Gate | Status | Evidence or remaining work |
 |---|---|---|
 | Baseline 100-model benchmark | Verified on current code | [`normalized_recheck.json`](normalized_recheck.json) retains the same 36/43/1/18/2 status counts as the original run. |
-| Expanded standalone robots | Partial | Seven extra parse/audit/render passes; one has unresolved meshes and independent numerical checks are pending. |
+| Expanded standalone robots | Partial | Seven extra parse/audit/render passes; Unitree Go2/G1 passed Pinocchio checks, while five remain without an independent numerical reference. Gen3 Lite has unresolved meshes. |
 | Articulated OpenUSD | Partial | Two Newton assets parse/render; joint semantics and FK lack independent verification. |
 | Independent numerical checks | Partial | Six MJCF models × 100 poses passed MuJoCo checks; three URDF models × 100 poses passed Pinocchio FK/gravity and sampled workspace checks; one primitive-only robot × 100 poses passed Coal collision checks. Mesh collision and moving floating-base poses remain pending. |
-| Robustness and security | Partial | XML size/depth and optional benchmark memory limits added; broader adversarial inputs and rendering memory budget pending. |
+| Robustness and security | Partial | XML size/depth, optional benchmark memory limits, and bounded MCP request parsing added; broader adversarial inputs and rendering memory budget pending. |
 | GitHub Action on real PR | Verified for same-repository PR | [Draft PR #2](GITHUB_INTEGRATION.md) closed without merge; actual fork PR behavior pending. |
-| Hosted CI matrix | Verified on `f5068ea` | [Six-job run 51368975022](https://github.com/paneendrakumar0/robotdiff/actions/runs/51368975022) passed Ubuntu 3.10–3.13, Windows 3.12, and macOS 3.12. The new numerical-report commit needs a fresh run. |
-| Wheel, sdist, fresh install, MCP, pre-commit | Verified locally on Python 3.11 | Local branch `release/v1.5.0rc1-prep` at `a200f28`; both artifacts built, passed `twine check`, installed fresh, and completed CLI audit. Installed wheel MCP initialization, audit hook, and `pre-commit try-repo` passed. |
+| Hosted CI matrix | Verified on draft PR #3 at `8105cb1` | [Six-job run 51755921993](https://github.com/paneendrakumar0/robotdiff/actions/runs/51755921993) passed Ubuntu 3.10–3.13, Windows 3.12, and macOS 3.12. The joint-limit evidence update needs a fresh run. |
+| Wheel, sdist, fresh install, MCP, pre-commit | Verified locally on Python 3.11 | Local branch `release/v1.5.0rc1-prep` at `2ec4f4f`; both artifacts built, passed `twine check`, installed fresh, and completed CLI audit. Installed wheel MCP initialization, audit hook, and `pre-commit try-repo` passed. |
 | License and dependencies | Pending | `NOASSERTION` model licenses, transitive dependencies, and redistribution terms need review. |
 | TestPyPI and publication | Not authorized | Prepare a plan only. Do not upload, tag, or change floating `v1` without explicit approval. |
 
@@ -28,17 +28,18 @@ No upload is authorized at this stage.
 
 ## Local release-candidate artifacts
 
-The version-only candidate branch is a local worktree at
+The candidate branch is a local worktree at
 `/home/paneendra/projects/robotdiff-rc1`; it has not been pushed or tagged.
 The final rebuilt artifacts are:
 
 | File | SHA-256 |
 |---|---|
-| `dist/robotdiff-1.5.0rc1-py3-none-any.whl` | `da1349eb82ac45d2cef2ec946ca1e1f237aea2748e99ca4e1b9d28739b24c911` |
-| `dist/robotdiff-1.5.0rc1.tar.gz` | `eaa55e40a71aeaf32fa14e4a4f74ac8d160bbf10659258e3ae60b44e900a908e` |
+| `dist/robotdiff-1.5.0rc1-py3-none-any.whl` | `9383f687852a499f32e047de9bb191a090fb90282d4a2c9d06cad288bf1cb9c0` |
+| `dist/robotdiff-1.5.0rc1.tar.gz` | `2e70da83ae38b01f2212f59c1c404b456f637c7754a7f2c94361cee3a7bc41a5` |
 
 The first candidate test run found a version mismatch between installed
 metadata and a hard-coded Python constant. Commit `f5068ea` fixed that on
 main; it was cherry-picked into the candidate branch, the artifacts were
-rebuilt, and the candidate suite passed 113 tests plus Ruff. Fresh wheel and
+rebuilt with the validation commits, and the candidate suite passed 114 tests
+plus Ruff. Fresh wheel and
 sdist installs then reported `1.5.0rc1` correctly.

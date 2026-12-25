@@ -50,8 +50,12 @@ free-flyer root preserves the URDF root body's inertia in Pinocchio. Both
 systems use gravity `[0, 0, -9.80665]` m/s². Link FK position/rotation, a
 world-aligned geometric Jacobian, total mass, CoM, and gravity loads passed
 `1e-8` absolute tolerance. Maximum, mean, and RMS errors are recorded in the
-JSON. The largest observed gravity-load error was `3.56e-14` N·m. The initial
-unadjusted Pinocchio run differed by up to 0.017 N·m because its default
+JSON. The largest observed gravity-load error was `3.56e-14` N·m. The
+comparison also checks actuated joint counts and every finite lower/upper
+limit against Pinocchio; all 41 sampled actuated joints across the three
+models had zero limit error. The Jacobian and link-transform comparisons
+exercise joint axes and transform composition over the sampled poses. The
+initial unadjusted Pinocchio run differed by up to 0.017 N·m because its default
 gravity magnitude is 9.81 m/s²; this was a reference convention mismatch,
 not a changed reference result. The final comparison records the explicit
 gravity setting and uses an actuated end link for each robot.
