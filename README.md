@@ -69,6 +69,12 @@ uvx --from git+https://github.com/paneendrakumar0/robotdiff.git robotdiff old.ur
 | **Gazebo SDF** | `.sdf` | SDF 1.4–1.11 `<sdf><model>`, `<pose relative_to>`, `<inertial>`, primitives + `model://` meshes, `revolute`, `continuous`, `prismatic`, `fixed`, `ball`, `universal` joints, `<sensor>`. |
 | **OpenUSD** | `.usda`, `.usd`, `.usdc` | Pure-Python ASCII `.usda` parser for OpenUSD Physics / REP-0158 (`Xform`, `xformOp:*`, `PhysicsMassAPI`, shapes/`Mesh`, `Physics*Joint` + `drive:*`, `Camera`); optional `usd-core` support for binary `.usd`/`.usdc`. |
 
+These are parsed capabilities, not blanket compatibility claims. Multi-model
+SDF worlds are not analyzed as complete worlds. Closed-loop OpenUSD
+articulations are reported as unsupported for tree-based kinematics. OpenUSD
+rigid bodies without explicit mass or inertia emit warnings because calculated
+physical totals can be incomplete. See the [measured matrix](validation/COMPATIBILITY.md).
+
 All 5 formats normalize into one IR ([`examples/six_dof_arm/`](examples/six_dof_arm/) includes parity models `v1.urdf`, `v1.xml`, `v1.sdf`, and `v1.usda`), allowing cross-format diffing such as `robotdiff v1.urdf v1.usda`.
 For a Xacro that declares caller arguments, repeat `--xacro-arg NAME=VALUE`
 as needed. The pinned Universal Robots UR10 benchmark supplies five arguments;
