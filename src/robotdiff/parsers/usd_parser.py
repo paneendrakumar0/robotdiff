@@ -701,6 +701,8 @@ def _build_robot_model(
         )
         joints[joint.name] = joint
 
+    _warn_non_tree_articulation(links, joints, warnings)
+
     return RobotModel(
         name=robot_name,
         source_format=SourceFormat.USD,
@@ -711,6 +713,42 @@ def _build_robot_model(
         warnings=warnings,
         sensors=sensors,
     )
+
+
+def _warn_non_tree_articulation(
+    links: dict[str, Link], joints: dict[str, Joint], warnings: list[ParseWarning]
+) -> None:
+    children: dict[str, list[str]] = {name: [] for name in links}
+    indegree = {name: 0 for name in links}
+    for joint in joints.values():
+        if joint.parent in children and joint.child in indegree:
+            children[joint.parent].append(joint.child)
+            indegree[joint.child] += 1
+    if any(count > 1 for count in indegree.values()):
+        warnings.append(
+            ParseWarning(
+                message=("OpenUSD articulation gives a link multiple parent joints; "
+                         "tree-based kinematics cannot represent all constraints"),
+                code="unsupported_multi_parent_articulation",
+            )
+        )
+    queue = [name for name, count in indegree.items() if count == 0]
+    visited = 0
+    while queue:
+        parent = queue.pop()
+        visited += 1
+        for child in children[parent]:
+            indegree[child] -= 1
+            if indegree[child] == 0:
+                queue.append(child)
+    if visited != len(links):
+        warnings.append(
+            ParseWarning(
+                message=("Closed-loop OpenUSD articulation is unsupported for "
+                         "tree-based kinematics; engineering calculations may be incomplete"),
+                code="unsupported_closed_loop_articulation",
+            )
+        )
 
 
 def _index_prims(prims: list[_UsdPrim], out: dict[str, _UsdPrim]) -> None:
@@ -896,6 +934,27 @@ def _parse_usd_link(
     file_path: Path | None,
 ) -> Link:
     props = link_prim.properties
+    if "PhysicsRigidBodyAPI" in link_prim.api_schemas:
+        if "physics:mass" not in props:
+            warnings.append(
+                ParseWarning(
+                    message=(f"OpenUSD rigid body '{link_name}' has no explicit mass; "
+                             "derived mass is unsupported and reported as zero"),
+                    line=link_prim.line,
+                    link_name=link_name,
+                    code="usd_mass_unspecified",
+                )
+            )
+        if "physics:diagonalInertia" not in props:
+            warnings.append(
+                ParseWarning(
+                    message=(f"OpenUSD rigid body '{link_name}' has no explicit inertia; "
+                             "derived inertia is unsupported and reported as zero"),
+                    line=link_prim.line,
+                    link_name=link_name,
+                    code="usd_inertia_unspecified",
+                )
+            )
     has_inertial = "PhysicsMassAPI" in link_prim.api_schemas or any(
         k in props for k in ("physics:mass", "physics:centerOfMass", "physics:diagonalInertia")
     )
@@ -1316,6 +1375,16 @@ def _parse_usd_joint(
         line=jp.line,
         file_path=file_path,
     )
+
+    if body0_path is not None:
+        _, body0_scale = _local_transform_and_scale(
+            prim_map[body0_path], meters_per_unit=meters_per_unit, file_path=file_path
+        )
+        t_local0[:3, 3] *= body0_scale
+    _, body1_scale = _local_transform_and_scale(
+        prim_map[body1_path], meters_per_unit=meters_per_unit, file_path=file_path
+    )
+    t_local1[:3, 3] *= body1_scale
 
     t_local1_inv = np.linalg.inv(t_local1)
     if has_local0:

@@ -23,6 +23,10 @@ def classify(item: dict[str, object], measured: dict[str, object] | None) -> tup
         return "NOT_RUN", "No worker result recorded"
     error = str(measured.get("error", ""))
     model = str(item["model"])
+    if any("unsupported_closed_loop_articulation" in str(w) for w in measured.get("warnings", [])):
+        return "UNSUPPORTED", "Closed-loop OpenUSD articulation; tree-based calculations incomplete"
+    if any("unsupported_multi_parent_articulation" in str(w) for w in measured.get("warnings", [])):
+        return "UNSUPPORTED", "OpenUSD link has multiple parent joints"
     if any("unsupported_multi_model_world" in str(w) for w in measured.get("warnings", [])):
         return "UNSUPPORTED", "SDF world has multiple models; only one was analyzed"
     if model.endswith(".usda") and measured.get("joints") == 0 and measured.get("links") == 1:
