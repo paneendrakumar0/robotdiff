@@ -38,6 +38,9 @@ listing must disclose that limit and show a safe permissions pattern.
   UR10 top-level description.
 - Added two articulated OpenUSD assets, Unitree Go2/G1, and Kinova Gen3 models
   to a separate pinned benchmark while preserving the original 100 entries.
+  The four-bar exposed an unsupported closed loop; cartpole exposed a scaled
+  joint-anchor error and unspecified rail inertials. The anchor is corrected
+  and both limitations now produce explicit benchmark evidence.
 - Compared one local and five external MJCF robots with MuJoCo at 100 seeded
   configurations each, recording maximum, mean, and RMS numerical errors.
 - Compared three URDF robots with Pinocchio at 100 seeded configurations each,
@@ -50,8 +53,10 @@ listing must disclose that limit and show a safe permissions pattern.
   regression failure gate on a real draft PR, then closed it without merge.
 - Added XML size/depth safeguards and configurable benchmark worker limits.
 
-**Known limits:** Multi-model SDF world analysis is unsupported; general USD
-composition is incomplete; one Kinova Gen3 Lite model has unresolved meshes;
+**Known limits:** Multi-model SDF world analysis and closed-loop OpenUSD
+kinematics are unsupported; general USD composition is incomplete; the
+cartpole rail's physical mass/inertia are unspecified; one Kinova Gen3 Lite
+model has unresolved meshes;
 mesh collision and moving floating-base checks remain
 pending. The release decision is [NOT READY](../validation/RELEASE_CHECKLIST.md).
 

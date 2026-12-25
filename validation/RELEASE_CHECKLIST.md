@@ -5,9 +5,9 @@ has been created.
 
 | Gate | Status | Evidence or remaining work |
 |---|---|---|
-| Baseline 100-model benchmark | Verified on current code | [`normalized_recheck.json`](normalized_recheck.json) retains the same 36/43/1/18/2 status counts as the original run. |
-| Expanded standalone robots | Partial | Seven extra parse/audit/render passes; Unitree Go2/G1 passed Pinocchio checks, while five remain without an independent numerical reference. Gen3 Lite has unresolved meshes. |
-| Articulated OpenUSD | Partial | Two Newton assets parse/render; joint semantics and FK lack independent verification. |
+| Baseline 100-model benchmark | Verified on current code | [`normalized_final.json`](normalized_final.json) retains the same 36/43/1/18/2 status counts as the original run after the OpenUSD fixes. |
+| Expanded standalone robots | Partial | All seven extra inputs parse/render, but four-bar is unsupported for closed-loop kinematics; Unitree Go2/G1 passed Pinocchio checks. Kinova Gen3 Lite has unresolved meshes. |
+| Articulated OpenUSD | Partial | Cartpole static FK, joint graph/axes/limits, and explicit inertials matched OpenUSD 26.11; its rail mass/inertia are unspecified. Four-bar's closed loop is explicitly unsupported. |
 | Independent numerical checks | Partial | Six MJCF models × 100 poses passed MuJoCo checks; three URDF models × 100 poses passed Pinocchio FK/gravity and sampled workspace checks; one primitive-only robot × 100 poses passed Coal collision checks. Mesh collision and moving floating-base poses remain pending. |
 | Robustness and security | Partial | XML size/depth, optional benchmark memory limits, and bounded MCP request parsing added; broader adversarial inputs and rendering memory budget pending. |
 | GitHub Action on real PR | Verified for same-repository PR | [Draft PR #2](GITHUB_INTEGRATION.md) closed without merge; actual fork PR behavior pending. |

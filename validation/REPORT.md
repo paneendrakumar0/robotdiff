@@ -12,13 +12,18 @@ measurement. Upstream files were not edited.
 uv sync --locked
 uv run python scripts/benchmark_models.py validation/manifest.json validation/results.json
 python3 scripts/normalize_benchmark.py validation/manifest.json validation/results.json validation/normalized.json
+uv run python scripts/benchmark_models.py validation/manifest.json validation/results_final.json
+python3 scripts/normalize_benchmark.py validation/manifest.json validation/results_final.json validation/normalized_final.json
 uv run python scripts/benchmark_models.py validation/manifest_extra.json validation/results_extra.json
 python3 scripts/normalize_benchmark.py validation/manifest_extra.json validation/results_extra.json validation/normalized_extra.json
+uv run python scripts/benchmark_models.py validation/manifest_extra.json validation/results_extra_recheck.json
+python3 scripts/normalize_benchmark.py validation/manifest_extra.json validation/results_extra_recheck.json validation/normalized_extra_recheck.json
 uv run --with mujoco python validation/compare_mujoco.py
 uv run --with mujoco python validation/compare_mujoco_external.py
 uv run --with pin python validation/compare_pinocchio.py
 uv run --with pin python validation/compare_coal.py
 uv run --with pin python validation/compare_workspace_pinocchio.py
+uv run --with usd-core python validation/compare_usd_core.py
 uv run ruff check .
 uv run pytest -q
 uv build
@@ -34,6 +39,9 @@ After the XML size/depth safeguards were added, the 100 entries were rerun in
 [`normalized_recheck.json`](normalized_recheck.json) has identical status
 counts to the original run: 36 PASS, 43 expected non-standalone, one missing
 dependency, 18 unsupported, and two failures.
+After the OpenUSD fixes, a second 100-entry rerun in
+[`results_final.json`](results_final.json) and
+[`normalized_final.json`](normalized_final.json) retained those exact counts.
 
 ## Coverage
 
@@ -154,18 +162,26 @@ ran the complete six-job hosted CI matrix successfully on commit `8105cb1`:
 ## Expanded pinned model set
 
 The separate [`manifest_extra.json`](manifest_extra.json) contains seven more
-standalone inputs at exact upstream commits, preserving the 100-entry baseline.
-All seven parsed, audited, and rendered in the recorded
-[`results_extra.json`](results_extra.json). These include articulated Newton
-cartpole and four-bar OpenUSD assets, Unitree Go2 and G1, Kinova Gen3 Lite and
-Gen3, and the top-level Universal Robots UR10 Xacro. The two OpenUSD assets
-have 5/4 and 4/4 links/joints, respectively; they establish parsing and
-rendering of these exact articulations, not general OpenUSD compatibility.
+pinned inputs, preserving the 100-entry baseline. All seven parsed and
+rendered in the [`results_extra_recheck.json`](results_extra_recheck.json)
+rerun. [Classification](normalized_extra_recheck.json) marks six as PASS and
+the Newton four-bar as UNSUPPORTED for closed-loop kinematics. The set includes
+Newton cartpole and four-bar OpenUSD assets, Unitree Go2 and G1, Kinova Gen3
+Lite and Gen3, and the top-level Universal Robots UR10 Xacro. The two OpenUSD
+assets have 5/4 and 4/4 links/joints, respectively. The original extra results
+predate the closed-loop warning and remain preserved for traceability.
+OpenUSD 26.11 independently confirmed cartpole's authored rigid-body positions,
+joint graph, axes, limits, and explicit mass/inertia fields. The fixed rail has
+no authored mass or inertia; RobotDiff now warns that its zero values are
+placeholders, so cartpole's total mass/inertia are **not** fully verified.
+The four-bar graph was independently confirmed as a closed loop; RobotDiff's
+tree-based FK is unsupported for it.
 The UR10 expanded through RobotDiff's fallback after the upstream Xacro CLI
 could not resolve a ROS package. Gen3 Lite reports 12 unresolved mesh paths;
 its geometry compatibility is partial despite successful parsing/rendering.
-Unitree Go2 and G1 later passed the Pinocchio comparison; the other five
-expanded models still lack an independent numerical reference comparison.
+Unitree Go2 and G1 passed the Pinocchio comparison. The two Kinova models and
+UR10 still lack independent numerical comparisons; four-bar dynamics are
+unsupported.
 
 ## Local release candidate
 
