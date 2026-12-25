@@ -1,6 +1,6 @@
 # Compatibility matrix
 
-Date: 2026-12-23. Counts refer only to the pinned corpus in
+Updated: 2026-12-25. Counts refer only to the pinned corpus in
 [`manifest.json`](manifest.json) and [`manifest_extra.json`](manifest_extra.json).
 `PASS` in the benchmark means parsed, audited, and rendered; it does not mean
 the numerical output or all mesh paths were independently validated.
@@ -14,11 +14,11 @@ the numerical output or all mesh paths were independently validated.
 | Multi-model SDF world analysis | Unsupported | 17 baseline worlds emit `unsupported_multi_model_world`; only one model is analyzed. |
 | Articulated OpenUSD | Verified on two assets | Newton cartpole (5 links/4 joints) and four-bar (4/4) parsed/rendered. General composition, references, and broad articulation compatibility are untested. |
 | Mesh resolution | Partial | Gen3 Lite's 12 unresolved `package://` mesh paths prevent full geometry validation. |
-| FK, Jacobian, inertia, gravity | Verified on sampled MJCF models | One local and five pinned external robots, 100 poses each, compared with MuJoCo. Floating base held fixed. |
-| Collision and clearance | Untested independently | No equivalent independent collision library comparison. |
-| Sampled workspace/torque | Approximation | No global-extremum guarantee; independent workspace sampling comparison pending. |
+| FK, Jacobian, inertia, gravity | Verified on sampled MJCF and URDF models | One local and five external MJCF robots at 100 poses each versus MuJoCo; three URDF robots at 100 poses each versus Pinocchio. Floating bases held fixed. |
+| Collision and clearance | Verified for sampled primitives | Local URDF arm, 100 poses, compared with Coal: collision pairs matched; max clearance error 0.032 mm. Meshes and other robots untested. |
+| Sampled workspace/torque | Verified on three sampled URDF models | Identical 100 seeded poses compared with Pinocchio for bounding box, hull volume, reach, and sampled gravity peaks. No global-extremum guarantee. |
 | GitHub Action and code scanning | Verified on same-repository PR | Draft PR #2 tested the failure gate, SARIF, sticky comment, image, artifact; actual fork PR untested. |
-| Linux/Windows/macOS package CI | Verified on current pushed main | Six hosted jobs passed in [run 51366113901](https://github.com/paneendrakumar0/robotdiff/actions/runs/51366113901) at `b54af23`. |
+| Linux/Windows/macOS package CI | Verified on pushed `f5068ea` | Six hosted jobs passed in [run 51368975022](https://github.com/paneendrakumar0/robotdiff/actions/runs/51368975022); the new numerical-report commit needs a fresh run. |
 
 The original 100-entry corpus has 36 passes, 43 expected non-standalone inputs,
 18 unsupported entries, two malformed upstream SDF failures, and one Xacro

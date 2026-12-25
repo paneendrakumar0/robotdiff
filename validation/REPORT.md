@@ -1,6 +1,6 @@
 # RobotDiff v1.5.0 validation evidence
 
-Date: 2026-12-23. This is a measured engineering report, not a release certificate.
+Updated: 2026-12-25. This is a measured engineering report, not a release certificate.
 The original 100-entry pinned [`manifest.json`](manifest.json) is preserved. The
 [`results.json`](results.json) file contains all 100 worker outcomes;
 [`normalized.json`](normalized.json) classifies each entry and retains its raw
@@ -15,6 +15,10 @@ python3 scripts/normalize_benchmark.py validation/manifest.json validation/resul
 uv run python scripts/benchmark_models.py validation/manifest_extra.json validation/results_extra.json
 python3 scripts/normalize_benchmark.py validation/manifest_extra.json validation/results_extra.json validation/normalized_extra.json
 uv run --with mujoco python validation/compare_mujoco.py
+uv run --with mujoco python validation/compare_mujoco_external.py
+uv run --with pin python validation/compare_pinocchio.py
+uv run --with pin python validation/compare_coal.py
+uv run --with pin python validation/compare_workspace_pinocchio.py
 uv run ruff check .
 uv run pytest -q
 uv build
@@ -101,9 +105,20 @@ pinned MuJoCo Menagerie robots at 100 deterministic configurations each,
 including prismatic joints and a branched floating-base quadruped whose base
 remained at its default pose. All measured mass, CoM, FK, rotation, one
 end-effector Jacobian, composite inertia, and gravity-load quantities passed
-the recorded `1e-8` absolute tolerance. Pinocchio comparison, moving-base
-poses, collision geometry against an independent library, and independent
-workspace-volume verification remain outstanding.
+the recorded `1e-8` absolute tolerance. Moving-base poses and mesh collision
+geometry remain outstanding.
+Pinocchio 4.1.0 independently matched the local URDF arm, Unitree Go2, and
+Unitree G1 at 100 seeded valid poses each for mass, CoM, FK position/rotation,
+one end-link Jacobian, and static gravity loads after gravity and root-frame
+conventions were aligned. The [full numerical report](NUMERICAL_REPORT.md)
+records the initial convention mismatch and remaining gaps.
+Coal independently matched collision-pair sets for the local primitive-only
+URDF arm at 100 seeded poses, with maximum minimum-clearance difference of
+0.032 mm. This does not establish mesh collision correctness or broad robot
+coverage.
+Pinocchio also matched RobotDiff's sampled bounding box, convex-hull volume,
+reach, and gravity peaks on identical 100-pose sweeps for the local arm,
+Unitree Go2, and Unitree G1. The results remain sampled estimates.
 `--sweep` reports sampled workspace and torque estimates; its values are not
 guaranteed global maxima or complete reachability proofs.
 
@@ -146,7 +161,18 @@ rendering of these exact articulations, not general OpenUSD compatibility.
 The UR10 expanded through RobotDiff's fallback after the upstream Xacro CLI
 could not resolve a ROS package. Gen3 Lite reports 12 unresolved mesh paths;
 its geometry compatibility is partial despite successful parsing/rendering.
-No independent numerical reference has yet been run for these seven models.
+Unitree Go2 and G1 later passed the Pinocchio comparison; the other five
+expanded models still lack an independent numerical reference comparison.
+
+## Local release candidate
+
+A separate local worktree built `1.5.0rc1` wheel and source distribution.
+Both passed metadata checks and fresh Python 3.11 installation and CLI audit.
+The installed wheel completed MCP initialization and hook audit; the real
+pre-commit engine passed `try-repo`. The candidate suite passed 113 tests and
+Ruff after fixing a hard-coded version mismatch found by the first RC run.
+See the [release checklist](RELEASE_CHECKLIST.md) for artifact hashes and
+remaining gates. No upload, release tag, or floating-tag change occurred.
 
 ## Release decision
 
