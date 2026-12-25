@@ -320,3 +320,24 @@ def Xform "loop" {
 """
     )
     assert any(w.code == "unsupported_closed_loop_articulation" for w in model.warnings)
+
+
+def test_multi_parent_usd_articulation_warns_explicitly() -> None:
+    model = parse_usd_string(
+        """#usda 1.0
+def Xform "branches" {
+    def Xform "a" (prepend apiSchemas = ["PhysicsRigidBodyAPI"]) {}
+    def Xform "b" (prepend apiSchemas = ["PhysicsRigidBodyAPI"]) {}
+    def Xform "c" (prepend apiSchemas = ["PhysicsRigidBodyAPI"]) {}
+    def PhysicsFixedJoint "ac" {
+        rel physics:body0 = </branches/a>
+        rel physics:body1 = </branches/c>
+    }
+    def PhysicsFixedJoint "bc" {
+        rel physics:body0 = </branches/b>
+        rel physics:body1 = </branches/c>
+    }
+}
+"""
+    )
+    assert any(w.code == "unsupported_multi_parent_articulation" for w in model.warnings)
