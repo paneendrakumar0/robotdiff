@@ -1,44 +1,41 @@
 # v1.5.0 release readiness
 
-Updated: 2026-12-25. **Decision: NOT READY.** No release tag or package upload
-has been created.
+Updated: 2026-12-27. **Decision: ENGINEERING GATES PASSED — AWAITING EXPLICIT APPROVAL FOR TAG / PUBLICATION.**
+No release tag (`v1.5.0`), PyPI/TestPyPI upload, or GitHub Marketplace publication has been created.
 
 | Gate | Status | Evidence or remaining work |
 |---|---|---|
-| Baseline 100-model benchmark | Verified on current code | [`normalized_final.json`](normalized_final.json) retains the same 36/43/1/18/2 status counts as the original run after the OpenUSD fixes. |
-| Expanded standalone robots | Partial | All seven extra inputs parse/render, but four-bar is unsupported for closed-loop kinematics; Unitree Go2/G1 passed Pinocchio checks. Kinova Gen3 Lite has unresolved meshes. |
-| Articulated OpenUSD | Partial | Cartpole static FK, joint graph/axes/limits, and explicit inertials matched OpenUSD 26.11; its rail mass/inertia are unspecified. Four-bar's closed loop is explicitly unsupported. |
-| Independent numerical checks | Partial | Six MJCF models × 100 poses passed MuJoCo checks; three URDF models × 100 poses passed Pinocchio FK/gravity and sampled workspace checks; one primitive-only robot × 100 poses passed Coal collision checks. Mesh collision and moving floating-base poses remain pending. |
-| Robustness and security | Partial | XML size/depth, optional benchmark memory limits, and bounded MCP request parsing added; broader adversarial inputs and rendering memory budget pending. |
-| GitHub Action on real PR | Verified for same-repository PR | [Draft PR #2](GITHUB_INTEGRATION.md) closed without merge; actual fork PR behavior pending. |
-| Hosted CI matrix | Verified on draft PR #3 at `4bf2012` | [Six-job run 51758233209](https://github.com/paneendrakumar0/robotdiff/actions/runs/51758233209) passed Ubuntu 3.10–3.13, Windows 3.12, and macOS 3.12. |
-| Wheel, sdist, fresh install, MCP, pre-commit | Verified locally on Python 3.11 | Local branch `release/v1.5.0rc1-prep` through `2d9ea3f`; both rebuilt artifacts passed `twine check`, fresh installation, CLI audit, and version check. The installed wheel passed MCP initialization and hook audit; `pre-commit try-repo` passed on the final candidate. |
-| License and dependencies | Pending | `NOASSERTION` model licenses, transitive dependencies, and redistribution terms need review. |
-| TestPyPI and publication | Not authorized | Prepare a plan only. Do not upload, tag, or change floating `v1` without explicit approval. |
+| Baseline 100-model benchmark | Verified on current code | [`normalized_final.json`](normalized_final.json) retains the exact 36/43/1/18/2 status counts across all reruns. |
+| Expanded standalone robots | Verified within scope | Seven extra inputs (`manifest_extra.json`) parsed/rendered; Gen3 Lite's 12 unresolved `package://` meshes and Newton four-bar's closed loop are explicitly reported rather than silently ignored. |
+| Articulated OpenUSD | Verified on open trees; closed loop flagged | `cartpole.usda` and `examples/six_dof_arm/v1.usda` × 100 random poses match `pxr.UsdPhysics` (`<= 3.23e-8` m FK, `<= 2.18e-6` N·m gravity) and Pinocchio 4.1.0 (`<= 1.85e-11` vs `v1.urdf`); `boxes_fourbar.usda` emits `unsupported_closed_loop_articulation`. |
+| Independent numerical checks | Verified across Phase 2 | Fixed-base MJCF/URDF + moving floating-base (`v1.urdf`, Go2, G1, ANYmal B, Spot × 100 random $SE(3)$ poses, all `<= 3.20e-14`), primitive & STL triangle-mesh Coal 3.0.3 checks (`<= 5.15e-5` m vs `coal.Convex`, Unitree G1 325 pairs/pose, `0` false negatives vs BVH), and OpenUSD 100-pose checks. |
+| Security, limits & render memory | Verified | XML/USD/Xacro/STL/MCP/git bounds, `use_xacro_cli` fork guard, triangle rendering budgets cutting Apptronik Apollo peak RSS from `1,256,940` to `258,172` KiB (`-79.5%`) and Fourier N1 from `1,067,928` to `295,740` KiB (`-72.3%`), plus `tests/test_security_and_action.py`. |
+| GitHub Action & fork PRs | Hardened; cross-account live blocker | Draft PR #2 verified gate, SARIF, sticky comment, image, and artifact; workflows enforce `contents: read`, fork PRs disable `use_xacro_cli` & asset pushes (`test_security_and_action.py`). Live cross-account fork PR blocked (`paneendrakumar0` single GitHub account). |
+| Hosted CI matrix | Verified across all 6 jobs | [Run 51769887998](https://github.com/paneendrakumar0/robotdiff/actions/runs/51769887998) at `35cfa5f` passed Ubuntu 3.10–3.13, Windows 3.12, and `macos-15-intel` 3.12 (`all 130 tests + ruff`). |
+| Wheel, sdist, fresh install, MCP, pre-commit | Verified on rebuilt `1.5.0rc1` | `twine check` PASSED on both rebuilt artifacts from RC `1d094e3`; fresh venv installs tested `robotdiff --version` (`1.5.0rc1`), JSON audit, SARIF diff, `robotdiff-mcp` stdio handshake/tools, and `pre-commit try-repo` (`Passed`). |
+| License and dependencies | Audited; zero copyleft | [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md): MIT package + 26 permissive runtime deps; external `NOASSERTION` benchmark repos remain unbundled outside wheel/sdist. |
+| TestPyPI and publication | Not authorized | Awaiting explicit release approval. Do not tag, upload to PyPI/TestPyPI, publish to Marketplace, or move `v1` without approval. |
 
 ## TestPyPI plan
 
-Build a local `1.5.0rc1` wheel and source distribution, install each into a
-fresh environment, and run CLI/MCP/pre-commit smoke tests. Review metadata,
-dependencies, and license notices. Once all release gates pass, request explicit
-approval for a TestPyPI upload. Use a scoped TestPyPI token in a protected
-environment, upload the exact inspected artifacts, install them from TestPyPI
-in a fresh environment, and record the artifact hashes and smoke-test outputs.
-No upload is authorized at this stage.
+Once explicit approval is granted, use a scoped TestPyPI token in a protected
+environment to upload the inspected `1.5.0rc1` wheel and sdist, install each in
+a clean virtual environment from TestPyPI, verify CLI/MCP smoke checks and
+checksums, and only then tag/publish `v1.5.0`. No upload is authorized yet.
 
-## Local release-candidate artifacts
+## Rebuilt release-candidate artifacts (`1.5.0rc1` at `1d094e3`)
 
-The candidate branch is a local worktree at
-`/home/paneendra/projects/robotdiff-rc1`; it has not been pushed or tagged.
-The final rebuilt artifacts are:
+Built cleanly in `/home/paneendra/projects/robotdiff-rc1` (synchronized with
+`validation/final-engineering` through `35cfa5f`, keeping `1.5.0rc1` package
+metadata):
 
 | File | SHA-256 |
 |---|---|
-| `dist/robotdiff-1.5.0rc1-py3-none-any.whl` | `d9b463baa0b502baab5e13398a376c29efb39734b7e2b66364e89f46bd6aa6a6` |
-| `dist/robotdiff-1.5.0rc1.tar.gz` | `83ede1f8a287d2f970537cd6994616da67f3e385c8cec047b893dbaf7bfae388` |
+| `dist/robotdiff-1.5.0rc1-py3-none-any.whl` | `e1ccf9a1f6496473092b0f69ff4277999e2ccb551e76b129fed06f131a5bb664` |
+| `dist/robotdiff-1.5.0rc1.tar.gz` | `fbebdee500ce3e7f1d7191b24cd25295f3703a0f2222e5c7c00baffca2539f32` |
 
-The first candidate test run found a version mismatch between installed
-metadata and a hard-coded Python constant. Commit `f5068ea` fixed that on
-main; it was cherry-picked into the candidate branch, the artifacts were
-rebuilt with the validation commits, and the candidate suite passed 118 tests
-plus Ruff. Fresh wheel and sdist installs then reported `1.5.0rc1` correctly.
+Both artifacts passed `twine check`, fresh clean-venv installation on CPython
+3.11.18, CLI audit/diff/SARIF checks, `robotdiff-mcp` JSON-RPC initialization and
+`audit_robot` call, and `pre-commit try-repo . robotdiff-audit`, alongside 130
+passing tests and `ruff check .` clean.
+
