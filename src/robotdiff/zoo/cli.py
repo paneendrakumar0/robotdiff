@@ -32,12 +32,7 @@ models_app = typer.Typer(
     add_completion=False,
 )
 
-_BENCHMARK_STAGES: dict[int, int] = {
-    100: 100,
-    200: 200,
-    350: 350,
-    500: 500,
-}
+_BENCHMARK_STAGES: frozenset[int] = frozenset(range(50, 501, 50))
 
 
 def _write_json(payload: Any, output: Path | None = None) -> None:
@@ -482,7 +477,7 @@ def models_validate(
     ] = None,
     stage: Annotated[
         int | None,
-        typer.Option("--stage", help="Incremental corpus limit: 100, 200, 350, or 500."),
+        typer.Option("--stage", help="Incremental corpus limit: 50, 100, ..., 500."),
     ] = None,
     all_models: Annotated[
         bool, typer.Option("--all", help="Validate all models in the registry.")
@@ -528,7 +523,7 @@ def models_validate(
         reg = load_registry(registry)
         if stage is not None and stage not in _BENCHMARK_STAGES:
             raise RobotDiffError(
-                f"Unsupported --stage {stage}; expected one of 100, 200, 350, 500"
+                f"Unsupported --stage {stage}; expected a multiple of 50 from 50 to 500"
             )
         if model_ids:
             entries = [get_model(reg, mid)[0] for mid in model_ids]
@@ -566,7 +561,7 @@ def models_validate(
 def benchmark_command(
     stage: Annotated[
         int | None,
-        typer.Option("--stage", help="Run Zoo benchmark stage: 100, 200, 350, or 500."),
+        typer.Option("--stage", help="Run Zoo benchmark stage: 50, 100, ..., 500."),
     ] = None,
     all_models: Annotated[
         bool, typer.Option("--all", help="Benchmark every model in the registry.")
@@ -610,12 +605,12 @@ def benchmark_command(
         Path | None, typer.Option("--registry", help="Custom Model Zoo registry.json path.")
     ] = None,
 ) -> None:
-    """Run reproducible Model Zoo benchmark across incremental 100/200/350/500 stages."""
+    """Run reproducible Model Zoo benchmarks in 50-model increments."""
     try:
         reg = load_registry(registry)
         if stage is not None and stage not in _BENCHMARK_STAGES:
             raise RobotDiffError(
-                f"Unsupported --stage {stage}; expected one of 100, 200, 350, 500"
+                f"Unsupported --stage {stage}; expected a multiple of 50 from 50 to 500"
             )
         entries = search_models(reg, category=category, fmt=format_type)
         if limit is not None:
