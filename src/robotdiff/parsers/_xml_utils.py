@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import math
 import os
 import warnings
@@ -257,6 +258,14 @@ def _iter_uri_root_candidates(
     base_dir: Path | None,
 ) -> list[Path]:
     candidates: list[Path] = []
+    pkg_map_raw = os.environ.get("ROBOTDIFF_PACKAGE_MAP", "").strip()
+    if pkg_map_raw:
+        try:
+            pkg_map = json.loads(pkg_map_raw)
+            if isinstance(pkg_map, dict) and name in pkg_map:
+                candidates.append(Path(str(pkg_map[name])))
+        except (ValueError, OSError):
+            pass
     if base_dir is not None:
         current = base_dir.resolve()
         for _ in range(8):
