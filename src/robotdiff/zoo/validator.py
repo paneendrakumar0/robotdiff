@@ -137,7 +137,14 @@ def evaluate_cached_model(
             ValidationStatus.UNRESOLVED
             if any(
                 tok in msg.lower()
-                for tok in ("does not exist", "file not found", "undefined xacro arg")
+                for tok in (
+                    "does not exist",
+                    "file not found",
+                    "included xacro file not found",
+                    "undefined xacro arg",
+                    "could not resolve '$(",
+                    "without ros installed",
+                )
             )
             else ValidationStatus.UPSTREAM_INVALID
         )
@@ -334,15 +341,20 @@ def _classify_post_parse(
     reg_codes: set[str],
     missing_mesh_count: int,
 ) -> tuple[ValidationStatus, str | None]:
-    if checks.fk == CheckOutcome.FAILED or "kinematic_cycle" in reg_codes:
-        return ValidationStatus.UPSTREAM_INVALID, "Invalid kinematic hierarchy or non-finite FK"
-
-    reasons: list[str] = []
+    if "unsupported_closed_loop_articulation" in warning_codes:
+        return (
+            ValidationStatus.UNSUPPORTED,
+            "Closed-loop articulation exceeds tree-based kinematics scope",
+        )
     if "unsupported_multi_model_world" in warning_codes:
         return (
             ValidationStatus.UNSUPPORTED,
             "Multi-model SDF world exceeds single-model analysis scope",
         )
+    if checks.fk == CheckOutcome.FAILED or "kinematic_cycle" in reg_codes:
+        return ValidationStatus.UPSTREAM_INVALID, "Invalid kinematic hierarchy or non-finite FK"
+
+    reasons: list[str] = []
     if missing_mesh_count > 0:
         reasons.append(f"{missing_mesh_count} unresolved mesh URI(s)")
     if checks.hierarchy != CheckOutcome.PASSED:

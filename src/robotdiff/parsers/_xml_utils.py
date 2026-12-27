@@ -393,6 +393,16 @@ def resolve_mesh_path(
         search_dirs.extend(extra_dirs)
     if base_dir is not None:
         search_dirs.append(base_dir)
+        if base_dir.name.lower() in {
+            "urdf",
+            "xacro",
+            "sdf",
+            "mjcf",
+            "xml",
+            "usd",
+            "robots",
+        }:
+            search_dirs.append(base_dir.parent)
 
     for directory in search_dirs:
         candidate = (directory / path_obj).resolve()

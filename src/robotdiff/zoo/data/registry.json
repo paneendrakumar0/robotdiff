@@ -110,11 +110,13 @@
           "revision": "988b5df22b84761bdf08111b1c2ccc883793f456",
           "entry_point": "urdf/anymal.urdf",
           "asset_dirs": [
-            "urdf/anymal.urdf"
+            "."
           ],
           "dependencies": {
             "ros_packages": [],
-            "package_map": {},
+            "package_map": {
+              "anymal_b_simple_description": "."
+            },
             "xacro_args": {},
             "external_includes": [],
             "python_extras": []
@@ -123,7 +125,7 @@
           "asset_license": "BSD-3-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 12,
           "variant": null,
           "integrity": {
             "revision": "988b5df22b84761bdf08111b1c2ccc883793f456",
@@ -191,7 +193,7 @@
           "asset_license": "BSD-3-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 12,
           "variant": null,
           "integrity": {
             "revision": "8f5f4206ef32a3604d3c8f615e11e0c5554fc2dd",
@@ -377,11 +379,13 @@
           "revision": "87b68511622f0f17e78d9ddca7d862f150a93fb4",
           "entry_point": "urdf/anymal.urdf",
           "asset_dirs": [
-            "urdf/anymal.urdf"
+            "."
           ],
           "dependencies": {
             "ros_packages": [],
-            "package_map": {},
+            "package_map": {
+              "anymal_c_simple_description": "."
+            },
             "xacro_args": {},
             "external_includes": [],
             "python_extras": []
@@ -390,7 +394,7 @@
           "asset_license": "BSD-3-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 12,
           "variant": null,
           "integrity": {
             "revision": "87b68511622f0f17e78d9ddca7d862f150a93fb4",
@@ -499,7 +503,7 @@
           "revision": "aeed298638a1f7b5421b38f5f3cc2d1079b6d9c3",
           "entry_point": "assets/urdf/anymal_c/urdf/anymal.urdf",
           "asset_dirs": [
-            "assets/urdf"
+            "assets/urdf/anymal_c"
           ],
           "dependencies": {
             "ros_packages": [
@@ -661,7 +665,7 @@
           "asset_license": "Apache-2.0",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 8,
           "variant": null,
           "integrity": {
             "revision": "8f5f4206ef32a3604d3c8f615e11e0c5554fc2dd",
@@ -723,7 +727,7 @@
           "asset_license": "Apache-2.0",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 7,
           "variant": null,
           "integrity": {
             "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
@@ -785,7 +789,7 @@
           "asset_license": "Apache-2.0",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 9,
           "variant": null,
           "integrity": {
             "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
@@ -847,7 +851,7 @@
           "asset_license": "Apache-2.0",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 9,
           "variant": null,
           "integrity": {
             "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
@@ -909,7 +913,7 @@
           "asset_license": "Apache-2.0",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 7,
           "variant": null,
           "integrity": {
             "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
@@ -1078,7 +1082,7 @@
           "revision": "aeed298638a1f7b5421b38f5f3cc2d1079b6d9c3",
           "entry_point": "assets/urdf/franka_description/robots/franka_panda.urdf",
           "asset_dirs": [
-            "assets/urdf"
+            "assets/urdf/franka_description"
           ],
           "dependencies": {
             "ros_packages": [
@@ -1294,7 +1298,9 @@
             "package_map": {
               "kortex_description": "kortex_description"
             },
-            "xacro_args": {},
+            "xacro_args": {
+              "dof": "7"
+            },
             "external_includes": [],
             "python_extras": []
           },
@@ -1508,7 +1514,7 @@
           "asset_license": "NOASSERTION",
           "redistribution_allowed": false,
           "license_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
-          "dof": null,
+          "dof": 7,
           "variant": null,
           "integrity": {
             "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
@@ -1570,7 +1576,7 @@
           "asset_license": "NOASSERTION",
           "redistribution_allowed": false,
           "license_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
-          "dof": null,
+          "dof": 7,
           "variant": null,
           "integrity": {
             "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
@@ -1632,7 +1638,7 @@
           "asset_license": "NOASSERTION",
           "redistribution_allowed": false,
           "license_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
-          "dof": null,
+          "dof": 7,
           "variant": null,
           "integrity": {
             "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
@@ -1694,7 +1700,7 @@
           "asset_license": "NOASSERTION",
           "redistribution_allowed": false,
           "license_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
-          "dof": null,
+          "dof": 7,
           "variant": null,
           "integrity": {
             "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
@@ -1756,7 +1762,7 @@
           "asset_license": "NOASSERTION",
           "redistribution_allowed": false,
           "license_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
-          "dof": null,
+          "dof": 7,
           "variant": null,
           "integrity": {
             "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
@@ -1899,7 +1905,7 @@
           "asset_license": "BSD-2-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 48,
           "variant": null,
           "integrity": {
             "revision": "8f5f4206ef32a3604d3c8f615e11e0c5554fc2dd",
@@ -2106,7 +2112,7 @@
           "asset_license": "TODO",
           "redistribution_allowed": false,
           "license_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
-          "dof": null,
+          "dof": 8,
           "variant": null,
           "integrity": {
             "revision": "0bb2b0e6d0e619bff02cf74dbd5af5681dcf80c9",
@@ -2240,7 +2246,7 @@
           "asset_license": "BSD-2-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 7,
           "variant": null,
           "integrity": {
             "revision": "8f5f4206ef32a3604d3c8f615e11e0c5554fc2dd",
@@ -2368,12 +2374,17 @@
           "revision": "d2d53bb3dd80ff343852c01464474fd2aee18453",
           "entry_point": "urdf/ur.urdf.xacro",
           "asset_dirs": [
-            "urdf/ur.urdf.xacro"
+            "."
           ],
           "dependencies": {
             "ros_packages": [],
-            "package_map": {},
-            "xacro_args": {},
+            "package_map": {
+              "ur_description": "."
+            },
+            "xacro_args": {
+              "ur_type": "ur10",
+              "name": "ur10"
+            },
             "external_includes": [],
             "python_extras": []
           },
@@ -2381,7 +2392,7 @@
           "asset_license": "BSD-3-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 6,
           "variant": null,
           "integrity": {
             "revision": "d2d53bb3dd80ff343852c01464474fd2aee18453",
@@ -2449,7 +2460,7 @@
           "asset_license": "BSD-2-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 6,
           "variant": null,
           "integrity": {
             "revision": "8f5f4206ef32a3604d3c8f615e11e0c5554fc2dd",
@@ -2652,7 +2663,7 @@
           "asset_license": "BSD-2-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 16,
           "variant": null,
           "integrity": {
             "revision": "8f5f4206ef32a3604d3c8f615e11e0c5554fc2dd",
@@ -2720,7 +2731,7 @@
           "asset_license": "BSD-2-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 16,
           "variant": null,
           "integrity": {
             "revision": "8f5f4206ef32a3604d3c8f615e11e0c5554fc2dd",
@@ -2782,7 +2793,7 @@
           "asset_license": "NOASSERTION",
           "redistribution_allowed": false,
           "license_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
-          "dof": null,
+          "dof": 16,
           "variant": null,
           "integrity": {
             "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
@@ -2844,7 +2855,7 @@
           "asset_license": "NOASSERTION",
           "redistribution_allowed": false,
           "license_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
-          "dof": null,
+          "dof": 16,
           "variant": null,
           "integrity": {
             "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
@@ -2906,7 +2917,7 @@
           "asset_license": "NOASSERTION",
           "redistribution_allowed": false,
           "license_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
-          "dof": null,
+          "dof": 16,
           "variant": null,
           "integrity": {
             "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
@@ -2968,7 +2979,7 @@
           "asset_license": "NOASSERTION",
           "redistribution_allowed": false,
           "license_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
-          "dof": null,
+          "dof": 16,
           "variant": null,
           "integrity": {
             "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
@@ -3109,7 +3120,7 @@
           "asset_license": "BSD-3-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 8,
           "variant": null,
           "integrity": {
             "revision": "ac41fcbcdda598f01b51cf6175ed9a24d0dacadc",
@@ -3233,11 +3244,13 @@
           "revision": "81a2d8bbd77201cc974afb127adda4e2857a6dbf",
           "entry_point": "urdf/cassie_v4.urdf",
           "asset_dirs": [
-            "urdf/cassie_v4.urdf"
+            "."
           ],
           "dependencies": {
             "ros_packages": [],
-            "package_map": {},
+            "package_map": {
+              "cassie_description": "."
+            },
             "xacro_args": {},
             "external_includes": [],
             "python_extras": []
@@ -3246,7 +3259,7 @@
           "asset_license": "MIT",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 16,
           "variant": null,
           "integrity": {
             "revision": "81a2d8bbd77201cc974afb127adda4e2857a6dbf",
@@ -3383,7 +3396,7 @@
           "asset_license": "Apache-2.0",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 23,
           "variant": null,
           "integrity": {
             "revision": "da396a06d6eed99e2de72d7749c48ee8748950f9",
@@ -3895,7 +3908,7 @@
           "asset_license": "MIT",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 16,
           "variant": null,
           "integrity": {
             "revision": "150bc3d4b61fd6619193ba5a8ef209f3609ced89",
@@ -4019,12 +4032,16 @@
           "revision": "d0ece5a5d2c5e434b57e21506d4c0e8659438991",
           "entry_point": "urdf/flexiv.urdf.xacro",
           "asset_dirs": [
-            "urdf/flexiv.urdf.xacro"
+            "."
           ],
           "dependencies": {
             "ros_packages": [],
-            "package_map": {},
-            "xacro_args": {},
+            "package_map": {
+              "flexiv_description": "."
+            },
+            "xacro_args": {
+              "robot_type": "Rizon4"
+            },
             "external_includes": [],
             "python_extras": []
           },
@@ -4032,7 +4049,7 @@
           "asset_license": "Apache-2.0",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 8,
           "variant": null,
           "integrity": {
             "revision": "d0ece5a5d2c5e434b57e21506d4c0e8659438991",
@@ -4156,7 +4173,7 @@
           "revision": "f8e683f00d1d99deb882deb9dfce6030095b466a",
           "entry_point": "N1/urdf/N1_raw.urdf",
           "asset_dirs": [
-            "N1/urdf"
+            "N1"
           ],
           "dependencies": {
             "ros_packages": [],
@@ -4169,7 +4186,7 @@
           "asset_license": "Apache-2.0",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 23,
           "variant": null,
           "integrity": {
             "revision": "f8e683f00d1d99deb882deb9dfce6030095b466a",
@@ -4293,11 +4310,17 @@
           "revision": "7aeeddc449edf8d62b594f9e36a81da53e7796f9",
           "entry_point": "robots/fr3/fr3.urdf.xacro",
           "asset_dirs": [
-            "robots/fr3"
+            "robots/fr3",
+            "robots/common",
+            "end_effectors",
+            "accessories",
+            "meshes"
           ],
           "dependencies": {
             "ros_packages": [],
-            "package_map": {},
+            "package_map": {
+              "franka_description": "."
+            },
             "xacro_args": {},
             "external_includes": [],
             "python_extras": []
@@ -4355,11 +4378,17 @@
           "revision": "7aeeddc449edf8d62b594f9e36a81da53e7796f9",
           "entry_point": "robots/fr3/fr3.urdf.xacro",
           "asset_dirs": [
-            "robots/fr3"
+            "robots/fr3",
+            "robots/common",
+            "end_effectors",
+            "accessories",
+            "meshes"
           ],
           "dependencies": {
             "ros_packages": [],
-            "package_map": {},
+            "package_map": {
+              "franka_description": "."
+            },
             "xacro_args": {},
             "external_includes": [],
             "python_extras": []
@@ -4443,7 +4472,7 @@
           "asset_license": "Apache-2.0",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 14,
           "variant": null,
           "integrity": {
             "revision": "0b8773ab17a2472e819ac366cd9f73d4df352435",
@@ -4492,11 +4521,17 @@
           "revision": "7aeeddc449edf8d62b594f9e36a81da53e7796f9",
           "entry_point": "robots/fr3_duo/fr3_duo.urdf.xacro",
           "asset_dirs": [
-            "robots/fr3_duo"
+            "robots/fr3_duo",
+            "robots/common",
+            "end_effectors",
+            "accessories",
+            "meshes"
           ],
           "dependencies": {
             "ros_packages": [],
-            "package_map": {},
+            "package_map": {
+              "franka_description": "."
+            },
             "xacro_args": {},
             "external_includes": [],
             "python_extras": []
@@ -4580,7 +4615,7 @@
           "asset_license": "Apache-2.0",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 7,
           "variant": null,
           "integrity": {
             "revision": "0b8773ab17a2472e819ac366cd9f73d4df352435",
@@ -4629,11 +4664,17 @@
           "revision": "7aeeddc449edf8d62b594f9e36a81da53e7796f9",
           "entry_point": "robots/fr3v2/fr3v2.urdf.xacro",
           "asset_dirs": [
-            "robots/fr3v2"
+            "robots/fr3v2",
+            "robots/common",
+            "end_effectors",
+            "accessories",
+            "meshes"
           ],
           "dependencies": {
             "ros_packages": [],
-            "package_map": {},
+            "package_map": {
+              "franka_description": "."
+            },
             "xacro_args": {},
             "external_includes": [],
             "python_extras": []
@@ -4691,11 +4732,17 @@
           "revision": "7aeeddc449edf8d62b594f9e36a81da53e7796f9",
           "entry_point": "robots/fr3v2_1/fr3v2_1.urdf.xacro",
           "asset_dirs": [
-            "robots/fr3v2_1"
+            "robots/fr3v2_1",
+            "robots/common",
+            "end_effectors",
+            "accessories",
+            "meshes"
           ],
           "dependencies": {
             "ros_packages": [],
-            "package_map": {},
+            "package_map": {
+              "franka_description": "."
+            },
             "xacro_args": {},
             "external_includes": [],
             "python_extras": []
@@ -4753,11 +4800,17 @@
           "revision": "7aeeddc449edf8d62b594f9e36a81da53e7796f9",
           "entry_point": "robots/fr3v2_1/fr3v2_1.urdf.xacro",
           "asset_dirs": [
-            "robots/fr3v2_1"
+            "robots/fr3v2_1",
+            "robots/common",
+            "end_effectors",
+            "accessories",
+            "meshes"
           ],
           "dependencies": {
             "ros_packages": [],
-            "package_map": {},
+            "package_map": {
+              "franka_description": "."
+            },
             "xacro_args": {},
             "external_includes": [],
             "python_extras": []
@@ -4815,11 +4868,17 @@
           "revision": "7aeeddc449edf8d62b594f9e36a81da53e7796f9",
           "entry_point": "robots/fr3v2/fr3v2.urdf.xacro",
           "asset_dirs": [
-            "robots/fr3v2"
+            "robots/fr3v2",
+            "robots/common",
+            "end_effectors",
+            "accessories",
+            "meshes"
           ],
           "dependencies": {
             "ros_packages": [],
-            "package_map": {},
+            "package_map": {
+              "franka_description": "."
+            },
             "xacro_args": {},
             "external_includes": [],
             "python_extras": []
@@ -4952,11 +5011,13 @@
           "revision": "4b838429fe4c5d9f2937efe698444bd68968f376",
           "entry_point": "urdf/stretch.urdf",
           "asset_dirs": [
-            "urdf/stretch.urdf"
+            "."
           ],
           "dependencies": {
             "ros_packages": [],
-            "package_map": {},
+            "package_map": {
+              "stretch_description": "."
+            },
             "xacro_args": {},
             "external_includes": [],
             "python_extras": []
@@ -4965,7 +5026,7 @@
           "asset_license": "CUSTOM (The following license applies to the entire contents of this)",
           "redistribution_allowed": false,
           "license_blocker": "Unclassified license identifier 'CUSTOM (The following license applies to the entire contents of this)'; manual verification required",
-          "dof": null,
+          "dof": 14,
           "variant": null,
           "integrity": {
             "revision": "4b838429fe4c5d9f2937efe698444bd68968f376",
@@ -5089,11 +5150,13 @@
           "revision": "77169405d6a48a5d3f3f75eb014209f375ff23b6",
           "entry_point": "urdf/talos_full.urdf",
           "asset_dirs": [
-            "urdf/talos_full.urdf"
+            "."
           ],
           "dependencies": {
             "ros_packages": [],
-            "package_map": {},
+            "package_map": {
+              "talos_data": "."
+            },
             "xacro_args": {},
             "external_includes": [],
             "python_extras": []
@@ -5102,7 +5165,7 @@
           "asset_license": "GPL-3.0",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 32,
           "variant": null,
           "integrity": {
             "revision": "77169405d6a48a5d3f3f75eb014209f375ff23b6",
@@ -5243,7 +5306,7 @@
           "asset_license": "BSD-3-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 1,
           "variant": null,
           "integrity": {
             "revision": "45196f6558fe8ba9d89bc8a105396c68c3e7e892",
@@ -5367,11 +5430,13 @@
           "revision": "9a6a057a055babaf47119fac42c361fffc189128",
           "entry_point": "urdf/skydio_x2.urdf",
           "asset_dirs": [
-            "urdf/skydio_x2.urdf"
+            "."
           ],
           "dependencies": {
             "ros_packages": [],
-            "package_map": {},
+            "package_map": {
+              "skydio_x2_description": "."
+            },
             "xacro_args": {},
             "external_includes": [],
             "python_extras": []
@@ -5380,7 +5445,7 @@
           "asset_license": "Apache-2.0",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 6,
           "variant": null,
           "integrity": {
             "revision": "9a6a057a055babaf47119fac42c361fffc189128",
@@ -5517,7 +5582,7 @@
           "asset_license": "Apache-2.0",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 6,
           "variant": null,
           "integrity": {
             "revision": "63eede5a636e548eb8f2854e558bd343c21db9f7",
@@ -5658,7 +5723,7 @@
           "asset_license": "BSD-3-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 8,
           "variant": null,
           "integrity": {
             "revision": "0bb2b0e6d0e619bff02cf74dbd5af5681dcf80c9",
@@ -5799,7 +5864,7 @@
           "asset_license": "BSD-3-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 8,
           "variant": null,
           "integrity": {
             "revision": "0bb2b0e6d0e619bff02cf74dbd5af5681dcf80c9",
@@ -5923,11 +5988,13 @@
           "revision": "d0d13d3f81d795480e25ed1910eaf83d5f0a1d0b",
           "entry_point": "urdf/robot.urdf",
           "asset_dirs": [
-            "urdf/robot.urdf"
+            "."
           ],
           "dependencies": {
             "ros_packages": [],
-            "package_map": {},
+            "package_map": {
+              "berkeley_humanoid_description": "."
+            },
             "xacro_args": {},
             "external_includes": [],
             "python_extras": []
@@ -5936,7 +6003,7 @@
           "asset_license": "BSD-3",
           "redistribution_allowed": false,
           "license_blocker": "Unclassified license identifier 'BSD-3'; manual verification required",
-          "dof": null,
+          "dof": 12,
           "variant": null,
           "integrity": {
             "revision": "d0d13d3f81d795480e25ed1910eaf83d5f0a1d0b",
@@ -6218,7 +6285,7 @@
           "asset_license": "TODO",
           "redistribution_allowed": false,
           "license_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
-          "dof": null,
+          "dof": 12,
           "variant": null,
           "integrity": {
             "revision": "743b282fe037feace1e4a4b7e3439fbbdb16c4b6",
@@ -6286,7 +6353,7 @@
           "asset_license": "BSD-2-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 12,
           "variant": null,
           "integrity": {
             "revision": "8f5f4206ef32a3604d3c8f615e11e0c5554fc2dd",
@@ -6333,7 +6400,7 @@
       "name": "A2",
       "manufacturer": "Unitree Robotics",
       "category": "quadruped",
-      "dof": null,
+      "dof": 18,
       "variants": [],
       "primary_format": "urdf",
       "validation_status": "not_run",
@@ -6361,7 +6428,7 @@
           "asset_license": "BSD-3-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 12,
           "variant": null,
           "integrity": {
             "revision": "743b282fe037feace1e4a4b7e3439fbbdb16c4b6",
@@ -6423,7 +6490,7 @@
           "asset_license": "BSD-3-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 18,
           "variant": null,
           "integrity": {
             "revision": "1eb6642e3f3fdfb7fb13a9794fd6a2dd93ea0e7d",
@@ -6470,7 +6537,7 @@
       "name": "AS2",
       "manufacturer": "Unitree Robotics",
       "category": "quadruped",
-      "dof": null,
+      "dof": 18,
       "variants": [],
       "primary_format": "urdf",
       "validation_status": "not_run",
@@ -6498,7 +6565,7 @@
           "asset_license": "BSD-3-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 18,
           "variant": null,
           "integrity": {
             "revision": "743b282fe037feace1e4a4b7e3439fbbdb16c4b6",
@@ -6560,7 +6627,7 @@
           "asset_license": "BSD-3-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 18,
           "variant": null,
           "integrity": {
             "revision": "1eb6642e3f3fdfb7fb13a9794fd6a2dd93ea0e7d",
@@ -6697,7 +6764,7 @@
           "asset_license": "BSD-3-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 35,
           "variant": null,
           "integrity": {
             "revision": "1eb6642e3f3fdfb7fb13a9794fd6a2dd93ea0e7d",
@@ -6759,7 +6826,7 @@
           "asset_license": "BSD-3-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 29,
           "variant": null,
           "integrity": {
             "revision": "743b282fe037feace1e4a4b7e3439fbbdb16c4b6",
@@ -6827,7 +6894,7 @@
           "asset_license": "BSD-2-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 29,
           "variant": null,
           "integrity": {
             "revision": "8f5f4206ef32a3604d3c8f615e11e0c5554fc2dd",
@@ -6895,7 +6962,7 @@
           "asset_license": "BSD-2-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 43,
           "variant": null,
           "integrity": {
             "revision": "8f5f4206ef32a3604d3c8f615e11e0c5554fc2dd",
@@ -7036,7 +7103,7 @@
           "asset_license": "TODO",
           "redistribution_allowed": false,
           "license_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
-          "dof": null,
+          "dof": 12,
           "variant": null,
           "integrity": {
             "revision": "743b282fe037feace1e4a4b7e3439fbbdb16c4b6",
@@ -7104,7 +7171,7 @@
           "asset_license": "BSD-2-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 12,
           "variant": null,
           "integrity": {
             "revision": "8f5f4206ef32a3604d3c8f615e11e0c5554fc2dd",
@@ -7241,7 +7308,7 @@
           "asset_license": "BSD-3-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 18,
           "variant": null,
           "integrity": {
             "revision": "1eb6642e3f3fdfb7fb13a9794fd6a2dd93ea0e7d",
@@ -7307,7 +7374,7 @@
           "asset_license": "BSD-3-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 12,
           "variant": null,
           "integrity": {
             "revision": "743b282fe037feace1e4a4b7e3439fbbdb16c4b6",
@@ -7375,7 +7442,7 @@
           "asset_license": "BSD-2-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 12,
           "variant": null,
           "integrity": {
             "revision": "8f5f4206ef32a3604d3c8f615e11e0c5554fc2dd",
@@ -7516,7 +7583,7 @@
           "asset_license": "TODO",
           "redistribution_allowed": false,
           "license_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
-          "dof": null,
+          "dof": 19,
           "variant": null,
           "integrity": {
             "revision": "743b282fe037feace1e4a4b7e3439fbbdb16c4b6",
@@ -7578,7 +7645,7 @@
           "asset_license": "BSD-3-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 26,
           "variant": null,
           "integrity": {
             "revision": "1eb6642e3f3fdfb7fb13a9794fd6a2dd93ea0e7d",
@@ -7719,7 +7786,7 @@
           "asset_license": "TODO",
           "redistribution_allowed": false,
           "license_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
-          "dof": null,
+          "dof": 6,
           "variant": null,
           "integrity": {
             "revision": "743b282fe037feace1e4a4b7e3439fbbdb16c4b6",
@@ -7787,7 +7854,7 @@
           "asset_license": "BSD-2-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 7,
           "variant": null,
           "integrity": {
             "revision": "8f5f4206ef32a3604d3c8f615e11e0c5554fc2dd",
@@ -8075,7 +8142,7 @@
           "asset_license": "BSD-2-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 0,
           "variant": null,
           "integrity": {
             "revision": "8f5f4206ef32a3604d3c8f615e11e0c5554fc2dd",
@@ -8143,7 +8210,7 @@
           "asset_license": "BSD-2-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 6,
           "variant": null,
           "integrity": {
             "revision": "8f5f4206ef32a3604d3c8f615e11e0c5554fc2dd",
@@ -8284,7 +8351,7 @@
           "asset_license": "NOASSERTION",
           "redistribution_allowed": false,
           "license_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
-          "dof": null,
+          "dof": 6,
           "variant": null,
           "integrity": {
             "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
@@ -8431,7 +8498,7 @@
           "asset_license": "BSD-2-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 6,
           "variant": null,
           "integrity": {
             "revision": "8f5f4206ef32a3604d3c8f615e11e0c5554fc2dd",
@@ -8716,7 +8783,7 @@
           "asset_license": "NOASSERTION",
           "redistribution_allowed": false,
           "license_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
-          "dof": null,
+          "dof": 32,
           "variant": null,
           "integrity": {
             "revision": "12f1a3c89c9975194551afaed0dfae1e09fdb27c",
@@ -8784,7 +8851,7 @@
           "asset_license": "BSD-2-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 20,
           "variant": null,
           "integrity": {
             "revision": "8f5f4206ef32a3604d3c8f615e11e0c5554fc2dd",
@@ -8846,7 +8913,7 @@
           "asset_license": "BSD-2-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 22,
           "variant": null,
           "integrity": {
             "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
@@ -9013,7 +9080,7 @@
       "name": "B2",
       "manufacturer": "Unitree Robotics",
       "category": "quadruped",
-      "dof": null,
+      "dof": 18,
       "variants": [],
       "primary_format": "mjcf",
       "validation_status": "not_run",
@@ -9041,7 +9108,7 @@
           "asset_license": "BSD-3-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 18,
           "variant": null,
           "integrity": {
             "revision": "1eb6642e3f3fdfb7fb13a9794fd6a2dd93ea0e7d",
@@ -9107,7 +9174,7 @@
           "asset_license": "BSD-3-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 12,
           "variant": null,
           "integrity": {
             "revision": "743b282fe037feace1e4a4b7e3439fbbdb16c4b6",
@@ -9154,7 +9221,7 @@
       "name": "H1-2",
       "manufacturer": "Unitree Robotics",
       "category": "humanoid",
-      "dof": null,
+      "dof": 33,
       "variants": [],
       "primary_format": "mjcf",
       "validation_status": "not_run",
@@ -9182,7 +9249,7 @@
           "asset_license": "BSD-3-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 33,
           "variant": null,
           "integrity": {
             "revision": "1eb6642e3f3fdfb7fb13a9794fd6a2dd93ea0e7d",
@@ -9244,7 +9311,7 @@
           "asset_license": "BSD-3-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 39,
           "variant": null,
           "integrity": {
             "revision": "743b282fe037feace1e4a4b7e3439fbbdb16c4b6",
@@ -9306,7 +9373,7 @@
           "asset_license": "BSD-3-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 57,
           "variant": null,
           "integrity": {
             "revision": "743b282fe037feace1e4a4b7e3439fbbdb16c4b6",
@@ -9818,11 +9885,17 @@
           "revision": "7aeeddc449edf8d62b594f9e36a81da53e7796f9",
           "entry_point": "robots/fer/fer.urdf.xacro",
           "asset_dirs": [
-            "robots/fer"
+            "robots/fer",
+            "robots/common",
+            "end_effectors",
+            "accessories",
+            "meshes"
           ],
           "dependencies": {
             "ros_packages": [],
-            "package_map": {},
+            "package_map": {
+              "franka_description": "."
+            },
             "xacro_args": {},
             "external_includes": [],
             "python_extras": []
@@ -9880,11 +9953,17 @@
           "revision": "7aeeddc449edf8d62b594f9e36a81da53e7796f9",
           "entry_point": "robots/fer/fer.urdf.xacro",
           "asset_dirs": [
-            "robots/fer"
+            "robots/fer",
+            "robots/common",
+            "end_effectors",
+            "accessories",
+            "meshes"
           ],
           "dependencies": {
             "ros_packages": [],
-            "package_map": {},
+            "package_map": {
+              "franka_description": "."
+            },
             "xacro_args": {},
             "external_includes": [],
             "python_extras": []
@@ -9955,11 +10034,17 @@
           "revision": "7aeeddc449edf8d62b594f9e36a81da53e7796f9",
           "entry_point": "robots/fp3/fp3.urdf.xacro",
           "asset_dirs": [
-            "robots/fp3"
+            "robots/fp3",
+            "robots/common",
+            "end_effectors",
+            "accessories",
+            "meshes"
           ],
           "dependencies": {
             "ros_packages": [],
-            "package_map": {},
+            "package_map": {
+              "franka_description": "."
+            },
             "xacro_args": {},
             "external_includes": [],
             "python_extras": []
@@ -10030,11 +10115,17 @@
           "revision": "7aeeddc449edf8d62b594f9e36a81da53e7796f9",
           "entry_point": "robots/mobile_fr3_duo_v0_2/mobile_fr3_duo_v0_2.urdf.xacro",
           "asset_dirs": [
-            "robots/mobile_fr3_duo_v0_2"
+            "robots/mobile_fr3_duo_v0_2",
+            "robots/common",
+            "end_effectors",
+            "accessories",
+            "meshes"
           ],
           "dependencies": {
             "ros_packages": [],
-            "package_map": {},
+            "package_map": {
+              "franka_description": "."
+            },
             "xacro_args": {},
             "external_includes": [],
             "python_extras": []
@@ -10105,11 +10196,17 @@
           "revision": "7aeeddc449edf8d62b594f9e36a81da53e7796f9",
           "entry_point": "robots/tmrv0_2/tmrv0_2.urdf.xacro",
           "asset_dirs": [
-            "robots/tmrv0_2"
+            "robots/tmrv0_2",
+            "robots/common",
+            "end_effectors",
+            "accessories",
+            "meshes"
           ],
           "dependencies": {
             "ros_packages": [],
-            "package_map": {},
+            "package_map": {
+              "franka_description": "."
+            },
             "xacro_args": {},
             "external_includes": [],
             "python_extras": []
@@ -10765,7 +10862,7 @@
       "name": "Solo 12",
       "manufacturer": "Open Dynamic Robot Initiative",
       "category": "quadruped",
-      "dof": null,
+      "dof": 12,
       "variants": [],
       "primary_format": "urdf",
       "validation_status": "not_run",
@@ -10799,7 +10896,7 @@
           "asset_license": "BSD-2-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 12,
           "variant": null,
           "integrity": {
             "revision": "8f5f4206ef32a3604d3c8f615e11e0c5554fc2dd",
@@ -10861,7 +10958,7 @@
           "asset_license": "BSD-3-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 12,
           "variant": null,
           "integrity": {
             "revision": "2201f454f4caffa0cad307fa8cbd1d64dd844008",
@@ -11012,7 +11109,7 @@
           "asset_license": "BSD-3-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 15,
           "variant": null,
           "integrity": {
             "revision": "6c4b0f375fe4e356a3b12df26ef7c0d5e58df86e",
@@ -11080,7 +11177,7 @@
           "asset_license": "BSD-3-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 17,
           "variant": null,
           "integrity": {
             "revision": "8f5f4206ef32a3604d3c8f615e11e0c5554fc2dd",
@@ -11155,7 +11252,7 @@
           "asset_license": "Apache-2.0",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 7,
           "variant": null,
           "integrity": {
             "revision": "0b8773ab17a2472e819ac366cd9f73d4df352435",
@@ -11497,7 +11594,7 @@
           "revision": "aeed298638a1f7b5421b38f5f3cc2d1079b6d9c3",
           "entry_point": "assets/mjcf/open_ai_assets/hand/shadow_hand.xml",
           "asset_dirs": [
-            "assets/mjcf"
+            "assets/mjcf/open_ai_assets"
           ],
           "dependencies": {
             "ros_packages": [],
@@ -11707,7 +11804,7 @@
       "name": "Aliengo",
       "manufacturer": "Unitree Robotics",
       "category": "quadruped",
-      "dof": null,
+      "dof": 12,
       "variants": [],
       "primary_format": "urdf",
       "validation_status": "not_run",
@@ -11739,7 +11836,7 @@
           "asset_license": "TODO",
           "redistribution_allowed": false,
           "license_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
-          "dof": null,
+          "dof": 12,
           "variant": null,
           "integrity": {
             "revision": "743b282fe037feace1e4a4b7e3439fbbdb16c4b6",
@@ -11786,7 +11883,7 @@
       "name": "B1",
       "manufacturer": "Unitree Robotics",
       "category": "quadruped",
-      "dof": null,
+      "dof": 12,
       "variants": [],
       "primary_format": "urdf",
       "validation_status": "not_run",
@@ -11818,7 +11915,7 @@
           "asset_license": "TODO",
           "redistribution_allowed": false,
           "license_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
-          "dof": null,
+          "dof": 12,
           "variant": null,
           "integrity": {
             "revision": "743b282fe037feace1e4a4b7e3439fbbdb16c4b6",
@@ -11886,7 +11983,7 @@
           "asset_license": "BSD-2-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 12,
           "variant": null,
           "integrity": {
             "revision": "8f5f4206ef32a3604d3c8f615e11e0c5554fc2dd",
@@ -11933,7 +12030,7 @@
       "name": "Laikago",
       "manufacturer": "Unitree Robotics",
       "category": "quadruped",
-      "dof": null,
+      "dof": 12,
       "variants": [],
       "primary_format": "urdf",
       "validation_status": "not_run",
@@ -11965,7 +12062,7 @@
           "asset_license": "TODO",
           "redistribution_allowed": false,
           "license_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
-          "dof": null,
+          "dof": 12,
           "variant": null,
           "integrity": {
             "revision": "743b282fe037feace1e4a4b7e3439fbbdb16c4b6",
@@ -12033,7 +12130,7 @@
           "asset_license": "BSD-2-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 12,
           "variant": null,
           "integrity": {
             "revision": "8f5f4206ef32a3604d3c8f615e11e0c5554fc2dd",
@@ -12878,7 +12975,7 @@
           "asset_license": "BSD-2-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 6,
           "variant": null,
           "integrity": {
             "revision": "8f5f4206ef32a3604d3c8f615e11e0c5554fc2dd",
@@ -12940,7 +13037,7 @@
           "asset_license": "BSD-3-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 9,
           "variant": null,
           "integrity": {
             "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
@@ -13002,7 +13099,7 @@
           "asset_license": "BSD-3-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 9,
           "variant": null,
           "integrity": {
             "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
@@ -13143,7 +13240,7 @@
           "asset_license": "BSD-3-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 10,
           "variant": null,
           "integrity": {
             "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
@@ -13205,7 +13302,7 @@
           "asset_license": "BSD-3-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 7,
           "variant": null,
           "integrity": {
             "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
@@ -13252,7 +13349,7 @@
       "name": "Quadrotor",
       "manufacturer": "Open Robotics",
       "category": "drone",
-      "dof": null,
+      "dof": 0,
       "variants": [],
       "primary_format": "urdf",
       "validation_status": "not_run",
@@ -13280,7 +13377,7 @@
           "asset_license": "Apache-2.0",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 0,
           "variant": null,
           "integrity": {
             "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
@@ -13387,7 +13484,7 @@
       "name": "RBY1",
       "manufacturer": "Rainbow Robotics",
       "category": "humanoid",
-      "dof": null,
+      "dof": 28,
       "variants": [],
       "primary_format": "mjcf",
       "validation_status": "not_run",
@@ -13415,7 +13512,7 @@
           "asset_license": "Apache-2.0",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 34,
           "variant": null,
           "integrity": {
             "revision": "0b8773ab17a2472e819ac366cd9f73d4df352435",
@@ -13477,7 +13574,7 @@
           "asset_license": "MIT",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 28,
           "variant": null,
           "integrity": {
             "revision": "e4c07203aa0a0d1b6b3b39da105cb00a77e2bc72",
@@ -13539,7 +13636,7 @@
           "asset_license": "MIT",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 31,
           "variant": null,
           "integrity": {
             "revision": "e4c07203aa0a0d1b6b3b39da105cb00a77e2bc72",
@@ -13586,7 +13683,7 @@
       "name": "OMY-3M",
       "manufacturer": "ROBOTIS",
       "category": "manipulator",
-      "dof": null,
+      "dof": 6,
       "variants": [],
       "primary_format": "mjcf",
       "validation_status": "not_run",
@@ -13614,7 +13711,7 @@
           "asset_license": "Apache-2.0",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 6,
           "variant": null,
           "integrity": {
             "revision": "0b8773ab17a2472e819ac366cd9f73d4df352435",
@@ -13680,7 +13777,7 @@
           "asset_license": "Apache-2.0",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 6,
           "variant": null,
           "integrity": {
             "revision": "9d66eee9d563c30df8776dff8681d80279d877e1",
@@ -13727,7 +13824,7 @@
       "name": "SO-ARM101",
       "manufacturer": "TheRobotStudio",
       "category": "educational",
-      "dof": null,
+      "dof": 6,
       "variants": [],
       "primary_format": "mjcf",
       "validation_status": "not_run",
@@ -13755,7 +13852,7 @@
           "asset_license": "Apache-2.0",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 6,
           "variant": null,
           "integrity": {
             "revision": "0b8773ab17a2472e819ac366cd9f73d4df352435",
@@ -13823,7 +13920,7 @@
           "asset_license": "BSD-2-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 6,
           "variant": null,
           "integrity": {
             "revision": "8f5f4206ef32a3604d3c8f615e11e0c5554fc2dd",
@@ -13870,7 +13967,7 @@
       "name": "JVRC-1",
       "manufacturer": "AIST",
       "category": "humanoid",
-      "dof": null,
+      "dof": 34,
       "variants": [],
       "primary_format": "urdf",
       "validation_status": "not_run",
@@ -13885,11 +13982,13 @@
           "revision": "9ff8efbc7043459a8f0892662bd030d8020fb682",
           "entry_point": "urdf/jvrc1.urdf",
           "asset_dirs": [
-            "urdf/jvrc1.urdf"
+            "."
           ],
           "dependencies": {
             "ros_packages": [],
-            "package_map": {},
+            "package_map": {
+              "jvrc_description": "."
+            },
             "xacro_args": {},
             "external_includes": [],
             "python_extras": []
@@ -13898,7 +13997,7 @@
           "asset_license": "BSD-2-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 34,
           "variant": null,
           "integrity": {
             "revision": "9ff8efbc7043459a8f0892662bd030d8020fb682",
@@ -13947,11 +14046,13 @@
           "revision": "0f0ce7daefdd66c54e0909a6bf2c22154844f5f3",
           "entry_point": "xml/jvrc1.xml",
           "asset_dirs": [
-            "xml/jvrc1.xml"
+            "."
           ],
           "dependencies": {
             "ros_packages": [],
-            "package_map": {},
+            "package_map": {
+              "jvrc_mj_description": "."
+            },
             "xacro_args": {},
             "external_includes": [],
             "python_extras": []
@@ -13960,7 +14061,7 @@
           "asset_license": "BSD-2-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 50,
           "variant": null,
           "integrity": {
             "revision": "0f0ce7daefdd66c54e0909a6bf2c22154844f5f3",
@@ -14007,7 +14108,7 @@
       "name": "Elf2",
       "manufacturer": "Elf2",
       "category": "manipulator",
-      "dof": null,
+      "dof": 25,
       "variants": [],
       "primary_format": "urdf",
       "validation_status": "not_run",
@@ -14022,7 +14123,7 @@
           "revision": "eabe24ce937f8e633077a163b883e92e8996c36e",
           "entry_point": "elf2_dof25/urdf/elf2_dof25.urdf",
           "asset_dirs": [
-            "elf2_dof25/urdf"
+            "elf2_dof25"
           ],
           "dependencies": {
             "ros_packages": [],
@@ -14035,7 +14136,7 @@
           "asset_license": "Apache-2.0",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 25,
           "variant": null,
           "integrity": {
             "revision": "eabe24ce937f8e633077a163b883e92e8996c36e",
@@ -14084,7 +14185,7 @@
           "revision": "eabe24ce937f8e633077a163b883e92e8996c36e",
           "entry_point": "elf2_dof25/xml/scene.xml",
           "asset_dirs": [
-            "elf2_dof25/xml"
+            "elf2_dof25"
           ],
           "dependencies": {
             "ros_packages": [],
@@ -14097,7 +14198,7 @@
           "asset_license": "Apache-2.0",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 31,
           "variant": null,
           "integrity": {
             "revision": "eabe24ce937f8e633077a163b883e92e8996c36e",
@@ -14223,7 +14324,7 @@
       "name": "Newton Humanoid",
       "manufacturer": "Newton Physics",
       "category": "humanoid",
-      "dof": null,
+      "dof": 47,
       "variants": [],
       "primary_format": "usd",
       "validation_status": "not_run",
@@ -14251,7 +14352,7 @@
           "asset_license": "Apache-2.0",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 47,
           "variant": null,
           "integrity": {
             "revision": "c0ce39013f72dfbd832d0560cb398c13c6376ee4",
@@ -14298,7 +14399,7 @@
       "name": "LBR iiwa 7",
       "manufacturer": "KUKA",
       "category": "industrial_manipulator",
-      "dof": null,
+      "dof": 7,
       "variants": [],
       "primary_format": "urdf",
       "validation_status": "not_run",
@@ -14326,7 +14427,7 @@
           "asset_license": "MIT",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 7,
           "variant": null,
           "integrity": {
             "revision": "d7bd1b3b8ef1d6dabe9b68474a622185c510e112",
@@ -14392,7 +14493,7 @@
           "asset_license": "GPL-3.0-or-later",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 7,
           "variant": null,
           "integrity": {
             "revision": "9d2b99f1c62e1dd57c9c351958206a7ee5066785",
@@ -14439,7 +14540,7 @@
       "name": "Luna",
       "manufacturer": "Luna",
       "category": "manipulator",
-      "dof": null,
+      "dof": 27,
       "variants": [],
       "primary_format": "urdf",
       "validation_status": "not_run",
@@ -14471,7 +14572,7 @@
           "asset_license": "Apache-2.0",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 27,
           "variant": null,
           "integrity": {
             "revision": "21608d34151fdedfd3c2b6fc03d1e2ba22e503a1",
@@ -14537,7 +14638,7 @@
           "asset_license": "Apache-2.0",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 57,
           "variant": null,
           "integrity": {
             "revision": "21608d34151fdedfd3c2b6fc03d1e2ba22e503a1",
@@ -14584,7 +14685,7 @@
       "name": "Bolt",
       "manufacturer": "Open Dynamic Robot Initiative",
       "category": "humanoid",
-      "dof": null,
+      "dof": 6,
       "variants": [],
       "primary_format": "urdf",
       "validation_status": "not_run",
@@ -14618,7 +14719,7 @@
           "asset_license": "BSD-2-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 6,
           "variant": null,
           "integrity": {
             "revision": "8f5f4206ef32a3604d3c8f615e11e0c5554fc2dd",
@@ -14680,7 +14781,7 @@
           "asset_license": "BSD-3-Clause",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 6,
           "variant": null,
           "integrity": {
             "revision": "57cf293cfcd25234eb922de6238932ed7f6cb42b",
@@ -14727,7 +14828,7 @@
       "name": "Oli",
       "manufacturer": "Oli",
       "category": "manipulator",
-      "dof": null,
+      "dof": 31,
       "variants": [],
       "primary_format": "urdf",
       "validation_status": "not_run",
@@ -14759,7 +14860,7 @@
           "asset_license": "TODO",
           "redistribution_allowed": false,
           "license_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
-          "dof": null,
+          "dof": 31,
           "variant": null,
           "integrity": {
             "revision": "97b2174054103f9f7085ec1e3533972e4d0f2a50",
@@ -14951,7 +15052,7 @@
       "name": "So Arm101",
       "manufacturer": "So",
       "category": "manipulator",
-      "dof": null,
+      "dof": 6,
       "variants": [],
       "primary_format": "urdf",
       "validation_status": "not_run",
@@ -14979,7 +15080,7 @@
           "asset_license": "Apache-2.0",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 6,
           "variant": null,
           "integrity": {
             "revision": "63eede5a636e548eb8f2854e558bd343c21db9f7",
@@ -15041,7 +15142,7 @@
           "asset_license": "Apache-2.0",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 6,
           "variant": null,
           "integrity": {
             "revision": "63eede5a636e548eb8f2854e558bd343c21db9f7",
@@ -15088,7 +15189,7 @@
       "name": "Tron1 Pf Tron1A",
       "manufacturer": "Tron1",
       "category": "manipulator",
-      "dof": null,
+      "dof": 6,
       "variants": [],
       "primary_format": "urdf",
       "validation_status": "not_run",
@@ -15116,7 +15217,7 @@
           "asset_license": "Apache-2.0",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 6,
           "variant": null,
           "integrity": {
             "revision": "5b97add1f3b461c9ed26ff2ff2f5025cc6ee4316",
@@ -15178,7 +15279,7 @@
           "asset_license": "Apache-2.0",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 12,
           "variant": null,
           "integrity": {
             "revision": "5b97add1f3b461c9ed26ff2ff2f5025cc6ee4316",
@@ -15225,7 +15326,7 @@
       "name": "Tron1 Pf Tron1B",
       "manufacturer": "Tron1",
       "category": "manipulator",
-      "dof": null,
+      "dof": 6,
       "variants": [],
       "primary_format": "urdf",
       "validation_status": "not_run",
@@ -15253,7 +15354,7 @@
           "asset_license": "Apache-2.0",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 6,
           "variant": null,
           "integrity": {
             "revision": "5b97add1f3b461c9ed26ff2ff2f5025cc6ee4316",
@@ -15315,7 +15416,7 @@
           "asset_license": "Apache-2.0",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 12,
           "variant": null,
           "integrity": {
             "revision": "5b97add1f3b461c9ed26ff2ff2f5025cc6ee4316",
@@ -15362,7 +15463,7 @@
       "name": "Tron1 Sf Tron1A",
       "manufacturer": "Tron1",
       "category": "manipulator",
-      "dof": null,
+      "dof": 8,
       "variants": [],
       "primary_format": "urdf",
       "validation_status": "not_run",
@@ -15390,7 +15491,7 @@
           "asset_license": "Apache-2.0",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 8,
           "variant": null,
           "integrity": {
             "revision": "5b97add1f3b461c9ed26ff2ff2f5025cc6ee4316",
@@ -15452,7 +15553,7 @@
           "asset_license": "Apache-2.0",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 14,
           "variant": null,
           "integrity": {
             "revision": "5b97add1f3b461c9ed26ff2ff2f5025cc6ee4316",
@@ -20792,11 +20893,13 @@
           "revision": "cd9715bb5df7ad57445d953db7b1924255305944",
           "entry_point": "urdf/pepper.urdf",
           "asset_dirs": [
-            "urdf/pepper.urdf"
+            "."
           ],
           "dependencies": {
             "ros_packages": [],
-            "package_map": {},
+            "package_map": {
+              "pepper_description": "."
+            },
             "xacro_args": {},
             "external_includes": [],
             "python_extras": []
@@ -20867,11 +20970,13 @@
           "revision": "6adc14720aab583613975e5a9d6d4fa3cfcdd081",
           "entry_point": "urdf/anymal.urdf",
           "asset_dirs": [
-            "urdf/anymal.urdf"
+            "."
           ],
           "dependencies": {
             "ros_packages": [],
-            "package_map": {},
+            "package_map": {
+              "anymal_d_simple_description": "."
+            },
             "xacro_args": {},
             "external_includes": [],
             "python_extras": []
@@ -21017,11 +21122,13 @@
           "revision": "937f4186d6458bd682a7dae825fb6f4efe56ec69",
           "entry_point": "robots/bhand_model.URDF",
           "asset_dirs": [
-            "robots/bhand_model.URDF"
+            "."
           ],
           "dependencies": {
             "ros_packages": [],
-            "package_map": {},
+            "package_map": {
+              "bhand_model": "."
+            },
             "xacro_args": {},
             "external_includes": [],
             "python_extras": []
@@ -21971,11 +22078,13 @@
           "revision": "5afd19733d7b3e9f1135ba93e0aad90ed1a24cc7",
           "entry_point": "urdf/draco3.urdf",
           "asset_dirs": [
-            "urdf/draco3.urdf"
+            "."
           ],
           "dependencies": {
             "ros_packages": [],
-            "package_map": {},
+            "package_map": {
+              "draco3_description": "."
+            },
             "xacro_args": {},
             "external_includes": [],
             "python_extras": []
@@ -22046,11 +22155,13 @@
           "revision": "17b3f92f834746106d6a4befaab8eeab3ac248e6",
           "entry_point": "robots/edo_sim.urdf",
           "asset_dirs": [
-            "robots/edo_sim.urdf"
+            "."
           ],
           "dependencies": {
             "ros_packages": [],
-            "package_map": {},
+            "package_map": {
+              "eDO_description": "."
+            },
             "xacro_args": {},
             "external_includes": [],
             "python_extras": []
@@ -22121,11 +22232,13 @@
           "revision": "d12af44559cd7e46f7afd513237f159f82f8402e",
           "entry_point": "urdf/m710ic70.urdf",
           "asset_dirs": [
-            "urdf/m710ic70.urdf"
+            "."
           ],
           "dependencies": {
             "ros_packages": [],
-            "package_map": {},
+            "package_map": {
+              "fanuc_m710ic_description": "."
+            },
             "xacro_args": {},
             "external_includes": [],
             "python_extras": []
@@ -22271,11 +22384,13 @@
           "revision": "6a1307cd0ee2b77c82f8839cdce3a2e2eed2bd8f",
           "entry_point": "urdf/gingerurdf.urdf",
           "asset_dirs": [
-            "urdf/gingerurdf.urdf"
+            "."
           ],
           "dependencies": {
             "ros_packages": [],
-            "package_map": {},
+            "package_map": {
+              "GingerURDF": "."
+            },
             "xacro_args": {},
             "external_includes": [],
             "python_extras": []
@@ -22346,11 +22461,13 @@
           "revision": "7b35e66a3d7e3863c7188e46e98c196dcdab2609",
           "entry_point": "stretch4_urdf/SE4.xacro",
           "asset_dirs": [
-            "stretch4_urdf/SE4.xacro"
+            "."
           ],
           "dependencies": {
             "ros_packages": [],
-            "package_map": {},
+            "package_map": {
+              "stretch4_urdf": "."
+            },
             "xacro_args": {},
             "external_includes": [],
             "python_extras": []
@@ -22739,7 +22856,7 @@
           "revision": "aeed298638a1f7b5421b38f5f3cc2d1079b6d9c3",
           "entry_point": "assets/mjcf/nv_ant.xml",
           "asset_dirs": [
-            "assets/mjcf"
+            "assets/mjcf/nv_ant.xml"
           ],
           "dependencies": {
             "ros_packages": [],
@@ -22814,7 +22931,7 @@
           "revision": "aeed298638a1f7b5421b38f5f3cc2d1079b6d9c3",
           "entry_point": "assets/mjcf/nv_humanoid.xml",
           "asset_dirs": [
-            "assets/mjcf"
+            "assets/mjcf/nv_humanoid.xml"
           ],
           "dependencies": {
             "ros_packages": [],
@@ -22889,11 +23006,13 @@
           "revision": "4a0cb7a4a737864312f8d6e3f89823a741539bfc",
           "entry_point": "urdf/jaxon_jvrc.urdf",
           "asset_dirs": [
-            "urdf/jaxon_jvrc.urdf"
+            "."
           ],
           "dependencies": {
             "ros_packages": [],
-            "package_map": {},
+            "package_map": {
+              "jaxon_description": "."
+            },
             "xacro_args": {},
             "external_includes": [],
             "python_extras": []
@@ -23114,11 +23233,13 @@
           "revision": "1988bceb26e81f28594a16e7d5e6abe5cbb27ace",
           "entry_point": "urdf/mini_cheetah.urdf",
           "asset_dirs": [
-            "urdf/mini_cheetah.urdf"
+            "."
           ],
           "dependencies": {
             "ros_packages": [],
-            "package_map": {},
+            "package_map": {
+              "mini_cheetah_urdf": "."
+            },
             "xacro_args": {},
             "external_includes": [],
             "python_extras": []
@@ -23659,7 +23780,7 @@
           "revision": "a3c8a57ec15d385e3c1dbd3fd090ee486b7f258c",
           "entry_point": "v1/openarm_bimanual.xml",
           "asset_dirs": [
-            "v1/openarm_bimanual.xml"
+            "v1"
           ],
           "dependencies": {
             "ros_packages": [],
@@ -23734,7 +23855,7 @@
           "revision": "a3c8a57ec15d385e3c1dbd3fd090ee486b7f258c",
           "entry_point": "v2/openarm_bimanual.xml",
           "asset_dirs": [
-            "v2/openarm_bimanual.xml"
+            "v2"
           ],
           "dependencies": {
             "ros_packages": [],
@@ -23888,11 +24009,13 @@
           "revision": "7eb32bd385afa11dea5e6a6b6a4a86a0243aaa2b",
           "entry_point": "urdf/poppy_ergo_jr.urdf",
           "asset_dirs": [
-            "urdf/poppy_ergo_jr.urdf"
+            "."
           ],
           "dependencies": {
             "ros_packages": [],
-            "package_map": {},
+            "package_map": {
+              "poppy_ergo_jr_description": "."
+            },
             "xacro_args": {},
             "external_includes": [],
             "python_extras": []
@@ -23963,11 +24086,13 @@
           "revision": "6beeec3d76fb72b7548cce7c73aad722f8884522",
           "entry_point": "urdf/Poppy_Torso.URDF",
           "asset_dirs": [
-            "urdf/Poppy_Torso.URDF"
+            "."
           ],
           "dependencies": {
             "ros_packages": [],
-            "package_map": {},
+            "package_map": {
+              "poppy_torso_description": "."
+            },
             "xacro_args": {},
             "external_includes": [],
             "python_extras": []
@@ -24117,11 +24242,13 @@
           "revision": "1dc0f1abcf51b5d8a8f7ff8a548399ff0df1414f",
           "entry_point": "urdf/rhea.urdf",
           "asset_dirs": [
-            "urdf/rhea.urdf"
+            "."
           ],
           "dependencies": {
             "ros_packages": [],
-            "package_map": {},
+            "package_map": {
+              "rhea_description": "."
+            },
             "xacro_args": {},
             "external_includes": [],
             "python_extras": []
@@ -24192,7 +24319,7 @@
           "revision": "911abb069c781e4c717c10643b975f55f7a64fe8",
           "entry_point": "rsk_urdf/robot.urdf",
           "asset_dirs": [
-            "rsk_urdf/robot.urdf"
+            "rsk_urdf"
           ],
           "dependencies": {
             "ros_packages": [],
@@ -24342,11 +24469,13 @@
           "revision": "4e859aed7df3c29954c9cca2a1ecb94069f7cfce",
           "entry_point": "urdf/simple_humanoid.urdf",
           "asset_dirs": [
-            "urdf/simple_humanoid.urdf"
+            "."
           ],
           "dependencies": {
             "ros_packages": [],
-            "package_map": {},
+            "package_map": {
+              "simple_humanoid_description": "."
+            },
             "xacro_args": {},
             "external_includes": [],
             "python_extras": []
@@ -24417,7 +24546,7 @@
           "revision": "a62866a6d65efa4be7fd421e318ce8e649ac806a",
           "entry_point": "simulation/urdf/so_arm_102.urdf",
           "asset_dirs": [
-            "simulation/urdf"
+            "simulation"
           ],
           "dependencies": {
             "ros_packages": [],
@@ -24571,11 +24700,13 @@
           "revision": "19a91ce69cab6742c613cab104986e3f8a18d6a5",
           "entry_point": "urdf/upkie.urdf",
           "asset_dirs": [
-            "urdf/upkie.urdf"
+            "."
           ],
           "dependencies": {
             "ros_packages": [],
-            "package_map": {},
+            "package_map": {
+              "upkie_description": "."
+            },
             "xacro_args": {},
             "external_includes": [],
             "python_extras": []
@@ -30265,11 +30396,13 @@
           "revision": "613867b218395a517ee3cf09b6090fb6cb5a0781",
           "entry_point": "urdf/panther.urdf.xacro",
           "asset_dirs": [
-            "urdf/panther.urdf.xacro"
+            "."
           ],
           "dependencies": {
             "ros_packages": [],
-            "package_map": {},
+            "package_map": {
+              "panther_description": "."
+            },
             "xacro_args": {},
             "external_includes": [],
             "python_extras": []
