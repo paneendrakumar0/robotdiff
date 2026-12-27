@@ -1,6 +1,6 @@
 # RobotDiff v1.5.0 validation evidence
 
-Updated: 2026-12-25. This is a measured engineering report, not a release certificate.
+Updated: 2026-12-27. This is a measured engineering report, not a release certificate.
 The original 100-entry pinned [`manifest.json`](manifest.json) is preserved. The
 [`results.json`](results.json) file contains all 100 worker outcomes;
 [`normalized.json`](normalized.json) classifies each entry and retains its raw
@@ -82,6 +82,14 @@ non-standalone inputs. They do not count as parser failures or robot successes.
   missing `xacro.load_yaml`, `!degrees`, dictionary lookup, and parent-scope
   properties. The built-in fallback now expands and renders both. The upstream
   Xacro CLI still requires ROS package lookup; RobotDiff reports its fallback.
+- The pinned Kinova Gen3 Lite standalone URDF refers to uppercase meshes such
+  as `package://kortex_description/gen3_lite/meshes/ARM.STL`. The same pinned
+  repository contains lowercase assets such as
+  `kortex_description/arms/gen3_lite/6dof/meshes/arm_link.STL` instead. Adding
+  a ROS package root cannot resolve these 12 mismatched URI paths. The original
+  URDF remains unchanged and its geometry is classified as partial; the
+  repository's `gen3_lite_macro.xacro` uses the existing asset paths but is a
+  macro library, not a standalone replacement model.
 - 17 SDF worlds contain multiple model/include entries. RobotDiff analyzes only
   the first resolvable model and now emits `unsupported_multi_model_world`.
   These entries are `UNSUPPORTED` for full-world analysis despite parsing and
