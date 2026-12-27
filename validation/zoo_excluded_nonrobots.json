@@ -1,0 +1,984 @@
+{
+  "schema_version": "1.0",
+  "excluded_count": 10,
+  "merged_alias": {
+    "alias": "so_arm101",
+    "canonical": "the_robot_studio_so101"
+  },
+  "excluded": [
+    {
+      "reason": "four-bar control mechanism, not a complete robot",
+      "entry": {
+        "id": "isaac_newton_fourbar",
+        "name": "Newton Fourbar",
+        "manufacturer": "Newton Physics",
+        "category": "simulation_benchmark",
+        "dof": 4,
+        "variants": [],
+        "primary_format": "usd",
+        "validation_status": "upstream_invalid",
+        "supported_operations": [
+          "parse",
+          "audit",
+          "fk",
+          "jacobian",
+          "gravity",
+          "collision",
+          "render",
+          "impact",
+          "diff"
+        ],
+        "representations": [
+          {
+            "id": "isaac_newton_fourbar@usd",
+            "format": "usd",
+            "source_ecosystem": "nvidia_isaac_sim",
+            "source_type": "git",
+            "repository": "https://github.com/newton-physics/newton",
+            "revision": "c0ce39013f72dfbd832d0560cb398c13c6376ee4",
+            "entry_point": "newton/examples/assets/boxes_fourbar.usda",
+            "asset_dirs": [
+              "newton/examples"
+            ],
+            "dependencies": {
+              "ros_packages": [],
+              "package_map": {},
+              "xacro_args": {},
+              "external_includes": [],
+              "python_extras": []
+            },
+            "license": "Apache-2.0",
+            "asset_license": "Apache-2.0",
+            "redistribution_allowed": true,
+            "license_blocker": null,
+            "dof": 4,
+            "variant": null,
+            "integrity": {
+              "revision": "c0ce39013f72dfbd832d0560cb398c13c6376ee4",
+              "entry_sha256": "4fc3b66a1051ca63bf62b874caf6d65bf1a14588c0226012599f727c5acae6c4",
+              "archive_sha256": null,
+              "verified_bytes": 9654
+            },
+            "validation": {
+              "status": "upstream_invalid",
+              "reason": "Invalid kinematic hierarchy or non-finite FK",
+              "checks": {
+                "parse": "passed",
+                "hierarchy": "failed",
+                "joint_limits": "passed",
+                "mass_inertia": "passed",
+                "meshes": "not_applicable",
+                "fk": "passed",
+                "jacobian": "passed",
+                "gravity": "passed",
+                "collision": "passed",
+                "render": "passed",
+                "impact": "passed"
+              },
+              "metrics": {
+                "links": 4,
+                "joints": 4,
+                "actuated_dof": 4,
+                "total_mass_kg": 4.0,
+                "com_world_m": [
+                  0.0,
+                  0.0,
+                  0.056
+                ],
+                "reach_mm": 127.3342,
+                "missing_mesh_count": 0,
+                "warning_count": 0,
+                "error_count": 1,
+                "execution_seconds": 0.2508
+              },
+              "supported_operations": [
+                "parse",
+                "audit",
+                "fk",
+                "jacobian",
+                "gravity",
+                "collision",
+                "render",
+                "impact",
+                "diff"
+              ],
+              "tested_at": "2026-12-27T16:35:04Z"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "reason": "cart-pole control mechanism, not a complete robot",
+      "entry": {
+        "id": "newton_cartpole",
+        "name": "Cartpole",
+        "manufacturer": "Newton Physics",
+        "category": "simulation_benchmark",
+        "dof": 2,
+        "variants": [],
+        "primary_format": "usd",
+        "validation_status": "passed",
+        "supported_operations": [
+          "parse",
+          "audit",
+          "fk",
+          "jacobian",
+          "gravity",
+          "collision",
+          "render",
+          "impact",
+          "diff"
+        ],
+        "representations": [
+          {
+            "id": "newton_cartpole@usd",
+            "format": "usd",
+            "source_ecosystem": "nvidia_isaac_sim",
+            "source_type": "git",
+            "repository": "https://github.com/newton-physics/newton",
+            "revision": "c0ce39013f72dfbd832d0560cb398c13c6376ee4",
+            "entry_point": "newton/examples/assets/cartpole.usda",
+            "asset_dirs": [
+              "newton/examples"
+            ],
+            "dependencies": {
+              "ros_packages": [],
+              "package_map": {},
+              "xacro_args": {},
+              "external_includes": [],
+              "python_extras": []
+            },
+            "license": "Apache-2.0",
+            "asset_license": "Apache-2.0",
+            "redistribution_allowed": true,
+            "license_blocker": null,
+            "dof": 2,
+            "variant": null,
+            "integrity": {
+              "revision": "c0ce39013f72dfbd832d0560cb398c13c6376ee4",
+              "entry_sha256": "5e549afd838285da6104f09b8901b087e7f6cd9fc455983005112f177c8efb90",
+              "archive_sha256": null,
+              "verified_bytes": 4171
+            },
+            "validation": {
+              "status": "passed",
+              "reason": "All applicable validation checks passed",
+              "checks": {
+                "parse": "passed",
+                "hierarchy": "passed",
+                "joint_limits": "passed",
+                "mass_inertia": "passed",
+                "meshes": "not_applicable",
+                "fk": "passed",
+                "jacobian": "passed",
+                "gravity": "passed",
+                "collision": "passed",
+                "render": "passed",
+                "impact": "passed"
+              },
+              "metrics": {
+                "links": 5,
+                "joints": 4,
+                "actuated_dof": 3,
+                "total_mass_kg": 1.5,
+                "com_world_m": [
+                  0.183333,
+                  0.0,
+                  0.333333
+                ],
+                "reach_mm": 4000.0562,
+                "missing_mesh_count": 0,
+                "warning_count": 0,
+                "error_count": 0,
+                "execution_seconds": 0.2408
+              },
+              "supported_operations": [
+                "parse",
+                "audit",
+                "fk",
+                "jacobian",
+                "gravity",
+                "collision",
+                "render",
+                "impact",
+                "diff"
+              ],
+              "tested_at": "2026-12-27T16:35:06Z"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "reason": "cart-pole control mechanism, not a complete robot",
+      "entry": {
+        "id": "isaac_isaaclab_fixed_cartpole",
+        "name": "IsaacLab Fixed Cartpole",
+        "manufacturer": "NVIDIA",
+        "category": "simulation_benchmark",
+        "dof": 2,
+        "variants": [],
+        "primary_format": "usd",
+        "validation_status": "upstream_invalid",
+        "supported_operations": [],
+        "representations": [
+          {
+            "id": "isaac_isaaclab_fixed_cartpole@usd",
+            "format": "usd",
+            "source_ecosystem": "nvidia_isaac_sim",
+            "source_type": "git",
+            "repository": "https://github.com/isaac-sim/IsaacLab",
+            "revision": "d1ee50a27686bce95ea839a707b01f7ea5e7dbf2",
+            "entry_point": "source/isaaclab_newton/test/assets/data/fixed_cartpole.usda",
+            "asset_dirs": [
+              "source/isaaclab_newton"
+            ],
+            "dependencies": {
+              "ros_packages": [],
+              "package_map": {},
+              "xacro_args": {},
+              "external_includes": [],
+              "python_extras": []
+            },
+            "license": "BSD-3-Clause",
+            "asset_license": "BSD-3-Clause",
+            "redistribution_allowed": true,
+            "license_blocker": null,
+            "dof": 2,
+            "variant": null,
+            "integrity": {
+              "revision": "d1ee50a27686bce95ea839a707b01f7ea5e7dbf2",
+              "entry_sha256": "0df847949b434d9c07aa64259adc065c02d7e4726695efe6372d8720fc81efe3",
+              "archive_sha256": null,
+              "verified_bytes": 129
+            },
+            "validation": {
+              "status": "upstream_invalid",
+              "reason": "ParseError: /dev/shm/robotdiff-zoo-cache/sources/isaac-sim_IsaacLab-d1ee50a27686/source/isaaclab_newton/test/assets/data/fixed_cartpole.usda:1: Unexpected character '/' in OpenUSD file",
+              "checks": {
+                "parse": "failed",
+                "hierarchy": "not_run",
+                "joint_limits": "not_run",
+                "mass_inertia": "not_run",
+                "meshes": "not_run",
+                "fk": "not_run",
+                "jacobian": "not_run",
+                "gravity": "not_run",
+                "collision": "not_run",
+                "render": "not_run",
+                "impact": "not_run"
+              },
+              "metrics": {
+                "links": null,
+                "joints": null,
+                "actuated_dof": null,
+                "total_mass_kg": null,
+                "com_world_m": null,
+                "reach_mm": null,
+                "missing_mesh_count": 0,
+                "warning_count": 0,
+                "error_count": 0,
+                "execution_seconds": 0.0004
+              },
+              "supported_operations": [],
+              "tested_at": "2026-12-27T16:38:40Z"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "reason": "camera sensor, not a robot",
+      "entry": {
+        "id": "realsense_d435i",
+        "name": "Realsense D435I",
+        "manufacturer": "Realsense",
+        "category": "manipulator",
+        "dof": null,
+        "variants": [],
+        "primary_format": "mjcf",
+        "validation_status": "upstream_invalid",
+        "supported_operations": [],
+        "representations": [
+          {
+            "id": "realsense_d435i@mjcf",
+            "format": "mjcf",
+            "source_ecosystem": "mujoco_menagerie",
+            "source_type": "git",
+            "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+            "revision": "0b8773ab17a2472e819ac366cd9f73d4df352435",
+            "entry_point": "realsense_d435i/d435i.xml",
+            "asset_dirs": [
+              "realsense_d435i"
+            ],
+            "dependencies": {
+              "ros_packages": [],
+              "package_map": {},
+              "xacro_args": {},
+              "external_includes": [],
+              "python_extras": []
+            },
+            "license": "Apache-2.0",
+            "asset_license": "Apache-2.0",
+            "redistribution_allowed": true,
+            "license_blocker": null,
+            "dof": null,
+            "variant": null,
+            "integrity": {
+              "revision": "0b8773ab17a2472e819ac366cd9f73d4df352435",
+              "entry_sha256": "2282fd6d0844931ac6a70f5cca32f62341b15c9c4bd118c20a69137b9a40134d",
+              "archive_sha256": null,
+              "verified_bytes": 2115
+            },
+            "validation": {
+              "status": "upstream_invalid",
+              "reason": "ParseError: /dev/shm/robotdiff-zoo-cache/sources/google-deepmind_mujoco_menagerie-0b8773ab17a2/realsense_d435i/d435i.xml:51: capsule geom requires 2 size values (radius, half-length)",
+              "checks": {
+                "parse": "failed",
+                "hierarchy": "not_run",
+                "joint_limits": "not_run",
+                "mass_inertia": "not_run",
+                "meshes": "not_run",
+                "fk": "not_run",
+                "jacobian": "not_run",
+                "gravity": "not_run",
+                "collision": "not_run",
+                "render": "not_run",
+                "impact": "not_run"
+              },
+              "metrics": {
+                "links": null,
+                "joints": null,
+                "actuated_dof": null,
+                "total_mass_kg": null,
+                "com_world_m": null,
+                "reach_mm": null,
+                "missing_mesh_count": 0,
+                "warning_count": 0,
+                "error_count": 0,
+                "execution_seconds": 0.0024
+              },
+              "supported_operations": [],
+              "tested_at": "2026-12-27T16:38:48Z"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "reason": "cabinet prop, not a robot",
+      "entry": {
+        "id": "isaac_isaac_sektion_cabinet",
+        "name": "Isaac Sektion Cabinet",
+        "manufacturer": "NVIDIA",
+        "category": "simulation_benchmark",
+        "dof": 4,
+        "variants": [],
+        "primary_format": "urdf",
+        "validation_status": "partially_supported",
+        "supported_operations": [
+          "parse",
+          "audit",
+          "fk",
+          "gravity",
+          "collision",
+          "render",
+          "impact",
+          "diff"
+        ],
+        "representations": [
+          {
+            "id": "isaac_isaac_sektion_cabinet@urdf",
+            "format": "urdf",
+            "source_ecosystem": "nvidia_isaac_sim",
+            "source_type": "git",
+            "repository": "https://github.com/isaac-sim/IsaacGymEnvs",
+            "revision": "aeed298638a1f7b5421b38f5f3cc2d1079b6d9c3",
+            "entry_point": "assets/urdf/sektion_cabinet_model/urdf/sektion_cabinet.urdf",
+            "asset_dirs": [
+              "assets/urdf/sektion_cabinet_model"
+            ],
+            "dependencies": {
+              "ros_packages": [
+                "sektion_cabinet_model"
+              ],
+              "package_map": {
+                "sektion_cabinet_model": "assets/urdf/sektion_cabinet_model"
+              },
+              "xacro_args": {},
+              "external_includes": [],
+              "python_extras": []
+            },
+            "license": "(c) Nvidia Corp",
+            "asset_license": "(c) Nvidia Corp",
+            "redistribution_allowed": false,
+            "license_blocker": "Upstream license '(c) Nvidia Corp' has proprietary/EULA terms",
+            "dof": 4,
+            "variant": null,
+            "integrity": {
+              "revision": "aeed298638a1f7b5421b38f5f3cc2d1079b6d9c3",
+              "entry_sha256": "a7220c7a771d7981a8851fd92a44e78f367192eba57c4448f82e3ab847e25829",
+              "archive_sha256": null,
+              "verified_bytes": 17016
+            },
+            "validation": {
+              "status": "partially_supported",
+              "reason": "mass_inertia=partial",
+              "checks": {
+                "parse": "passed",
+                "hierarchy": "passed",
+                "joint_limits": "passed",
+                "mass_inertia": "partial",
+                "meshes": "passed",
+                "fk": "passed",
+                "jacobian": "not_applicable",
+                "gravity": "passed",
+                "collision": "passed",
+                "render": "passed",
+                "impact": "passed"
+              },
+              "metrics": {
+                "links": 9,
+                "joints": 8,
+                "actuated_dof": 4,
+                "total_mass_kg": 0.0,
+                "com_world_m": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "reach_mm": 642.0748,
+                "missing_mesh_count": 0,
+                "warning_count": 0,
+                "error_count": 6,
+                "execution_seconds": 0.7701
+              },
+              "supported_operations": [
+                "parse",
+                "audit",
+                "fk",
+                "gravity",
+                "collision",
+                "render",
+                "impact",
+                "diff"
+              ],
+              "tested_at": "2026-12-27T16:39:08Z"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "reason": "curtain scene, not a robot",
+      "entry": {
+        "id": "curtain_open",
+        "name": "Curtain Open",
+        "manufacturer": "Drake Models",
+        "category": "simulation_benchmark",
+        "dof": 0,
+        "variants": [],
+        "primary_format": "sdf",
+        "validation_status": "passed",
+        "supported_operations": [
+          "parse",
+          "audit",
+          "fk",
+          "collision",
+          "render",
+          "impact",
+          "diff"
+        ],
+        "representations": [
+          {
+            "id": "curtain_open@sdf",
+            "format": "sdf",
+            "source_ecosystem": "drake_models",
+            "source_type": "git",
+            "repository": "https://github.com/RobotLocomotion/models",
+            "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
+            "entry_point": "tutorials/models/curtain_open.sdf",
+            "asset_dirs": [
+              "tutorials"
+            ],
+            "dependencies": {
+              "ros_packages": [],
+              "package_map": {},
+              "xacro_args": {},
+              "external_includes": [],
+              "python_extras": []
+            },
+            "license": "NOASSERTION",
+            "asset_license": "NOASSERTION",
+            "redistribution_allowed": false,
+            "license_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
+            "dof": 0,
+            "variant": null,
+            "integrity": {
+              "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
+              "entry_sha256": "fdaf33d691321c9d6bf9b51a6559a3d9e6e326d6d17a39937948c14e1f47145a",
+              "archive_sha256": null,
+              "verified_bytes": 332
+            },
+            "validation": {
+              "status": "passed",
+              "reason": "All applicable validation checks passed",
+              "checks": {
+                "parse": "passed",
+                "hierarchy": "passed",
+                "joint_limits": "not_applicable",
+                "mass_inertia": "passed",
+                "meshes": "passed",
+                "fk": "passed",
+                "jacobian": "not_applicable",
+                "gravity": "not_applicable",
+                "collision": "passed",
+                "render": "passed",
+                "impact": "passed"
+              },
+              "metrics": {
+                "links": 1,
+                "joints": 0,
+                "actuated_dof": 0,
+                "total_mass_kg": 0.0,
+                "com_world_m": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "reach_mm": 4488.5431,
+                "missing_mesh_count": 0,
+                "warning_count": 0,
+                "error_count": 0,
+                "execution_seconds": 0.8629
+              },
+              "supported_operations": [
+                "parse",
+                "audit",
+                "fk",
+                "collision",
+                "render",
+                "impact",
+                "diff"
+              ],
+              "tested_at": "2026-12-27T16:40:26Z"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "reason": "geometric primitive, not a robot",
+      "entry": {
+        "id": "cylinder",
+        "name": "Cylinder",
+        "manufacturer": "Drake Models",
+        "category": "simulation_benchmark",
+        "dof": 0,
+        "variants": [],
+        "primary_format": "sdf",
+        "validation_status": "passed",
+        "supported_operations": [
+          "parse",
+          "audit",
+          "fk",
+          "collision",
+          "render",
+          "impact",
+          "diff"
+        ],
+        "representations": [
+          {
+            "id": "cylinder@sdf",
+            "format": "sdf",
+            "source_ecosystem": "drake_models",
+            "source_type": "git",
+            "repository": "https://github.com/RobotLocomotion/models",
+            "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
+            "entry_point": "manipulation_station/cylinder.sdf",
+            "asset_dirs": [
+              "manipulation_station"
+            ],
+            "dependencies": {
+              "ros_packages": [],
+              "package_map": {},
+              "xacro_args": {},
+              "external_includes": [],
+              "python_extras": []
+            },
+            "license": "BSD-3-Clause",
+            "asset_license": "BSD-3-Clause",
+            "redistribution_allowed": true,
+            "license_blocker": null,
+            "dof": 0,
+            "variant": null,
+            "integrity": {
+              "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
+              "entry_sha256": "a82ed035f03a251adf02a702eba8b802535213dcfb4ce749677f1b4f812efd0e",
+              "archive_sha256": null,
+              "verified_bytes": 4919
+            },
+            "validation": {
+              "status": "passed",
+              "reason": "All applicable validation checks passed",
+              "checks": {
+                "parse": "passed",
+                "hierarchy": "passed",
+                "joint_limits": "not_applicable",
+                "mass_inertia": "passed",
+                "meshes": "not_applicable",
+                "fk": "passed",
+                "jacobian": "not_applicable",
+                "gravity": "not_applicable",
+                "collision": "passed",
+                "render": "passed",
+                "impact": "passed"
+              },
+              "metrics": {
+                "links": 1,
+                "joints": 0,
+                "actuated_dof": 0,
+                "total_mass_kg": 0.321,
+                "com_world_m": [
+                  0.0042,
+                  0.0,
+                  -0.0059
+                ],
+                "reach_mm": 82.7481,
+                "missing_mesh_count": 0,
+                "warning_count": 0,
+                "error_count": 0,
+                "execution_seconds": 0.2136
+              },
+              "supported_operations": [
+                "parse",
+                "audit",
+                "fk",
+                "collision",
+                "render",
+                "impact",
+                "diff"
+              ],
+              "tested_at": "2026-12-27T16:40:26Z"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "reason": "pendulum control mechanism, not a complete robot",
+      "entry": {
+        "id": "double_pendulum",
+        "name": "Double Pendulum",
+        "manufacturer": "ExampleRobotData",
+        "category": "simulation_benchmark",
+        "dof": 2,
+        "variants": [],
+        "primary_format": "urdf",
+        "validation_status": "passed",
+        "supported_operations": [
+          "parse",
+          "audit",
+          "fk",
+          "jacobian",
+          "gravity",
+          "collision",
+          "render",
+          "impact",
+          "diff"
+        ],
+        "representations": [
+          {
+            "id": "double_pendulum@urdf",
+            "format": "urdf",
+            "source_ecosystem": "example_robot_data",
+            "source_type": "git",
+            "repository": "https://github.com/Gepetto/example-robot-data",
+            "revision": "8f5f4206ef32a3604d3c8f615e11e0c5554fc2dd",
+            "entry_point": "robots/double_pendulum_description/urdf/double_pendulum.urdf",
+            "asset_dirs": [
+              "robots"
+            ],
+            "dependencies": {
+              "ros_packages": [
+                "example-robot-data",
+                "example_robot_descriptions"
+              ],
+              "package_map": {
+                "example-robot-data": ".",
+                "example_robot_descriptions": "."
+              },
+              "xacro_args": {},
+              "external_includes": [],
+              "python_extras": []
+            },
+            "license": "BSD-2-Clause",
+            "asset_license": "BSD-2-Clause",
+            "redistribution_allowed": true,
+            "license_blocker": null,
+            "dof": 2,
+            "variant": null,
+            "integrity": {
+              "revision": "8f5f4206ef32a3604d3c8f615e11e0c5554fc2dd",
+              "entry_sha256": "da35e78442a786afa652d01768226cb8224b6ff324e694c56a5e752bc40946be",
+              "archive_sha256": null,
+              "verified_bytes": 4048
+            },
+            "validation": {
+              "status": "passed",
+              "reason": "All applicable validation checks passed",
+              "checks": {
+                "parse": "passed",
+                "hierarchy": "passed",
+                "joint_limits": "passed",
+                "mass_inertia": "passed",
+                "meshes": "passed",
+                "fk": "passed",
+                "jacobian": "passed",
+                "gravity": "passed",
+                "collision": "passed",
+                "render": "passed",
+                "impact": "passed"
+              },
+              "metrics": {
+                "links": 3,
+                "joints": 2,
+                "actuated_dof": 2,
+                "total_mass_kg": 0.701,
+                "com_world_m": [
+                  0.017454,
+                  1e-06,
+                  0.143113
+                ],
+                "reach_mm": 355.825,
+                "missing_mesh_count": 0,
+                "warning_count": 0,
+                "error_count": 0,
+                "execution_seconds": 0.4042
+              },
+              "supported_operations": [
+                "parse",
+                "audit",
+                "fk",
+                "jacobian",
+                "gravity",
+                "collision",
+                "render",
+                "impact",
+                "diff"
+              ],
+              "tested_at": "2026-12-27T16:40:27Z"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "reason": "pendulum control mechanism, not a complete robot",
+      "entry": {
+        "id": "double_pendulum_continuous",
+        "name": "Double Pendulum Continuous",
+        "manufacturer": "ExampleRobotData",
+        "category": "simulation_benchmark",
+        "dof": 2,
+        "variants": [],
+        "primary_format": "urdf",
+        "validation_status": "passed",
+        "supported_operations": [
+          "parse",
+          "audit",
+          "fk",
+          "jacobian",
+          "gravity",
+          "collision",
+          "render",
+          "impact",
+          "diff"
+        ],
+        "representations": [
+          {
+            "id": "double_pendulum_continuous@urdf",
+            "format": "urdf",
+            "source_ecosystem": "example_robot_data",
+            "source_type": "git",
+            "repository": "https://github.com/Gepetto/example-robot-data",
+            "revision": "8f5f4206ef32a3604d3c8f615e11e0c5554fc2dd",
+            "entry_point": "robots/double_pendulum_description/urdf/double_pendulum_continuous.urdf",
+            "asset_dirs": [
+              "robots"
+            ],
+            "dependencies": {
+              "ros_packages": [
+                "example-robot-data",
+                "example_robot_descriptions"
+              ],
+              "package_map": {
+                "example-robot-data": ".",
+                "example_robot_descriptions": "."
+              },
+              "xacro_args": {},
+              "external_includes": [],
+              "python_extras": []
+            },
+            "license": "BSD-2-Clause",
+            "asset_license": "BSD-2-Clause",
+            "redistribution_allowed": true,
+            "license_blocker": null,
+            "dof": 2,
+            "variant": null,
+            "integrity": {
+              "revision": "8f5f4206ef32a3604d3c8f615e11e0c5554fc2dd",
+              "entry_sha256": "ebdef1b5d1182149f7740ad7d513cc6d1b5efb55b00e6ff355ae37ee2e19c316",
+              "archive_sha256": null,
+              "verified_bytes": 4052
+            },
+            "validation": {
+              "status": "passed",
+              "reason": "All applicable validation checks passed",
+              "checks": {
+                "parse": "passed",
+                "hierarchy": "passed",
+                "joint_limits": "passed",
+                "mass_inertia": "passed",
+                "meshes": "passed",
+                "fk": "passed",
+                "jacobian": "passed",
+                "gravity": "passed",
+                "collision": "passed",
+                "render": "passed",
+                "impact": "passed"
+              },
+              "metrics": {
+                "links": 3,
+                "joints": 2,
+                "actuated_dof": 2,
+                "total_mass_kg": 0.701,
+                "com_world_m": [
+                  0.017454,
+                  1e-06,
+                  0.143113
+                ],
+                "reach_mm": 355.825,
+                "missing_mesh_count": 0,
+                "warning_count": 0,
+                "error_count": 0,
+                "execution_seconds": 0.5479
+              },
+              "supported_operations": [
+                "parse",
+                "audit",
+                "fk",
+                "jacobian",
+                "gravity",
+                "collision",
+                "render",
+                "impact",
+                "diff"
+              ],
+              "tested_at": "2026-12-27T16:40:27Z"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "reason": "environment scene, not a robot",
+      "entry": {
+        "id": "living_room",
+        "name": "Living Room",
+        "manufacturer": "Drake Models",
+        "category": "simulation_benchmark",
+        "dof": 0,
+        "variants": [],
+        "primary_format": "sdf",
+        "validation_status": "passed",
+        "supported_operations": [
+          "parse",
+          "audit",
+          "fk",
+          "collision",
+          "render",
+          "impact",
+          "diff"
+        ],
+        "representations": [
+          {
+            "id": "living_room@sdf",
+            "format": "sdf",
+            "source_ecosystem": "drake_models",
+            "source_type": "git",
+            "repository": "https://github.com/RobotLocomotion/models",
+            "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
+            "entry_point": "tutorials/models/living_room.sdf",
+            "asset_dirs": [
+              "tutorials"
+            ],
+            "dependencies": {
+              "ros_packages": [],
+              "package_map": {},
+              "xacro_args": {},
+              "external_includes": [],
+              "python_extras": []
+            },
+            "license": "NOASSERTION",
+            "asset_license": "NOASSERTION",
+            "redistribution_allowed": false,
+            "license_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
+            "dof": 0,
+            "variant": null,
+            "integrity": {
+              "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
+              "entry_sha256": "f30f6e5402083e2c1b0bbd54d2b17bda0c9898b022a4e7b4dcf3c20ad86d1995",
+              "archive_sha256": null,
+              "verified_bytes": 337
+            },
+            "validation": {
+              "status": "passed",
+              "reason": "All applicable validation checks passed",
+              "checks": {
+                "parse": "passed",
+                "hierarchy": "passed",
+                "joint_limits": "not_applicable",
+                "mass_inertia": "passed",
+                "meshes": "passed",
+                "fk": "passed",
+                "jacobian": "not_applicable",
+                "gravity": "not_applicable",
+                "collision": "passed",
+                "render": "passed",
+                "impact": "passed"
+              },
+              "metrics": {
+                "links": 1,
+                "joints": 0,
+                "actuated_dof": 0,
+                "total_mass_kg": 0.0,
+                "com_world_m": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "reach_mm": 5314.1321,
+                "missing_mesh_count": 0,
+                "warning_count": 0,
+                "error_count": 0,
+                "execution_seconds": 4.6898
+              },
+              "supported_operations": [
+                "parse",
+                "audit",
+                "fk",
+                "collision",
+                "render",
+                "impact",
+                "diff"
+              ],
+              "tested_at": "2026-12-27T16:40:32Z"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
