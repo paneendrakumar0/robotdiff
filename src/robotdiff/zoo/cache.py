@@ -122,6 +122,21 @@ def _sparse_patterns(rep: ModelRepresentation) -> list[str]:
     return sorted(patterns)
 
 
+def _resolve_package_map(checkout_root: Path, rep: ModelRepresentation) -> dict[str, Path]:
+    root_res = checkout_root.resolve()
+    resolved_map: dict[str, Path] = {}
+    for pkg_name, rel in rep.dependencies.package_map.items():
+        safe = validate_safe_relative_path(rel, field_name="package_map target")
+        candidate = (root_res / safe).resolve()
+        try:
+            candidate.relative_to(root_res)
+        except ValueError as exc:
+            raise RobotDiffError(f"Package map target escapes cache root: '{rel}'") from exc
+        if candidate.is_dir():
+            resolved_map[pkg_name] = candidate
+    return resolved_map
+
+
 def _discover_package_roots(checkout_root: Path, rep: ModelRepresentation) -> list[Path]:
     roots: list[Path] = []
     seen: set[Path] = set()
@@ -133,13 +148,7 @@ def _discover_package_roots(checkout_root: Path, rep: ModelRepresentation) -> li
             roots.append(resolved)
 
     root_res = checkout_root.resolve()
-    for rel in rep.dependencies.package_map.values():
-        safe = validate_safe_relative_path(rel, field_name="package_map target")
-        candidate = (root_res / safe).resolve()
-        try:
-            candidate.relative_to(root_res)
-        except ValueError as exc:
-            raise RobotDiffError(f"Package map target escapes cache root: '{rel}'") from exc
+    for candidate in _resolve_package_map(root_res, rep).values():
         _add(candidate)
 
     _add(root_res)
@@ -166,6 +175,7 @@ class CachedModel:
     archive_sha256: str | None = None
     xacro_args: dict[str, str] = field(default_factory=dict)
     package_roots: list[Path] = field(default_factory=list)
+    package_map: dict[str, Path] = field(default_factory=dict)
     redistribution_allowed: bool = False
     license_blocker: str | None = None
 
@@ -173,17 +183,30 @@ class CachedModel:
 @contextmanager
 def scoped_model_environment(cached: CachedModel) -> Iterator[None]:
     """Temporarily expose isolated package/model search roots without touching host ROS setup."""
-    if not cached.package_roots:
+    if not cached.package_roots and not cached.package_map:
         yield
         return
 
     joined = os.pathsep.join(str(p) for p in cached.package_roots)
     env_keys = ("ROS_PACKAGE_PATH", "GAZEBO_MODEL_PATH", "GZ_SIM_RESOURCE_PATH")
-    previous = {k: os.environ.get(k) for k in env_keys}
+    previous = {k: os.environ.get(k) for k in (*env_keys, "ROBOTDIFF_PACKAGE_MAP")}
     try:
-        for key in env_keys:
-            cur = previous[key]
-            os.environ[key] = f"{joined}{os.pathsep}{cur}" if cur else joined
+        if joined:
+            for key in env_keys:
+                cur = previous[key]
+                os.environ[key] = f"{joined}{os.pathsep}{cur}" if cur else joined
+        if cached.package_map:
+            merged_map: dict[str, str] = {}
+            prev_raw = (previous.get("ROBOTDIFF_PACKAGE_MAP") or "").strip()
+            if prev_raw:
+                try:
+                    loaded = json.loads(prev_raw)
+                    if isinstance(loaded, dict):
+                        merged_map.update({str(k): str(v) for k, v in loaded.items()})
+                except ValueError:
+                    pass
+            merged_map.update({k: str(v) for k, v in cached.package_map.items()})
+            os.environ["ROBOTDIFF_PACKAGE_MAP"] = json.dumps(merged_map)
         yield
     finally:
         for key, old_val in previous.items():
@@ -371,6 +394,7 @@ class ModelCache:
             for k, v in rep.dependencies.xacro_args.items()
         }
         pkg_roots = _discover_package_roots(checkout_root, rep)
+        pkg_map = _resolve_package_map(checkout_root, rep)
         return CachedModel(
             model_id=entry.id,
             representation_id=rep.id,
@@ -382,6 +406,7 @@ class ModelCache:
             archive_sha256=archive_sha256,
             xacro_args=xacro_args,
             package_roots=pkg_roots,
+            package_map=pkg_map,
             redistribution_allowed=rep.redistribution_allowed,
             license_blocker=rep.license_blocker,
         )
@@ -419,6 +444,7 @@ class ModelCache:
                 self._run_git(slot_root, "checkout", "--detach", rep.revision)
             return
 
+        slot_root.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=slot_root.parent, prefix=".tmp-git-") as tmp:
             worktree = Path(tmp)
             self._run_git(worktree, "init", "-q")
@@ -445,6 +471,7 @@ class ModelCache:
         ver = urllib.parse.quote(rep.revision.strip() or "tip")
         zip_url = f"https://fuel.gazebosim.org/1.0/{enc_owner}/models/{enc_name}/{ver}/{enc_name}.zip"
 
+        slot_root.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=slot_root.parent, prefix=".tmp-fuel-") as tmp:
             tmp_dir = Path(tmp)
             zip_path = tmp_dir / "model.zip"
@@ -452,10 +479,14 @@ class ModelCache:
             extract_dir = tmp_dir / "extracted"
             extract_dir.mkdir()
             _safe_extract_zip(zip_path, extract_dir, max_bytes=self.max_model_bytes)
+            source_dir = extract_dir
+            if not (source_dir / rep.entry_point).is_file():
+                children = [p for p in source_dir.iterdir() if p.is_dir()]
+                if len(children) == 1 and (children[0] / rep.entry_point).is_file():
+                    source_dir = children[0]
             if slot_root.exists():
                 shutil.rmtree(slot_root, ignore_errors=True)
-            slot_root.parent.mkdir(parents=True, exist_ok=True)
-            extract_dir.replace(slot_root)
+            source_dir.replace(slot_root)
             return archive_sha256
 
     def _fetch_http_file(self, rep: ModelRepresentation, slot_root: Path) -> None:

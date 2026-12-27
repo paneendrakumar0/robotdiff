@@ -176,7 +176,7 @@ def evaluate_cached_model(
     checks.parse = CheckOutcome.PASSED
     metrics.links = len(model.links)
     metrics.joints = len(model.joints)
-    metrics.actuated_dof = model.dof_count
+    metrics.actuated_dof = sum(joint.dof for joint in model.joints.values())
     metrics.warning_count = len(model.warnings)
 
     if not model.links:
@@ -236,7 +236,7 @@ def evaluate_cached_model(
     kin_zero = audit_report.kinematics
     metrics.total_mass_kg = round(float(kin_zero.total_mass_kg), 6)
     metrics.com_world_m = [round(float(x), 6) for x in kin_zero.com_world_m.tolist()]
-    metrics.reach_mm = round(float(kin_zero.max_reach_mm), 4)
+    metrics.reach_mm = round(float(kin_zero.reach_mm), 4)
 
     fk_ok = True
     try:
@@ -407,6 +407,7 @@ def validate_representation(
         "archive_sha256": cached.archive_sha256,
         "xacro_args": cached.xacro_args,
         "package_roots": [str(p) for p in cached.package_roots],
+        "package_map": {k: str(v) for k, v in cached.package_map.items()},
         "redistribution_allowed": cached.redistribution_allowed,
         "license_blocker": cached.license_blocker,
         "render_enabled": render_enabled,
@@ -471,6 +472,7 @@ def _worker_main() -> int:
         archive_sha256=spec.get("archive_sha256"),
         xacro_args=dict(spec.get("xacro_args", {})),
         package_roots=[Path(p) for p in spec.get("package_roots", [])],
+        package_map={str(k): Path(v) for k, v in spec.get("package_map", {}).items()},
         redistribution_allowed=bool(spec.get("redistribution_allowed", False)),
         license_blocker=spec.get("license_blocker"),
     )

@@ -424,6 +424,10 @@ def _run_zoo_validation(
                     rep.integrity.archive_sha256 = cached.archive_sha256
             if val.checks.parse == "passed":
                 parsed += 1
+                if rep.dof is None and val.metrics.actuated_dof is not None:
+                    rep.dof = val.metrics.actuated_dof
+                if entry.dof is None and val.metrics.actuated_dof is not None:
+                    entry.dof = val.metrics.actuated_dof
             rep.validation = val
             status_counts[str(val.status)] = status_counts.get(str(val.status), 0) + 1
             rows.append(
