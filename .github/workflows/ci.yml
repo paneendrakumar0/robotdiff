@@ -6,6 +6,9 @@ on:
       - main
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   verify:
     strategy:
@@ -68,6 +71,12 @@ jobs:
           set -e
           test "${rc_reg}" -eq 1
           test "${rc_err}" -eq 2
+
+      - name: Verify Model Zoo registry and offline CLI commands
+        run: |
+          uv run --no-sync robotdiff models list --limit 1 --format json
+          uv run --no-sync robotdiff models info franka_emika_panda --json
+          uv run --no-sync robotdiff models search panda --json
 
       - name: Build distribution packages
         run: uv build
