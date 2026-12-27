@@ -112,7 +112,7 @@ def _sparse_patterns(rep: ModelRepresentation) -> list[str]:
 
     for raw_dir in rep.asset_dirs:
         rel_dir = validate_safe_relative_path(raw_dir, field_name="asset_dir")
-        patterns.add(f"/{rel_dir}/")
+        patterns.add("/*" if rel_dir == "." else f"/{rel_dir}/")
 
     for target in rep.dependencies.package_map.values():
         rel_target = validate_safe_relative_path(target, field_name="package_map target")
