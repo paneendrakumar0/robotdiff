@@ -7,6 +7,7 @@ import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -88,6 +89,12 @@ def _dir_size_bytes(path: Path) -> int:
             if not fp.is_symlink():
                 total += fp.stat().st_size
     return total
+
+
+def _remove_readonly(func: Any, path: str, _exc_info: Any) -> None:
+    """Allow explicit cache cleanup to remove Git's read-only Windows files."""
+    os.chmod(path, stat.S_IRWXU)
+    func(path)
 
 
 def _repo_slug(repo_url: str) -> str:
@@ -625,7 +632,7 @@ class ModelCache:
                 break
             path = Path(str(meta.get("path", "")))
             if path.exists():
-                shutil.rmtree(path, ignore_errors=True)
+                shutil.rmtree(path, onerror=_remove_readonly)
             total -= sizes.get(key, 0)
             index.pop(key, None)
             evicted += 1
@@ -642,7 +649,7 @@ class ModelCache:
             for sub in ("sources", "fuel"):
                 target = self.root / sub
                 if target.exists():
-                    shutil.rmtree(target, ignore_errors=True)
+                    shutil.rmtree(target, onerror=_remove_readonly)
             if self.index_path.exists():
                 self.index_path.unlink()
             return count
@@ -653,7 +660,7 @@ class ModelCache:
             if model_id in ids:
                 path = Path(str(index[key].get("path", "")))
                 if path.exists():
-                    shutil.rmtree(path, ignore_errors=True)
+                    shutil.rmtree(path, onerror=_remove_readonly)
                 index.pop(key, None)
                 removed += 1
         self._save_index(index)
