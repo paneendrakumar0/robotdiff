@@ -300,7 +300,8 @@ def run_stage(
     now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     skip_rep_ids = set(session_evals.keys()) if session_evals else None
 
-    if not offline:
+    bounded_online = not offline and cache.max_cache_bytes > 0
+    if not offline and not bounded_online:
         print(f"[stage {stage_limit}] Prefetching repositories...", flush=True)
         fetch_errors = _prefetch_stage_sources(
             entries,
@@ -316,6 +317,7 @@ def run_stage(
         fetch_errors = {}
 
     tasks: list[tuple[ZooModelEntry, ModelRepresentation, CachedModel | None, str | None]] = []
+    online_results: dict[int, tuple[RepresentationValidation, int | None]] = {}
     cached_index_updates: list[
         tuple[str, Path, ZooModelEntry, ModelRepresentation, CachedModel]
     ] = []
@@ -335,8 +337,18 @@ def run_stage(
                 continue
 
             try:
-                cached = cache.fetch(entry, rep, offline=True, verify_integrity=True)
-                cached_index_updates.append((slot_key, slot_root, entry, rep, cached))
+                cached = cache.fetch(
+                    entry, rep, offline=not bounded_online, verify_integrity=True
+                )
+                if bounded_online:
+                    online_results[len(tasks)] = _run_worker(
+                        cached,
+                        render_enabled=render_enabled,
+                        timeout_seconds=timeout_seconds,
+                        memory_mib=memory_mib,
+                    )
+                else:
+                    cached_index_updates.append((slot_key, slot_root, entry, rep, cached))
                 tasks.append((entry, rep, cached, None))
             except Exception as exc:
                 tasks.append((entry, rep, None, f"{type(exc).__name__}: {exc}"))
@@ -351,8 +363,13 @@ def run_stage(
             archive_sha256=cached.archive_sha256,
         )
 
-    eval_indices = [i for i, (_, _, c, err) in enumerate(tasks) if c is not None and err is None]
-    worker_results: dict[int, tuple[RepresentationValidation, int | None]] = {}
+    eval_indices = [
+        i for i, (_, _, c, err) in enumerate(tasks)
+        if c is not None and err is None and i not in online_results
+    ]
+    worker_results: dict[int, tuple[RepresentationValidation, int | None]] = dict(
+        online_results
+    )
     with ThreadPoolExecutor(max_workers=workers) as pool:
         fut_map = {
             pool.submit(
@@ -471,6 +488,7 @@ def run_stage(
         "stage": stage_limit,
         "timeout_seconds": timeout_seconds,
         "memory_mib": memory_mib,
+        "bounded_cache_worker_mode": bounded_online,
         "elapsed_seconds": elapsed,
         "cache_dir": str(get_cache_dir(cache.root)),
         "cache_slots": cache_stat["slot_count"],
@@ -485,7 +503,7 @@ def run_stage(
             "successfully_downloaded": downloaded,
             "successfully_parsed": parsed,
             "reused_prior_representations": reused_prior,
-            "evaluated_this_stage": len(eval_indices),
+            "evaluated_this_stage": len(eval_indices) + len(online_results),
             "fully_validated": phys_statuses[str(ValidationStatus.PASSED)],
             "partially_supported": phys_statuses[str(ValidationStatus.PARTIALLY_SUPPORTED)],
             "unsupported": phys_statuses[str(ValidationStatus.UNSUPPORTED)],

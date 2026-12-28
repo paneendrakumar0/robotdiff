@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import io
 import os
 import shutil
 import subprocess
@@ -178,13 +179,69 @@ def test_zip_slip_and_symlink_rejection_and_lru_prune(tmp_path: Path) -> None:
     cache.fetch(e_a, r_a)
     time.sleep(0.02)
     cache.fetch(e_b, r_b)
-    evicted = cache.prune(max_bytes=1024 * 1024)
-    assert evicted >= 1
     st = cache.status()
-    assert st["total_bytes"] <= 1024 * 1024 or st["slot_count"] <= 1
+    assert st["total_bytes"] <= 1024 * 1024
+    assert st["slot_count"] == 1
+    assert not cache._slot_dir_and_key(r_a)[1].exists()
+    assert cache._slot_dir_and_key(r_b)[1].exists()
+    assert cache.prune(max_bytes=1024 * 1024) == 0
 
     removed = cache.clear()
     assert removed >= 0
     assert not (tmp_path / "lru_cache/sources").exists()
     assert os.environ.get("ROBOTDIFF_OFFLINE") is None
     shutil.rmtree(tmp_path, ignore_errors=True)
+
+
+def test_fetch_rejects_oversized_checkout_and_cleans_interrupted_temp(tmp_path: Path) -> None:
+    source = Path("examples/six_dof_arm/v1.urdf").read_text(encoding="utf-8")
+    # Incompressible input ensures both the sparse Git object and checkout count.
+    oversized = source + "\n<!-- " + os.urandom(2 * 1024 * 1024).hex() + " -->\n"
+    repo = tmp_path / "large_repo"
+    revision = _init_local_git_repo(repo, {"large.urdf": oversized})
+    entry, rep = _make_git_entry(
+        model_id="large_bot", repo_path=repo, rev=revision, entry_point="large.urdf"
+    )
+    cache = ModelCache(tmp_path / "small_cache", max_cache_mb=1, allow_local_remotes=True)
+    stale = cache.root / "sources" / ".tmp-git-interrupted"
+    stale.mkdir(parents=True)
+    (stale / "partial").write_bytes(b"partial")
+
+    with pytest.raises(RobotDiffError, match="cache budget"):
+        cache.fetch(entry, rep)
+
+    assert not stale.exists()
+    assert not cache._slot_dir_and_key(rep)[1].exists()
+    assert cache.status()["total_bytes"] <= cache.max_cache_bytes
+
+
+def test_cache_transaction_lock_rejects_concurrent_writer(tmp_path: Path) -> None:
+    first = ModelCache(tmp_path / "shared")
+    second = ModelCache(tmp_path / "shared", timeout_seconds=0)
+    with (
+        first._transaction_lock(),
+        pytest.raises(RobotDiffError, match="cache lock"),
+        second._transaction_lock(),
+    ):
+        pass
+
+
+def test_http_download_counts_temp_bytes_and_cleans_partial_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class Response(io.BytesIO):
+        headers: dict[str, str] = {}
+
+    monkeypatch.setattr(
+        "robotdiff.zoo.cache.urllib.request.urlopen",
+        lambda _request, timeout: Response(b"a" * (2 * 1024 * 1024)),
+    )
+    cache = ModelCache(tmp_path / "http_cache", max_cache_mb=1, max_model_mb=4)
+    cache._ensure_layout()
+    temporary = cache.root / "fuel" / "partial.zip"
+
+    with pytest.raises(RobotDiffError, match="cache budget"):
+        cache._download_bounded("https://example.com/model.zip", temporary)
+
+    assert not temporary.exists()
+    assert cache.status()["total_bytes"] == 0
