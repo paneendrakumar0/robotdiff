@@ -130,6 +130,19 @@ def parse_mjcf_element(root: etree._Element, *, source_path: Path | None = None)
         file_path=source_path,
     )
     warnings: list[ParseWarning] = []
+    for equality in root.findall("equality"):
+        constraints = [child for child in equality if isinstance(child.tag, str)]
+        if constraints:
+            warnings.append(
+                ParseWarning(
+                    message=(
+                        "MJCF equality constraints are not modeled; constrained "
+                        "kinematics and dynamics may differ from MuJoCo"
+                    ),
+                    line=equality.sourceline,
+                    code="unsupported_mjcf_equality_constraints",
+                )
+            )
 
     compiler = _parse_compiler(root, base_dir=base_dir, file_path=source_path, warnings=warnings)
     defaults = _parse_defaults(root)
