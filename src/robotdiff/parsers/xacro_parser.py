@@ -45,6 +45,9 @@ _XACRO_DIRECTIVES = frozenset(
 _URDF_RESERVED_TAGS = frozenset(
     {"robot", "link", "joint", "material", "gazebo", "sensor", "transmission", "ros2_control"}
 )
+_SAFE_STR_METHODS = frozenset(
+    {"strip", "lstrip", "rstrip", "lower", "upper", "replace", "startswith", "endswith", "split"}
+)
 
 _SAFE_MATH_FUNCS: dict[str, Any] = {
     "pi": math.pi,
@@ -362,6 +365,37 @@ def _handle_xacro_directive(
                 line=elem.sourceline,
             )
         inc_root = parse_xml_file(inc_path)
+        ns_raw = elem.get("ns")
+        if ns_raw is not None:
+            ns_name = _eval_string(ns_raw, ctx, file_path, elem.sourceline).strip()
+            if not ns_name or any(ch.isspace() or ch == "." for ch in ns_name):
+                raise XacroExpansionError(
+                    f"Invalid <xacro:include> namespace '{ns_name}'",
+                    file_path=file_path,
+                    line=elem.sourceline,
+                )
+            inc_ctx = _XacroContext(
+                args=dict(ctx.args),
+                properties=dict(ctx.properties),
+                macros=dict(ctx.macros),
+                blocks=dict(ctx.blocks),
+                include_stack=[*ctx.include_stack, inc_path],
+                global_properties=ctx.global_properties,
+            )
+            expanded = _expand_children(list(inc_root), ctx=inc_ctx, file_path=inc_path)
+            ctx.args.update(inc_ctx.args)
+            for mname, macro_def in inc_ctx.macros.items():
+                if mname not in ctx.macros or macro_def is not ctx.macros[mname]:
+                    ctx.macros[f"{ns_name}.{mname}"] = macro_def
+            ns_props = dict(ctx.properties.get(ns_name, {})) if isinstance(
+                ctx.properties.get(ns_name), Mapping
+            ) else {}
+            for pname, pval in inc_ctx.properties.items():
+                if pname not in ctx.properties or ctx.properties[pname] != pval:
+                    ns_props[pname] = pval
+            ctx.properties[ns_name] = ns_props
+            return expanded
+
         ctx.include_stack.append(inc_path)
         try:
             return _expand_children(list(inc_root), ctx=ctx, file_path=inc_path)
@@ -674,22 +708,22 @@ def _eval_string(
     file_path: Path,
     line: int | None,
 ) -> str:
-    prepared = _substitute_dollars(raw, ctx, file_path, line)
-
     def _repl(match: re.Match[str]) -> str:
         val = _safe_eval_expr(match.group(1), ctx, file_path, line)
         if isinstance(val, bool):
             return "true" if val else "false"
         return str(val)
 
-    # Loop until no nested ${...} remain (up to safe depth)
+    # Alternate $(arg)/$(find) and ${...} until fixed point so $(find ${pkg}) works cleanly.
     prev = None
-    curr = prepared
+    curr = raw
     for _ in range(10):
-        if curr == prev or "${" not in curr:
+        if curr == prev:
             break
         prev = curr
-        curr = _EXPR_PATTERN.sub(_repl, curr)
+        curr = _substitute_dollars(curr, ctx, file_path, line)
+        if "${" in curr:
+            curr = _EXPR_PATTERN.sub(_repl, curr)
     return curr
 
 
@@ -723,6 +757,8 @@ def _safe_eval_expr(
             ) from exc
 
     env["xacro.load_yaml"] = _load_yaml
+    env["load_yaml"] = _load_yaml
+    env["math"] = dict(_SAFE_MATH_FUNCS)
 
     try:
         node = ast.parse(expr.strip(), mode="eval")
@@ -821,17 +857,30 @@ def _eval_ast_node(
     if (
         isinstance(node, ast.Call)
         and isinstance(node.func, ast.Attribute)
-        and isinstance(node.func.value, ast.Name)
-        and node.func.value.id == "xacro"
-        and node.func.attr == "load_yaml"
         and not node.keywords
     ):
+        attr_name = node.func.attr
         args = [_eval_ast_node(arg, env, expr, file_path, line) for arg in node.args]
-        if len(args) != 1 or not isinstance(args[0], str):
-            raise XacroExpansionError(
-                "xacro.load_yaml expects one file path", file_path=file_path, line=line
-            )
-        return env["xacro.load_yaml"](args[0])
+        if (
+            isinstance(node.func.value, ast.Name)
+            and node.func.value.id == "xacro"
+            and attr_name == "load_yaml"
+        ):
+            if len(args) != 1 or not isinstance(args[0], str):
+                raise XacroExpansionError(
+                    "xacro.load_yaml expects one file path", file_path=file_path, line=line
+                )
+            return env["xacro.load_yaml"](args[0])
+        target = _eval_ast_node(node.func.value, env, expr, file_path, line)
+        if isinstance(target, Mapping) and attr_name in target and callable(target[attr_name]):
+            return target[attr_name](*args)
+        if isinstance(target, str) and attr_name in _SAFE_STR_METHODS:
+            return getattr(target, attr_name)(*args)
+        raise XacroExpansionError(
+            f"Unsupported method call '{attr_name}' in xacro expression '${{{expr}}}'",
+            file_path=file_path,
+            line=line,
+        )
     if isinstance(node, ast.Subscript):
         obj = _eval_ast_node(node.value, env, expr, file_path, line)
         if isinstance(node.slice, ast.Slice):
@@ -867,7 +916,11 @@ def _eval_ast_node(
         key = _eval_ast_node(node.slice, env, expr, file_path, line)
         if isinstance(obj, Mapping) and isinstance(key, (str, int)) and key in obj:
             return obj[key]
-        if isinstance(obj, (list, tuple)) and isinstance(key, int) and -len(obj) <= key < len(obj):
+        if (
+            isinstance(obj, (list, tuple, str))
+            and isinstance(key, int)
+            and -len(obj) <= key < len(obj)
+        ):
             return obj[key]
         raise XacroExpansionError(
             f"Invalid lookup in xacro expression '${{{expr}}}'", file_path=file_path, line=line
