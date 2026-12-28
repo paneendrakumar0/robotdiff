@@ -75,5 +75,21 @@
       "physical_params": "{repo_root}/ur_description/config/ur10/physical_parameters.yaml",
       "visual_params": "{repo_root}/ur_description/config/ur10/visual_parameters.yaml"
     }
+  },
+  {
+    "repository": "https://github.com/Kinovarobotics/ros2_kortex",
+    "commit": "b2aa46b29ae8fadd5b293c57e3500925c61eb8e8",
+    "license": "BSD-3-Clause",
+    "asset_license": "UNREVIEWED",
+    "model": "kortex_description/robots/gen3_lite.urdf",
+    "category": "industrial_manipulator",
+    "asset_dirs": [
+      "kortex_description/robots",
+      "kortex_description/arms/gen3_lite/6dof/meshes",
+      "kortex_description/grippers/gen3_lite_2f/meshes"
+    ],
+    "package_map": {
+      "kortex_description": "kortex_description"
+    }
   }
 ]

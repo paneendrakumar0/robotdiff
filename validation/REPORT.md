@@ -90,6 +90,13 @@ non-standalone inputs. They do not count as parser failures or robot successes.
   URDF remains unchanged and its geometry is classified as partial; the
   repository's `gen3_lite_macro.xacro` uses the existing asset paths but is a
   macro library, not a standalone replacement model.
+- A separately pinned official `ros2_kortex` Gen3 Lite URDF was checked without
+  editing either source. Its package map and mesh directories resolved every
+  mesh URI: 15 links, 14 joints, parse and render success, zero missing-mesh
+  warnings, 1.064 s worker time, and 187,940 KiB peak RSS. The audit still
+  reports a zero-mass end-effector link and one self-collision. Repository-level
+  BSD terms do not establish each mesh license; assets remain unbundled. See
+  [`results_extra_with_official_kinova.json`](results_extra_with_official_kinova.json).
 - 17 SDF worlds contain multiple model/include entries. RobotDiff analyzes only
   the first resolvable model and now emits `unsupported_multi_model_world`.
   These entries are `UNSUPPORTED` for full-world analysis despite parsing and
@@ -139,7 +146,7 @@ which scene/mesh triangle budgets (`48,000` / `6,000`) reduced to 258,172 KiB.
 - [Third-party licenses](THIRD_PARTY_LICENSES.md): MIT package + 26 permissive
   transitive runtime dependencies (`0` copyleft deps); external benchmark assets
   stay unbundled.
-- `tests/` runs 134 deterministic unit/security/Hypothesis tests and `ruff check .` clean locally after MJCF warning and root-pose corrections.
+- `tests/` runs 135 deterministic unit/security/Hypothesis tests and `ruff check .` clean locally, including pinned ROS package mapping in benchmark workers.
 
 ## Installation and integrations
 
