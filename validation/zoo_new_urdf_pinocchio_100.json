@@ -1,0 +1,304 @@
+{
+  "schema_version": "1.0",
+  "reference": "Pinocchio",
+  "requested_configurations_per_model": 100,
+  "timeout_seconds_per_model": 600,
+  "results": [
+    {
+      "available": true,
+      "reference": "Pinocchio",
+      "reference_version": "4.1.0",
+      "configuration_count": 100,
+      "tolerance": 1e-08,
+      "metrics": {
+        "mass_error_kg_max": 0.0,
+        "com_error_m_max": 3.3426190354915205e-16,
+        "fk_position_error_m_max": 1.0175362097255202e-15,
+        "fk_rotation_error_max": 1.1102230246251565e-15,
+        "jacobian_error_max": 1.1102230246251565e-15,
+        "gravity_load_error_max": 1.7053025658242404e-13
+      },
+      "mean_errors": {
+        "mass_error_kg": 0.0,
+        "com_error_m": 1.0839739873463672e-16,
+        "fk_position_error_m": 1.660212088262652e-16,
+        "fk_rotation_error": 2.480402794809001e-16,
+        "jacobian_error": 4.609507220365572e-16,
+        "gravity_load_error": 4.497279728624505e-15
+      },
+      "rms_errors": {
+        "mass_error_kg": 0.0,
+        "com_error_m": 1.331636557741813e-16,
+        "fk_position_error_m": 2.324025233412201e-16,
+        "fk_rotation_error": 3.1024492643027803e-16,
+        "jacobian_error": 4.932518966685201e-16,
+        "gravity_load_error": 1.3793860503859885e-14
+      },
+      "passed": true,
+      "model_id": "galaxea_r1_pro",
+      "representation_id": "galaxea_r1_pro@urdf",
+      "source_revision": "abe7f5161eeaa150e6eaffdf443af5df7f23f356",
+      "entry_sha256": "ed0bfa3343c7602fc38883d57d846f16d5decb844d82920918313713593e8681",
+      "license": "Apache-2.0"
+    },
+    {
+      "available": true,
+      "reference": "Pinocchio",
+      "reference_version": "4.1.0",
+      "configuration_count": 100,
+      "tolerance": 1e-08,
+      "metrics": {
+        "mass_error_kg_max": 0.0,
+        "com_error_m_max": 2.4912465244908755e-16,
+        "fk_position_error_m_max": 7.100763757798019e-16,
+        "fk_rotation_error_max": 1.7763568394002505e-15,
+        "jacobian_error_max": 1.7763568394002505e-15,
+        "gravity_load_error_max": 1.4210854715202004e-14
+      },
+      "mean_errors": {
+        "mass_error_kg": 0.0,
+        "com_error_m": 1.113793316204513e-16,
+        "fk_position_error_m": 1.709901637912808e-16,
+        "fk_rotation_error": 5.825548462905043e-16,
+        "jacobian_error": 1.0414759332721957e-15,
+        "gravity_load_error": 1.3171143185837302e-15
+      },
+      "rms_errors": {
+        "mass_error_kg": 0.0,
+        "com_error_m": 1.237916293085874e-16,
+        "fk_position_error_m": 2.2864841575056784e-16,
+        "fk_rotation_error": 7.140916366036928e-16,
+        "jacobian_error": 1.0646709136888223e-15,
+        "gravity_load_error": 2.7445375167059116e-15
+      },
+      "passed": true,
+      "model_id": "i2rt_big_yam",
+      "representation_id": "i2rt_big_yam@urdf",
+      "source_revision": "120c3c81400171174604e503943f8d1ebc891058",
+      "entry_sha256": "b49f6afbf92c7e493f262a12219b4d31fc87278a4627f7b83cbd74ececaf11a8",
+      "license": "MIT"
+    },
+    {
+      "available": true,
+      "reference": "Pinocchio",
+      "reference_version": "4.1.0",
+      "configuration_count": 100,
+      "tolerance": 1e-08,
+      "metrics": {
+        "mass_error_kg_max": 0.0,
+        "com_error_m_max": 3.46962041996462e-16,
+        "fk_position_error_m_max": 6.888752704931532e-16,
+        "fk_rotation_error_max": 1.5543122344752192e-15,
+        "jacobian_error_max": 1.2212453270876722e-15,
+        "gravity_load_error_max": 1.5987211554602254e-14
+      },
+      "mean_errors": {
+        "mass_error_kg": 0.0,
+        "com_error_m": 1.6979845738345638e-16,
+        "fk_position_error_m": 1.5497647180888066e-16,
+        "fk_rotation_error": 5.601879878179715e-16,
+        "jacobian_error": 6.709563460383094e-16,
+        "gravity_load_error": 1.039055058663915e-15
+      },
+      "rms_errors": {
+        "mass_error_kg": 0.0,
+        "com_error_m": 1.8368489883153037e-16,
+        "fk_position_error_m": 2.0948146233158726e-16,
+        "fk_rotation_error": 6.365407679939532e-16,
+        "jacobian_error": 6.970409048404949e-16,
+        "gravity_load_error": 2.002930253610492e-15
+      },
+      "passed": true,
+      "model_id": "i2rt_yam_pro",
+      "representation_id": "i2rt_yam_pro@urdf",
+      "source_revision": "120c3c81400171174604e503943f8d1ebc891058",
+      "entry_sha256": "fbdb9928a2bb149890c9e3198d715c2daa8fc069868ae6668d7df1a71f7c74bf",
+      "license": "MIT"
+    },
+    {
+      "available": true,
+      "reference": "Pinocchio",
+      "reference_version": "4.1.0",
+      "configuration_count": 100,
+      "tolerance": 1e-08,
+      "metrics": {
+        "mass_error_kg_max": 0.0,
+        "com_error_m_max": 2.269809033358693e-16,
+        "fk_position_error_m_max": 4.526797389797801e-16,
+        "fk_rotation_error_max": 9.992007221626409e-16,
+        "jacobian_error_max": 8.881784197001252e-16,
+        "gravity_load_error_max": 8.881784197001252e-15
+      },
+      "mean_errors": {
+        "mass_error_kg": 0.0,
+        "com_error_m": 7.059699216924288e-17,
+        "fk_position_error_m": 6.236533390620412e-17,
+        "fk_rotation_error": 2.803999014706483e-16,
+        "jacobian_error": 4.233072226078605e-16,
+        "gravity_load_error": 5.843668875127476e-16
+      },
+      "rms_errors": {
+        "mass_error_kg": 0.0,
+        "com_error_m": 8.489954138653213e-17,
+        "fk_position_error_m": 9.051252965634478e-17,
+        "fk_rotation_error": 3.5444477025810417e-16,
+        "jacobian_error": 4.485061039406656e-16,
+        "gravity_load_error": 1.175030350420423e-15
+      },
+      "passed": true,
+      "model_id": "i2rt_yam_ultra_v1",
+      "representation_id": "i2rt_yam_ultra_v1@urdf",
+      "source_revision": "120c3c81400171174604e503943f8d1ebc891058",
+      "entry_sha256": "7938f5bb4aafe67eea0436e8d0581ee56fc4ef069b75003616e54bce3d033e8a",
+      "license": "MIT"
+    },
+    {
+      "available": true,
+      "reference": "Pinocchio",
+      "reference_version": "4.1.0",
+      "configuration_count": 100,
+      "tolerance": 1e-08,
+      "metrics": {
+        "mass_error_kg_max": 0.0,
+        "com_error_m_max": 1.8094421531119201e-16,
+        "fk_position_error_m_max": 4.526797389797801e-16,
+        "fk_rotation_error_max": 9.992007221626409e-16,
+        "jacobian_error_max": 8.881784197001252e-16,
+        "gravity_load_error_max": 8.881784197001252e-15
+      },
+      "mean_errors": {
+        "mass_error_kg": 0.0,
+        "com_error_m": 5.997741855868522e-17,
+        "fk_position_error_m": 6.236533390620412e-17,
+        "fk_rotation_error": 2.803999014706483e-16,
+        "jacobian_error": 4.233072226078605e-16,
+        "gravity_load_error": 6.0260310605367895e-16
+      },
+      "rms_errors": {
+        "mass_error_kg": 0.0,
+        "com_error_m": 6.913704081179404e-17,
+        "fk_position_error_m": 9.051252965634478e-17,
+        "fk_rotation_error": 3.5444477025810417e-16,
+        "jacobian_error": 4.485061039406656e-16,
+        "gravity_load_error": 1.2272224857485667e-15
+      },
+      "passed": true,
+      "model_id": "i2rt_yam_ultra_v2",
+      "representation_id": "i2rt_yam_ultra_v2@urdf",
+      "source_revision": "120c3c81400171174604e503943f8d1ebc891058",
+      "entry_sha256": "7c30b3fd68d677f294582f85b75fcc1ec23170b03cc632a5f6e0c5e9b667b871",
+      "license": "MIT"
+    },
+    {
+      "available": true,
+      "reference": "Pinocchio",
+      "reference_version": "4.1.0",
+      "configuration_count": 100,
+      "tolerance": 1e-08,
+      "metrics": {
+        "mass_error_kg_max": 0.0,
+        "com_error_m_max": 4.443026637934187e-16,
+        "fk_position_error_m_max": 2.7833528704240246e-16,
+        "fk_rotation_error_max": 7.771561172376096e-16,
+        "jacobian_error_max": 4.440892098500626e-16,
+        "gravity_load_error_max": 1.1102230246251565e-16
+      },
+      "mean_errors": {
+        "mass_error_kg": 0.0,
+        "com_error_m": 2.0720210611164315e-16,
+        "fk_position_error_m": 2.006945025222705e-17,
+        "fk_rotation_error": 2.0133506789859054e-16,
+        "jacobian_error": 3.5027536426923687e-16,
+        "gravity_load_error": 1.4807841277672308e-17
+      },
+      "rms_errors": {
+        "mass_error_kg": 0.0,
+        "com_error_m": 2.298619789851227e-16,
+        "fk_position_error_m": 4.01230457039238e-17,
+        "fk_rotation_error": 2.542459180827121e-16,
+        "jacobian_error": 3.525285909701787e-16,
+        "gravity_load_error": 2.2641641946540732e-17
+      },
+      "passed": true,
+      "model_id": "meta_trifinger_edu",
+      "representation_id": "meta_trifinger_edu@urdf",
+      "source_revision": "d7bd1b3b8ef1d6dabe9b68474a622185c510e112",
+      "entry_sha256": "110b18a797b0f512be583f5f6c71b0d3828ae0301893eb12f581a91f3dced970",
+      "license": "MIT"
+    },
+    {
+      "available": true,
+      "reference": "Pinocchio",
+      "reference_version": "4.1.0",
+      "configuration_count": 100,
+      "tolerance": 1e-08,
+      "metrics": {
+        "mass_error_kg_max": 4.440892098500626e-16,
+        "com_error_m_max": 1.1775693440128312e-16,
+        "fk_position_error_m_max": 2.237726045655905e-16,
+        "fk_rotation_error_max": 7.771561172376096e-16,
+        "jacobian_error_max": 7.771561172376096e-16,
+        "gravity_load_error_max": 1.3322676295501878e-15
+      },
+      "mean_errors": {
+        "mass_error_kg": 4.440892098500626e-16,
+        "com_error_m": 3.587611383948803e-17,
+        "fk_position_error_m": 2.7061512061022247e-17,
+        "fk_rotation_error": 2.399038082199107e-16,
+        "jacobian_error": 3.214095656289828e-16,
+        "gravity_load_error": 6.030742311785575e-17
+      },
+      "rms_errors": {
+        "mass_error_kg": 4.440892098500626e-16,
+        "com_error_m": 4.0386669178816706e-17,
+        "fk_position_error_m": 4.146764144238393e-17,
+        "fk_rotation_error": 2.8047434432434178e-16,
+        "jacobian_error": 3.4375059094190175e-16,
+        "gravity_load_error": 1.181560363556538e-16
+      },
+      "passed": true,
+      "model_id": "poppy_humanoid",
+      "representation_id": "poppy_humanoid@urdf",
+      "source_revision": "7e2d9c73c51d5868aeea4b2a9f4c6892d328c149",
+      "entry_sha256": "504c928ffc1edcd813913081f47f0bc32b3077ec4667d73d59fd5bf656f3f682",
+      "license": "CC-BY-SA-4.0"
+    },
+    {
+      "available": true,
+      "reference": "Pinocchio",
+      "reference_version": "4.1.0",
+      "configuration_count": 100,
+      "tolerance": 1e-08,
+      "metrics": {
+        "mass_error_kg_max": 0.0,
+        "com_error_m_max": 2.7786395797283234e-17,
+        "fk_position_error_m_max": 5.93873657494515e-17,
+        "fk_rotation_error_max": 9.992007221626409e-16,
+        "jacobian_error_max": 3.885780586188048e-16,
+        "gravity_load_error_max": 1.734723475976807e-17
+      },
+      "mean_errors": {
+        "mass_error_kg": 0.0,
+        "com_error_m": 6.7548148673743134e-18,
+        "fk_position_error_m": 1.3228720567954042e-17,
+        "fk_rotation_error": 3.494332852031856e-16,
+        "jacobian_error": 3.091971123581061e-16,
+        "gravity_load_error": 9.721473368602858e-19
+      },
+      "rms_errors": {
+        "mass_error_kg": 0.0,
+        "com_error_m": 8.330431212144468e-18,
+        "fk_position_error_m": 1.7570102293631742e-17,
+        "fk_rotation_error": 4.0236978842249045e-16,
+        "jacobian_error": 3.1111016583378457e-16,
+        "gravity_load_error": 1.8263389145642615e-18
+      },
+      "passed": true,
+      "model_id": "psyonic_ability_hand",
+      "representation_id": "psyonic_ability_hand@urdf",
+      "source_revision": "89407424edfc22faceaedcd7c3ea2b7947cbbb2c",
+      "entry_sha256": "6bae18b9db30babd0457ebe652580f669ee64b2cc8703696ea809a62adc21696",
+      "license": "MIT"
+    }
+  ]
+}

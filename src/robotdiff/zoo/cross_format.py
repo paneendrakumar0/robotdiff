@@ -326,6 +326,14 @@ def verify_against_mujoco(
         "jacobian_error_max": max(jac_errs, default=0.0),
         "gravity_load_error_max": max(grav_errs, default=0.0),
     }
+    error_samples = {
+        "mass_error_kg": mass_errs,
+        "com_error_m": com_errs,
+        "fk_position_error_m": fk_pos_errs,
+        "fk_rotation_error": fk_rot_errs,
+        "jacobian_error": jac_errs,
+        "gravity_load_error": grav_errs,
+    }
     return {
         "available": True,
         "reference": "MuJoCo",
@@ -333,8 +341,17 @@ def verify_against_mujoco(
         "configuration_count": num_poses,
         "tolerance": tolerance,
         "metrics": metrics,
+        "mean_errors": {key: float(np.mean(values)) if values else 0.0
+                        for key, values in error_samples.items()},
+        "rms_errors": {key: float(np.sqrt(np.mean(np.square(values)))) if values else 0.0
+                       for key, values in error_samples.items()},
         "passed": all(v <= tolerance for v in metrics.values()),
     }
+
+
+def _pin_body_frame_id(pin_model: Any, pin: Any, name: str) -> int:
+    """Select the link body frame when a fixed joint shares its name."""
+    return int(pin_model.getFrameId(name, pin.FrameType.BODY))
 
 
 def verify_against_pinocchio(
@@ -404,19 +421,19 @@ def verify_against_pinocchio(
         com_errs.append(float(np.linalg.norm(kin.com_world_m - pin_com)))
 
         for lname, xform in kin.link_transforms.items():
-            fid = pin_model.getFrameId(lname)
+            fid = _pin_body_frame_id(pin_model, pin, lname)
             if fid < pin_model.nframes:
                 ref = pin_data.oMf[fid]
                 fk_pos_errs.append(float(np.linalg.norm(xform[:3, 3] - ref.translation)))
                 fk_rot_errs.append(float(np.max(np.abs(xform[:3, :3] - ref.rotation))))
 
-        if ee is not None and pin_model.getFrameId(ee) < pin_model.nframes:
+        if ee is not None and _pin_body_frame_id(pin_model, pin, ee) < pin_model.nframes:
             jac = compute_jacobian(robot, ee_link=ee, joint_positions=positions, kinematics=kin)
             if jac is not None:
                 ref_jac = pin.getFrameJacobian(
                     pin_model,
                     pin_data,
-                    pin_model.getFrameId(ee),
+                    _pin_body_frame_id(pin_model, pin, ee),
                     pin.ReferenceFrame.LOCAL_WORLD_ALIGNED,
                 )
                 cols = [pin_model.idx_vs[pin_model.getJointId(n)] for n in jac.active_joints]
@@ -435,6 +452,14 @@ def verify_against_pinocchio(
         "jacobian_error_max": max(jac_errs, default=0.0),
         "gravity_load_error_max": max(grav_errs, default=0.0),
     }
+    error_samples = {
+        "mass_error_kg": mass_errs,
+        "com_error_m": com_errs,
+        "fk_position_error_m": fk_pos_errs,
+        "fk_rotation_error": fk_rot_errs,
+        "jacobian_error": jac_errs,
+        "gravity_load_error": grav_errs,
+    }
     return {
         "available": True,
         "reference": "Pinocchio",
@@ -442,5 +467,13 @@ def verify_against_pinocchio(
         "configuration_count": num_poses,
         "tolerance": tolerance,
         "metrics": metrics,
+        "mean_errors": {
+            key: float(np.mean(values)) if values else 0.0
+            for key, values in error_samples.items()
+        },
+        "rms_errors": {
+            key: float(np.sqrt(np.mean(np.square(values)))) if values else 0.0
+            for key, values in error_samples.items()
+        },
         "passed": all(v <= tolerance for v in metrics.values()),
     }
