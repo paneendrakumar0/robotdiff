@@ -1,4 +1,4 @@
-"""Density-derived MJCF mass must not be reported as verified physics."""
+"""Supported primitive density inertia and unsupported MJCF constraints."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from robotdiff.zoo.schema import CheckOutcome, ValidationStatus
 from robotdiff.zoo.validator import evaluate_cached_model
 
 
-def test_implicit_mjcf_mass_marks_inertia_and_gravity_partial(tmp_path: Path) -> None:
+def test_primitive_density_mjcf_mass_and_gravity_are_checked(tmp_path: Path) -> None:
     model = tmp_path / "implicit.xml"
     model.write_text(
         '<mujoco><worldbody><body name="base">'
@@ -31,10 +31,11 @@ def test_implicit_mjcf_mass_marks_inertia_and_gravity_partial(tmp_path: Path) ->
     )
     result = evaluate_cached_model(cached, render_enabled=False)
     assert result.checks.parse == CheckOutcome.PASSED
-    assert result.checks.mass_inertia == CheckOutcome.PARTIAL
-    assert result.checks.gravity == CheckOutcome.PARTIAL
-    assert result.status == ValidationStatus.PARTIALLY_SUPPORTED
-    assert "gravity" not in result.supported_operations
+    assert result.checks.mass_inertia == CheckOutcome.PASSED
+    assert result.checks.gravity == CheckOutcome.PASSED
+    assert result.status == ValidationStatus.PASSED
+    assert result.metrics.total_mass_kg == 9.0
+    assert "gravity" in result.supported_operations
 
 
 def test_mjcf_equality_constraint_is_classified_unsupported(tmp_path: Path) -> None:
