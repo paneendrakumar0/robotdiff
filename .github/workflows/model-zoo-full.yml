@@ -1,0 +1,61 @@
+name: Model Zoo Full Corpus
+
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: "Corpus limit stage (multiple of 50 from 50 to 500)"
+        required: false
+        default: "500"
+  schedule:
+    # Weekly Sunday 03:00 UTC controlled corpus check
+    - cron: "0 3 * * 0"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: model-zoo-full-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-corpus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: uv sync --locked --python 3.11
+
+      - name: Run full Model Zoo benchmark with resource bounds
+        env:
+          ROBOTDIFF_CACHE_DIR: ${{ runner.temp }}/robotdiff-zoo-cache
+        run: |
+          stage="${{ github.event.inputs.stage || '500' }}"
+          uv run --no-sync robotdiff benchmark \
+            --stage "${stage}" \
+            --all-formats \
+            --max-cache-mb 2048 \
+            --timeout 120 \
+            --memory-mib 1536 \
+            --cache-dir "${ROBOTDIFF_CACHE_DIR}" \
+            --output zoo-benchmark-results.json
+
+      - name: Clean temporary model cache
+        if: always()
+        run: rm -rf "${{ runner.temp }}/robotdiff-zoo-cache"
+
+      - name: Upload benchmark report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: model-zoo-benchmark-report
+          path: zoo-benchmark-results.json
+          retention-days: 30

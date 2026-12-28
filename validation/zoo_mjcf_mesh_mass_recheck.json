@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0",
+  "results": [
+    {
+      "model_id": "flexiv_rizon4",
+      "representation_id": "flexiv_rizon4@mjcf",
+      "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+      "revision": "0b8773ab17a2472e819ac366cd9f73d4df352435",
+      "entry_sha256": "5f04148a798ce823155fbf005cc633e95b5e5f9bdc91f5c2ca1cad56ffe6d13e",
+      "license": "Apache-2.0",
+      "available": true,
+      "reference": "MuJoCo",
+      "reference_version": "4.2.0",
+      "configuration_count": 25,
+      "tolerance": 1e-08,
+      "metrics": {
+        "mass_error_kg_max": 1.874882050394092,
+        "com_error_m_max": 0.06881425692512515,
+        "fk_position_error_m_max": 7.135936359693696e-16,
+        "fk_rotation_error_max": 1.2212453270876722e-15,
+        "jacobian_error_max": 8.881784197001252e-16,
+        "gravity_load_error_max": 1.4210854715202004e-14
+      },
+      "passed": false
+    },
+    {
+      "model_id": "franka_fr3",
+      "representation_id": "franka_fr3@mjcf",
+      "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+      "revision": "0b8773ab17a2472e819ac366cd9f73d4df352435",
+      "entry_sha256": "8a2d8fdc9dd73b1226ca34de5517e7c7eb08b850b68c3d36d9e93b1b183b9b86",
+      "license": "Apache-2.0",
+      "available": true,
+      "reference": "MuJoCo",
+      "reference_version": "4.2.0",
+      "configuration_count": 25,
+      "tolerance": 1e-08,
+      "metrics": {
+        "mass_error_kg_max": 2.8206720543557307,
+        "com_error_m_max": 0.09184302299413528,
+        "fk_position_error_m_max": 1.0295784775289034e-15,
+        "fk_rotation_error_max": 2.55351295663786e-15,
+        "jacobian_error_max": 3.4416913763379853e-15,
+        "gravity_load_error_max": 4.973799150320701e-14
+      },
+      "passed": false
+    }
+  ]
+}
