@@ -19,12 +19,19 @@ def summarize(registry_path: Path, raw_path: Path, excluded_path: Path) -> dict[
     aliases = {excluded["merged_alias"]["alias"]: excluded["merged_alias"]["canonical"]}
     model_ids = {model.id for model in registry.models}
     rep_ids = {rep.id for model in registry.models for rep in model.representations}
+    current_validations = {
+        rep.id: rep.validation.to_dict()
+        for model in registry.models
+        for rep in model.representations
+    }
     curated_rows: list[dict[str, Any]] = []
     for row in raw["results"]:
         canonical_id = aliases.get(row["model_id"], row["model_id"])
         if canonical_id not in model_ids or row["representation_id"] not in rep_ids:
             continue
         curated = dict(row)
+        curated["initial_validation"] = curated["validation"]
+        curated["validation"] = current_validations[row["representation_id"]]
         if canonical_id != row["model_id"]:
             curated["source_model_id"] = row["model_id"]
             curated["model_id"] = canonical_id
@@ -65,6 +72,10 @@ def summarize(registry_path: Path, raw_path: Path, excluded_path: Path) -> dict[
         "schema_version": "1.0",
         "source_benchmark": str(raw_path),
         "source_registry": str(registry_path),
+        "validation_provenance": (
+            "validation is the latest registry result; initial_validation preserves "
+            "the original 500-entry benchmark result"
+        ),
         "counts": counts,
         "results": curated_rows,
     }
