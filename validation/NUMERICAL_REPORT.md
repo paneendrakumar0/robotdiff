@@ -159,3 +159,19 @@ addition to the `16,250` explicit-collision pairs.
 RobotDiff's sampled maximum torque and workspace estimates are numerical
 samples, not mathematically guaranteed global extrema or reachability proofs.
 
+## Additional pinned MJCF checks (2026-12-28)
+
+The separate Model Zoo branch compared 15 pinned MuJoCo Menagerie MJCF
+representations against MuJoCo 4.2.0 at 25 deterministic configurations each.
+After correcting the transform of a nonidentity MJCF root body, XArm7 and
+LEAP hand passed the same recheck with FK position errors below `1.3e-15` m.
+Twelve of 15 MuJoCo comparisons pass. Three remain discrepant: Cassie has
+equality constraints outside RobotDiff's tree scope (up to `0.479` m FK and
+`6.293` N·m gravity error); Flexiv Rizon4 and Franka FR3 use implicit geometry
+mass (up to `1.875` kg and `2.821` kg mass error). The parser now emits explicit
+warnings for equality constraints and implicit geometry mass. These inputs
+must not be treated as fully supported for the affected calculations. Original
+results and targeted rechecks are preserved in the Model Zoo branch under
+`validation/zoo_cross_format_results.json` and
+`validation/zoo_mjcf_numerical_recheck.json`.
+
