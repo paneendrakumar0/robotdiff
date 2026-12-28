@@ -92,7 +92,7 @@ def test_budgeted_stage_evaluates_before_eviction(tmp_path: Path) -> None:
     cache = ModelCache(tmp_path / "cache", max_cache_mb=1, allow_local_remotes=True)
     summary, rows = _run_stage(
         registry, stage_limit=2, cache=cache, offline=False, all_formats=True,
-        render_enabled=False, timeout_seconds=30, memory_mib=4096, workers=2,
+        render_enabled=False, timeout_seconds=30, memory_mib=None, workers=2,
         fetch_workers=2, skip_completed=False,
     )
     assert summary["bounded_cache_worker_mode"] is True
