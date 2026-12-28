@@ -29,14 +29,14 @@ uv run --no-sync python scripts/summarize_zoo_results.py
 | Measured outcome | Physical robots | Representations |
 |---|---:|---:|
 | In current registry | 500 | 645 |
-| Downloaded with entry checksum | 485 | 615 |
-| Parsed, including one zero-link Xacro macro | 437 | 561 |
-| Rendered | 434 | 551 |
-| Passed at least one independent reference check | 14 | 27 passing checks (12 MuJoCo + 15 Pinocchio) |
+| Downloaded with entry checksum | 498 | 629 |
+| Parsed, including one zero-link Xacro macro | 448 | 573 |
+| Rendered | 446 | 563 |
+| Passed at least one independent reference check | 22 | 27 earlier checks plus 8 new Pinocchio checks |
 
-The current internal validation pipeline classifies 239 physical robots as `passed`,
-192 as `partially_supported`, 53 as `unresolved`, 13 as `upstream_invalid`,
-and three as `unsupported`. `passed` means the applicable RobotDiff checks
+The current internal validation pipeline classifies 243 physical robots as `passed`,
+199 as `partially_supported`, 39 as `unresolved`, 15 as `upstream_invalid`,
+and four as `unsupported`. `passed` means the applicable RobotDiff checks
 completed; it is **not** a claim of independent numerical verification or of
 hardware safety. All original 634 representations have a recorded status in
 [`zoo_curated_results.json`](zoo_curated_results.json). Its `validation` field
@@ -61,7 +61,23 @@ not a claim that all cross-format metrics matched. Initially 10/15 MuJoCo and
 [`zoo_mjcf_numerical_recheck.json`](zoo_mjcf_numerical_recheck.json) records
 XArm7 and LEAP hand passing the same 25-configuration MuJoCo comparisons.
 The combined outcome is 12/15 MuJoCo and 15/15 Pinocchio passing checks,
-covering **14 distinct physical robots** with at least one passing reference.
+covering **14 distinct physical robots** with at least one passing reference
+in that earlier batch. The new 100-pose Pinocchio 4.1.0 run verified **eight
+more distinct robots**, including Galaxea R1 Pro, PSYONIC Ability Hand,
+TriFingerEdu, Poppy Humanoid, and four I2RT arms. See
+[`zoo_new_urdf_pinocchio_100.json`](zoo_new_urdf_pinocchio_100.json): it records
+max, mean, and RMS errors for total mass (kg), CoM and FK position (m), rotation
+matrix entries, geometric Jacobian entries, and gravity loads (N·m). Each
+quantity used an absolute `1e-8` tolerance in its stated units. The largest
+measured error was Galaxea gravity load, `1.71e-13 N·m`. The first attempt,
+preserved in [`zoo_new_urdf_pinocchio_100_initial.json`](zoo_new_urdf_pinocchio_100_initial.json),
+timed out on Galaxea at 180 s and exposed an ambiguous Pinocchio fixed-joint/body
+frame name on PSYONIC. The final run used a 600 s per-model timeout and
+selected Pinocchio body frames explicitly. Both then passed. Pinocchio's
+free-flyer base was held at its neutral pose for these eight comparisons;
+moving-base evidence remains the separate five-robot core validation.
+TriFingerEdu's separate internal inertia finding is still open; this reference
+checks total mass, not its individual or composite inertia tensor.
 The reference tolerance was `1e-8` for the reported quantities.
 
 Three MuJoCo comparisons remain failed: Cassie differs by up to 0.479 m in
@@ -94,7 +110,7 @@ The three physical robots with overall unsupported status are `gzsim_ackermann_s
 `gzsim_diff_drive`, and `gzsim_diff_drive_skid`. Their SDF sources are
 multi-model worlds; RobotDiff currently analyzes only one model per world.
 
-The 53 unresolved physical entries include unavailable Gazebo Fuel downloads
+The original 53 unresolved physical entries include unavailable Gazebo Fuel downloads
 and Xacro include or ROS package dependencies. The 13 `upstream_invalid`
 entries include source parsing errors. Per-representation error strings and
 warnings are preserved in the curated machine-readable results. An unresolved
@@ -105,7 +121,14 @@ individual source, revision, error, and next-action records in
 parsed, and rendered TurtleBot2, but 22 mesh URIs remain unresolved. The
 Clearpath A200 package dependency was supplied; its pinned Xacro is a macro
 library that expands to zero links without a caller. It remains unresolved.
-See [`zoo_fuel_recheck.json`](zoo_fuel_recheck.json) and
+The full 16-model Fuel retry in
+[`zoo_fuel_batch_recheck.json`](zoo_fuel_batch_recheck.json) downloaded 15,
+parsed 13, and passed four internal checks. Eight are partial, three returned
+invalid hierarchy or source data, and Rubicon exceeded the 250 MiB per-model
+limit. The PR2 gripper uses an unsupported SDF screw joint; its focused
+[`zoo_pr2_screw_recheck.json`](zoo_pr2_screw_recheck.json) now classifies that
+construct as unsupported instead of upstream-invalid. See also
+[`zoo_fuel_recheck.json`](zoo_fuel_recheck.json) and
 [`zoo_clearpath_recheck.json`](zoo_clearpath_recheck.json).
 
 ## Licensing and dependencies
@@ -123,10 +146,10 @@ not establish per-asset redistribution rights.
 
 ## Remaining Zoo release blockers
 
-- Independent references cover only 14 of 500 physical robots, and three
+- Independent references cover 22 of 500 physical robots, and three
   pinned MJCF comparisons still fail for explicitly documented constructs.
-- Fifty-three physical entries remain unresolved and 13 have upstream-invalid
-  results. All original cases are triaged; individual fixes remain.
+- Thirty-nine physical entries remain unresolved and 15 have upstream-invalid
+  results. All original 66 cases are triaged; individual fixes remain.
 - Budgeted stage runs now fetch and evaluate one model at a time, with LRU
   eviction, a cross-process transaction lock, bounded HTTP/ZIP writes, and
   interrupted temporary-file cleanup. Git checkout disk use is sampled every
@@ -136,8 +159,11 @@ not establish per-asset redistribution rights.
 - The previous source commit `e858d07` passed 137 local tests and Ruff, and
   [six-job hosted CI](https://github.com/paneendrakumar0/robotdiff/actions/runs/52214583304)
   passed Ubuntu Python 3.10–3.13, Windows 3.12, and macOS 3.12. The current
-  local suite passed 142 tests and Ruff; current hosted CI is pending. The Zoo
-  branch now declares `1.5.0.dev0`, separate from core `1.5.0rc1`. A current
-  fresh wheel installation check remains pending. Nothing was published.
+  local suite passed 144 tests and Ruff; the preceding Fuel recheck commit
+  passed [all six hosted jobs](https://github.com/paneendrakumar0/robotdiff/actions/runs/52302892957).
+  Hosted CI on the new reference-adapter commit is pending.
+  The Zoo branch declares `1.5.0.dev0`, separate from core `1.5.0rc1`.
+  A clean wheel installation reported that version and all 500/645 packaged
+  registry entries; wheel and sdist passed `twine check`. Nothing was published.
 
 No Model Zoo feature has been merged into the stable release candidate.
