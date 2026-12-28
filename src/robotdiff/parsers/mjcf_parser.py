@@ -171,10 +171,23 @@ def parse_mjcf_element(root: etree._Element, *, source_path: Path | None = None)
     has_top_joints = len(top_bodies) == 1 and any(
         local_tag(c) in ("joint", "freejoint") for c in top_bodies[0]
     )
+    has_top_pose = False
+    if len(top_bodies) == 1:
+        top_pos, top_rot = _parse_pose(
+            dict(top_bodies[0].attrib),
+            elem=top_bodies[0],
+            compiler=ctx.compiler,
+            file_path=ctx.file_path,
+        )
+        has_top_pose = not (
+            np.allclose(top_pos, 0.0, atol=1e-12)
+            and np.allclose(top_rot, np.eye(3), atol=1e-12)
+        )
     need_world_link = (
         bool(world_vis or world_col or world_sensors)
         or len(top_bodies) != 1
         or has_top_joints
+        or has_top_pose
     )
 
     if need_world_link:
@@ -727,9 +740,39 @@ def _parse_body_tree(
     if (inertial_elem := body_elem.find("inertial")) is not None:
         has_inertial = True
         mass, com_local, inertia_local = _parse_inertial(inertial_elem, ctx=ctx)
+        if ctx.compiler.inertiafromgeom == "true" and body_elem.find("geom") is not None:
+            ctx.warnings.append(
+                ParseWarning(
+                    message=(
+                        f"MJCF body '{body_name}' uses inertiafromgeom=true; MuJoCo overrides "
+                        "the explicit inertial with geometry-derived mass and inertia"
+                    ),
+                    line=body_elem.sourceline,
+                    link_name=body_name,
+                    code="unsupported_mjcf_inertiafromgeom_override",
+                )
+            )
     elif ctx.compiler.inertiafromgeom != "false" and geom_masses:
         has_inertial = True
         mass, com_local, inertia_local = _combine_geom_inertias(geom_masses)
+
+    if (
+        inertial_elem is None
+        and ctx.compiler.inertiafromgeom != "false"
+        and _has_implicit_geom_mass(body_elem, childclass=childclass, ctx=ctx)
+    ):
+        ctx.warnings.append(
+            ParseWarning(
+                message=(
+                    f"MJCF body '{body_name}' may derive mass from geom density; "
+                    "RobotDiff does not calculate its implicit mass or inertia, so total "
+                    "mass, CoM, composite inertia, and gravity loads may be incorrect"
+                ),
+                line=body_elem.sourceline,
+                link_name=body_name,
+                code="unsupported_mjcf_implicit_geom_mass",
+            )
+        )
 
     ctx.links[body_name] = Link(
         name=body_name,
@@ -764,6 +807,29 @@ def _parse_body_tree(
             body_index=idx,
             ctx=ctx,
         )
+
+
+def _has_implicit_geom_mass(
+    body_elem: etree._Element, *, childclass: str | None, ctx: _MjcfContext
+) -> bool:
+    for geom_elem in body_elem.findall("geom"):
+        attrs = _effective_attrs(
+            geom_elem,
+            elem_kind="geom",
+            inherited_class=childclass,
+            defaults=ctx.defaults,
+        )
+        if "mass" in attrs or attrs.get("type", "sphere") in ("plane", "hfield", "sdf", "flex"):
+            continue
+        density = parse_float(
+            attrs.get("density", "1000"),
+            field_name="geom@density",
+            elem=geom_elem,
+            file_path=ctx.file_path,
+        )
+        if density > 0.0:
+            return True
+    return False
 
 
 def _parse_body_sensors(

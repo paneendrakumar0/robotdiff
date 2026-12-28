@@ -45,6 +45,9 @@ _INERTIA_ERROR_CODES = frozenset(
         "triangle_inequality_violation",
     }
 )
+_INERTIA_WARNING_CODES = frozenset(
+    {"unsupported_mjcf_implicit_geom_mass", "unsupported_mjcf_inertiafromgeom_override"}
+)
 
 
 def _sample_valid_pose(model: RobotModel, *, seed: int = 20261223) -> dict[str, float]:
@@ -224,7 +227,7 @@ def evaluate_cached_model(
 
     if "negative_mass" in reg_codes or "non_positive_definite_inertia" in reg_codes:
         checks.mass_inertia = CheckOutcome.FAILED
-    elif reg_codes & _INERTIA_ERROR_CODES:
+    elif reg_codes & _INERTIA_ERROR_CODES or warning_codes & _INERTIA_WARNING_CODES:
         checks.mass_inertia = CheckOutcome.PARTIAL
     else:
         checks.mass_inertia = CheckOutcome.PASSED
@@ -278,6 +281,8 @@ def evaluate_cached_model(
     else:
         all_finite = all(math.isfinite(g.torque_nm) for g in kin_zero.gravity_loads.values())
         checks.gravity = CheckOutcome.PASSED if all_finite else CheckOutcome.FAILED
+    if checks.gravity == CheckOutcome.PASSED and warning_codes & _INERTIA_WARNING_CODES:
+        checks.gravity = CheckOutcome.PARTIAL
 
     # Collision geometry
     try:
