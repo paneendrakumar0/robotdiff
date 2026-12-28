@@ -44,6 +44,9 @@ reflects the latest pinned registry result; `initial_validation` preserves the
 original 500-entry run. Five focused MJCF rechecks and the Cassie constraint
 recheck are retained separately. Their outcomes did not change physical model
 status totals because the affected robots also have other representations.
+The full 645-representation corpus has not been rerun on the latest combined
+code; registry statuses carry forward the original staged measurements except
+for the recorded focused rechecks.
 The eleven-model run and two corrected Flexiv rechecks are recorded in
 [`zoo_batch_500_results.json`](zoo_batch_500_results.json) and
 [`zoo_batch_500_flexiv_recheck.json`](zoo_batch_500_flexiv_recheck.json).
@@ -148,6 +151,8 @@ not establish per-asset redistribution rights.
 
 - Independent references cover 22 of 500 physical robots, and three
   pinned MJCF comparisons still fail for explicitly documented constructs.
+- The latest parser and resolver changes need a full 645-representation rerun;
+  current registry statuses combine the preserved staged run and focused checks.
 - Thirty-nine physical entries remain unresolved and 15 have upstream-invalid
   results. All original 66 cases are triaged; individual fixes remain.
 - Budgeted stage runs now fetch and evaluate one model at a time, with LRU
