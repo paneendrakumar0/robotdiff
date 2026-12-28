@@ -346,6 +346,11 @@ def _classify_post_parse(
     reg_codes: set[str],
     missing_mesh_count: int,
 ) -> tuple[ValidationStatus, str | None]:
+    if "unsupported_mjcf_equality_constraints" in warning_codes:
+        return (
+            ValidationStatus.UNSUPPORTED,
+            "MJCF equality constraints exceed tree-based kinematics scope",
+        )
     if "unsupported_closed_loop_articulation" in warning_codes:
         return (
             ValidationStatus.UNSUPPORTED,

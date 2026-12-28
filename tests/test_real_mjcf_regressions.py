@@ -60,3 +60,12 @@ def test_inertiafromgeom_override_is_explicitly_warned() -> None:
         '</body></worldbody></mujoco>'
     )
     assert any(w.code == "unsupported_mjcf_inertiafromgeom_override" for w in model.warnings)
+
+
+def test_mjcf_equality_constraints_are_explicitly_warned() -> None:
+    model = parse_mjcf_string(
+        '<mujoco><worldbody><body name="base"/></worldbody>'
+        '<equality><connect body1="base" body2="base" anchor="0 0 0"/>'
+        '</equality></mujoco>'
+    )
+    assert any(w.code == "unsupported_mjcf_equality_constraints" for w in model.warnings)
