@@ -7,7 +7,7 @@ import shutil
 import subprocess
 import time
 import zipfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import pytest
 
@@ -55,7 +55,7 @@ def _make_git_entry(
         repository=str(repo_path),
         revision=rev,
         entry_point=entry_point,
-        asset_dirs=[str(Path(entry_point).parent)],
+        asset_dirs=[str(PurePosixPath(entry_point).parent)],
         dependencies=DependencySpec(package_map=package_map or {}),
         license="MIT",
         asset_license="MIT",
