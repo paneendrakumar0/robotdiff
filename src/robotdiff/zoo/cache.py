@@ -15,7 +15,7 @@ import time
 import urllib.parse
 import urllib.request
 import zipfile
-from collections.abc import Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
@@ -86,8 +86,12 @@ def _dir_size_bytes(path: Path) -> int:
         root_path = Path(root)
         for name in filenames:
             fp = root_path / name
-            if not fp.is_symlink():
-                total += fp.stat().st_size
+            try:
+                if not fp.is_symlink():
+                    total += fp.stat().st_size
+            except FileNotFoundError:
+                # A monitored Git subprocess may replace pack files mid-scan.
+                continue
     return total
 
 
@@ -273,6 +277,51 @@ class ModelCache:
         (self.root / "sources").mkdir(exist_ok=True)
         (self.root / "fuel").mkdir(exist_ok=True)
 
+    @contextmanager
+    def _transaction_lock(self) -> Iterator[None]:
+        """Serialize cache mutation across processes, including Windows workers."""
+        self._ensure_layout()
+        handle = (self.root / ".transaction.lock").open("a+b")
+        try:
+            handle.seek(0)
+            handle.write(b"\0")
+            handle.flush()
+            deadline = time.monotonic() + self.timeout_seconds
+            while True:
+                try:
+                    if os.name == "nt":
+                        import msvcrt
+
+                        handle.seek(0)
+                        msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+                    else:
+                        import fcntl
+
+                        fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    break
+                except (BlockingIOError, OSError) as exc:
+                    if time.monotonic() >= deadline:
+                        raise RobotDiffError(
+                            f"Timed out waiting for cache lock at '{self.root}'"
+                        ) from exc
+                    time.sleep(0.05)
+            try:
+                yield
+            finally:
+                if os.name == "nt":
+                    handle.seek(0)
+                    msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+                else:
+                    fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+        finally:
+            handle.close()
+
+    def _cleanup_interrupted_downloads(self) -> None:
+        for parent in (self.root / "sources", self.root / "fuel"):
+            for path in parent.rglob(".tmp-*"):
+                if path.is_dir():
+                    shutil.rmtree(path, onerror=_remove_readonly)
+
     def _load_index(self) -> dict[str, dict[str, Any]]:
         if not self.index_path.is_file():
             return {}
@@ -331,6 +380,22 @@ class ModelCache:
         force: bool = False,
     ) -> CachedModel:
         """Retrieve (or reuse cached) files for a ModelRepresentation and verify integrity."""
+        with self._transaction_lock():
+            if not offline:
+                self._cleanup_interrupted_downloads()
+            return self._fetch_impl(
+                entry, rep, offline=offline, verify_integrity=verify_integrity, force=force
+            )
+
+    def _fetch_impl(
+        self,
+        entry: ZooModelEntry,
+        rep: ModelRepresentation,
+        *,
+        offline: bool,
+        verify_integrity: bool,
+        force: bool,
+    ) -> CachedModel:
         offline_mode = offline or (os.environ.get("ROBOTDIFF_OFFLINE", "").strip() == "1")
         slot_key, slot_root = self._slot_dir_and_key(rep)
         archive_sha256: str | None = None
@@ -352,7 +417,10 @@ class ModelCache:
             if force and slot_root.exists():
                 shutil.rmtree(slot_root, ignore_errors=True)
             if self.max_cache_bytes > 0:
-                self.prune(max_bytes=self.max_cache_bytes, preserve_keys={slot_key})
+                reserve = min(self.max_model_bytes * 2, self.max_cache_bytes)
+                self._prune_unlocked(
+                    max_bytes=self.max_cache_bytes - reserve, preserve_keys={slot_key}
+                )
             if rep.source_type == "git":
                 self._fetch_git(rep, slot_root)
             elif rep.source_type == "fuel":
@@ -361,6 +429,11 @@ class ModelCache:
                 self._fetch_http_file(rep, slot_root)
             else:
                 raise RobotDiffError(f"Unsupported source_type '{rep.source_type}' for '{rep.id}'")
+            if self.max_cache_bytes > 0 and _dir_size_bytes(self.root) > self.max_cache_bytes:
+                shutil.rmtree(slot_root, onerror=_remove_readonly)
+                raise RobotDiffError(
+                    f"Model '{rep.id}' exceeds cache budget of {self.max_cache_bytes} bytes"
+                )
 
         entry_path = self._resolve_entry_within_root(slot_root, rep.entry_point)
         if not entry_path.is_file():
@@ -386,7 +459,7 @@ class ModelCache:
                 )
 
         if not offline_mode:
-            self._record_slot_metadata(
+            self._record_slot_metadata_unlocked(
                 slot_key=slot_key,
                 slot_root=slot_root,
                 entry=entry,
@@ -394,6 +467,14 @@ class ModelCache:
                 entry_sha256=entry_sha256,
                 archive_sha256=archive_sha256,
             )
+            if self.max_cache_bytes > 0 and _dir_size_bytes(self.root) > self.max_cache_bytes:
+                shutil.rmtree(slot_root, onerror=_remove_readonly)
+                index = self._load_index()
+                index.pop(slot_key, None)
+                self._save_index(index)
+                raise RobotDiffError(
+                    f"Model '{rep.id}' exceeds cache budget of {self.max_cache_bytes} bytes"
+                )
 
         checkout_root = slot_root.resolve()
         xacro_args = {
@@ -419,16 +500,41 @@ class ModelCache:
         )
 
     def _run_git(self, cwd: Path, *args: str) -> str:
-        proc = subprocess.run(
+        proc = subprocess.Popen(
             ["git", "-C", str(cwd), *args],
-            capture_output=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
             text=True,
-            timeout=self.timeout_seconds,
-            check=False,
         )
+        deadline = time.monotonic() + self.timeout_seconds
+        while True:
+            try:
+                stdout, stderr = proc.communicate(timeout=0.05)
+                break
+            except subprocess.TimeoutExpired as exc:
+                if self.max_cache_bytes > 0 and _dir_size_bytes(self.root) > self.max_cache_bytes:
+                    proc.kill()
+                    proc.communicate()
+                    raise RobotDiffError(
+                        f"Git checkout exceeded cache budget of {self.max_cache_bytes} bytes"
+                    ) from exc
+                if time.monotonic() >= deadline:
+                    proc.kill()
+                    proc.communicate()
+                    raise RobotDiffError(
+                        f"Git operation timed out after {self.timeout_seconds}s"
+                    ) from exc
         if proc.returncode != 0:
-            raise RobotDiffError(f"git {' '.join(args[:2])} failed: {proc.stderr[-500:].strip()}")
-        return proc.stdout.strip()
+            raise RobotDiffError(f"git {' '.join(args[:2])} failed: {stderr[-500:].strip()}")
+        return stdout.strip()
+
+    def _check_write_budget(self, incoming_bytes: int) -> None:
+        if self.max_cache_bytes > 0 and (
+            _dir_size_bytes(self.root) + incoming_bytes > self.max_cache_bytes
+        ):
+            raise RobotDiffError(
+                f"Download or extraction exceeds cache budget of {self.max_cache_bytes} bytes"
+            )
 
     def _fetch_git(self, rep: ModelRepresentation, slot_root: Path) -> None:
         if not self.allow_local_remotes and not _GIT_SHA_RE.match(rep.revision):
@@ -485,7 +591,12 @@ class ModelCache:
             archive_sha256 = self._download_bounded(zip_url, zip_path)
             extract_dir = tmp_dir / "extracted"
             extract_dir.mkdir()
-            _safe_extract_zip(zip_path, extract_dir, max_bytes=self.max_model_bytes)
+            _safe_extract_zip(
+                zip_path,
+                extract_dir,
+                max_bytes=self.max_model_bytes,
+                before_write=self._check_write_budget,
+            )
             source_dir = extract_dir
             if not (source_dir / rep.entry_point).is_file():
                 children = [p for p in source_dir.iterdir() if p.is_dir()]
@@ -526,13 +637,24 @@ class ModelCache:
                             raise RobotDiffError(
                                 f"Download from '{url}' exceeded size limit {self.max_model_bytes}"
                             )
+                        self._check_write_budget(len(chunk))
                         digest.update(chunk)
                         handle.write(chunk)
         except OSError as exc:
+            dest.unlink(missing_ok=True)
             raise RobotDiffError(f"Download failed for '{url}': {exc}") from exc
+        except BaseException:
+            dest.unlink(missing_ok=True)
+            raise
         return digest.hexdigest()
 
     def _record_slot_metadata(
+        self, **kwargs: Any
+    ) -> None:
+        with self._transaction_lock():
+            self._record_slot_metadata_unlocked(**kwargs)
+
+    def _record_slot_metadata_unlocked(
         self,
         *,
         slot_key: str,
@@ -609,8 +731,14 @@ class ModelCache:
 
     def prune(self, *, max_bytes: int | None = None, preserve_keys: set[str] | None = None) -> int:
         """Evict least-recently-used cache slots until total cache size is within budget."""
+        with self._transaction_lock():
+            return self._prune_unlocked(max_bytes=max_bytes, preserve_keys=preserve_keys)
+
+    def _prune_unlocked(
+        self, *, max_bytes: int | None = None, preserve_keys: set[str] | None = None
+    ) -> int:
         limit = self.max_cache_bytes if max_bytes is None else max_bytes
-        if limit <= 0 or not self.root.is_dir():
+        if limit < 0 or not self.root.is_dir():
             return 0
         index = self._load_index()
         preserve = preserve_keys or set()
@@ -641,6 +769,10 @@ class ModelCache:
 
     def clear(self, *, model_id: str | None = None) -> int:
         """Delete cached slots for a single model_id or clear the entire cache."""
+        with self._transaction_lock():
+            return self._clear_unlocked(model_id=model_id)
+
+    def _clear_unlocked(self, *, model_id: str | None = None) -> int:
         if not self.root.is_dir():
             return 0
         index = self._load_index()
@@ -679,7 +811,13 @@ def _parse_fuel_owner_model(repository: str) -> tuple[str, str]:
     )
 
 
-def _safe_extract_zip(zip_path: Path, dest_dir: Path, *, max_bytes: int) -> None:
+def _safe_extract_zip(
+    zip_path: Path,
+    dest_dir: Path,
+    *,
+    max_bytes: int,
+    before_write: Callable[[int], None] | None = None,
+) -> None:
     dest_res = dest_dir.resolve()
     total_uncompressed = 0
     with zipfile.ZipFile(zip_path, "r") as zf:
@@ -705,4 +843,7 @@ def _safe_extract_zip(zip_path: Path, dest_dir: Path, *, max_bytes: int) -> None
                 ) from exc
             target.parent.mkdir(parents=True, exist_ok=True)
             with zf.open(info, "r") as src, target.open("wb") as out:
-                shutil.copyfileobj(src, out, length=65536)
+                while chunk := src.read(65536):
+                    if before_write is not None:
+                        before_write(len(chunk))
+                    out.write(chunk)
