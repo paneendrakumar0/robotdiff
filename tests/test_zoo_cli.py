@@ -133,7 +133,7 @@ def test_models_list_search_and_info() -> None:
     res_list = runner.invoke(app, ["models", "list", "--format", "json", "--limit", "5"])
     assert res_list.exit_code == 0, res_list.output
     data = json.loads(res_list.stdout)
-    assert data["summary"]["unique_physical_robots"] == 489
+    assert data["summary"]["unique_physical_robots"] == 500
     assert data["count"] == 5
 
     res_search = runner.invoke(app, ["models", "search", "panda", "--json"])

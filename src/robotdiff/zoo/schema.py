@@ -749,7 +749,7 @@ def validate_model_entries(entries: Sequence[ZooModelEntry]) -> list[str]:
     issues: list[str] = []
     seen_ids: set[str] = set()
     seen_rep_ids: set[str] = set()
-    seen_sources: dict[tuple[str, str, str], str] = {}
+    seen_sources: dict[tuple[str, str, str, tuple[tuple[str, str], ...]], str] = {}
     seen_physical: dict[tuple[str, str], str] = {}
 
     for entry in entries:
@@ -778,6 +778,7 @@ def validate_model_entries(entries: Sequence[ZooModelEntry]) -> list[str]:
                 rep.source_type,
                 normalize_repo_url(rep.repository),
                 rep.entry_point.strip().lstrip("./"),
+                tuple(sorted(rep.dependencies.xacro_args.items())),
             )
             if src_key in seen_sources:
                 issues.append(

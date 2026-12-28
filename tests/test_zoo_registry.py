@@ -29,7 +29,7 @@ from robotdiff.zoo import (
 def test_bundled_registry_counts_schema_and_uniqueness() -> None:
     reg = load_registry()
     assert 400 <= len(reg.models) <= 500
-    assert len(reg.models) == 489
+    assert len(reg.models) == 500
 
     summary = summarize_registry(reg)
     assert summary["unique_physical_robots"] == len(reg.models)
@@ -96,6 +96,25 @@ def test_registry_duplicate_detection_rejects_physical_and_entry_duplicates() ->
         )
     )
     assert any("Duplicate upstream entry point" in msg for msg in issues_src)
+
+    # A parameterized Xacro can describe genuinely different hardware.
+    parameterized = copy.deepcopy(dup_src)
+    parameterized["representations"][0]["format"] = "xacro"
+    parameterized["representations"][0]["dependencies"]["xacro_args"] = {
+        "robot_type": "Rizon10"
+    }
+    first = copy.deepcopy(reg.models[0].to_dict())
+    first["representations"] = [copy.deepcopy(reg.models[0].representations[0].to_dict())]
+    first["representations"][0]["format"] = "xacro"
+    first["representations"][0]["dependencies"]["xacro_args"] = {
+        "robot_type": "Enlight-L"
+    }
+    variants = reg.from_dict({
+        "schema_version": "1.0", "registry_version": "1.0",
+        "generated_at": "2026-12-27T00:00:00Z",
+        "models": [first, parameterized],
+    })
+    assert detect_registry_duplicates(variants) == []
 
 
 def test_parse_model_ref_get_model_and_search_filters(tmp_path: Path) -> None:

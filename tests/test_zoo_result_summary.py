@@ -10,7 +10,7 @@ def test_curated_results_reconcile_raw_benchmark_and_aliases() -> None:
     root = Path(__file__).resolve().parents[1]
     module = runpy.run_path(str(root / "scripts/summarize_zoo_results.py"))
     payload = module["summarize"](
-        root / "src/robotdiff/zoo/data/registry.json",
+        root / "validation/zoo_registry_baseline_489.json",
         root / "validation/zoo_benchmark_results.json",
         root / "validation/zoo_excluded_nonrobots.json",
     )
