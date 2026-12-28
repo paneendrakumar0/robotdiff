@@ -113,7 +113,10 @@ def evaluate_cached_model(
         except ImportError as exc:
             raise RobotDiffError("Memory limit requires POSIX resource module") from exc
         ceiling = memory_mib * 1024 * 1024
-        resource.setrlimit(resource.RLIMIT_AS, (ceiling, ceiling))
+        _, hard_limit = resource.getrlimit(resource.RLIMIT_AS)
+        if hard_limit != resource.RLIM_INFINITY:
+            ceiling = min(ceiling, hard_limit)
+        resource.setrlimit(resource.RLIMIT_AS, (ceiling, hard_limit))
 
     started = time.perf_counter()
     checks = ValidationChecks()
