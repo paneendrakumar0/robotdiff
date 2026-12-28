@@ -8,11 +8,26 @@ from pathlib import Path
 from robotdiff.parsers.loader import load_robot
 from robotdiff.zoo.cache import CachedModel
 from robotdiff.zoo.cross_format import (
+    _pin_body_frame_id,
     compare_robot_models,
     match_names,
     verify_against_mujoco,
     verify_against_pinocchio,
 )
+
+
+def test_pinocchio_link_lookup_selects_body_frame() -> None:
+    class Pin:
+        class FrameType:
+            BODY = object()
+
+    class Model:
+        def getFrameId(self, name: str, frame_type: object | None = None) -> int:
+            assert name == "fsr0"
+            assert frame_type is Pin.FrameType.BODY
+            return 8
+
+    assert _pin_body_frame_id(Model(), Pin, "fsr0") == 8
 
 
 def test_match_names_normalizes_link_joint_suffixes() -> None:

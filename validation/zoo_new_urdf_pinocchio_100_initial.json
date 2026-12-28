@@ -1,0 +1,148 @@
+{
+  "schema_version": "1.0",
+  "reference": "Pinocchio",
+  "requested_configurations_per_model": 100,
+  "timeout_seconds_per_model": 180,
+  "results": [
+    {
+      "model_id": "galaxea_r1_pro",
+      "representation_id": "galaxea_r1_pro@urdf",
+      "source_revision": "abe7f5161eeaa150e6eaffdf443af5df7f23f356",
+      "passed": false,
+      "error": "TimeoutExpired: Command '['/home/paneendra/.cache/uv/builds-v0/.tmpdioVIf/bin/python', '/home/paneendra/projects/urdfdiff/validation/check_new_urdf_pinocchio.py', '--worker', 'galaxea_r1_pro', '--cache-dir', '/tmp/robotdiff-zoo-pin-100']' timed out after 180 seconds"
+    },
+    {
+      "available": true,
+      "reference": "Pinocchio",
+      "reference_version": "4.1.0",
+      "configuration_count": 100,
+      "tolerance": 1e-08,
+      "metrics": {
+        "mass_error_kg_max": 0.0,
+        "com_error_m_max": 2.4912465244908755e-16,
+        "fk_position_error_m_max": 7.100763757798019e-16,
+        "fk_rotation_error_max": 1.7763568394002505e-15,
+        "jacobian_error_max": 1.7763568394002505e-15,
+        "gravity_load_error_max": 1.4210854715202004e-14
+      },
+      "passed": true,
+      "model_id": "i2rt_big_yam",
+      "representation_id": "i2rt_big_yam@urdf",
+      "source_revision": "120c3c81400171174604e503943f8d1ebc891058",
+      "entry_sha256": "b49f6afbf92c7e493f262a12219b4d31fc87278a4627f7b83cbd74ececaf11a8",
+      "license": "MIT"
+    },
+    {
+      "available": true,
+      "reference": "Pinocchio",
+      "reference_version": "4.1.0",
+      "configuration_count": 100,
+      "tolerance": 1e-08,
+      "metrics": {
+        "mass_error_kg_max": 0.0,
+        "com_error_m_max": 3.46962041996462e-16,
+        "fk_position_error_m_max": 6.888752704931532e-16,
+        "fk_rotation_error_max": 1.5543122344752192e-15,
+        "jacobian_error_max": 1.2212453270876722e-15,
+        "gravity_load_error_max": 1.5987211554602254e-14
+      },
+      "passed": true,
+      "model_id": "i2rt_yam_pro",
+      "representation_id": "i2rt_yam_pro@urdf",
+      "source_revision": "120c3c81400171174604e503943f8d1ebc891058",
+      "entry_sha256": "fbdb9928a2bb149890c9e3198d715c2daa8fc069868ae6668d7df1a71f7c74bf",
+      "license": "MIT"
+    },
+    {
+      "available": true,
+      "reference": "Pinocchio",
+      "reference_version": "4.1.0",
+      "configuration_count": 100,
+      "tolerance": 1e-08,
+      "metrics": {
+        "mass_error_kg_max": 0.0,
+        "com_error_m_max": 2.269809033358693e-16,
+        "fk_position_error_m_max": 4.526797389797801e-16,
+        "fk_rotation_error_max": 9.992007221626409e-16,
+        "jacobian_error_max": 8.881784197001252e-16,
+        "gravity_load_error_max": 8.881784197001252e-15
+      },
+      "passed": true,
+      "model_id": "i2rt_yam_ultra_v1",
+      "representation_id": "i2rt_yam_ultra_v1@urdf",
+      "source_revision": "120c3c81400171174604e503943f8d1ebc891058",
+      "entry_sha256": "7938f5bb4aafe67eea0436e8d0581ee56fc4ef069b75003616e54bce3d033e8a",
+      "license": "MIT"
+    },
+    {
+      "available": true,
+      "reference": "Pinocchio",
+      "reference_version": "4.1.0",
+      "configuration_count": 100,
+      "tolerance": 1e-08,
+      "metrics": {
+        "mass_error_kg_max": 0.0,
+        "com_error_m_max": 1.8094421531119201e-16,
+        "fk_position_error_m_max": 4.526797389797801e-16,
+        "fk_rotation_error_max": 9.992007221626409e-16,
+        "jacobian_error_max": 8.881784197001252e-16,
+        "gravity_load_error_max": 8.881784197001252e-15
+      },
+      "passed": true,
+      "model_id": "i2rt_yam_ultra_v2",
+      "representation_id": "i2rt_yam_ultra_v2@urdf",
+      "source_revision": "120c3c81400171174604e503943f8d1ebc891058",
+      "entry_sha256": "7c30b3fd68d677f294582f85b75fcc1ec23170b03cc632a5f6e0c5e9b667b871",
+      "license": "MIT"
+    },
+    {
+      "available": true,
+      "reference": "Pinocchio",
+      "reference_version": "4.1.0",
+      "configuration_count": 100,
+      "tolerance": 1e-08,
+      "metrics": {
+        "mass_error_kg_max": 0.0,
+        "com_error_m_max": 4.443026637934187e-16,
+        "fk_position_error_m_max": 2.7833528704240246e-16,
+        "fk_rotation_error_max": 7.771561172376096e-16,
+        "jacobian_error_max": 4.440892098500626e-16,
+        "gravity_load_error_max": 1.1102230246251565e-16
+      },
+      "passed": true,
+      "model_id": "meta_trifinger_edu",
+      "representation_id": "meta_trifinger_edu@urdf",
+      "source_revision": "d7bd1b3b8ef1d6dabe9b68474a622185c510e112",
+      "entry_sha256": "110b18a797b0f512be583f5f6c71b0d3828ae0301893eb12f581a91f3dced970",
+      "license": "MIT"
+    },
+    {
+      "available": true,
+      "reference": "Pinocchio",
+      "reference_version": "4.1.0",
+      "configuration_count": 100,
+      "tolerance": 1e-08,
+      "metrics": {
+        "mass_error_kg_max": 4.440892098500626e-16,
+        "com_error_m_max": 1.1775693440128312e-16,
+        "fk_position_error_m_max": 2.237726045655905e-16,
+        "fk_rotation_error_max": 7.771561172376096e-16,
+        "jacobian_error_max": 7.771561172376096e-16,
+        "gravity_load_error_max": 1.3322676295501878e-15
+      },
+      "passed": true,
+      "model_id": "poppy_humanoid",
+      "representation_id": "poppy_humanoid@urdf",
+      "source_revision": "7e2d9c73c51d5868aeea4b2a9f4c6892d328c149",
+      "entry_sha256": "504c928ffc1edcd813913081f47f0bc32b3077ec4667d73d59fd5bf656f3f682",
+      "license": "CC-BY-SA-4.0"
+    },
+    {
+      "model_id": "psyonic_ability_hand",
+      "representation_id": "psyonic_ability_hand@urdf",
+      "source_revision": "89407424edfc22faceaedcd7c3ea2b7947cbbb2c",
+      "passed": false,
+      "error": "RuntimeError: Traceback (most recent call last):\n  File \"/home/paneendra/projects/urdfdiff/validation/check_new_urdf_pinocchio.py\", line 101, in <module>\n    raise SystemExit(main())\n                     ^^^^^^\n  File \"/home/paneendra/projects/urdfdiff/validation/check_new_urdf_pinocchio.py\", line 61, in main\n    return _worker(args.worker, args.cache_dir)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/paneendra/projects/urdfdiff/validation/check_new_urdf_pinocchio.py\", line 38, in _worker\n    result = verify_against_pinocchio(cached, num_poses=100, tolerance=1e-8)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/paneendra/projects/urdfdiff/src/robotdiff/zoo/cross_format.py\", line 419, in verify_against_pinocchio\n    fid = pin_model.getFrameId(lname)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: Several frames match the filter - please specify the FrameType (name=\"fsr0\", type=\"31\")\n"
+    }
+  ]
+}
