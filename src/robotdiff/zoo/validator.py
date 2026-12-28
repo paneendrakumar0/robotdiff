@@ -140,7 +140,9 @@ def evaluate_cached_model(
         checks.parse = CheckOutcome.FAILED
         msg = str(exc)
         status = (
-            ValidationStatus.UNRESOLVED
+            ValidationStatus.UNSUPPORTED
+            if "Unsupported SDF joint type" in msg
+            else ValidationStatus.UNRESOLVED
             if any(
                 tok in msg.lower()
                 for tok in (
