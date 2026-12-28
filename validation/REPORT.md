@@ -139,7 +139,7 @@ which scene/mesh triangle budgets (`48,000` / `6,000`) reduced to 258,172 KiB.
 - [Third-party licenses](THIRD_PARTY_LICENSES.md): MIT package + 26 permissive
   transitive runtime dependencies (`0` copyleft deps); external benchmark assets
   stay unbundled.
-- `tests/` runs 130 deterministic unit/security/Hypothesis tests and `ruff check .` clean.
+- `tests/` runs 134 deterministic unit/security/Hypothesis tests and `ruff check .` clean locally after MJCF warning and root-pose corrections.
 
 ## Installation and integrations
 
