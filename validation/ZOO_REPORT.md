@@ -101,7 +101,12 @@ must be checked before redistributing any model or mesh.
   500-entry run occupied about 14 GiB on a 16 GiB tmpfs. Worker time and
   virtual-memory limits were applied, and future staged runs reject concurrent
   writers, but a hard fetch-cache budget remains to be implemented.
-- The feature branch must complete hosted CI for the latest warnings and
-  packaging checks before any stable release decision.
+- The latest source commit `e858d07` passed 137 local tests and Ruff, and
+  [six-job hosted CI](https://github.com/paneendrakumar0/robotdiff/actions/runs/52214583304)
+  passed Ubuntu Python 3.10–3.13, Windows 3.12, and macOS 3.12. A local wheel
+  installed in a fresh environment and its packaged registry returned 13
+  Universal Robots search matches. That wheel still carries the base branch's
+  `1.4.0` metadata; version alignment with the validated core is a release
+  integration gate, and this experimental wheel was not published.
 
 No Model Zoo feature has been merged into the stable release candidate.
