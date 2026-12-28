@@ -24,11 +24,11 @@
       "xacro": 259
     },
     "statuses": {
-      "partially_supported": 192,
-      "passed": 239,
-      "unresolved": 53,
-      "unsupported": 3,
-      "upstream_invalid": 13
+      "partially_supported": 199,
+      "passed": 243,
+      "unresolved": 39,
+      "unsupported": 4,
+      "upstream_invalid": 15
     }
   },
   "models": [
@@ -15642,9 +15642,16 @@
       "dof": 4,
       "variants": [],
       "primary_format": "xacro",
-      "validation_status": "unresolved",
+      "validation_status": "partially_supported",
       "supported_operations": [
-        "parse"
+        "parse",
+        "audit",
+        "fk",
+        "gravity",
+        "collision",
+        "render",
+        "impact",
+        "diff"
       ],
       "representations": [
         {
@@ -15744,44 +15751,57 @@
           "asset_license": "CC0-1.0",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 4,
           "variant": null,
           "integrity": {
             "revision": "3",
-            "entry_sha256": null,
-            "archive_sha256": null,
-            "verified_bytes": null
+            "entry_sha256": "b10ae6c3b901b01960c7de4877efe084461dda449dd60d8964aca984814f0714",
+            "archive_sha256": "9069a277542949606bd7429e284094286a24ec6aacc4f7698a2aed19c902b383",
+            "verified_bytes": 9865
           },
           "validation": {
-            "status": "unresolved",
-            "reason": "RobotDiffError: Download failed for 'https://fuel.gazebosim.org/1.0/OpenRobotics/models/Clearpath%20Robotics%20Husky%20A200/3/Clearpath%20Robotics%20Husky%20A200.zip': HTTP Error 502: Bad Gateway",
+            "status": "partially_supported",
+            "reason": "9 unresolved mesh URI(s); joint_limits=partial",
             "checks": {
-              "parse": "not_run",
-              "hierarchy": "not_run",
-              "joint_limits": "not_run",
-              "mass_inertia": "not_run",
-              "meshes": "not_run",
-              "fk": "not_run",
-              "jacobian": "not_run",
-              "gravity": "not_run",
-              "collision": "not_run",
-              "render": "not_run",
-              "impact": "not_run"
+              "parse": "passed",
+              "hierarchy": "passed",
+              "joint_limits": "partial",
+              "mass_inertia": "passed",
+              "meshes": "failed",
+              "fk": "passed",
+              "jacobian": "not_applicable",
+              "gravity": "passed",
+              "collision": "passed",
+              "render": "passed",
+              "impact": "passed"
             },
             "metrics": {
-              "links": null,
-              "joints": null,
-              "actuated_dof": null,
-              "total_mass_kg": null,
-              "com_world_m": null,
-              "reach_mm": null,
-              "missing_mesh_count": 0,
-              "warning_count": 0,
+              "links": 5,
+              "joints": 4,
+              "actuated_dof": 4,
+              "total_mass_kg": 44.3978,
+              "com_world_m": [
+                -0.065283,
+                -0.00064,
+                0.189906
+              ],
+              "reach_mm": 478.7285,
+              "missing_mesh_count": 9,
+              "warning_count": 9,
               "error_count": 0,
-              "execution_seconds": null
+              "execution_seconds": 0.1018
             },
-            "supported_operations": [],
-            "tested_at": "2026-12-27T16:33:24Z"
+            "supported_operations": [
+              "parse",
+              "audit",
+              "fk",
+              "gravity",
+              "collision",
+              "render",
+              "impact",
+              "diff"
+            ],
+            "tested_at": "2026-12-28T08:03:52Z"
           }
         }
       ]
@@ -21262,11 +21282,20 @@
       "name": "COSTAR_HUSKY_SENSOR_CONFIG_1",
       "manufacturer": "OpenRobotics",
       "category": "mobile_robot",
-      "dof": null,
+      "dof": 4,
       "variants": [],
       "primary_format": "sdf",
-      "validation_status": "unresolved",
-      "supported_operations": [],
+      "validation_status": "passed",
+      "supported_operations": [
+        "parse",
+        "audit",
+        "fk",
+        "gravity",
+        "collision",
+        "render",
+        "impact",
+        "diff"
+      ],
       "representations": [
         {
           "id": "costar_husky_sensor_config_1@sdf",
@@ -21288,44 +21317,57 @@
           "asset_license": "CC-BY-4.0",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 4,
           "variant": null,
           "integrity": {
             "revision": "11",
-            "entry_sha256": null,
-            "archive_sha256": null,
-            "verified_bytes": null
+            "entry_sha256": "556b25ba2d7775fb1a46bb35b9f1722ad0cdedb859b4e488d643c2f8b1da41ef",
+            "archive_sha256": "4ffebb3ea41addb8b5d799be20f1cb7f234fe692e80262d71cf010222e102c62",
+            "verified_bytes": 22902
           },
           "validation": {
-            "status": "unresolved",
-            "reason": "RobotDiffError: Download failed for 'https://fuel.gazebosim.org/1.0/OpenRobotics/models/COSTAR_HUSKY_SENSOR_CONFIG_1/11/COSTAR_HUSKY_SENSOR_CONFIG_1.zip': HTTP Error 502: Bad Gateway",
+            "status": "passed",
+            "reason": "All applicable validation checks passed",
             "checks": {
-              "parse": "not_run",
-              "hierarchy": "not_run",
-              "joint_limits": "not_run",
-              "mass_inertia": "not_run",
-              "meshes": "not_run",
-              "fk": "not_run",
-              "jacobian": "not_run",
-              "gravity": "not_run",
-              "collision": "not_run",
-              "render": "not_run",
-              "impact": "not_run"
+              "parse": "passed",
+              "hierarchy": "passed",
+              "joint_limits": "passed",
+              "mass_inertia": "passed",
+              "meshes": "passed",
+              "fk": "passed",
+              "jacobian": "not_applicable",
+              "gravity": "passed",
+              "collision": "passed",
+              "render": "passed",
+              "impact": "passed"
             },
             "metrics": {
-              "links": null,
-              "joints": null,
-              "actuated_dof": null,
-              "total_mass_kg": null,
-              "com_world_m": null,
-              "reach_mm": null,
+              "links": 5,
+              "joints": 4,
+              "actuated_dof": 4,
+              "total_mass_kg": 56.612,
+              "com_world_m": [
+                0.0,
+                0.0,
+                0.056831
+              ],
+              "reach_mm": 681.5045,
               "missing_mesh_count": 0,
               "warning_count": 0,
               "error_count": 0,
-              "execution_seconds": null
+              "execution_seconds": 0.1437
             },
-            "supported_operations": [],
-            "tested_at": "2026-12-27T16:35:46Z"
+            "supported_operations": [
+              "parse",
+              "audit",
+              "fk",
+              "gravity",
+              "collision",
+              "render",
+              "impact",
+              "diff"
+            ],
+            "tested_at": "2026-12-28T08:03:58Z"
           }
         }
       ]
@@ -21335,11 +21377,20 @@
       "name": "COSTAR_SHAFTER_SENSOR_CONFIG_1",
       "manufacturer": "OpenRobotics",
       "category": "mobile_robot",
-      "dof": null,
+      "dof": 4,
       "variants": [],
       "primary_format": "sdf",
-      "validation_status": "unresolved",
-      "supported_operations": [],
+      "validation_status": "passed",
+      "supported_operations": [
+        "parse",
+        "audit",
+        "fk",
+        "gravity",
+        "collision",
+        "render",
+        "impact",
+        "diff"
+      ],
       "representations": [
         {
           "id": "costar_shafter_sensor_config_1@sdf",
@@ -21361,44 +21412,57 @@
           "asset_license": "CC-BY-4.0",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 4,
           "variant": null,
           "integrity": {
             "revision": "5",
-            "entry_sha256": null,
-            "archive_sha256": null,
-            "verified_bytes": null
+            "entry_sha256": "a3729c4688fa8f9422a294b45ed1997447b7bd5b699e31d51e0a47109231d44a",
+            "archive_sha256": "32b6ead93547e16b4d161b3ff0fbb68b11879475f7eea5cc4573d806aaf1aab8",
+            "verified_bytes": 20794
           },
           "validation": {
-            "status": "unresolved",
-            "reason": "RobotDiffError: Download failed for 'https://fuel.gazebosim.org/1.0/OpenRobotics/models/COSTAR_SHAFTER_SENSOR_CONFIG_1/5/COSTAR_SHAFTER_SENSOR_CONFIG_1.zip': HTTP Error 502: Bad Gateway",
+            "status": "passed",
+            "reason": "All applicable validation checks passed",
             "checks": {
-              "parse": "not_run",
-              "hierarchy": "not_run",
-              "joint_limits": "not_run",
-              "mass_inertia": "not_run",
-              "meshes": "not_run",
-              "fk": "not_run",
-              "jacobian": "not_run",
-              "gravity": "not_run",
-              "collision": "not_run",
-              "render": "not_run",
-              "impact": "not_run"
+              "parse": "passed",
+              "hierarchy": "passed",
+              "joint_limits": "passed",
+              "mass_inertia": "passed",
+              "meshes": "passed",
+              "fk": "passed",
+              "jacobian": "not_applicable",
+              "gravity": "passed",
+              "collision": "passed",
+              "render": "passed",
+              "impact": "passed"
             },
             "metrics": {
-              "links": null,
-              "joints": null,
-              "actuated_dof": null,
-              "total_mass_kg": null,
-              "com_world_m": null,
-              "reach_mm": null,
+              "links": 5,
+              "joints": 4,
+              "actuated_dof": 4,
+              "total_mass_kg": 3.12,
+              "com_world_m": [
+                -0.000531,
+                -0.0,
+                0.000287
+              ],
+              "reach_mm": 274.895,
               "missing_mesh_count": 0,
               "warning_count": 0,
               "error_count": 0,
-              "execution_seconds": null
+              "execution_seconds": 0.1183
             },
-            "supported_operations": [],
-            "tested_at": "2026-12-27T16:35:46Z"
+            "supported_operations": [
+              "parse",
+              "audit",
+              "fk",
+              "gravity",
+              "collision",
+              "render",
+              "impact",
+              "diff"
+            ],
+            "tested_at": "2026-12-28T08:04:09Z"
           }
         }
       ]
@@ -21408,11 +21472,20 @@
       "name": "CTU_CRAS_NORLAB_X500_SENSOR_CONFIG_1",
       "manufacturer": "OpenRobotics",
       "category": "drone",
-      "dof": null,
+      "dof": 4,
       "variants": [],
       "primary_format": "sdf",
-      "validation_status": "unresolved",
-      "supported_operations": [],
+      "validation_status": "passed",
+      "supported_operations": [
+        "parse",
+        "audit",
+        "fk",
+        "gravity",
+        "collision",
+        "render",
+        "impact",
+        "diff"
+      ],
       "representations": [
         {
           "id": "ctu_cras_norlab_x500_sensor_config_1@sdf",
@@ -21434,44 +21507,57 @@
           "asset_license": "CC-BY-4.0",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 4,
           "variant": null,
           "integrity": {
             "revision": "14",
-            "entry_sha256": null,
-            "archive_sha256": null,
-            "verified_bytes": null
+            "entry_sha256": "0f7a89baa094c80f1c53762b31696605a9ec1a40afb877ff23dac418d05aea0d",
+            "archive_sha256": "cc65f63216112c5674a09b0fa9409578dbdf3919d91124f0c31c06bd95b96f7f",
+            "verified_bytes": 33208
           },
           "validation": {
-            "status": "unresolved",
-            "reason": "RobotDiffError: Download failed for 'https://fuel.gazebosim.org/1.0/OpenRobotics/models/CTU_CRAS_NORLAB_X500_SENSOR_CONFIG_1/14/CTU_CRAS_NORLAB_X500_SENSOR_CONFIG_1.zip': HTTP Error 502: Bad Gateway",
+            "status": "passed",
+            "reason": "All applicable validation checks passed",
             "checks": {
-              "parse": "not_run",
-              "hierarchy": "not_run",
-              "joint_limits": "not_run",
-              "mass_inertia": "not_run",
-              "meshes": "not_run",
-              "fk": "not_run",
-              "jacobian": "not_run",
-              "gravity": "not_run",
-              "collision": "not_run",
-              "render": "not_run",
-              "impact": "not_run"
+              "parse": "passed",
+              "hierarchy": "passed",
+              "joint_limits": "passed",
+              "mass_inertia": "passed",
+              "meshes": "passed",
+              "fk": "passed",
+              "jacobian": "not_applicable",
+              "gravity": "passed",
+              "collision": "passed",
+              "render": "passed",
+              "impact": "passed"
             },
             "metrics": {
-              "links": null,
-              "joints": null,
-              "actuated_dof": null,
-              "total_mass_kg": null,
-              "com_world_m": null,
-              "reach_mm": null,
+              "links": 6,
+              "joints": 5,
+              "actuated_dof": 4,
+              "total_mass_kg": 3.335,
+              "com_world_m": [
+                0.0,
+                0.0,
+                0.000342
+              ],
+              "reach_mm": 278.4767,
               "missing_mesh_count": 0,
               "warning_count": 0,
               "error_count": 0,
-              "execution_seconds": null
+              "execution_seconds": 0.1652
             },
-            "supported_operations": [],
-            "tested_at": "2026-12-27T16:35:46Z"
+            "supported_operations": [
+              "parse",
+              "audit",
+              "fk",
+              "gravity",
+              "collision",
+              "render",
+              "impact",
+              "diff"
+            ],
+            "tested_at": "2026-12-28T08:04:16Z"
           }
         }
       ]
@@ -21976,11 +22062,20 @@
       "name": "iRobot Create",
       "manufacturer": "OpenRobotics",
       "category": "mobile_robot",
-      "dof": null,
+      "dof": 2,
       "variants": [],
       "primary_format": "sdf",
-      "validation_status": "unresolved",
-      "supported_operations": [],
+      "validation_status": "partially_supported",
+      "supported_operations": [
+        "parse",
+        "audit",
+        "fk",
+        "gravity",
+        "collision",
+        "render",
+        "impact",
+        "diff"
+      ],
       "representations": [
         {
           "id": "irobot_create@sdf",
@@ -22002,44 +22097,57 @@
           "asset_license": "CC0-1.0",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 2,
           "variant": null,
           "integrity": {
             "revision": "3",
-            "entry_sha256": null,
-            "archive_sha256": null,
-            "verified_bytes": null
+            "entry_sha256": "1c916ac68c3dd4425496d8398e97590ed09c996e3a1e3ee0f693c9fa4f12df7d",
+            "archive_sha256": "bcbbf78c1f052349d1041410f16f8eb3537ed0aa49cefab1d469c26969e52703",
+            "verified_bytes": 7897
           },
           "validation": {
-            "status": "unresolved",
-            "reason": "RobotDiffError: Download failed for 'https://fuel.gazebosim.org/1.0/OpenRobotics/models/iRobot%20Create/3/iRobot%20Create.zip': HTTP Error 502: Bad Gateway",
+            "status": "partially_supported",
+            "reason": "1 unresolved mesh URI(s); mass_inertia=partial; joint_limits=partial",
             "checks": {
-              "parse": "not_run",
-              "hierarchy": "not_run",
-              "joint_limits": "not_run",
-              "mass_inertia": "not_run",
-              "meshes": "not_run",
-              "fk": "not_run",
-              "jacobian": "not_run",
-              "gravity": "not_run",
-              "collision": "not_run",
-              "render": "not_run",
-              "impact": "not_run"
+              "parse": "passed",
+              "hierarchy": "passed",
+              "joint_limits": "partial",
+              "mass_inertia": "partial",
+              "meshes": "failed",
+              "fk": "passed",
+              "jacobian": "not_applicable",
+              "gravity": "passed",
+              "collision": "passed",
+              "render": "passed",
+              "impact": "passed"
             },
             "metrics": {
-              "links": null,
-              "joints": null,
-              "actuated_dof": null,
-              "total_mass_kg": null,
-              "com_world_m": null,
-              "reach_mm": null,
-              "missing_mesh_count": 0,
-              "warning_count": 0,
-              "error_count": 0,
-              "execution_seconds": null
+              "links": 3,
+              "joints": 2,
+              "actuated_dof": 2,
+              "total_mass_kg": 2.254,
+              "com_world_m": [
+                0.00144,
+                -0.000449,
+                0.029807
+              ],
+              "reach_mm": 155.7177,
+              "missing_mesh_count": 1,
+              "warning_count": 1,
+              "error_count": 1,
+              "execution_seconds": 0.1129
             },
-            "supported_operations": [],
-            "tested_at": "2026-12-27T16:35:46Z"
+            "supported_operations": [
+              "parse",
+              "audit",
+              "fk",
+              "gravity",
+              "collision",
+              "render",
+              "impact",
+              "diff"
+            ],
+            "tested_at": "2026-12-28T08:04:22Z"
           }
         }
       ]
@@ -23079,11 +23187,21 @@
       "name": "youBot",
       "manufacturer": "KUKA",
       "category": "mobile_manipulator",
-      "dof": null,
+      "dof": 20,
       "variants": [],
       "primary_format": "sdf",
-      "validation_status": "unresolved",
-      "supported_operations": [],
+      "validation_status": "partially_supported",
+      "supported_operations": [
+        "parse",
+        "audit",
+        "fk",
+        "jacobian",
+        "gravity",
+        "collision",
+        "render",
+        "impact",
+        "diff"
+      ],
       "representations": [
         {
           "id": "kuka_youbot@sdf",
@@ -23105,44 +23223,58 @@
           "asset_license": "CC0-1.0",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 20,
           "variant": null,
           "integrity": {
             "revision": "3",
-            "entry_sha256": null,
-            "archive_sha256": null,
-            "verified_bytes": null
+            "entry_sha256": "4d1597064650e38e26ce3c2c586618eccc95338f6cf0f7af3e82cca3265aae44",
+            "archive_sha256": "dc0f6f8d5bbdaaf8b09fdcbc39ed9d286e1762f043d33efaf32c64f8c3a7da4f",
+            "verified_bytes": 41822
           },
           "validation": {
-            "status": "unresolved",
-            "reason": "RobotDiffError: Download failed for 'https://fuel.gazebosim.org/1.0/OpenRobotics/models/Kuka%20YouBot/3/Kuka%20YouBot.zip': HTTP Error 502: Bad Gateway",
+            "status": "partially_supported",
+            "reason": "28 unresolved mesh URI(s); joint_limits=partial",
             "checks": {
-              "parse": "not_run",
-              "hierarchy": "not_run",
-              "joint_limits": "not_run",
-              "mass_inertia": "not_run",
-              "meshes": "not_run",
-              "fk": "not_run",
-              "jacobian": "not_run",
-              "gravity": "not_run",
-              "collision": "not_run",
-              "render": "not_run",
-              "impact": "not_run"
+              "parse": "passed",
+              "hierarchy": "passed",
+              "joint_limits": "partial",
+              "mass_inertia": "passed",
+              "meshes": "failed",
+              "fk": "passed",
+              "jacobian": "passed",
+              "gravity": "passed",
+              "collision": "passed",
+              "render": "passed",
+              "impact": "passed"
             },
             "metrics": {
-              "links": null,
-              "joints": null,
-              "actuated_dof": null,
-              "total_mass_kg": null,
-              "com_world_m": null,
-              "reach_mm": null,
-              "missing_mesh_count": 0,
-              "warning_count": 0,
+              "links": 21,
+              "joints": 20,
+              "actuated_dof": 20,
+              "total_mass_kg": 31.854,
+              "com_world_m": [
+                0.027519,
+                -0.004007,
+                0.037509
+              ],
+              "reach_mm": 460.8881,
+              "missing_mesh_count": 28,
+              "warning_count": 28,
               "error_count": 0,
-              "execution_seconds": null
+              "execution_seconds": 0.1497
             },
-            "supported_operations": [],
-            "tested_at": "2026-12-27T16:35:46Z"
+            "supported_operations": [
+              "parse",
+              "audit",
+              "fk",
+              "jacobian",
+              "gravity",
+              "collision",
+              "render",
+              "impact",
+              "diff"
+            ],
+            "tested_at": "2026-12-28T08:04:32Z"
           }
         }
       ]
@@ -23152,11 +23284,21 @@
       "name": "MARBLE_HUSKY_SENSOR_CONFIG_1",
       "manufacturer": "OpenRobotics",
       "category": "mobile_robot",
-      "dof": null,
+      "dof": 6,
       "variants": [],
       "primary_format": "sdf",
-      "validation_status": "unresolved",
-      "supported_operations": [],
+      "validation_status": "passed",
+      "supported_operations": [
+        "parse",
+        "audit",
+        "fk",
+        "jacobian",
+        "gravity",
+        "collision",
+        "render",
+        "impact",
+        "diff"
+      ],
       "representations": [
         {
           "id": "marble_husky_sensor_config_1@sdf",
@@ -23178,44 +23320,58 @@
           "asset_license": "CC-BY-4.0",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 6,
           "variant": null,
           "integrity": {
             "revision": "14",
-            "entry_sha256": null,
-            "archive_sha256": null,
-            "verified_bytes": null
+            "entry_sha256": "2d0420259e73cc4046803e8731f66d9f50c153c3b373fc751cb1949122ca5f5a",
+            "archive_sha256": "e322d0484aa98f90821f10784efaaf3bd5741d81b63d35ece590ec1b3c597e1d",
+            "verified_bytes": 33534
           },
           "validation": {
-            "status": "unresolved",
-            "reason": "RobotDiffError: Download failed for 'https://fuel.gazebosim.org/1.0/OpenRobotics/models/MARBLE_HUSKY_SENSOR_CONFIG_1/14/MARBLE_HUSKY_SENSOR_CONFIG_1.zip': HTTP Error 502: Bad Gateway",
+            "status": "passed",
+            "reason": "All applicable validation checks passed",
             "checks": {
-              "parse": "not_run",
-              "hierarchy": "not_run",
-              "joint_limits": "not_run",
-              "mass_inertia": "not_run",
-              "meshes": "not_run",
-              "fk": "not_run",
-              "jacobian": "not_run",
-              "gravity": "not_run",
-              "collision": "not_run",
-              "render": "not_run",
-              "impact": "not_run"
+              "parse": "passed",
+              "hierarchy": "passed",
+              "joint_limits": "passed",
+              "mass_inertia": "passed",
+              "meshes": "passed",
+              "fk": "passed",
+              "jacobian": "passed",
+              "gravity": "passed",
+              "collision": "passed",
+              "render": "passed",
+              "impact": "passed"
             },
             "metrics": {
-              "links": null,
-              "joints": null,
-              "actuated_dof": null,
-              "total_mass_kg": null,
-              "com_world_m": null,
-              "reach_mm": null,
+              "links": 7,
+              "joints": 6,
+              "actuated_dof": 6,
+              "total_mass_kg": 56.812,
+              "com_world_m": [
+                0.001052,
+                -0.068875,
+                0.058192
+              ],
+              "reach_mm": 691.2585,
               "missing_mesh_count": 0,
               "warning_count": 0,
               "error_count": 0,
-              "execution_seconds": null
+              "execution_seconds": 0.1518
             },
-            "supported_operations": [],
-            "tested_at": "2026-12-27T16:35:46Z"
+            "supported_operations": [
+              "parse",
+              "audit",
+              "fk",
+              "jacobian",
+              "gravity",
+              "collision",
+              "render",
+              "impact",
+              "diff"
+            ],
+            "tested_at": "2026-12-28T08:04:38Z"
           }
         }
       ]
@@ -23594,7 +23750,7 @@
               "missing_mesh_count": 22,
               "warning_count": 24,
               "error_count": 2,
-              "execution_seconds": 0.2272
+              "execution_seconds": 0.1491
             },
             "supported_operations": [
               "parse",
@@ -23606,7 +23762,7 @@
               "impact",
               "diff"
             ],
-            "tested_at": "2026-12-28T07:53:35Z"
+            "tested_at": "2026-12-28T08:04:38Z"
           }
         }
       ]
@@ -23715,11 +23871,20 @@
       "name": "Pioneer 2DX",
       "manufacturer": "OpenRobotics",
       "category": "mobile_robot",
-      "dof": null,
+      "dof": 2,
       "variants": [],
       "primary_format": "sdf",
-      "validation_status": "unresolved",
-      "supported_operations": [],
+      "validation_status": "partially_supported",
+      "supported_operations": [
+        "parse",
+        "audit",
+        "fk",
+        "gravity",
+        "collision",
+        "render",
+        "impact",
+        "diff"
+      ],
       "representations": [
         {
           "id": "pioneer_2dx@sdf",
@@ -23741,44 +23906,57 @@
           "asset_license": "CC0-1.0",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 2,
           "variant": null,
           "integrity": {
             "revision": "3",
-            "entry_sha256": null,
-            "archive_sha256": null,
-            "verified_bytes": null
+            "entry_sha256": "94ded0f323d807c22139fd275fa31c398d8bdb49e89c8ca318ef5e87313a05be",
+            "archive_sha256": "c2f5ec57c4c7a51839828ef4bbc3caac961716897dafe7737c6a0f5af3fe8597",
+            "verified_bytes": 4749
           },
           "validation": {
-            "status": "unresolved",
-            "reason": "RobotDiffError: Download failed for 'https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pioneer%202DX/3/Pioneer%202DX.zip': HTTP Error 502: Bad Gateway",
+            "status": "partially_supported",
+            "reason": "1 unresolved mesh URI(s); joint_limits=partial",
             "checks": {
-              "parse": "not_run",
-              "hierarchy": "not_run",
-              "joint_limits": "not_run",
-              "mass_inertia": "not_run",
-              "meshes": "not_run",
-              "fk": "not_run",
-              "jacobian": "not_run",
-              "gravity": "not_run",
-              "collision": "not_run",
-              "render": "not_run",
-              "impact": "not_run"
+              "parse": "passed",
+              "hierarchy": "passed",
+              "joint_limits": "partial",
+              "mass_inertia": "passed",
+              "meshes": "failed",
+              "fk": "passed",
+              "jacobian": "not_applicable",
+              "gravity": "passed",
+              "collision": "passed",
+              "render": "passed",
+              "impact": "passed"
             },
             "metrics": {
-              "links": null,
-              "joints": null,
-              "actuated_dof": null,
-              "total_mass_kg": null,
-              "com_world_m": null,
-              "reach_mm": null,
-              "missing_mesh_count": 0,
-              "warning_count": 0,
+              "links": 3,
+              "joints": 2,
+              "actuated_dof": 2,
+              "total_mass_kg": 8.67,
+              "com_world_m": [
+                0.034602,
+                0.0,
+                -0.017301
+              ],
+              "reach_mm": 295.3356,
+              "missing_mesh_count": 1,
+              "warning_count": 1,
               "error_count": 0,
-              "execution_seconds": null
+              "execution_seconds": 0.1151
             },
-            "supported_operations": [],
-            "tested_at": "2026-12-27T16:35:46Z"
+            "supported_operations": [
+              "parse",
+              "audit",
+              "fk",
+              "gravity",
+              "collision",
+              "render",
+              "impact",
+              "diff"
+            ],
+            "tested_at": "2026-12-28T08:04:48Z"
           }
         }
       ]
@@ -23788,11 +23966,20 @@
       "name": "Pioneer 3AT",
       "manufacturer": "OpenRobotics",
       "category": "mobile_robot",
-      "dof": null,
+      "dof": 4,
       "variants": [],
       "primary_format": "sdf",
-      "validation_status": "unresolved",
-      "supported_operations": [],
+      "validation_status": "partially_supported",
+      "supported_operations": [
+        "parse",
+        "audit",
+        "fk",
+        "gravity",
+        "collision",
+        "render",
+        "impact",
+        "diff"
+      ],
       "representations": [
         {
           "id": "pioneer_3at@sdf",
@@ -23814,44 +24001,57 @@
           "asset_license": "CC0-1.0",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 4,
           "variant": null,
           "integrity": {
             "revision": "3",
-            "entry_sha256": null,
-            "archive_sha256": null,
-            "verified_bytes": null
+            "entry_sha256": "64148f561190b2e880c2e052cc6afd3ae9b5741af4ad89ce08574e62acdfcea5",
+            "archive_sha256": "700b8193f3b64323443291de60f0152893ef58fde1075ad081fd80c6cf128b76",
+            "verified_bytes": 6510
           },
           "validation": {
-            "status": "unresolved",
-            "reason": "RobotDiffError: Download failed for 'https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pioneer%203AT/3/Pioneer%203AT.zip': HTTP Error 502: Bad Gateway",
+            "status": "partially_supported",
+            "reason": "5 unresolved mesh URI(s); joint_limits=partial",
             "checks": {
-              "parse": "not_run",
-              "hierarchy": "not_run",
-              "joint_limits": "not_run",
-              "mass_inertia": "not_run",
-              "meshes": "not_run",
-              "fk": "not_run",
-              "jacobian": "not_run",
-              "gravity": "not_run",
-              "collision": "not_run",
-              "render": "not_run",
-              "impact": "not_run"
+              "parse": "passed",
+              "hierarchy": "passed",
+              "joint_limits": "partial",
+              "mass_inertia": "passed",
+              "meshes": "failed",
+              "fk": "passed",
+              "jacobian": "not_applicable",
+              "gravity": "passed",
+              "collision": "passed",
+              "render": "passed",
+              "impact": "passed"
             },
             "metrics": {
-              "links": null,
-              "joints": null,
-              "actuated_dof": null,
-              "total_mass_kg": null,
-              "com_world_m": null,
-              "reach_mm": null,
-              "missing_mesh_count": 0,
-              "warning_count": 0,
+              "links": 5,
+              "joints": 4,
+              "actuated_dof": 4,
+              "total_mass_kg": 20.0,
+              "com_world_m": [
+                0.0,
+                0.0,
+                -0.018
+              ],
+              "reach_mm": 244.1844,
+              "missing_mesh_count": 5,
+              "warning_count": 5,
               "error_count": 0,
-              "execution_seconds": null
+              "execution_seconds": 0.1105
             },
-            "supported_operations": [],
-            "tested_at": "2026-12-27T16:35:46Z"
+            "supported_operations": [
+              "parse",
+              "audit",
+              "fk",
+              "gravity",
+              "collision",
+              "render",
+              "impact",
+              "diff"
+            ],
+            "tested_at": "2026-12-28T08:04:52Z"
           }
         }
       ]
@@ -23960,11 +24160,21 @@
       "name": "Polaris Ranger EV",
       "manufacturer": "OpenRobotics",
       "category": "mobile_robot",
-      "dof": null,
+      "dof": 12,
       "variants": [],
       "primary_format": "sdf",
-      "validation_status": "unresolved",
-      "supported_operations": [],
+      "validation_status": "upstream_invalid",
+      "supported_operations": [
+        "parse",
+        "audit",
+        "fk",
+        "jacobian",
+        "gravity",
+        "collision",
+        "render",
+        "impact",
+        "diff"
+      ],
       "representations": [
         {
           "id": "polaris_ranger_ev@sdf",
@@ -23986,44 +24196,58 @@
           "asset_license": "CC0-1.0",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 12,
           "variant": null,
           "integrity": {
             "revision": "4",
-            "entry_sha256": null,
-            "archive_sha256": null,
-            "verified_bytes": null
+            "entry_sha256": "b8ce137c0c4609b03ddf64676c26e4bff028ddff6739cb839ca56f9c63157b9a",
+            "archive_sha256": "f774bb8a3aaa25a4af8d486889a904fedfdb6880f735f5f8e98c2533f6830280",
+            "verified_bytes": 29824
           },
           "validation": {
-            "status": "unresolved",
-            "reason": "RobotDiffError: Download failed for 'https://fuel.gazebosim.org/1.0/OpenRobotics/models/Polaris%20Ranger%20EV/4/Polaris%20Ranger%20EV.zip': HTTP Error 502: Bad Gateway",
+            "status": "upstream_invalid",
+            "reason": "Invalid kinematic hierarchy or non-finite FK",
             "checks": {
-              "parse": "not_run",
-              "hierarchy": "not_run",
-              "joint_limits": "not_run",
-              "mass_inertia": "not_run",
-              "meshes": "not_run",
-              "fk": "not_run",
-              "jacobian": "not_run",
-              "gravity": "not_run",
-              "collision": "not_run",
-              "render": "not_run",
-              "impact": "not_run"
+              "parse": "passed",
+              "hierarchy": "failed",
+              "joint_limits": "partial",
+              "mass_inertia": "passed",
+              "meshes": "failed",
+              "fk": "passed",
+              "jacobian": "passed",
+              "gravity": "passed",
+              "collision": "passed",
+              "render": "passed",
+              "impact": "passed"
             },
             "metrics": {
-              "links": null,
-              "joints": null,
-              "actuated_dof": null,
-              "total_mass_kg": null,
-              "com_world_m": null,
-              "reach_mm": null,
-              "missing_mesh_count": 0,
-              "warning_count": 0,
-              "error_count": 0,
-              "execution_seconds": null
+              "links": 12,
+              "joints": 12,
+              "actuated_dof": 12,
+              "total_mass_kg": 771.8,
+              "com_world_m": [
+                0.102574,
+                0.000479,
+                0.396524
+              ],
+              "reach_mm": 1367.3697,
+              "missing_mesh_count": 11,
+              "warning_count": 11,
+              "error_count": 3,
+              "execution_seconds": 0.1438
             },
-            "supported_operations": [],
-            "tested_at": "2026-12-27T16:35:46Z"
+            "supported_operations": [
+              "parse",
+              "audit",
+              "fk",
+              "jacobian",
+              "gravity",
+              "collision",
+              "render",
+              "impact",
+              "diff"
+            ],
+            "tested_at": "2026-12-28T08:05:01Z"
           }
         }
       ]
@@ -24036,7 +24260,7 @@
       "dof": null,
       "variants": [],
       "primary_format": "sdf",
-      "validation_status": "unresolved",
+      "validation_status": "unsupported",
       "supported_operations": [],
       "representations": [
         {
@@ -24063,15 +24287,15 @@
           "variant": null,
           "integrity": {
             "revision": "3",
-            "entry_sha256": null,
-            "archive_sha256": null,
-            "verified_bytes": null
+            "entry_sha256": "60641a3bf24da25575ae9e7fe0f6935edce0c8c48d2ffe47916bd95aebf6c9b4",
+            "archive_sha256": "a2c4da41dbf7ce9f373ef72ad3422c9add9a6f7b5463da979d23b786e09d523d",
+            "verified_bytes": 25600
           },
           "validation": {
-            "status": "unresolved",
-            "reason": "RobotDiffError: Download failed for 'https://fuel.gazebosim.org/1.0/OpenRobotics/models/PR2%20Gripper/3/PR2%20Gripper.zip': HTTP Error 502: Bad Gateway",
+            "status": "unsupported",
+            "reason": "ParseError: /tmp/robotdiff-zoo-fuel/fuel/OpenRobotics/PR2_Gripper/v3/model.sdf:592: Unsupported SDF joint type 'screw' on joint 'r_gripper_r_screw_screw_joint'",
             "checks": {
-              "parse": "not_run",
+              "parse": "failed",
               "hierarchy": "not_run",
               "joint_limits": "not_run",
               "mass_inertia": "not_run",
@@ -24093,10 +24317,10 @@
               "missing_mesh_count": 0,
               "warning_count": 0,
               "error_count": 0,
-              "execution_seconds": null
+              "execution_seconds": 0.0013
             },
             "supported_operations": [],
-            "tested_at": "2026-12-27T16:35:46Z"
+            "tested_at": "2026-12-28T08:10:52Z"
           }
         }
       ]
@@ -24106,11 +24330,21 @@
       "name": "Prius Hybrid",
       "manufacturer": "OpenRobotics",
       "category": "mobile_robot",
-      "dof": null,
+      "dof": 8,
       "variants": [],
       "primary_format": "sdf",
-      "validation_status": "unresolved",
-      "supported_operations": [],
+      "validation_status": "partially_supported",
+      "supported_operations": [
+        "parse",
+        "audit",
+        "fk",
+        "jacobian",
+        "gravity",
+        "collision",
+        "render",
+        "impact",
+        "diff"
+      ],
       "representations": [
         {
           "id": "prius_hybrid@sdf",
@@ -24132,44 +24366,58 @@
           "asset_license": "CC0-1.0",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 8,
           "variant": null,
           "integrity": {
             "revision": "3",
-            "entry_sha256": null,
-            "archive_sha256": null,
-            "verified_bytes": null
+            "entry_sha256": "eae7b0895a9c84bf68b51e2016c791dbf2925d18c3a225bf24520ec540563905",
+            "archive_sha256": "ea5d10f1a2c4e89f8a0441f2c9e623575ecd9a7670c81c3f23bb9204ca32b1ab",
+            "verified_bytes": 13589
           },
           "validation": {
-            "status": "unresolved",
-            "reason": "RobotDiffError: Download failed for 'https://fuel.gazebosim.org/1.0/OpenRobotics/models/Prius%20Hybrid/3/Prius%20Hybrid.zip': HTTP Error 503: Service Unavailable: Back-end server is at capacity",
+            "status": "partially_supported",
+            "reason": "8 unresolved mesh URI(s); joint_limits=partial",
             "checks": {
-              "parse": "not_run",
-              "hierarchy": "not_run",
-              "joint_limits": "not_run",
-              "mass_inertia": "not_run",
-              "meshes": "not_run",
-              "fk": "not_run",
-              "jacobian": "not_run",
-              "gravity": "not_run",
-              "collision": "not_run",
-              "render": "not_run",
-              "impact": "not_run"
+              "parse": "passed",
+              "hierarchy": "passed",
+              "joint_limits": "partial",
+              "mass_inertia": "passed",
+              "meshes": "failed",
+              "fk": "passed",
+              "jacobian": "passed",
+              "gravity": "passed",
+              "collision": "passed",
+              "render": "passed",
+              "impact": "passed"
             },
             "metrics": {
-              "links": null,
-              "joints": null,
-              "actuated_dof": null,
-              "total_mass_kg": null,
-              "com_world_m": null,
-              "reach_mm": null,
-              "missing_mesh_count": 0,
-              "warning_count": 0,
+              "links": 7,
+              "joints": 6,
+              "actuated_dof": 8,
+              "total_mass_kg": 1401.0,
+              "com_world_m": [
+                0.000255,
+                -0.220531,
+                0.470855
+              ],
+              "reach_mm": 1697.2312,
+              "missing_mesh_count": 8,
+              "warning_count": 8,
               "error_count": 0,
-              "execution_seconds": null
+              "execution_seconds": 0.1232
             },
-            "supported_operations": [],
-            "tested_at": "2026-12-27T16:35:46Z"
+            "supported_operations": [
+              "parse",
+              "audit",
+              "fk",
+              "jacobian",
+              "gravity",
+              "collision",
+              "render",
+              "impact",
+              "diff"
+            ],
+            "tested_at": "2026-12-28T08:05:12Z"
           }
         }
       ]
@@ -24512,7 +24760,7 @@
           },
           "validation": {
             "status": "unresolved",
-            "reason": "RobotDiffError: Download failed for 'https://fuel.gazebosim.org/1.0/Husarion/models/Rubicon/2/Rubicon.zip': HTTP Error 503: Service Unavailable: Back-end server is at capacity",
+            "reason": "RobotDiffError: Extracted archive exceeds max_model_bytes (262144000)",
             "checks": {
               "parse": "not_run",
               "hierarchy": "not_run",
@@ -24539,7 +24787,7 @@
               "execution_seconds": null
             },
             "supported_operations": [],
-            "tested_at": "2026-12-27T16:35:46Z"
+            "tested_at": "2026-12-28T08:05:13Z"
           }
         }
       ]
@@ -24747,11 +24995,21 @@
       "name": "Simple Arm",
       "manufacturer": "OpenRobotics",
       "category": "manipulator",
-      "dof": null,
+      "dof": 4,
       "variants": [],
       "primary_format": "sdf",
-      "validation_status": "unresolved",
-      "supported_operations": [],
+      "validation_status": "partially_supported",
+      "supported_operations": [
+        "parse",
+        "audit",
+        "fk",
+        "jacobian",
+        "gravity",
+        "collision",
+        "render",
+        "impact",
+        "diff"
+      ],
       "representations": [
         {
           "id": "simple_arm@sdf",
@@ -24773,44 +25031,58 @@
           "asset_license": "CC0-1.0",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 4,
           "variant": null,
           "integrity": {
             "revision": "4",
-            "entry_sha256": null,
-            "archive_sha256": null,
-            "verified_bytes": null
+            "entry_sha256": "41b91751fa48fa12de2fb3b6aa31326e4ae2ea12537cb2786a1072b0c86a95d0",
+            "archive_sha256": "9852f508cf73562c2b878e0a09215cdb677929cc185dee4c4fdca1d98013bcdb",
+            "verified_bytes": 12615
           },
           "validation": {
-            "status": "unresolved",
-            "reason": "RobotDiffError: Download failed for 'https://fuel.gazebosim.org/1.0/OpenRobotics/models/Simple%20Arm/4/Simple%20Arm.zip': HTTP Error 503: Service Unavailable: Back-end server is at capacity",
+            "status": "partially_supported",
+            "reason": "joint_limits=partial",
             "checks": {
-              "parse": "not_run",
-              "hierarchy": "not_run",
-              "joint_limits": "not_run",
-              "mass_inertia": "not_run",
-              "meshes": "not_run",
-              "fk": "not_run",
-              "jacobian": "not_run",
-              "gravity": "not_run",
-              "collision": "not_run",
-              "render": "not_run",
-              "impact": "not_run"
+              "parse": "passed",
+              "hierarchy": "passed",
+              "joint_limits": "partial",
+              "mass_inertia": "passed",
+              "meshes": "not_applicable",
+              "fk": "passed",
+              "jacobian": "passed",
+              "gravity": "passed",
+              "collision": "passed",
+              "render": "passed",
+              "impact": "passed"
             },
             "metrics": {
-              "links": null,
-              "joints": null,
-              "actuated_dof": null,
-              "total_mass_kg": null,
-              "com_world_m": null,
-              "reach_mm": null,
+              "links": 5,
+              "joints": 4,
+              "actuated_dof": 4,
+              "total_mass_kg": 103.5,
+              "com_world_m": [
+                0.016763,
+                0.0,
+                0.028357
+              ],
+              "reach_mm": 2619.0456,
               "missing_mesh_count": 0,
               "warning_count": 0,
               "error_count": 0,
-              "execution_seconds": null
+              "execution_seconds": 0.1299
             },
-            "supported_operations": [],
-            "tested_at": "2026-12-27T16:35:46Z"
+            "supported_operations": [
+              "parse",
+              "audit",
+              "fk",
+              "jacobian",
+              "gravity",
+              "collision",
+              "render",
+              "impact",
+              "diff"
+            ],
+            "tested_at": "2026-12-28T08:08:53Z"
           }
         }
       ]
@@ -25318,7 +25590,7 @@
       "dof": null,
       "variants": [],
       "primary_format": "sdf",
-      "validation_status": "unresolved",
+      "validation_status": "upstream_invalid",
       "supported_operations": [],
       "representations": [
         {
@@ -25345,15 +25617,15 @@
           "variant": null,
           "integrity": {
             "revision": "4",
-            "entry_sha256": null,
-            "archive_sha256": null,
-            "verified_bytes": null
+            "entry_sha256": "c637a58f68c1fd7f744b19eb76adeed4fb1b12b69ca9aa16e7393f3de9678568",
+            "archive_sha256": "7c411e108339fe9723ff92284addb692ac55532e4bacfa839ef4f1b85d615214",
+            "verified_bytes": 6683
           },
           "validation": {
-            "status": "unresolved",
-            "reason": "RobotDiffError: Download failed for 'https://fuel.gazebosim.org/1.0/OpenRobotics/models/wam-v/4/wam-v.zip': HTTP Error 503: Service Unavailable: Back-end server is at capacity",
+            "status": "upstream_invalid",
+            "reason": "ParseError: /tmp/robotdiff-zoo-fuel/fuel/OpenRobotics/wam-v/v4/model.sdf:31: Invalid float '0.1\"' for box/size on <size>",
             "checks": {
-              "parse": "not_run",
+              "parse": "failed",
               "hierarchy": "not_run",
               "joint_limits": "not_run",
               "mass_inertia": "not_run",
@@ -25375,10 +25647,10 @@
               "missing_mesh_count": 0,
               "warning_count": 0,
               "error_count": 0,
-              "execution_seconds": null
+              "execution_seconds": 0.0015
             },
             "supported_operations": [],
-            "tested_at": "2026-12-27T16:35:46Z"
+            "tested_at": "2026-12-28T08:08:58Z"
           }
         }
       ]
