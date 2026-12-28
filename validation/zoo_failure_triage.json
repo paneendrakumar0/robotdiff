@@ -1,0 +1,1095 @@
+{
+  "schema_version": "1.0",
+  "source_registry": "validation/zoo_registry_baseline_489.json",
+  "physical_robots": 66,
+  "failure_categories_by_representation": {
+    "color_arity": 6,
+    "fuel_http_5xx": 16,
+    "invalid_hierarchy": 1,
+    "missing_xacro_include": 5,
+    "nonstandalone_fragment": 1,
+    "ros_package_lookup": 28,
+    "usd_syntax": 1,
+    "world_without_model": 1,
+    "xacro_expansion": 6,
+    "xml_syntax": 3
+  },
+  "results": [
+    {
+      "model_id": "clearpath_husky_a200",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "clearpath_husky_a200@xacro",
+          "repository": "https://github.com/clearpathrobotics/clearpath_common",
+          "revision": "3ef850050f5b55a4b6672e94fee2fa372be74405",
+          "entry_point": "clearpath_platform_description/urdf/a200/a200.urdf.xacro",
+          "license": "BSD-3-Clause",
+          "failure_category": "ros_package_lookup",
+          "reason": "XacroExpansionError: /dev/shm/robotdiff-zoo-cache/sources/clearpathrobotics_clearpath_common-3ef850050f5b/clearpath_platform_description/urdf/a200/a200.urdf.xacro:8: Could not resolve '$(find clearpath_control)' without ROS installed",
+          "next_action": "Resolve the pinned ROS package and includes in an isolated package map."
+        },
+        {
+          "representation_id": "clearpath_husky_a200@sdf",
+          "repository": "https://fuel.gazebosim.org/1.0/OpenRobotics/models/Clearpath%20Robotics%20Husky%20A200",
+          "revision": "3",
+          "entry_point": "model.sdf",
+          "license": "CC0-1.0",
+          "failure_category": "fuel_http_5xx",
+          "reason": "RobotDiffError: Download failed for 'https://fuel.gazebosim.org/1.0/OpenRobotics/models/Clearpath%20Robotics%20Husky%20A200/3/Clearpath%20Robotics%20Husky%20A200.zip': HTTP Error 502: Bad Gateway",
+          "next_action": "Retry pinned Fuel version; verify an alternate endpoint before changing source."
+        }
+      ]
+    },
+    {
+      "model_id": "isaac_isaaclab_tendon_hand",
+      "status": "upstream_invalid",
+      "representations": [
+        {
+          "representation_id": "isaac_isaaclab_tendon_hand@usd",
+          "repository": "https://github.com/isaac-sim/IsaacLab",
+          "revision": "d1ee50a27686bce95ea839a707b01f7ea5e7dbf2",
+          "entry_point": "source/isaaclab_newton/test/assets/data/fixed_tendon_hand.usda",
+          "license": "BSD-3-Clause",
+          "failure_category": "usd_syntax",
+          "reason": "ParseError: /dev/shm/robotdiff-zoo-cache/sources/isaac-sim_IsaacLab-d1ee50a27686/source/isaaclab_newton/test/assets/data/fixed_tendon_hand.usda:1: Unexpected character '/' in OpenUSD file",
+          "next_action": "Inspect whether this is a valid standalone OpenUSD layer or a test fixture."
+        }
+      ]
+    },
+    {
+      "model_id": "costar_husky_sensor_config_1",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "costar_husky_sensor_config_1@sdf",
+          "repository": "https://fuel.gazebosim.org/1.0/OpenRobotics/models/COSTAR_HUSKY_SENSOR_CONFIG_1",
+          "revision": "11",
+          "entry_point": "model.sdf",
+          "license": "CC-BY-4.0",
+          "failure_category": "fuel_http_5xx",
+          "reason": "RobotDiffError: Download failed for 'https://fuel.gazebosim.org/1.0/OpenRobotics/models/COSTAR_HUSKY_SENSOR_CONFIG_1/11/COSTAR_HUSKY_SENSOR_CONFIG_1.zip': HTTP Error 502: Bad Gateway",
+          "next_action": "Retry pinned Fuel version; verify an alternate endpoint before changing source."
+        }
+      ]
+    },
+    {
+      "model_id": "costar_shafter_sensor_config_1",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "costar_shafter_sensor_config_1@sdf",
+          "repository": "https://fuel.gazebosim.org/1.0/OpenRobotics/models/COSTAR_SHAFTER_SENSOR_CONFIG_1",
+          "revision": "5",
+          "entry_point": "model.sdf",
+          "license": "CC-BY-4.0",
+          "failure_category": "fuel_http_5xx",
+          "reason": "RobotDiffError: Download failed for 'https://fuel.gazebosim.org/1.0/OpenRobotics/models/COSTAR_SHAFTER_SENSOR_CONFIG_1/5/COSTAR_SHAFTER_SENSOR_CONFIG_1.zip': HTTP Error 502: Bad Gateway",
+          "next_action": "Retry pinned Fuel version; verify an alternate endpoint before changing source."
+        }
+      ]
+    },
+    {
+      "model_id": "ctu_cras_norlab_x500_sensor_config_1",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "ctu_cras_norlab_x500_sensor_config_1@sdf",
+          "repository": "https://fuel.gazebosim.org/1.0/OpenRobotics/models/CTU_CRAS_NORLAB_X500_SENSOR_CONFIG_1",
+          "revision": "14",
+          "entry_point": "model.sdf",
+          "license": "CC-BY-4.0",
+          "failure_category": "fuel_http_5xx",
+          "reason": "RobotDiffError: Download failed for 'https://fuel.gazebosim.org/1.0/OpenRobotics/models/CTU_CRAS_NORLAB_X500_SENSOR_CONFIG_1/14/CTU_CRAS_NORLAB_X500_SENSOR_CONFIG_1.zip': HTTP Error 502: Bad Gateway",
+          "next_action": "Retry pinned Fuel version; verify an alternate endpoint before changing source."
+        }
+      ]
+    },
+    {
+      "model_id": "irobot_create",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "irobot_create@sdf",
+          "repository": "https://fuel.gazebosim.org/1.0/OpenRobotics/models/iRobot%20Create",
+          "revision": "3",
+          "entry_point": "model.sdf",
+          "license": "CC0-1.0",
+          "failure_category": "fuel_http_5xx",
+          "reason": "RobotDiffError: Download failed for 'https://fuel.gazebosim.org/1.0/OpenRobotics/models/iRobot%20Create/3/iRobot%20Create.zip': HTTP Error 502: Bad Gateway",
+          "next_action": "Retry pinned Fuel version; verify an alternate endpoint before changing source."
+        }
+      ]
+    },
+    {
+      "model_id": "kuka_youbot",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "kuka_youbot@sdf",
+          "repository": "https://fuel.gazebosim.org/1.0/OpenRobotics/models/Kuka%20YouBot",
+          "revision": "3",
+          "entry_point": "model.sdf",
+          "license": "CC0-1.0",
+          "failure_category": "fuel_http_5xx",
+          "reason": "RobotDiffError: Download failed for 'https://fuel.gazebosim.org/1.0/OpenRobotics/models/Kuka%20YouBot/3/Kuka%20YouBot.zip': HTTP Error 502: Bad Gateway",
+          "next_action": "Retry pinned Fuel version; verify an alternate endpoint before changing source."
+        }
+      ]
+    },
+    {
+      "model_id": "marble_husky_sensor_config_1",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "marble_husky_sensor_config_1@sdf",
+          "repository": "https://fuel.gazebosim.org/1.0/OpenRobotics/models/MARBLE_HUSKY_SENSOR_CONFIG_1",
+          "revision": "14",
+          "entry_point": "model.sdf",
+          "license": "CC-BY-4.0",
+          "failure_category": "fuel_http_5xx",
+          "reason": "RobotDiffError: Download failed for 'https://fuel.gazebosim.org/1.0/OpenRobotics/models/MARBLE_HUSKY_SENSOR_CONFIG_1/14/MARBLE_HUSKY_SENSOR_CONFIG_1.zip': HTTP Error 502: Bad Gateway",
+          "next_action": "Retry pinned Fuel version; verify an alternate endpoint before changing source."
+        }
+      ]
+    },
+    {
+      "model_id": "open_robotics_iris",
+      "status": "upstream_invalid",
+      "representations": [
+        {
+          "representation_id": "open_robotics_iris@sdf_2",
+          "repository": "https://github.com/ArduPilot/ardupilot_gazebo",
+          "revision": "08b6199d7bfd16a984ed91b5bfb494533ad2720b",
+          "entry_point": "models/iris_with_ardupilot/model.sdf",
+          "license": "GPL-3.0",
+          "failure_category": "color_arity",
+          "reason": "ParseError: /dev/shm/robotdiff-zoo-cache/sources/ArduPilot_ardupilot_gazebo-08b6199d7bfd/models/iris_with_ardupilot/model.sdf:145: Expected 4 floats for material/diffuse on <diffuse>, got 3 ('0.05 0.05 0.05')",
+          "next_action": "Check source format rules; retain source-invalid status if malformed."
+        },
+        {
+          "representation_id": "open_robotics_iris@sdf_3",
+          "repository": "https://github.com/ArduPilot/ardupilot_gazebo",
+          "revision": "08b6199d7bfd16a984ed91b5bfb494533ad2720b",
+          "entry_point": "models/iris_with_standoffs/model.sdf",
+          "license": "GPL-3.0",
+          "failure_category": "color_arity",
+          "reason": "ParseError: /dev/shm/robotdiff-zoo-cache/sources/ArduPilot_ardupilot_gazebo-08b6199d7bfd/models/iris_with_standoffs/model.sdf:145: Expected 4 floats for material/diffuse on <diffuse>, got 3 ('0.05 0.05 0.05')",
+          "next_action": "Check source format rules; retain source-invalid status if malformed."
+        }
+      ]
+    },
+    {
+      "model_id": "open_robotics_turtlebot2",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "open_robotics_turtlebot2@sdf",
+          "repository": "https://fuel.gazebosim.org/1.0/OpenRobotics/models/TurtleBot",
+          "revision": "3",
+          "entry_point": "model.sdf",
+          "license": "CC0-1.0",
+          "failure_category": "fuel_http_5xx",
+          "reason": "RobotDiffError: Download failed for 'https://fuel.gazebosim.org/1.0/OpenRobotics/models/TurtleBot/3/TurtleBot.zip': HTTP Error 502: Bad Gateway",
+          "next_action": "Retry pinned Fuel version; verify an alternate endpoint before changing source."
+        }
+      ]
+    },
+    {
+      "model_id": "pioneer_2dx",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "pioneer_2dx@sdf",
+          "repository": "https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pioneer%202DX",
+          "revision": "3",
+          "entry_point": "model.sdf",
+          "license": "CC0-1.0",
+          "failure_category": "fuel_http_5xx",
+          "reason": "RobotDiffError: Download failed for 'https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pioneer%202DX/3/Pioneer%202DX.zip': HTTP Error 502: Bad Gateway",
+          "next_action": "Retry pinned Fuel version; verify an alternate endpoint before changing source."
+        }
+      ]
+    },
+    {
+      "model_id": "pioneer_3at",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "pioneer_3at@sdf",
+          "repository": "https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pioneer%203AT",
+          "revision": "3",
+          "entry_point": "model.sdf",
+          "license": "CC0-1.0",
+          "failure_category": "fuel_http_5xx",
+          "reason": "RobotDiffError: Download failed for 'https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pioneer%203AT/3/Pioneer%203AT.zip': HTTP Error 502: Bad Gateway",
+          "next_action": "Retry pinned Fuel version; verify an alternate endpoint before changing source."
+        }
+      ]
+    },
+    {
+      "model_id": "polaris_ranger_ev",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "polaris_ranger_ev@sdf",
+          "repository": "https://fuel.gazebosim.org/1.0/OpenRobotics/models/Polaris%20Ranger%20EV",
+          "revision": "4",
+          "entry_point": "model.sdf",
+          "license": "CC0-1.0",
+          "failure_category": "fuel_http_5xx",
+          "reason": "RobotDiffError: Download failed for 'https://fuel.gazebosim.org/1.0/OpenRobotics/models/Polaris%20Ranger%20EV/4/Polaris%20Ranger%20EV.zip': HTTP Error 502: Bad Gateway",
+          "next_action": "Retry pinned Fuel version; verify an alternate endpoint before changing source."
+        }
+      ]
+    },
+    {
+      "model_id": "pr2_gripper",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "pr2_gripper@sdf",
+          "repository": "https://fuel.gazebosim.org/1.0/OpenRobotics/models/PR2%20Gripper",
+          "revision": "3",
+          "entry_point": "model.sdf",
+          "license": "CC0-1.0",
+          "failure_category": "fuel_http_5xx",
+          "reason": "RobotDiffError: Download failed for 'https://fuel.gazebosim.org/1.0/OpenRobotics/models/PR2%20Gripper/3/PR2%20Gripper.zip': HTTP Error 502: Bad Gateway",
+          "next_action": "Retry pinned Fuel version; verify an alternate endpoint before changing source."
+        }
+      ]
+    },
+    {
+      "model_id": "prius_hybrid",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "prius_hybrid@sdf",
+          "repository": "https://fuel.gazebosim.org/1.0/OpenRobotics/models/Prius%20Hybrid",
+          "revision": "3",
+          "entry_point": "model.sdf",
+          "license": "CC0-1.0",
+          "failure_category": "fuel_http_5xx",
+          "reason": "RobotDiffError: Download failed for 'https://fuel.gazebosim.org/1.0/OpenRobotics/models/Prius%20Hybrid/3/Prius%20Hybrid.zip': HTTP Error 503: Service Unavailable: Back-end server is at capacity",
+          "next_action": "Retry pinned Fuel version; verify an alternate endpoint before changing source."
+        }
+      ]
+    },
+    {
+      "model_id": "rubicon",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "rubicon@sdf",
+          "repository": "https://fuel.gazebosim.org/1.0/Husarion/models/Rubicon",
+          "revision": "2",
+          "entry_point": "model.sdf",
+          "license": "CC0-1.0",
+          "failure_category": "fuel_http_5xx",
+          "reason": "RobotDiffError: Download failed for 'https://fuel.gazebosim.org/1.0/Husarion/models/Rubicon/2/Rubicon.zip': HTTP Error 503: Service Unavailable: Back-end server is at capacity",
+          "next_action": "Retry pinned Fuel version; verify an alternate endpoint before changing source."
+        }
+      ]
+    },
+    {
+      "model_id": "simple_arm",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "simple_arm@sdf",
+          "repository": "https://fuel.gazebosim.org/1.0/OpenRobotics/models/Simple%20Arm",
+          "revision": "4",
+          "entry_point": "model.sdf",
+          "license": "CC0-1.0",
+          "failure_category": "fuel_http_5xx",
+          "reason": "RobotDiffError: Download failed for 'https://fuel.gazebosim.org/1.0/OpenRobotics/models/Simple%20Arm/4/Simple%20Arm.zip': HTTP Error 503: Service Unavailable: Back-end server is at capacity",
+          "next_action": "Retry pinned Fuel version; verify an alternate endpoint before changing source."
+        }
+      ]
+    },
+    {
+      "model_id": "wam_v",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "wam_v@sdf",
+          "repository": "https://fuel.gazebosim.org/1.0/OpenRobotics/models/wam-v",
+          "revision": "4",
+          "entry_point": "model.sdf",
+          "license": "CC-BY-4.0",
+          "failure_category": "fuel_http_5xx",
+          "reason": "RobotDiffError: Download failed for 'https://fuel.gazebosim.org/1.0/OpenRobotics/models/wam-v/4/wam-v.zip': HTTP Error 503: Service Unavailable: Back-end server is at capacity",
+          "next_action": "Retry pinned Fuel version; verify an alternate endpoint before changing source."
+        }
+      ]
+    },
+    {
+      "model_id": "clearpath_a300",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "clearpath_a300@xacro",
+          "repository": "https://github.com/clearpathrobotics/clearpath_common",
+          "revision": "3ef850050f5b55a4b6672e94fee2fa372be74405",
+          "entry_point": "clearpath_platform_description/urdf/a300/a300.urdf.xacro",
+          "license": "BSD-3-Clause",
+          "failure_category": "ros_package_lookup",
+          "reason": "XacroExpansionError: /dev/shm/robotdiff-zoo-cache/sources/clearpathrobotics_clearpath_common-3ef850050f5b/clearpath_platform_description/urdf/a300/a300.urdf.xacro:6: Could not resolve '$(find clearpath_control)' without ROS installed",
+          "next_action": "Resolve the pinned ROS package and includes in an isolated package map."
+        }
+      ]
+    },
+    {
+      "model_id": "clearpath_dd100",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "clearpath_dd100@xacro",
+          "repository": "https://github.com/clearpathrobotics/clearpath_common",
+          "revision": "3ef850050f5b55a4b6672e94fee2fa372be74405",
+          "entry_point": "clearpath_platform_description/urdf/dd100/dd100.urdf.xacro",
+          "license": "BSD-3-Clause",
+          "failure_category": "ros_package_lookup",
+          "reason": "XacroExpansionError: /dev/shm/robotdiff-zoo-cache/sources/clearpathrobotics_clearpath_common-3ef850050f5b/clearpath_platform_description/urdf/dd100/dd100.urdf.xacro:7: Could not resolve '$(find clearpath_control)' without ROS installed",
+          "next_action": "Resolve the pinned ROS package and includes in an isolated package map."
+        }
+      ]
+    },
+    {
+      "model_id": "clearpath_dd150",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "clearpath_dd150@xacro",
+          "repository": "https://github.com/clearpathrobotics/clearpath_common",
+          "revision": "3ef850050f5b55a4b6672e94fee2fa372be74405",
+          "entry_point": "clearpath_platform_description/urdf/dd150/dd150.urdf.xacro",
+          "license": "BSD-3-Clause",
+          "failure_category": "ros_package_lookup",
+          "reason": "XacroExpansionError: /dev/shm/robotdiff-zoo-cache/sources/clearpathrobotics_clearpath_common-3ef850050f5b/clearpath_platform_description/urdf/dd150/dd150.urdf.xacro:7: Could not resolve '$(find clearpath_control)' without ROS installed",
+          "next_action": "Resolve the pinned ROS package and includes in an isolated package map."
+        }
+      ]
+    },
+    {
+      "model_id": "clearpath_do100",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "clearpath_do100@xacro",
+          "repository": "https://github.com/clearpathrobotics/clearpath_common",
+          "revision": "3ef850050f5b55a4b6672e94fee2fa372be74405",
+          "entry_point": "clearpath_platform_description/urdf/do100/do100.urdf.xacro",
+          "license": "BSD-3-Clause",
+          "failure_category": "ros_package_lookup",
+          "reason": "XacroExpansionError: /dev/shm/robotdiff-zoo-cache/sources/clearpathrobotics_clearpath_common-3ef850050f5b/clearpath_platform_description/urdf/do100/do100.urdf.xacro:7: Could not resolve '$(find clearpath_control)' without ROS installed",
+          "next_action": "Resolve the pinned ROS package and includes in an isolated package map."
+        }
+      ]
+    },
+    {
+      "model_id": "clearpath_do150",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "clearpath_do150@xacro",
+          "repository": "https://github.com/clearpathrobotics/clearpath_common",
+          "revision": "3ef850050f5b55a4b6672e94fee2fa372be74405",
+          "entry_point": "clearpath_platform_description/urdf/do150/do150.urdf.xacro",
+          "license": "BSD-3-Clause",
+          "failure_category": "ros_package_lookup",
+          "reason": "XacroExpansionError: /dev/shm/robotdiff-zoo-cache/sources/clearpathrobotics_clearpath_common-3ef850050f5b/clearpath_platform_description/urdf/do150/do150.urdf.xacro:7: Could not resolve '$(find clearpath_control)' without ROS installed",
+          "next_action": "Resolve the pinned ROS package and includes in an isolated package map."
+        }
+      ]
+    },
+    {
+      "model_id": "clearpath_j100",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "clearpath_j100@xacro",
+          "repository": "https://github.com/clearpathrobotics/clearpath_common",
+          "revision": "3ef850050f5b55a4b6672e94fee2fa372be74405",
+          "entry_point": "clearpath_platform_description/urdf/j100/j100.urdf.xacro",
+          "license": "BSD-3-Clause",
+          "failure_category": "ros_package_lookup",
+          "reason": "XacroExpansionError: /dev/shm/robotdiff-zoo-cache/sources/clearpathrobotics_clearpath_common-3ef850050f5b/clearpath_platform_description/urdf/j100/j100.urdf.xacro:8: Could not resolve '$(find clearpath_control)' without ROS installed",
+          "next_action": "Resolve the pinned ROS package and includes in an isolated package map."
+        }
+      ]
+    },
+    {
+      "model_id": "clearpath_r100",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "clearpath_r100@xacro",
+          "repository": "https://github.com/clearpathrobotics/clearpath_common",
+          "revision": "3ef850050f5b55a4b6672e94fee2fa372be74405",
+          "entry_point": "clearpath_platform_description/urdf/r100/r100.urdf.xacro",
+          "license": "BSD-3-Clause",
+          "failure_category": "ros_package_lookup",
+          "reason": "XacroExpansionError: /dev/shm/robotdiff-zoo-cache/sources/clearpathrobotics_clearpath_common-3ef850050f5b/clearpath_platform_description/urdf/r100/r100.urdf.xacro:7: Could not resolve '$(find clearpath_control)' without ROS installed",
+          "next_action": "Resolve the pinned ROS package and includes in an isolated package map."
+        }
+      ]
+    },
+    {
+      "model_id": "clearpath_w200",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "clearpath_w200@xacro",
+          "repository": "https://github.com/clearpathrobotics/clearpath_common",
+          "revision": "3ef850050f5b55a4b6672e94fee2fa372be74405",
+          "entry_point": "clearpath_platform_description/urdf/w200/w200.urdf.xacro",
+          "license": "BSD-3-Clause",
+          "failure_category": "ros_package_lookup",
+          "reason": "XacroExpansionError: /dev/shm/robotdiff-zoo-cache/sources/clearpathrobotics_clearpath_common-3ef850050f5b/clearpath_platform_description/urdf/w200/w200.urdf.xacro:8: Could not resolve '$(find clearpath_control)' without ROS installed",
+          "next_action": "Resolve the pinned ROS package and includes in an isolated package map."
+        }
+      ]
+    },
+    {
+      "model_id": "hello_robot_stretch_4",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "hello_robot_stretch_4@xacro",
+          "repository": "https://github.com/hello-robot/stretch4_urdf",
+          "revision": "7b35e66a3d7e3863c7188e46e98c196dcdab2609",
+          "entry_point": "stretch4_urdf/SE4.xacro",
+          "license": "BSD-3-Clause",
+          "failure_category": "missing_xacro_include",
+          "reason": "XacroExpansionError: /dev/shm/robotdiff-zoo-cache/sources/hello-robot_stretch4_urdf-7b35e66a3d7e/stretch4_urdf/SE4.xacro:17: Included xacro file not found: 'none/SE4_none/xacro/stretch_main.xacro'",
+          "next_action": "Locate the pinned include or external package, then retry without editing the model."
+        }
+      ]
+    },
+    {
+      "model_id": "hsrb",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "hsrb@xacro",
+          "repository": "https://github.com/hsr-project/hsrb_common",
+          "revision": "5ad6946064b6031a2dd90be926e4d9b77f84d785",
+          "entry_point": "hsrb_description/robots/hsrb4s.urdf.xacro",
+          "license": "BSD 3-clause Clear License",
+          "failure_category": "ros_package_lookup",
+          "reason": "XacroExpansionError: /dev/shm/robotdiff-zoo-cache/sources/hsr-project_hsrb_common-5ad6946064b6/hsrb_description/urdf/base_v2/base.urdf.xacro:4: Could not resolve '$(find hsrb_parts_description)' without ROS installed",
+          "next_action": "Resolve the pinned ROS package and includes in an isolated package map."
+        }
+      ]
+    },
+    {
+      "model_id": "hsrc",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "hsrc@xacro",
+          "repository": "https://github.com/hsr-project/hsrb_common",
+          "revision": "5ad6946064b6031a2dd90be926e4d9b77f84d785",
+          "entry_point": "hsrc_description/robots/hsrc1s.urdf.xacro",
+          "license": "BSD 3-clause Clear License",
+          "failure_category": "ros_package_lookup",
+          "reason": "XacroExpansionError: /dev/shm/robotdiff-zoo-cache/sources/hsr-project_hsrb_common-5ad6946064b6/hsrc_description/urdf/base_v0/base.urdf.xacro:4: Could not resolve '$(find hsrb_parts_description)' without ROS installed",
+          "next_action": "Resolve the pinned ROS package and includes in an isolated package map."
+        }
+      ]
+    },
+    {
+      "model_id": "pal_ari",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "pal_ari@xacro",
+          "repository": "https://github.com/pal-robotics/ari_robot",
+          "revision": "262f73b2c07f181d1120dcb216e7ba9f85a3e683",
+          "entry_point": "ari_description/robots/ari.urdf.xacro",
+          "license": "Creative Commons BY-NC-ND 3.0",
+          "failure_category": "ros_package_lookup",
+          "reason": "XacroExpansionError: /dev/shm/robotdiff-zoo-cache/sources/pal-robotics_ari_robot-262f73b2c07f/ari_description/urdf/head/head.urdf.xacro:17: Could not resolve '$(find realsense2_description)' without ROS installed",
+          "next_action": "Resolve the pinned ROS package and includes in an isolated package map."
+        }
+      ]
+    },
+    {
+      "model_id": "gzsim_auv_controls",
+      "status": "upstream_invalid",
+      "representations": [
+        {
+          "representation_id": "gzsim_auv_controls@sdf",
+          "repository": "https://github.com/gazebosim/gz-sim",
+          "revision": "b6c27ef10c2eafdb96ad049a67aa1fc70de95566",
+          "entry_point": "examples/worlds/auv_controls.sdf",
+          "license": "Apache-2.0",
+          "failure_category": "world_without_model",
+          "reason": "ParseError: /dev/shm/robotdiff-zoo-cache/sources/gazebosim_gz-sim-b6c27ef10c2e/examples/worlds/auv_controls.sdf:28: SDF document contains no <model> element",
+          "next_action": "Classify the world as outside single-model analysis unless a standalone model exists."
+        }
+      ]
+    },
+    {
+      "model_id": "gzsim_quadcopter",
+      "status": "upstream_invalid",
+      "representations": [
+        {
+          "representation_id": "gzsim_quadcopter@sdf",
+          "repository": "https://github.com/gazebosim/gz-sim",
+          "revision": "b6c27ef10c2eafdb96ad049a67aa1fc70de95566",
+          "entry_point": "examples/worlds/quadcopter.sdf",
+          "license": "Apache-2.0",
+          "failure_category": "xml_syntax",
+          "reason": "ParseError: /dev/shm/robotdiff-zoo-cache/sources/gazebosim_gz-sim-b6c27ef10c2e/examples/worlds/quadcopter.sdf:7:50: XML syntax error: Double hyphen within comment: <!--\n  Multicopter motor plugin demo\n\n  Send commands , line 7, column 50",
+          "next_action": "Check XML namespace and comment rules; do not patch benchmark input."
+        }
+      ]
+    },
+    {
+      "model_id": "iiwa7_no_collision",
+      "status": "upstream_invalid",
+      "representations": [
+        {
+          "representation_id": "iiwa7_no_collision@sdf",
+          "repository": "https://github.com/RobotLocomotion/models",
+          "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
+          "entry_point": "iiwa_description/sdf/iiwa7_no_collision.sdf",
+          "license": "NOASSERTION",
+          "failure_category": "xml_syntax",
+          "reason": "ParseError: /dev/shm/robotdiff-zoo-cache/sources/RobotLocomotion_models-da07bdf71c42/iiwa_description/sdf/iiwa7_no_collision.sdf:61:30: XML syntax error: Namespace prefix drake on acceleration is not defined, line 61, column 30",
+          "next_action": "Check XML namespace and comment rules; do not patch benchmark input."
+        }
+      ]
+    },
+    {
+      "model_id": "ufactory_uf850",
+      "status": "upstream_invalid",
+      "representations": [
+        {
+          "representation_id": "ufactory_uf850@xacro",
+          "repository": "https://github.com/xArm-Developer/xarm_ros2",
+          "revision": "ac736c92b02de7ca7e0be6f737d77d46707464d8",
+          "entry_point": "xarm_description/urdf/uf850/uf850.urdf.xacro",
+          "license": "TODO: License declaration",
+          "failure_category": "nonstandalone_fragment",
+          "reason": "Model contains zero links; standalone robot hierarchy absent",
+          "next_action": "Find a standalone upstream entry point for this robot; do not count a macro alone."
+        }
+      ]
+    },
+    {
+      "model_id": "clearpath_turtlebot_4",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "clearpath_turtlebot_4@xacro",
+          "repository": "https://github.com/turtlebot/turtlebot4",
+          "revision": "7fd29fb420e906f3aca4a904adb54b69b11c7c00",
+          "entry_point": "turtlebot4_description/urdf/standard/turtlebot4.urdf.xacro",
+          "license": "Apache-2.0",
+          "failure_category": "ros_package_lookup",
+          "reason": "XacroExpansionError: /dev/shm/robotdiff-zoo-cache/sources/turtlebot_turtlebot4-7fd29fb420e9/turtlebot4_description/urdf/standard/turtlebot4.urdf.xacro:4: Could not resolve '$(find irobot_create_description)' without ROS installed",
+          "next_action": "Resolve the pinned ROS package and includes in an isolated package map."
+        }
+      ]
+    },
+    {
+      "model_id": "pal_pmb2",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "pal_pmb2@xacro",
+          "repository": "https://github.com/pal-robotics/pmb2_robot",
+          "revision": "e6584136f15356b8f4944c25d70fb8689e3355af",
+          "entry_point": "pmb2_description/robots/pmb2.urdf.xacro",
+          "license": "Apache License 2.0",
+          "failure_category": "ros_package_lookup",
+          "reason": "XacroExpansionError: /dev/shm/robotdiff-zoo-cache/sources/pal-robotics_pmb2_robot-e6584136f153/pmb2_description/urdf/base/base_sensors.urdf.xacro:27: Could not resolve '$(find pal_urdf_utils)' without ROS installed",
+          "next_action": "Resolve the pinned ROS package and includes in an isolated package map."
+        }
+      ]
+    },
+    {
+      "model_id": "agilex_tracer2_description",
+      "status": "upstream_invalid",
+      "representations": [
+        {
+          "representation_id": "agilex_tracer2_description@urdf",
+          "repository": "https://github.com/agilexrobotics/ugv_gazebo_sim",
+          "revision": "49e93b4b936f33880f92102d9a1f0d8a8552efd5",
+          "entry_point": "tracer/tracer2_description/urdf/tracer2_description.urdf",
+          "license": "BSD-3-Clause",
+          "failure_category": "invalid_hierarchy",
+          "reason": "Invalid kinematic hierarchy or non-finite FK",
+          "next_action": "Inspect the pinned joint graph and reproduce the FK failure."
+        }
+      ]
+    },
+    {
+      "model_id": "zephyr",
+      "status": "upstream_invalid",
+      "representations": [
+        {
+          "representation_id": "zephyr@sdf",
+          "repository": "https://github.com/ArduPilot/ardupilot_gazebo",
+          "revision": "08b6199d7bfd16a984ed91b5bfb494533ad2720b",
+          "entry_point": "models/zephyr/model.sdf",
+          "license": "GPL-3.0",
+          "failure_category": "color_arity",
+          "reason": "ParseError: /dev/shm/robotdiff-zoo-cache/sources/ArduPilot_ardupilot_gazebo-08b6199d7bfd/models/zephyr/model.sdf:66: Expected 4 floats for material/diffuse on <diffuse>, got 3 ('0 0 1')",
+          "next_action": "Check source format rules; retain source-invalid status if malformed."
+        }
+      ]
+    },
+    {
+      "model_id": "zephyr_with_ardupilot",
+      "status": "upstream_invalid",
+      "representations": [
+        {
+          "representation_id": "zephyr_with_ardupilot@sdf",
+          "repository": "https://github.com/ArduPilot/ardupilot_gazebo",
+          "revision": "08b6199d7bfd16a984ed91b5bfb494533ad2720b",
+          "entry_point": "models/zephyr_with_ardupilot/model.sdf",
+          "license": "GPL-3.0",
+          "failure_category": "color_arity",
+          "reason": "ParseError: /dev/shm/robotdiff-zoo-cache/sources/ArduPilot_ardupilot_gazebo-08b6199d7bfd/models/zephyr_with_ardupilot/model.sdf:66: Expected 4 floats for material/diffuse on <diffuse>, got 3 ('0 0 1')",
+          "next_action": "Check source format rules; retain source-invalid status if malformed."
+        }
+      ]
+    },
+    {
+      "model_id": "zephyr_with_parachute",
+      "status": "upstream_invalid",
+      "representations": [
+        {
+          "representation_id": "zephyr_with_parachute@sdf",
+          "repository": "https://github.com/ArduPilot/ardupilot_gazebo",
+          "revision": "08b6199d7bfd16a984ed91b5bfb494533ad2720b",
+          "entry_point": "models/zephyr_with_parachute/model.sdf",
+          "license": "GPL-3.0",
+          "failure_category": "color_arity",
+          "reason": "ParseError: /dev/shm/robotdiff-zoo-cache/sources/ArduPilot_ardupilot_gazebo-08b6199d7bfd/models/zephyr_with_parachute/model.sdf:66: Expected 4 floats for material/diffuse on <diffuse>, got 3 ('0 0 1')",
+          "next_action": "Check source format rules; retain source-invalid status if malformed."
+        }
+      ]
+    },
+    {
+      "model_id": "husarion_panther",
+      "status": "upstream_invalid",
+      "representations": [
+        {
+          "representation_id": "husarion_panther@xacro",
+          "repository": "https://github.com/husarion/panther_description",
+          "revision": "613867b218395a517ee3cf09b6090fb6cb5a0781",
+          "entry_point": "urdf/panther.urdf.xacro",
+          "license": "Apache-2.0",
+          "failure_category": "xacro_expansion",
+          "reason": "XacroExpansionError: /dev/shm/robotdiff-zoo-cache/sources/husarion_panther_description-613867b21839/urdf/panther.urdf.xacro:27: Unsupported or unknown xacro directive/macro '<xacro:husarion.panther_robot>'",
+          "next_action": "Inspect the exact macro, argument, and package dependencies at the pinned commit."
+        }
+      ]
+    },
+    {
+      "model_id": "husarion_rosbot_xl",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "husarion_rosbot_xl@xacro",
+          "repository": "https://github.com/husarion/rosbot_xl_ros",
+          "revision": "ea9894d286606dd96420eb1aa36ba6c681ba8d12",
+          "entry_point": "rosbot_xl_description/urdf/rosbot_xl.urdf.xacro",
+          "license": "Apache License 2.0",
+          "failure_category": "ros_package_lookup",
+          "reason": "XacroExpansionError: /dev/shm/robotdiff-zoo-cache/sources/husarion_rosbot_xl_ros-ea9894d28660/rosbot_xl_description/urdf/rosbot_xl.urdf.xacro:11: Could not resolve '$(find rosbot_xl_controller)' without ROS installed",
+          "next_action": "Resolve the pinned ROS package and includes in an isolated package map."
+        }
+      ]
+    },
+    {
+      "model_id": "aubo_i5l",
+      "status": "upstream_invalid",
+      "representations": [
+        {
+          "representation_id": "aubo_i5l@urdf",
+          "repository": "https://github.com/AuboRobot/aubo_robot",
+          "revision": "32210c0b465bc4eef4de01a0917a878c3b24e799",
+          "entry_point": "aubo_robot/aubo_description/urdf/aubo_i5L.urdf",
+          "license": "BSD-3-Clause",
+          "failure_category": "color_arity",
+          "reason": "ParseError: /dev/shm/robotdiff-zoo-cache/sources/AuboRobot_aubo_robot-32210c0b465b/aubo_robot/aubo_description/urdf/aubo_i5L.urdf:16: Expected 4 floats for color@rgba on <color>, got 3 ('0.25098 0.25098 0.25098')",
+          "next_action": "Check source format rules; retain source-invalid status if malformed."
+        }
+      ]
+    },
+    {
+      "model_id": "elephant_mycobot_pro_450",
+      "status": "upstream_invalid",
+      "representations": [
+        {
+          "representation_id": "elephant_mycobot_pro_450@urdf",
+          "repository": "https://github.com/elephantrobotics/mycobot_ros",
+          "revision": "8a2347b5db17d46b4955546fa862c61b61bcc035",
+          "entry_point": "mycobot_description/urdf/mycobot_pro_450/mycobot_pro_450.urdf",
+          "license": "BSD-3-Clause",
+          "failure_category": "xml_syntax",
+          "reason": "ParseError: /dev/shm/robotdiff-zoo-cache/sources/elephantrobotics_mycobot_ros-8a2347b5db17/mycobot_description/urdf/mycobot_pro_450/mycobot_pro_450.urdf:1:19: XML syntax error: String not closed expecting \" or ', line 1, column 19",
+          "next_action": "Check XML namespace and comment rules; do not patch benchmark input."
+        }
+      ]
+    },
+    {
+      "model_id": "eth_neo9",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "eth_neo9@xacro",
+          "repository": "https://github.com/ethz-asl/rotors_simulator",
+          "revision": "cd813b7a8c375d677352aa20ad20047feb661126",
+          "entry_point": "rotors_description/urdf/neo9_base.xacro",
+          "license": "Apache-2.0",
+          "failure_category": "xacro_expansion",
+          "reason": "XacroExpansionError: /dev/shm/robotdiff-zoo-cache/sources/ethz-asl_rotors_simulator-cd813b7a8c37/rotors_description/urdf/neo9.xacro:24: Undefined xacro arg 'mav_name'",
+          "next_action": "Inspect the exact macro, argument, and package dependencies at the pinned commit."
+        }
+      ]
+    },
+    {
+      "model_id": "eth_omav",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "eth_omav@xacro",
+          "repository": "https://github.com/ethz-asl/rotors_simulator",
+          "revision": "cd813b7a8c375d677352aa20ad20047feb661126",
+          "entry_point": "rotors_description/urdf/omav_base.xacro",
+          "license": "Apache-2.0",
+          "failure_category": "xacro_expansion",
+          "reason": "XacroExpansionError: /dev/shm/robotdiff-zoo-cache/sources/ethz-asl_rotors_simulator-cd813b7a8c37/rotors_description/urdf/omav_base.xacro:22: Undefined xacro arg 'mav_name'",
+          "next_action": "Inspect the exact macro, argument, and package dependencies at the pinned commit."
+        }
+      ]
+    },
+    {
+      "model_id": "eth_techpod",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "eth_techpod@xacro",
+          "repository": "https://github.com/ethz-asl/rotors_simulator",
+          "revision": "cd813b7a8c375d677352aa20ad20047feb661126",
+          "entry_point": "rotors_description/urdf/techpod_base.xacro",
+          "license": "Apache-2.0",
+          "failure_category": "xacro_expansion",
+          "reason": "XacroExpansionError: /dev/shm/robotdiff-zoo-cache/sources/ethz-asl_rotors_simulator-cd813b7a8c37/rotors_description/urdf/techpod.xacro:132: Undefined xacro arg 'aero_params_yaml_file'",
+          "next_action": "Inspect the exact macro, argument, and package dependencies at the pinned commit."
+        }
+      ]
+    },
+    {
+      "model_id": "yaskawa_es165",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "yaskawa_es165@xacro",
+          "repository": "https://github.com/ros-industrial/motoman",
+          "revision": "846fbbc57c60223f12bf4795ea6404982d57709e",
+          "entry_point": "motoman_es_support/urdf/es165.xacro",
+          "license": "Apache-2.0",
+          "failure_category": "xacro_expansion",
+          "reason": "XacroExpansionError: /dev/shm/robotdiff-zoo-cache/sources/ros-industrial_motoman-846fbbc57c60/motoman_es_support/urdf/es165_macro.xacro:169: xacro.load_yaml file not found: '/dev/shm/robotdiff-zoo-cache/sources/ros-industrial_motoman-846fbbc57c60/motoman_es_support/urdf'",
+          "next_action": "Inspect the exact macro, argument, and package dependencies at the pinned commit."
+        }
+      ]
+    },
+    {
+      "model_id": "yaskawa_es200_120",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "yaskawa_es200_120@xacro",
+          "repository": "https://github.com/ros-industrial/motoman",
+          "revision": "846fbbc57c60223f12bf4795ea6404982d57709e",
+          "entry_point": "motoman_es_support/urdf/es200_120.xacro",
+          "license": "Apache-2.0",
+          "failure_category": "xacro_expansion",
+          "reason": "XacroExpansionError: /dev/shm/robotdiff-zoo-cache/sources/ros-industrial_motoman-846fbbc57c60/motoman_es_support/urdf/es200_120_macro.xacro:167: xacro.load_yaml file not found: '/dev/shm/robotdiff-zoo-cache/sources/ros-industrial_motoman-846fbbc57c60/motoman_es_support/urdf'",
+          "next_action": "Inspect the exact macro, argument, and package dependencies at the pinned commit."
+        }
+      ]
+    },
+    {
+      "model_id": "neobotix_mp_400",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "neobotix_mp_400@xacro",
+          "repository": "https://github.com/neobotix/neo_simulation2",
+          "revision": "832041452c1a0199afea1e9b65adf37381e96214",
+          "entry_point": "robots/mp_400/mp_400.urdf.xacro",
+          "license": "MIT",
+          "failure_category": "missing_xacro_include",
+          "reason": "XacroExpansionError: /dev/shm/robotdiff-zoo-cache/sources/neobotix_neo_simulation2-832041452c1a/robots/mp_400/urdf/mp_400_gazebo.urdf.xacro:5: Included xacro file not found: '/dev/shm/robotdiff-zoo-cache/sources/neobotix_neo_simulation2-832041452c1a/components/common_macro/gazebo_lidar_macro.xacro'",
+          "next_action": "Locate the pinned include or external package, then retry without editing the model."
+        }
+      ]
+    },
+    {
+      "model_id": "neobotix_mp_500",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "neobotix_mp_500@xacro",
+          "repository": "https://github.com/neobotix/neo_simulation2",
+          "revision": "832041452c1a0199afea1e9b65adf37381e96214",
+          "entry_point": "robots/mp_500/mp_500.urdf.xacro",
+          "license": "MIT",
+          "failure_category": "missing_xacro_include",
+          "reason": "XacroExpansionError: /dev/shm/robotdiff-zoo-cache/sources/neobotix_neo_simulation2-832041452c1a/robots/mp_500/urdf/mp_500_gazebo.urdf.xacro:5: Included xacro file not found: '/dev/shm/robotdiff-zoo-cache/sources/neobotix_neo_simulation2-832041452c1a/components/common_macro/gazebo_lidar_macro.xacro'",
+          "next_action": "Locate the pinned include or external package, then retry without editing the model."
+        }
+      ]
+    },
+    {
+      "model_id": "neobotix_mpo_500",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "neobotix_mpo_500@xacro",
+          "repository": "https://github.com/neobotix/neo_simulation2",
+          "revision": "832041452c1a0199afea1e9b65adf37381e96214",
+          "entry_point": "robots/mpo_500/mpo_500.urdf.xacro",
+          "license": "MIT",
+          "failure_category": "missing_xacro_include",
+          "reason": "XacroExpansionError: /dev/shm/robotdiff-zoo-cache/sources/neobotix_neo_simulation2-832041452c1a/robots/mpo_500/urdf/mpo_500_gazebo.urdf.xacro:5: Included xacro file not found: '/dev/shm/robotdiff-zoo-cache/sources/neobotix_neo_simulation2-832041452c1a/components/common_macro/gazebo_lidar_macro.xacro'",
+          "next_action": "Locate the pinned include or external package, then retry without editing the model."
+        }
+      ]
+    },
+    {
+      "model_id": "neobotix_mpo_700",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "neobotix_mpo_700@xacro",
+          "repository": "https://github.com/neobotix/neo_simulation2",
+          "revision": "832041452c1a0199afea1e9b65adf37381e96214",
+          "entry_point": "robots/mpo_700/mpo_700.urdf.xacro",
+          "license": "MIT",
+          "failure_category": "missing_xacro_include",
+          "reason": "XacroExpansionError: /dev/shm/robotdiff-zoo-cache/sources/neobotix_neo_simulation2-832041452c1a/robots/mpo_700/urdf/mpo_700_gazebo.urdf.xacro:5: Included xacro file not found: '/dev/shm/robotdiff-zoo-cache/sources/neobotix_neo_simulation2-832041452c1a/components/common_macro/gazebo_lidar_macro.xacro'",
+          "next_action": "Locate the pinned include or external package, then retry without editing the model."
+        }
+      ]
+    },
+    {
+      "model_id": "robotnik_rb1_base",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "robotnik_rb1_base@xacro",
+          "repository": "https://github.com/RobotnikAutomation/rb1_base_common",
+          "revision": "4b92471fefd5a757186b07cbbd7d52d0e004e985",
+          "entry_point": "rb1_base_description/robots/rb1_base.urdf.xacro",
+          "license": "BSD-3-Clause",
+          "failure_category": "ros_package_lookup",
+          "reason": "XacroExpansionError: /dev/shm/robotdiff-zoo-cache/sources/RobotnikAutomation_rb1_base_common-4b92471fefd5/rb1_base_description/robots/rb1_base.urdf.xacro:21: Could not resolve '$(find robotnik_sensors)' without ROS installed",
+          "next_action": "Resolve the pinned ROS package and includes in an isolated package map."
+        }
+      ]
+    },
+    {
+      "model_id": "robotnik_rb1_base_elevator",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "robotnik_rb1_base_elevator@xacro",
+          "repository": "https://github.com/RobotnikAutomation/rb1_base_common",
+          "revision": "4b92471fefd5a757186b07cbbd7d52d0e004e985",
+          "entry_point": "rb1_base_description/robots/rb1_base_elevator.urdf.xacro",
+          "license": "BSD-3-Clause",
+          "failure_category": "ros_package_lookup",
+          "reason": "XacroExpansionError: /dev/shm/robotdiff-zoo-cache/sources/RobotnikAutomation_rb1_base_common-4b92471fefd5/rb1_base_description/robots/rb1_base_elevator.urdf.xacro:21: Could not resolve '$(find robotnik_sensors)' without ROS installed",
+          "next_action": "Resolve the pinned ROS package and includes in an isolated package map."
+        }
+      ]
+    },
+    {
+      "model_id": "robotnik_rb1_dual_ur3",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "robotnik_rb1_dual_ur3@xacro",
+          "repository": "https://github.com/RobotnikAutomation/rb1_base_common",
+          "revision": "4b92471fefd5a757186b07cbbd7d52d0e004e985",
+          "entry_point": "rb1_base_description/robots/rb1_dual_ur3.urdf.xacro",
+          "license": "BSD-3-Clause",
+          "failure_category": "ros_package_lookup",
+          "reason": "XacroExpansionError: /dev/shm/robotdiff-zoo-cache/sources/RobotnikAutomation_rb1_base_common-4b92471fefd5/rb1_base_description/robots/rb1_dual_ur3.urdf.xacro:17: Could not resolve '$(find ur_description)' without ROS installed",
+          "next_action": "Resolve the pinned ROS package and includes in an isolated package map."
+        }
+      ]
+    },
+    {
+      "model_id": "robotnik_rbkairos_base",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "robotnik_rbkairos_base@xacro",
+          "repository": "https://github.com/RobotnikAutomation/rbkairos_common",
+          "revision": "24148c2b477102ca0b27ed5c7c4e13612bdd054a",
+          "entry_point": "rbkairos_description/robots/rbkairos_base.urdf.xacro",
+          "license": "BSD-3-Clause",
+          "failure_category": "ros_package_lookup",
+          "reason": "XacroExpansionError: /dev/shm/robotdiff-zoo-cache/sources/RobotnikAutomation_rbkairos_common-24148c2b4771/rbkairos_description/urdf/bases/rbkairos_base.urdf.xacro:11: Could not resolve '$(find summit_xl_description)' without ROS installed",
+          "next_action": "Resolve the pinned ROS package and includes in an isolated package map."
+        }
+      ]
+    },
+    {
+      "model_id": "robotnik_rbkairos_extension_ur16",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "robotnik_rbkairos_extension_ur16@xacro",
+          "repository": "https://github.com/RobotnikAutomation/rbkairos_common",
+          "revision": "24148c2b477102ca0b27ed5c7c4e13612bdd054a",
+          "entry_point": "rbkairos_description/robots/rbkairos_extension_ur16.urdf.xacro",
+          "license": "BSD-3-Clause",
+          "failure_category": "ros_package_lookup",
+          "reason": "XacroExpansionError: /dev/shm/robotdiff-zoo-cache/sources/RobotnikAutomation_rbkairos_common-24148c2b4771/rbkairos_description/robots/rbkairos_extension_ur16.urdf.xacro:11: Could not resolve '$(find summit_xl_description)' without ROS installed",
+          "next_action": "Resolve the pinned ROS package and includes in an isolated package map."
+        }
+      ]
+    },
+    {
+      "model_id": "robotnik_rbkairos_franka",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "robotnik_rbkairos_franka@xacro",
+          "repository": "https://github.com/RobotnikAutomation/rbkairos_common",
+          "revision": "24148c2b477102ca0b27ed5c7c4e13612bdd054a",
+          "entry_point": "rbkairos_description/robots/rbkairos_franka.urdf.xacro",
+          "license": "BSD-3-Clause",
+          "failure_category": "ros_package_lookup",
+          "reason": "XacroExpansionError: /dev/shm/robotdiff-zoo-cache/sources/RobotnikAutomation_rbkairos_common-24148c2b4771/rbkairos_description/robots/rbkairos_franka.urdf.xacro:16: Could not resolve '$(find summit_xl_description)' without ROS installed",
+          "next_action": "Resolve the pinned ROS package and includes in an isolated package map."
+        }
+      ]
+    },
+    {
+      "model_id": "robotnik_rbkairos_iiwa_plus",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "robotnik_rbkairos_iiwa_plus@xacro",
+          "repository": "https://github.com/RobotnikAutomation/rbkairos_common",
+          "revision": "24148c2b477102ca0b27ed5c7c4e13612bdd054a",
+          "entry_point": "rbkairos_description/robots/rbkairos_iiwa_plus.urdf.xacro",
+          "license": "BSD-3-Clause",
+          "failure_category": "ros_package_lookup",
+          "reason": "XacroExpansionError: /dev/shm/robotdiff-zoo-cache/sources/RobotnikAutomation_rbkairos_common-24148c2b4771/rbkairos_description/robots/rbkairos_iiwa_plus.urdf.xacro:11: Could not resolve '$(find summit_xl_description)' without ROS installed",
+          "next_action": "Resolve the pinned ROS package and includes in an isolated package map."
+        }
+      ]
+    },
+    {
+      "model_id": "robotnik_rbkairos_two_ur5",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "robotnik_rbkairos_two_ur5@xacro",
+          "repository": "https://github.com/RobotnikAutomation/rbkairos_common",
+          "revision": "24148c2b477102ca0b27ed5c7c4e13612bdd054a",
+          "entry_point": "rbkairos_description/robots/rbkairos_two_ur5.urdf.xacro",
+          "license": "BSD-3-Clause",
+          "failure_category": "ros_package_lookup",
+          "reason": "XacroExpansionError: /dev/shm/robotdiff-zoo-cache/sources/RobotnikAutomation_rbkairos_common-24148c2b4771/rbkairos_description/robots/rbkairos_two_ur5.urdf.xacro:11: Could not resolve '$(find summit_xl_description)' without ROS installed",
+          "next_action": "Resolve the pinned ROS package and includes in an isolated package map."
+        }
+      ]
+    },
+    {
+      "model_id": "robotnik_rbkairos_ur10",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "robotnik_rbkairos_ur10@xacro",
+          "repository": "https://github.com/RobotnikAutomation/rbkairos_common",
+          "revision": "24148c2b477102ca0b27ed5c7c4e13612bdd054a",
+          "entry_point": "rbkairos_description/robots/rbkairos_ur10.urdf.xacro",
+          "license": "BSD-3-Clause",
+          "failure_category": "ros_package_lookup",
+          "reason": "XacroExpansionError: /dev/shm/robotdiff-zoo-cache/sources/RobotnikAutomation_rbkairos_common-24148c2b4771/rbkairos_description/robots/rbkairos_ur10.urdf.xacro:11: Could not resolve '$(find summit_xl_description)' without ROS installed",
+          "next_action": "Resolve the pinned ROS package and includes in an isolated package map."
+        }
+      ]
+    },
+    {
+      "model_id": "robotnik_rbkairos_ur10e_plus",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "robotnik_rbkairos_ur10e_plus@xacro",
+          "repository": "https://github.com/RobotnikAutomation/rbkairos_common",
+          "revision": "24148c2b477102ca0b27ed5c7c4e13612bdd054a",
+          "entry_point": "rbkairos_description/robots/rbkairos_ur10e_plus.urdf.xacro",
+          "license": "BSD-3-Clause",
+          "failure_category": "ros_package_lookup",
+          "reason": "XacroExpansionError: /dev/shm/robotdiff-zoo-cache/sources/RobotnikAutomation_rbkairos_common-24148c2b4771/rbkairos_description/robots/rbkairos_ur10e_plus.urdf.xacro:11: Could not resolve '$(find summit_xl_description)' without ROS installed",
+          "next_action": "Resolve the pinned ROS package and includes in an isolated package map."
+        }
+      ]
+    },
+    {
+      "model_id": "robotnik_rbkairos_ur16",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "robotnik_rbkairos_ur16@xacro",
+          "repository": "https://github.com/RobotnikAutomation/rbkairos_common",
+          "revision": "24148c2b477102ca0b27ed5c7c4e13612bdd054a",
+          "entry_point": "rbkairos_description/robots/rbkairos_ur16.urdf.xacro",
+          "license": "BSD-3-Clause",
+          "failure_category": "ros_package_lookup",
+          "reason": "XacroExpansionError: /dev/shm/robotdiff-zoo-cache/sources/RobotnikAutomation_rbkairos_common-24148c2b4771/rbkairos_description/robots/rbkairos_ur16.urdf.xacro:11: Could not resolve '$(find summit_xl_description)' without ROS installed",
+          "next_action": "Resolve the pinned ROS package and includes in an isolated package map."
+        }
+      ]
+    },
+    {
+      "model_id": "robotnik_rbkairos_ur5",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "robotnik_rbkairos_ur5@xacro",
+          "repository": "https://github.com/RobotnikAutomation/rbkairos_common",
+          "revision": "24148c2b477102ca0b27ed5c7c4e13612bdd054a",
+          "entry_point": "rbkairos_description/robots/rbkairos_ur5.urdf.xacro",
+          "license": "BSD-3-Clause",
+          "failure_category": "ros_package_lookup",
+          "reason": "XacroExpansionError: /dev/shm/robotdiff-zoo-cache/sources/RobotnikAutomation_rbkairos_common-24148c2b4771/rbkairos_description/urdf/bases/rbkairos_base.urdf.xacro:11: Could not resolve '$(find summit_xl_description)' without ROS installed",
+          "next_action": "Resolve the pinned ROS package and includes in an isolated package map."
+        }
+      ]
+    },
+    {
+      "model_id": "robotnik_rbkairos_ur5e_plus",
+      "status": "unresolved",
+      "representations": [
+        {
+          "representation_id": "robotnik_rbkairos_ur5e_plus@xacro",
+          "repository": "https://github.com/RobotnikAutomation/rbkairos_common",
+          "revision": "24148c2b477102ca0b27ed5c7c4e13612bdd054a",
+          "entry_point": "rbkairos_description/robots/rbkairos_ur5e_plus.urdf.xacro",
+          "license": "BSD-3-Clause",
+          "failure_category": "ros_package_lookup",
+          "reason": "XacroExpansionError: /dev/shm/robotdiff-zoo-cache/sources/RobotnikAutomation_rbkairos_common-24148c2b4771/rbkairos_description/robots/rbkairos_ur5e_plus.urdf.xacro:11: Could not resolve '$(find summit_xl_description)' without ROS installed",
+          "next_action": "Resolve the pinned ROS package and includes in an isolated package map."
+        }
+      ]
+    }
+  ]
+}

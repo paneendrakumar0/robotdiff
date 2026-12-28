@@ -1,0 +1,1455 @@
+{
+  "schema_version": "1.0",
+  "source_registry": "validation/zoo_registry_baseline_489.json",
+  "flagged_physical_robots": 74,
+  "flagged_representations": 89,
+  "categories_by_representation": {
+    "custom_or_mixed": 8,
+    "khi_cad_terms": 8,
+    "missing_declaration": 39,
+    "noncanonical_identifier": 18,
+    "noncommercial": 3,
+    "ur_graphical_terms": 13
+  },
+  "scope": "Declared license metadata triage; pinned per-asset rights remain open",
+  "results": [
+    {
+      "model_id": "kuka_iiwa_14",
+      "representations": [
+        {
+          "representation_id": "kuka_iiwa_14@sdf",
+          "repository": "https://github.com/RobotLocomotion/models",
+          "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
+          "entry_point": "iiwa_description/sdf/iiwa14_no_collision.sdf",
+          "model_license_declared": "NOASSERTION",
+          "asset_license_declared": "NOASSERTION",
+          "existing_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
+          "review_category": "missing_declaration",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Find a source or asset license at the pinned revision."
+        },
+        {
+          "representation_id": "kuka_iiwa_14@sdf_2",
+          "repository": "https://github.com/RobotLocomotion/models",
+          "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
+          "entry_point": "iiwa_description/sdf/iiwa14_polytope_collision.sdf",
+          "model_license_declared": "NOASSERTION",
+          "asset_license_declared": "NOASSERTION",
+          "existing_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
+          "review_category": "missing_declaration",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Find a source or asset license at the pinned revision."
+        },
+        {
+          "representation_id": "kuka_iiwa_14@urdf_2",
+          "repository": "https://github.com/RobotLocomotion/models",
+          "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
+          "entry_point": "iiwa_description/urdf/iiwa14_no_collision.urdf",
+          "model_license_declared": "NOASSERTION",
+          "asset_license_declared": "NOASSERTION",
+          "existing_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
+          "review_category": "missing_declaration",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Find a source or asset license at the pinned revision."
+        },
+        {
+          "representation_id": "kuka_iiwa_14@urdf_3",
+          "repository": "https://github.com/RobotLocomotion/models",
+          "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
+          "entry_point": "iiwa_description/urdf/iiwa14_polytope_collision.urdf",
+          "model_license_declared": "NOASSERTION",
+          "asset_license_declared": "NOASSERTION",
+          "existing_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
+          "review_category": "missing_declaration",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Find a source or asset license at the pinned revision."
+        },
+        {
+          "representation_id": "kuka_iiwa_14@urdf_4",
+          "repository": "https://github.com/RobotLocomotion/models",
+          "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
+          "entry_point": "iiwa_description/urdf/iiwa14_primitive_collision.urdf",
+          "model_license_declared": "NOASSERTION",
+          "asset_license_declared": "NOASSERTION",
+          "existing_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
+          "review_category": "missing_declaration",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Find a source or asset license at the pinned revision."
+        }
+      ]
+    },
+    {
+      "model_id": "pal_tiago",
+      "representations": [
+        {
+          "representation_id": "pal_tiago@xacro",
+          "repository": "https://github.com/pal-robotics/tiago_robot",
+          "revision": "734095ca1844d989c50033833b90c44f6a9264b1",
+          "entry_point": "tiago_description/robots/tiago.urdf.xacro",
+          "model_license_declared": "Apache License 2.0",
+          "asset_license_declared": "Apache License 2.0",
+          "existing_blocker": "Unclassified license identifier 'Apache License 2.0'; manual verification required",
+          "review_category": "noncanonical_identifier",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Confirm the exact license text and asset scope before normalizing."
+        }
+      ]
+    },
+    {
+      "model_id": "ufactory_xarm7",
+      "representations": [
+        {
+          "representation_id": "ufactory_xarm7@xacro",
+          "repository": "https://github.com/Interbotix/interbotix_ros_manipulators",
+          "revision": "0bb2b0e6d0e619bff02cf74dbd5af5681dcf80c9",
+          "entry_point": "interbotix_ros_uxarms/interbotix_uxarm_descriptions/urdf/uxarm7.urdf.xacro",
+          "model_license_declared": "TODO",
+          "asset_license_declared": "TODO",
+          "existing_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
+          "review_category": "missing_declaration",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Find a source or asset license at the pinned revision."
+        },
+        {
+          "representation_id": "ufactory_xarm7@xacro_2",
+          "repository": "https://github.com/xArm-Developer/xarm_ros2",
+          "revision": "ac736c92b02de7ca7e0be6f737d77d46707464d8",
+          "entry_point": "xarm_description/urdf/xarm7/xarm7.urdf.xacro",
+          "model_license_declared": "TODO: License declaration",
+          "asset_license_declared": "TODO: License declaration",
+          "existing_blocker": "Unclassified license identifier 'TODO: License declaration'; manual verification required",
+          "review_category": "missing_declaration",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Find a source or asset license at the pinned revision."
+        }
+      ]
+    },
+    {
+      "model_id": "universal_robots_ur10",
+      "representations": [
+        {
+          "representation_id": "universal_robots_ur10@xacro",
+          "repository": "https://github.com/ros-industrial/universal_robot",
+          "revision": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+          "entry_point": "ur_description/urdf/ur10.xacro",
+          "model_license_declared": "BSD, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation",
+          "asset_license_declared": "BSD, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation",
+          "existing_blocker": "Unclassified license identifier 'BSD, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation'; manual verification required",
+          "review_category": "ur_graphical_terms",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Review model-specific graphical terms before any mesh redistribution."
+        }
+      ]
+    },
+    {
+      "model_id": "wonik_allegro_hand",
+      "representations": [
+        {
+          "representation_id": "wonik_allegro_hand@sdf",
+          "repository": "https://github.com/RobotLocomotion/models",
+          "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
+          "entry_point": "allegro_hand_description/sdf/allegro_hand_description_left.sdf",
+          "model_license_declared": "NOASSERTION",
+          "asset_license_declared": "NOASSERTION",
+          "existing_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
+          "review_category": "missing_declaration",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Find a source or asset license at the pinned revision."
+        },
+        {
+          "representation_id": "wonik_allegro_hand@sdf_2",
+          "repository": "https://github.com/RobotLocomotion/models",
+          "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
+          "entry_point": "allegro_hand_description/sdf/allegro_hand_description_right.sdf",
+          "model_license_declared": "NOASSERTION",
+          "asset_license_declared": "NOASSERTION",
+          "existing_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
+          "review_category": "missing_declaration",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Find a source or asset license at the pinned revision."
+        },
+        {
+          "representation_id": "wonik_allegro_hand@urdf_3",
+          "repository": "https://github.com/RobotLocomotion/models",
+          "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
+          "entry_point": "allegro_hand_description/urdf/allegro_hand_description_left.urdf",
+          "model_license_declared": "NOASSERTION",
+          "asset_license_declared": "NOASSERTION",
+          "existing_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
+          "review_category": "missing_declaration",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Find a source or asset license at the pinned revision."
+        },
+        {
+          "representation_id": "wonik_allegro_hand@urdf_4",
+          "repository": "https://github.com/RobotLocomotion/models",
+          "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
+          "entry_point": "allegro_hand_description/urdf/allegro_hand_description_right.urdf",
+          "model_license_declared": "NOASSERTION",
+          "asset_license_declared": "NOASSERTION",
+          "existing_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
+          "review_category": "missing_declaration",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Find a source or asset license at the pinned revision."
+        }
+      ]
+    },
+    {
+      "model_id": "hello_robot_stretch",
+      "representations": [
+        {
+          "representation_id": "hello_robot_stretch@urdf",
+          "repository": "https://github.com/robot-descriptions/stretch_description",
+          "revision": "4b838429fe4c5d9f2937efe698444bd68968f376",
+          "entry_point": "urdf/stretch.urdf",
+          "model_license_declared": "CUSTOM (The following license applies to the entire contents of this)",
+          "asset_license_declared": "CUSTOM (The following license applies to the entire contents of this)",
+          "existing_blocker": "Unclassified license identifier 'CUSTOM (The following license applies to the entire contents of this)'; manual verification required",
+          "review_category": "custom_or_mixed",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Inspect the pinned license text and per-asset notices."
+        }
+      ]
+    },
+    {
+      "model_id": "uc_berkeley_humanoid",
+      "representations": [
+        {
+          "representation_id": "uc_berkeley_humanoid@urdf",
+          "repository": "https://github.com/HybridRobotics/berkeley_humanoid_description",
+          "revision": "d0d13d3f81d795480e25ed1910eaf83d5f0a1d0b",
+          "entry_point": "urdf/robot.urdf",
+          "model_license_declared": "BSD-3",
+          "asset_license_declared": "BSD-3",
+          "existing_blocker": "Unclassified license identifier 'BSD-3'; manual verification required",
+          "review_category": "noncanonical_identifier",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Confirm the exact license text and asset scope before normalizing."
+        }
+      ]
+    },
+    {
+      "model_id": "ufactory_lite6",
+      "representations": [
+        {
+          "representation_id": "ufactory_lite6@xacro",
+          "repository": "https://github.com/xArm-Developer/xarm_ros2",
+          "revision": "ac736c92b02de7ca7e0be6f737d77d46707464d8",
+          "entry_point": "xarm_description/urdf/lite6/lite6.urdf.xacro",
+          "model_license_declared": "TODO: License declaration",
+          "asset_license_declared": "TODO: License declaration",
+          "existing_blocker": "Unclassified license identifier 'TODO: License declaration'; manual verification required",
+          "review_category": "missing_declaration",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Find a source or asset license at the pinned revision."
+        }
+      ]
+    },
+    {
+      "model_id": "unitree_a1",
+      "representations": [
+        {
+          "representation_id": "unitree_a1@urdf",
+          "repository": "https://github.com/unitreerobotics/unitree_ros",
+          "revision": "743b282fe037feace1e4a4b7e3439fbbdb16c4b6",
+          "entry_point": "robots/a1_description/urdf/a1.urdf",
+          "model_license_declared": "TODO",
+          "asset_license_declared": "TODO",
+          "existing_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
+          "review_category": "missing_declaration",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Find a source or asset license at the pinned revision."
+        }
+      ]
+    },
+    {
+      "model_id": "unitree_go1",
+      "representations": [
+        {
+          "representation_id": "unitree_go1@urdf",
+          "repository": "https://github.com/unitreerobotics/unitree_ros",
+          "revision": "743b282fe037feace1e4a4b7e3439fbbdb16c4b6",
+          "entry_point": "robots/go1_description/urdf/go1.urdf",
+          "model_license_declared": "TODO",
+          "asset_license_declared": "TODO",
+          "existing_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
+          "review_category": "missing_declaration",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Find a source or asset license at the pinned revision."
+        }
+      ]
+    },
+    {
+      "model_id": "unitree_h1",
+      "representations": [
+        {
+          "representation_id": "unitree_h1@urdf",
+          "repository": "https://github.com/unitreerobotics/unitree_ros",
+          "revision": "743b282fe037feace1e4a4b7e3439fbbdb16c4b6",
+          "entry_point": "robots/h1_description/urdf/h1.urdf",
+          "model_license_declared": "TODO",
+          "asset_license_declared": "TODO",
+          "existing_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
+          "review_category": "missing_declaration",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Find a source or asset license at the pinned revision."
+        }
+      ]
+    },
+    {
+      "model_id": "unitree_z1",
+      "representations": [
+        {
+          "representation_id": "unitree_z1@urdf",
+          "repository": "https://github.com/unitreerobotics/unitree_ros",
+          "revision": "743b282fe037feace1e4a4b7e3439fbbdb16c4b6",
+          "entry_point": "robots/z1_description/xacro/z1.urdf",
+          "model_license_declared": "TODO",
+          "asset_license_declared": "TODO",
+          "existing_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
+          "review_category": "missing_declaration",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Find a source or asset license at the pinned revision."
+        }
+      ]
+    },
+    {
+      "model_id": "universal_robots_ur10e",
+      "representations": [
+        {
+          "representation_id": "universal_robots_ur10e@xacro",
+          "repository": "https://github.com/ros-industrial/universal_robot",
+          "revision": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+          "entry_point": "ur_description/urdf/ur10e.xacro",
+          "model_license_declared": "BSD, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation",
+          "asset_license_declared": "BSD, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation",
+          "existing_blocker": "Unclassified license identifier 'BSD, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation'; manual verification required",
+          "review_category": "ur_graphical_terms",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Review model-specific graphical terms before any mesh redistribution."
+        }
+      ]
+    },
+    {
+      "model_id": "universal_robots_ur3",
+      "representations": [
+        {
+          "representation_id": "universal_robots_ur3@xacro",
+          "repository": "https://github.com/ros-industrial/universal_robot",
+          "revision": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+          "entry_point": "ur_description/urdf/ur3.xacro",
+          "model_license_declared": "BSD, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation",
+          "asset_license_declared": "BSD, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation",
+          "existing_blocker": "Unclassified license identifier 'BSD, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation'; manual verification required",
+          "review_category": "ur_graphical_terms",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Review model-specific graphical terms before any mesh redistribution."
+        }
+      ]
+    },
+    {
+      "model_id": "universal_robots_ur3e",
+      "representations": [
+        {
+          "representation_id": "universal_robots_ur3e@xacro",
+          "repository": "https://github.com/ros-industrial/universal_robot",
+          "revision": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+          "entry_point": "ur_description/urdf/ur3e.xacro",
+          "model_license_declared": "BSD, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation",
+          "asset_license_declared": "BSD, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation",
+          "existing_blocker": "Unclassified license identifier 'BSD, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation'; manual verification required",
+          "review_category": "ur_graphical_terms",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Review model-specific graphical terms before any mesh redistribution."
+        },
+        {
+          "representation_id": "universal_robots_ur3e@urdf",
+          "repository": "https://github.com/RobotLocomotion/models",
+          "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
+          "entry_point": "ur_description/urdf/ur3e_cylinders_collision.urdf",
+          "model_license_declared": "NOASSERTION",
+          "asset_license_declared": "NOASSERTION",
+          "existing_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
+          "review_category": "missing_declaration",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Find a source or asset license at the pinned revision."
+        }
+      ]
+    },
+    {
+      "model_id": "universal_robots_ur5",
+      "representations": [
+        {
+          "representation_id": "universal_robots_ur5@xacro",
+          "repository": "https://github.com/ros-industrial/universal_robot",
+          "revision": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+          "entry_point": "ur_description/urdf/ur5.xacro",
+          "model_license_declared": "BSD, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation",
+          "asset_license_declared": "BSD, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation",
+          "existing_blocker": "Unclassified license identifier 'BSD, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation'; manual verification required",
+          "review_category": "ur_graphical_terms",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Review model-specific graphical terms before any mesh redistribution."
+        }
+      ]
+    },
+    {
+      "model_id": "universal_robots_ur5e",
+      "representations": [
+        {
+          "representation_id": "universal_robots_ur5e@xacro",
+          "repository": "https://github.com/ros-industrial/universal_robot",
+          "revision": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+          "entry_point": "ur_description/urdf/ur5e.xacro",
+          "model_license_declared": "BSD, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation",
+          "asset_license_declared": "BSD, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation",
+          "existing_blocker": "Unclassified license identifier 'BSD, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation'; manual verification required",
+          "review_category": "ur_graphical_terms",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Review model-specific graphical terms before any mesh redistribution."
+        }
+      ]
+    },
+    {
+      "model_id": "willow_garage_pr2",
+      "representations": [
+        {
+          "representation_id": "willow_garage_pr2@urdf",
+          "repository": "https://github.com/ankurhanda/robot-assets",
+          "revision": "12f1a3c89c9975194551afaed0dfae1e09fdb27c",
+          "entry_point": "urdfs/robots/pr2/pr2.urdf",
+          "model_license_declared": "NOASSERTION",
+          "asset_license_declared": "NOASSERTION",
+          "existing_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
+          "review_category": "missing_declaration",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Find a source or asset license at the pinned revision."
+        }
+      ]
+    },
+    {
+      "model_id": "unitree_aliengo",
+      "representations": [
+        {
+          "representation_id": "unitree_aliengo@urdf",
+          "repository": "https://github.com/unitreerobotics/unitree_ros",
+          "revision": "743b282fe037feace1e4a4b7e3439fbbdb16c4b6",
+          "entry_point": "robots/aliengo_description/urdf/aliengo.urdf",
+          "model_license_declared": "TODO",
+          "asset_license_declared": "TODO",
+          "existing_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
+          "review_category": "missing_declaration",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Find a source or asset license at the pinned revision."
+        }
+      ]
+    },
+    {
+      "model_id": "unitree_b1",
+      "representations": [
+        {
+          "representation_id": "unitree_b1@urdf",
+          "repository": "https://github.com/unitreerobotics/unitree_ros",
+          "revision": "743b282fe037feace1e4a4b7e3439fbbdb16c4b6",
+          "entry_point": "robots/b1_description/xacro/b1.urdf",
+          "model_license_declared": "TODO",
+          "asset_license_declared": "TODO",
+          "existing_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
+          "review_category": "missing_declaration",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Find a source or asset license at the pinned revision."
+        }
+      ]
+    },
+    {
+      "model_id": "unitree_laikago",
+      "representations": [
+        {
+          "representation_id": "unitree_laikago@urdf",
+          "repository": "https://github.com/unitreerobotics/unitree_ros",
+          "revision": "743b282fe037feace1e4a4b7e3439fbbdb16c4b6",
+          "entry_point": "robots/laikago_description/urdf/laikago.urdf",
+          "model_license_declared": "TODO",
+          "asset_license_declared": "TODO",
+          "existing_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
+          "review_category": "missing_declaration",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Find a source or asset license at the pinned revision."
+        }
+      ]
+    },
+    {
+      "model_id": "universal_ur12e",
+      "representations": [
+        {
+          "representation_id": "universal_ur12e@xacro",
+          "repository": "https://github.com/ros-industrial/universal_robot",
+          "revision": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+          "entry_point": "ur_description/urdf/ur12e.xacro",
+          "model_license_declared": "BSD, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation",
+          "asset_license_declared": "BSD, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation",
+          "existing_blocker": "Unclassified license identifier 'BSD, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation'; manual verification required",
+          "review_category": "ur_graphical_terms",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Review model-specific graphical terms before any mesh redistribution."
+        }
+      ]
+    },
+    {
+      "model_id": "universal_ur15",
+      "representations": [
+        {
+          "representation_id": "universal_ur15@xacro",
+          "repository": "https://github.com/ros-industrial/universal_robot",
+          "revision": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+          "entry_point": "ur_description/urdf/ur15.xacro",
+          "model_license_declared": "BSD, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation",
+          "asset_license_declared": "BSD, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation",
+          "existing_blocker": "Unclassified license identifier 'BSD, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation'; manual verification required",
+          "review_category": "ur_graphical_terms",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Review model-specific graphical terms before any mesh redistribution."
+        }
+      ]
+    },
+    {
+      "model_id": "universal_ur16e",
+      "representations": [
+        {
+          "representation_id": "universal_ur16e@xacro",
+          "repository": "https://github.com/ros-industrial/universal_robot",
+          "revision": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+          "entry_point": "ur_description/urdf/ur16e.xacro",
+          "model_license_declared": "BSD, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation",
+          "asset_license_declared": "BSD, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation",
+          "existing_blocker": "Unclassified license identifier 'BSD, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation'; manual verification required",
+          "review_category": "ur_graphical_terms",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Review model-specific graphical terms before any mesh redistribution."
+        }
+      ]
+    },
+    {
+      "model_id": "universal_ur18",
+      "representations": [
+        {
+          "representation_id": "universal_ur18@xacro",
+          "repository": "https://github.com/ros-industrial/universal_robot",
+          "revision": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+          "entry_point": "ur_description/urdf/ur18.xacro",
+          "model_license_declared": "BSD, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation",
+          "asset_license_declared": "BSD, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation",
+          "existing_blocker": "Unclassified license identifier 'BSD, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation'; manual verification required",
+          "review_category": "ur_graphical_terms",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Review model-specific graphical terms before any mesh redistribution."
+        }
+      ]
+    },
+    {
+      "model_id": "universal_ur20",
+      "representations": [
+        {
+          "representation_id": "universal_ur20@xacro",
+          "repository": "https://github.com/ros-industrial/universal_robot",
+          "revision": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+          "entry_point": "ur_description/urdf/ur20.xacro",
+          "model_license_declared": "BSD, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation",
+          "asset_license_declared": "BSD, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation",
+          "existing_blocker": "Unclassified license identifier 'BSD, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation'; manual verification required",
+          "review_category": "ur_graphical_terms",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Review model-specific graphical terms before any mesh redistribution."
+        }
+      ]
+    },
+    {
+      "model_id": "universal_ur30",
+      "representations": [
+        {
+          "representation_id": "universal_ur30@xacro",
+          "repository": "https://github.com/ros-industrial/universal_robot",
+          "revision": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+          "entry_point": "ur_description/urdf/ur30.xacro",
+          "model_license_declared": "BSD, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation",
+          "asset_license_declared": "BSD, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation",
+          "existing_blocker": "Unclassified license identifier 'BSD, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation'; manual verification required",
+          "review_category": "ur_graphical_terms",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Review model-specific graphical terms before any mesh redistribution."
+        }
+      ]
+    },
+    {
+      "model_id": "universal_ur7e",
+      "representations": [
+        {
+          "representation_id": "universal_ur7e@xacro",
+          "repository": "https://github.com/ros-industrial/universal_robot",
+          "revision": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+          "entry_point": "ur_description/urdf/ur7e.xacro",
+          "model_license_declared": "BSD, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation",
+          "asset_license_declared": "BSD, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation",
+          "existing_blocker": "Unclassified license identifier 'BSD, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation, Universal Robots A/S' Terms and Conditions for Use of Graphical Documentation'; manual verification required",
+          "review_category": "ur_graphical_terms",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Review model-specific graphical terms before any mesh redistribution."
+        }
+      ]
+    },
+    {
+      "model_id": "fetch_robotics_fetch",
+      "representations": [
+        {
+          "representation_id": "fetch_robotics_fetch@urdf",
+          "repository": "https://github.com/fetchrobotics/fetch_ros",
+          "revision": "d22b98f6c21577895f4d2e3a8bd54e329083732b",
+          "entry_point": "fetch_description/robots/fetch.urdf",
+          "model_license_declared": "CreativeCommons-Attribution-NonCommercial-ShareAlike-4.0-International",
+          "asset_license_declared": "CreativeCommons-Attribution-NonCommercial-ShareAlike-4.0-International",
+          "existing_blocker": "Upstream license 'CreativeCommons-Attribution-NonCommercial-ShareAlike-4.0-International' contains non-commercial restriction",
+          "review_category": "noncommercial",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Do not redistribute in unrestricted model bundles."
+        }
+      ]
+    },
+    {
+      "model_id": "oli",
+      "representations": [
+        {
+          "representation_id": "oli@urdf",
+          "repository": "https://github.com/limxdynamics/humanoid-description",
+          "revision": "97b2174054103f9f7085ec1e3533972e4d0f2a50",
+          "entry_point": "HU_D04_description/urdf/HU_D04_01.urdf",
+          "model_license_declared": "TODO",
+          "asset_license_declared": "TODO",
+          "existing_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
+          "review_category": "missing_declaration",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Find a source or asset license at the pinned revision."
+        },
+        {
+          "representation_id": "oli@mjcf",
+          "repository": "https://github.com/limxdynamics/humanoid-description",
+          "revision": "97b2174054103f9f7085ec1e3533972e4d0f2a50",
+          "entry_point": "HU_D04_description/xml/HU_D04_01.xml",
+          "model_license_declared": "TODO",
+          "asset_license_declared": "TODO",
+          "existing_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
+          "review_category": "missing_declaration",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Find a source or asset license at the pinned revision."
+        }
+      ]
+    },
+    {
+      "model_id": "nasa_valkyrie",
+      "representations": [
+        {
+          "representation_id": "nasa_valkyrie@urdf",
+          "repository": "https://github.com/gkjohnson/nasa-urdf-robots",
+          "revision": "54cdeb1dbfb529b79ae3185a53e24fce26e1b74b",
+          "entry_point": "val_description/model/robots/valkyrie_A.urdf",
+          "model_license_declared": "NOASSERTION",
+          "asset_license_declared": "NOASSERTION",
+          "existing_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
+          "review_category": "missing_declaration",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Find a source or asset license at the pinned revision."
+        }
+      ]
+    },
+    {
+      "model_id": "abb_yumi_irb14000",
+      "representations": [
+        {
+          "representation_id": "abb_yumi_irb14000@urdf",
+          "repository": "https://github.com/ankurhanda/robot-assets",
+          "revision": "12f1a3c89c9975194551afaed0dfae1e09fdb27c",
+          "entry_point": "urdfs/robots/yumi/yumi.urdf",
+          "model_license_declared": "NOASSERTION",
+          "asset_license_declared": "NOASSERTION",
+          "existing_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
+          "review_category": "missing_declaration",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Find a source or asset license at the pinned revision."
+        }
+      ]
+    },
+    {
+      "model_id": "barrett_hand",
+      "representations": [
+        {
+          "representation_id": "barrett_hand@urdf",
+          "repository": "https://github.com/jhu-lcsr-attic/bhand_model",
+          "revision": "937f4186d6458bd682a7dae825fb6f4efe56ec69",
+          "entry_point": "robots/bhand_model.URDF",
+          "model_license_declared": "NOASSERTION",
+          "asset_license_declared": "NOASSERTION",
+          "existing_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
+          "review_category": "missing_declaration",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Find a source or asset license at the pinned revision."
+        }
+      ]
+    },
+    {
+      "model_id": "boston_dynamics_atlas",
+      "representations": [
+        {
+          "representation_id": "boston_dynamics_atlas@urdf_2",
+          "repository": "https://github.com/RobotLocomotion/models",
+          "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
+          "entry_point": "atlas/atlas_convex_hull.urdf",
+          "model_license_declared": "NOASSERTION",
+          "asset_license_declared": "NOASSERTION",
+          "existing_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
+          "review_category": "missing_declaration",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Find a source or asset license at the pinned revision."
+        },
+        {
+          "representation_id": "boston_dynamics_atlas@urdf_3",
+          "repository": "https://github.com/RobotLocomotion/models",
+          "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
+          "entry_point": "atlas/atlas_minimal_contact.urdf",
+          "model_license_declared": "NOASSERTION",
+          "asset_license_declared": "NOASSERTION",
+          "existing_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
+          "review_category": "missing_declaration",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Find a source or asset license at the pinned revision."
+        }
+      ]
+    },
+    {
+      "model_id": "gene01",
+      "representations": [
+        {
+          "representation_id": "gene01@urdf",
+          "repository": "https://github.com/gbionics/gb-robot-models",
+          "revision": "ae990f38968c2ae29caee88851f9153168630b8f",
+          "entry_point": "share/gb_robot_models/robots/gene01_0/model.urdf",
+          "model_license_declared": "CUSTOM (Attribution-NonCommercial 4.0 International)",
+          "asset_license_declared": "CUSTOM (Attribution-NonCommercial 4.0 International)",
+          "existing_blocker": "Upstream license 'CUSTOM (Attribution-NonCommercial 4.0 International)' contains non-commercial restriction",
+          "review_category": "noncommercial",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Do not redistribute in unrestricted model bundles."
+        }
+      ]
+    },
+    {
+      "model_id": "hsrb",
+      "representations": [
+        {
+          "representation_id": "hsrb@xacro",
+          "repository": "https://github.com/hsr-project/hsrb_common",
+          "revision": "5ad6946064b6031a2dd90be926e4d9b77f84d785",
+          "entry_point": "hsrb_description/robots/hsrb4s.urdf.xacro",
+          "model_license_declared": "BSD 3-clause Clear License",
+          "asset_license_declared": "BSD 3-clause Clear License",
+          "existing_blocker": "Unclassified license identifier 'BSD 3-clause Clear License'; manual verification required",
+          "review_category": "custom_or_mixed",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Inspect the pinned license text and per-asset notices."
+        }
+      ]
+    },
+    {
+      "model_id": "hsrc",
+      "representations": [
+        {
+          "representation_id": "hsrc@xacro",
+          "repository": "https://github.com/hsr-project/hsrb_common",
+          "revision": "5ad6946064b6031a2dd90be926e4d9b77f84d785",
+          "entry_point": "hsrc_description/robots/hsrc1s.urdf.xacro",
+          "model_license_declared": "BSD 3-clause Clear License",
+          "asset_license_declared": "BSD 3-clause Clear License",
+          "existing_blocker": "Unclassified license identifier 'BSD 3-clause Clear License'; manual verification required",
+          "review_category": "custom_or_mixed",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Inspect the pinned license text and per-asset notices."
+        }
+      ]
+    },
+    {
+      "model_id": "jsk_jaxon",
+      "representations": [
+        {
+          "representation_id": "jsk_jaxon@urdf",
+          "repository": "https://github.com/robot-descriptions/jaxon_description",
+          "revision": "4a0cb7a4a737864312f8d6e3f89823a741539bfc",
+          "entry_point": "urdf/jaxon_jvrc.urdf",
+          "model_license_declared": "CUSTOM (This work is licensed under a Creative Commons Attribution-S)",
+          "asset_license_declared": "CUSTOM (This work is licensed under a Creative Commons Attribution-S)",
+          "existing_blocker": "Unclassified license identifier 'CUSTOM (This work is licensed under a Creative Commons Attribution-S)'; manual verification required",
+          "review_category": "custom_or_mixed",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Inspect the pinned license text and per-asset notices."
+        }
+      ]
+    },
+    {
+      "model_id": "microban",
+      "representations": [
+        {
+          "representation_id": "microban@mjcf",
+          "repository": "https://github.com/Rhoban/microban",
+          "revision": "d0a128d180ecfce69eaaf31b295a0fce31280bfd",
+          "entry_point": "src/model/mjcf/robot.xml",
+          "model_license_declared": "CUSTOM (============================================================)",
+          "asset_license_declared": "CUSTOM (============================================================)",
+          "existing_blocker": "Unclassified license identifier 'CUSTOM (============================================================)'; manual verification required",
+          "review_category": "custom_or_mixed",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Inspect the pinned license text and per-asset notices."
+        }
+      ]
+    },
+    {
+      "model_id": "minitaur",
+      "representations": [
+        {
+          "representation_id": "minitaur@urdf",
+          "repository": "https://github.com/bulletphysics/bullet3",
+          "revision": "7dee3436e747958e7088dfdcea0e4ae031ce619e",
+          "entry_point": "data/quadruped/minitaur.urdf",
+          "model_license_declared": "CUSTOM ()",
+          "asset_license_declared": "CUSTOM ()",
+          "existing_blocker": "Unclassified license identifier 'CUSTOM ()'; manual verification required",
+          "review_category": "custom_or_mixed",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Inspect the pinned license text and per-asset notices."
+        }
+      ]
+    },
+    {
+      "model_id": "pal_ari",
+      "representations": [
+        {
+          "representation_id": "pal_ari@xacro",
+          "repository": "https://github.com/pal-robotics/ari_robot",
+          "revision": "262f73b2c07f181d1120dcb216e7ba9f85a3e683",
+          "entry_point": "ari_description/robots/ari.urdf.xacro",
+          "model_license_declared": "Creative Commons BY-NC-ND 3.0",
+          "asset_license_declared": "Creative Commons BY-NC-ND 3.0",
+          "existing_blocker": "Unclassified license identifier 'Creative Commons BY-NC-ND 3.0'; manual verification required",
+          "review_category": "custom_or_mixed",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Inspect the pinned license text and per-asset notices."
+        }
+      ]
+    },
+    {
+      "model_id": "poppy_torso",
+      "representations": [
+        {
+          "representation_id": "poppy_torso@urdf",
+          "repository": "https://github.com/poppy-project/poppy_torso_description",
+          "revision": "6beeec3d76fb72b7548cce7c73aad722f8884522",
+          "entry_point": "urdf/Poppy_Torso.URDF",
+          "model_license_declared": "GPL3",
+          "asset_license_declared": "GPL3",
+          "existing_blocker": "Unclassified license identifier 'GPL3'; manual verification required",
+          "review_category": "custom_or_mixed",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Inspect the pinned license text and per-asset notices."
+        }
+      ]
+    },
+    {
+      "model_id": "dual_iiwa14_polytope_collision",
+      "representations": [
+        {
+          "representation_id": "dual_iiwa14_polytope_collision@urdf",
+          "repository": "https://github.com/RobotLocomotion/models",
+          "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
+          "entry_point": "iiwa_description/urdf/dual_iiwa14_polytope_collision.urdf",
+          "model_license_declared": "NOASSERTION",
+          "asset_license_declared": "NOASSERTION",
+          "existing_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
+          "review_category": "missing_declaration",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Find a source or asset license at the pinned revision."
+        }
+      ]
+    },
+    {
+      "model_id": "fetch_robotics_freight",
+      "representations": [
+        {
+          "representation_id": "fetch_robotics_freight@urdf",
+          "repository": "https://github.com/fetchrobotics/fetch_ros",
+          "revision": "d22b98f6c21577895f4d2e3a8bd54e329083732b",
+          "entry_point": "fetch_description/robots/freight.urdf",
+          "model_license_declared": "CreativeCommons-Attribution-NonCommercial-ShareAlike-4.0-International",
+          "asset_license_declared": "CreativeCommons-Attribution-NonCommercial-ShareAlike-4.0-International",
+          "existing_blocker": "Upstream license 'CreativeCommons-Attribution-NonCommercial-ShareAlike-4.0-International' contains non-commercial restriction",
+          "review_category": "noncommercial",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Do not redistribute in unrestricted model bundles."
+        }
+      ]
+    },
+    {
+      "model_id": "iiwa7_no_collision",
+      "representations": [
+        {
+          "representation_id": "iiwa7_no_collision@sdf",
+          "repository": "https://github.com/RobotLocomotion/models",
+          "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
+          "entry_point": "iiwa_description/sdf/iiwa7_no_collision.sdf",
+          "model_license_declared": "NOASSERTION",
+          "asset_license_declared": "NOASSERTION",
+          "existing_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
+          "review_category": "missing_declaration",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Find a source or asset license at the pinned revision."
+        }
+      ]
+    },
+    {
+      "model_id": "ufactory_uf850",
+      "representations": [
+        {
+          "representation_id": "ufactory_uf850@xacro",
+          "repository": "https://github.com/xArm-Developer/xarm_ros2",
+          "revision": "ac736c92b02de7ca7e0be6f737d77d46707464d8",
+          "entry_point": "xarm_description/urdf/uf850/uf850.urdf.xacro",
+          "model_license_declared": "TODO: License declaration",
+          "asset_license_declared": "TODO: License declaration",
+          "existing_blocker": "Unclassified license identifier 'TODO: License declaration'; manual verification required",
+          "review_category": "missing_declaration",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Find a source or asset license at the pinned revision."
+        }
+      ]
+    },
+    {
+      "model_id": "ufactory_xarm5",
+      "representations": [
+        {
+          "representation_id": "ufactory_xarm5@xacro",
+          "repository": "https://github.com/Interbotix/interbotix_ros_manipulators",
+          "revision": "0bb2b0e6d0e619bff02cf74dbd5af5681dcf80c9",
+          "entry_point": "interbotix_ros_uxarms/interbotix_uxarm_descriptions/urdf/uxarm5.urdf.xacro",
+          "model_license_declared": "TODO",
+          "asset_license_declared": "TODO",
+          "existing_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
+          "review_category": "missing_declaration",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Find a source or asset license at the pinned revision."
+        },
+        {
+          "representation_id": "ufactory_xarm5@xacro_2",
+          "repository": "https://github.com/xArm-Developer/xarm_ros2",
+          "revision": "ac736c92b02de7ca7e0be6f737d77d46707464d8",
+          "entry_point": "xarm_description/urdf/xarm5/xarm5.urdf.xacro",
+          "model_license_declared": "TODO: License declaration",
+          "asset_license_declared": "TODO: License declaration",
+          "existing_blocker": "Unclassified license identifier 'TODO: License declaration'; manual verification required",
+          "review_category": "missing_declaration",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Find a source or asset license at the pinned revision."
+        }
+      ]
+    },
+    {
+      "model_id": "ufactory_xarm6",
+      "representations": [
+        {
+          "representation_id": "ufactory_xarm6@xacro",
+          "repository": "https://github.com/Interbotix/interbotix_ros_manipulators",
+          "revision": "0bb2b0e6d0e619bff02cf74dbd5af5681dcf80c9",
+          "entry_point": "interbotix_ros_uxarms/interbotix_uxarm_descriptions/urdf/uxarm6.urdf.xacro",
+          "model_license_declared": "TODO",
+          "asset_license_declared": "TODO",
+          "existing_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
+          "review_category": "missing_declaration",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Find a source or asset license at the pinned revision."
+        },
+        {
+          "representation_id": "ufactory_xarm6@xacro_2",
+          "repository": "https://github.com/xArm-Developer/xarm_ros2",
+          "revision": "ac736c92b02de7ca7e0be6f737d77d46707464d8",
+          "entry_point": "xarm_description/urdf/xarm6/xarm6.urdf.xacro",
+          "model_license_declared": "TODO: License declaration",
+          "asset_license_declared": "TODO: License declaration",
+          "existing_blocker": "Unclassified license identifier 'TODO: License declaration'; manual verification required",
+          "review_category": "missing_declaration",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Find a source or asset license at the pinned revision."
+        }
+      ]
+    },
+    {
+      "model_id": "pal_pmb2",
+      "representations": [
+        {
+          "representation_id": "pal_pmb2@xacro",
+          "repository": "https://github.com/pal-robotics/pmb2_robot",
+          "revision": "e6584136f15356b8f4944c25d70fb8689e3355af",
+          "entry_point": "pmb2_description/robots/pmb2.urdf.xacro",
+          "model_license_declared": "Apache License 2.0",
+          "asset_license_declared": "Apache License 2.0",
+          "existing_blocker": "Unclassified license identifier 'Apache License 2.0'; manual verification required",
+          "review_category": "noncanonical_identifier",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Confirm the exact license text and asset scope before normalizing."
+        }
+      ]
+    },
+    {
+      "model_id": "robonaut_2b",
+      "representations": [
+        {
+          "representation_id": "robonaut_2b@urdf",
+          "repository": "https://github.com/gkjohnson/nasa-urdf-robots",
+          "revision": "54cdeb1dbfb529b79ae3185a53e24fce26e1b74b",
+          "entry_point": "r2_description/robots/r2b.urdf",
+          "model_license_declared": "NOASSERTION",
+          "asset_license_declared": "NOASSERTION",
+          "existing_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
+          "review_category": "missing_declaration",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Find a source or asset license at the pinned revision."
+        }
+      ]
+    },
+    {
+      "model_id": "agilex_bunker",
+      "representations": [
+        {
+          "representation_id": "agilex_bunker@urdf",
+          "repository": "https://github.com/agilexrobotics/ugv_gazebo_sim",
+          "revision": "49e93b4b936f33880f92102d9a1f0d8a8552efd5",
+          "entry_point": "bunker/bunker_description/urdf/bunker.urdf",
+          "model_license_declared": "TODO",
+          "asset_license_declared": "TODO",
+          "existing_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
+          "review_category": "missing_declaration",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Find a source or asset license at the pinned revision."
+        }
+      ]
+    },
+    {
+      "model_id": "agilex_limo_s2",
+      "representations": [
+        {
+          "representation_id": "agilex_limo_s2@urdf",
+          "repository": "https://github.com/agilexrobotics/ugv_gazebo_sim",
+          "revision": "49e93b4b936f33880f92102d9a1f0d8a8552efd5",
+          "entry_point": "limo_s2/limo_s2_description/urdf/limo_s2.urdf",
+          "model_license_declared": "TODO",
+          "asset_license_declared": "TODO",
+          "existing_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
+          "review_category": "missing_declaration",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Find a source or asset license at the pinned revision."
+        }
+      ]
+    },
+    {
+      "model_id": "doosan_a0509",
+      "representations": [
+        {
+          "representation_id": "doosan_a0509@urdf",
+          "repository": "https://github.com/doosan-robotics/doosan-robot2",
+          "revision": "8a17c43590f30ed21b229fa9beb0047e66def641",
+          "entry_point": "dsr_description2/urdf/a0509.urdf",
+          "model_license_declared": "Apache License 2.0",
+          "asset_license_declared": "Apache License 2.0",
+          "existing_blocker": "Unclassified license identifier 'Apache License 2.0'; manual verification required",
+          "review_category": "noncanonical_identifier",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Confirm the exact license text and asset scope before normalizing."
+        }
+      ]
+    },
+    {
+      "model_id": "doosan_a0912",
+      "representations": [
+        {
+          "representation_id": "doosan_a0912@urdf",
+          "repository": "https://github.com/doosan-robotics/doosan-robot2",
+          "revision": "8a17c43590f30ed21b229fa9beb0047e66def641",
+          "entry_point": "dsr_description2/urdf/a0912.urdf",
+          "model_license_declared": "Apache License 2.0",
+          "asset_license_declared": "Apache License 2.0",
+          "existing_blocker": "Unclassified license identifier 'Apache License 2.0'; manual verification required",
+          "review_category": "noncanonical_identifier",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Confirm the exact license text and asset scope before normalizing."
+        }
+      ]
+    },
+    {
+      "model_id": "doosan_e0509",
+      "representations": [
+        {
+          "representation_id": "doosan_e0509@urdf",
+          "repository": "https://github.com/doosan-robotics/doosan-robot2",
+          "revision": "8a17c43590f30ed21b229fa9beb0047e66def641",
+          "entry_point": "dsr_description2/urdf/e0509.urdf",
+          "model_license_declared": "Apache License 2.0",
+          "asset_license_declared": "Apache License 2.0",
+          "existing_blocker": "Unclassified license identifier 'Apache License 2.0'; manual verification required",
+          "review_category": "noncanonical_identifier",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Confirm the exact license text and asset scope before normalizing."
+        }
+      ]
+    },
+    {
+      "model_id": "doosan_h2017",
+      "representations": [
+        {
+          "representation_id": "doosan_h2017@urdf",
+          "repository": "https://github.com/doosan-robotics/doosan-robot2",
+          "revision": "8a17c43590f30ed21b229fa9beb0047e66def641",
+          "entry_point": "dsr_description2/urdf/h2017.urdf",
+          "model_license_declared": "Apache License 2.0",
+          "asset_license_declared": "Apache License 2.0",
+          "existing_blocker": "Unclassified license identifier 'Apache License 2.0'; manual verification required",
+          "review_category": "noncanonical_identifier",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Confirm the exact license text and asset scope before normalizing."
+        }
+      ]
+    },
+    {
+      "model_id": "doosan_h2515",
+      "representations": [
+        {
+          "representation_id": "doosan_h2515@urdf",
+          "repository": "https://github.com/doosan-robotics/doosan-robot2",
+          "revision": "8a17c43590f30ed21b229fa9beb0047e66def641",
+          "entry_point": "dsr_description2/urdf/h2515.urdf",
+          "model_license_declared": "Apache License 2.0",
+          "asset_license_declared": "Apache License 2.0",
+          "existing_blocker": "Unclassified license identifier 'Apache License 2.0'; manual verification required",
+          "review_category": "noncanonical_identifier",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Confirm the exact license text and asset scope before normalizing."
+        }
+      ]
+    },
+    {
+      "model_id": "doosan_m0609",
+      "representations": [
+        {
+          "representation_id": "doosan_m0609@urdf",
+          "repository": "https://github.com/doosan-robotics/doosan-robot2",
+          "revision": "8a17c43590f30ed21b229fa9beb0047e66def641",
+          "entry_point": "dsr_description2/urdf/m0609.urdf",
+          "model_license_declared": "Apache License 2.0",
+          "asset_license_declared": "Apache License 2.0",
+          "existing_blocker": "Unclassified license identifier 'Apache License 2.0'; manual verification required",
+          "review_category": "noncanonical_identifier",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Confirm the exact license text and asset scope before normalizing."
+        }
+      ]
+    },
+    {
+      "model_id": "doosan_m0617",
+      "representations": [
+        {
+          "representation_id": "doosan_m0617@urdf",
+          "repository": "https://github.com/doosan-robotics/doosan-robot2",
+          "revision": "8a17c43590f30ed21b229fa9beb0047e66def641",
+          "entry_point": "dsr_description2/urdf/m0617.urdf",
+          "model_license_declared": "Apache License 2.0",
+          "asset_license_declared": "Apache License 2.0",
+          "existing_blocker": "Unclassified license identifier 'Apache License 2.0'; manual verification required",
+          "review_category": "noncanonical_identifier",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Confirm the exact license text and asset scope before normalizing."
+        }
+      ]
+    },
+    {
+      "model_id": "doosan_m1013",
+      "representations": [
+        {
+          "representation_id": "doosan_m1013@urdf",
+          "repository": "https://github.com/doosan-robotics/doosan-robot2",
+          "revision": "8a17c43590f30ed21b229fa9beb0047e66def641",
+          "entry_point": "dsr_description2/urdf/m1013.urdf",
+          "model_license_declared": "Apache License 2.0",
+          "asset_license_declared": "Apache License 2.0",
+          "existing_blocker": "Unclassified license identifier 'Apache License 2.0'; manual verification required",
+          "review_category": "noncanonical_identifier",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Confirm the exact license text and asset scope before normalizing."
+        }
+      ]
+    },
+    {
+      "model_id": "doosan_m1509",
+      "representations": [
+        {
+          "representation_id": "doosan_m1509@urdf",
+          "repository": "https://github.com/doosan-robotics/doosan-robot2",
+          "revision": "8a17c43590f30ed21b229fa9beb0047e66def641",
+          "entry_point": "dsr_description2/urdf/m1509.urdf",
+          "model_license_declared": "Apache License 2.0",
+          "asset_license_declared": "Apache License 2.0",
+          "existing_blocker": "Unclassified license identifier 'Apache License 2.0'; manual verification required",
+          "review_category": "noncanonical_identifier",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Confirm the exact license text and asset scope before normalizing."
+        }
+      ]
+    },
+    {
+      "model_id": "doosan_p3020",
+      "representations": [
+        {
+          "representation_id": "doosan_p3020@urdf",
+          "repository": "https://github.com/doosan-robotics/doosan-robot2",
+          "revision": "8a17c43590f30ed21b229fa9beb0047e66def641",
+          "entry_point": "dsr_description2/urdf/p3020.urdf",
+          "model_license_declared": "Apache License 2.0",
+          "asset_license_declared": "Apache License 2.0",
+          "existing_blocker": "Unclassified license identifier 'Apache License 2.0'; manual verification required",
+          "review_category": "noncanonical_identifier",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Confirm the exact license text and asset scope before normalizing."
+        }
+      ]
+    },
+    {
+      "model_id": "husarion_rosbot_xl",
+      "representations": [
+        {
+          "representation_id": "husarion_rosbot_xl@xacro",
+          "repository": "https://github.com/husarion/rosbot_xl_ros",
+          "revision": "ea9894d286606dd96420eb1aa36ba6c681ba8d12",
+          "entry_point": "rosbot_xl_description/urdf/rosbot_xl.urdf.xacro",
+          "model_license_declared": "Apache License 2.0",
+          "asset_license_declared": "Apache License 2.0",
+          "existing_blocker": "Unclassified license identifier 'Apache License 2.0'; manual verification required",
+          "review_category": "noncanonical_identifier",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Confirm the exact license text and asset scope before normalizing."
+        }
+      ]
+    },
+    {
+      "model_id": "robonaut_2c5",
+      "representations": [
+        {
+          "representation_id": "robonaut_2c5@urdf",
+          "repository": "https://github.com/gkjohnson/nasa-urdf-robots",
+          "revision": "54cdeb1dbfb529b79ae3185a53e24fce26e1b74b",
+          "entry_point": "r2_description/robots/r2c5.urdf",
+          "model_license_declared": "NOASSERTION",
+          "asset_license_declared": "NOASSERTION",
+          "existing_blocker": "Upstream license is unspecified (NOASSERTION/None); per-asset review required",
+          "review_category": "missing_declaration",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Find a source or asset license at the pinned revision."
+        }
+      ]
+    },
+    {
+      "model_id": "kawasaki_duaro",
+      "representations": [
+        {
+          "representation_id": "kawasaki_duaro@xacro",
+          "repository": "https://github.com/kawasaki-robotics/khi_robot",
+          "revision": "678dd3fbc4f75fd76c1fd5277116d0edc6528f13",
+          "entry_point": "khi_duaro_description/urdf/duaro.urdf.xacro",
+          "model_license_declared": "BSD, KHI CAD license (mesh data, see readme)",
+          "asset_license_declared": "BSD, KHI CAD license (mesh data, see readme)",
+          "existing_blocker": "Unclassified license identifier 'BSD, KHI CAD license (mesh data, see readme)'; manual verification required",
+          "review_category": "khi_cad_terms",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Review the separate Kawasaki CAD terms for the mesh files."
+        }
+      ]
+    },
+    {
+      "model_id": "kawasaki_rs007l",
+      "representations": [
+        {
+          "representation_id": "kawasaki_rs007l@xacro",
+          "repository": "https://github.com/kawasaki-robotics/khi_robot",
+          "revision": "678dd3fbc4f75fd76c1fd5277116d0edc6528f13",
+          "entry_point": "khi_rs_description/urdf/rs007l.urdf.xacro",
+          "model_license_declared": "BSD, KHI CAD license (mesh data, see readme)",
+          "asset_license_declared": "BSD, KHI CAD license (mesh data, see readme)",
+          "existing_blocker": "Unclassified license identifier 'BSD, KHI CAD license (mesh data, see readme)'; manual verification required",
+          "review_category": "khi_cad_terms",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Review the separate Kawasaki CAD terms for the mesh files."
+        }
+      ]
+    },
+    {
+      "model_id": "kawasaki_rs007n",
+      "representations": [
+        {
+          "representation_id": "kawasaki_rs007n@xacro",
+          "repository": "https://github.com/kawasaki-robotics/khi_robot",
+          "revision": "678dd3fbc4f75fd76c1fd5277116d0edc6528f13",
+          "entry_point": "khi_rs_description/urdf/rs007n.urdf.xacro",
+          "model_license_declared": "BSD, KHI CAD license (mesh data, see readme)",
+          "asset_license_declared": "BSD, KHI CAD license (mesh data, see readme)",
+          "existing_blocker": "Unclassified license identifier 'BSD, KHI CAD license (mesh data, see readme)'; manual verification required",
+          "review_category": "khi_cad_terms",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Review the separate Kawasaki CAD terms for the mesh files."
+        }
+      ]
+    },
+    {
+      "model_id": "kawasaki_rs013n",
+      "representations": [
+        {
+          "representation_id": "kawasaki_rs013n@xacro",
+          "repository": "https://github.com/kawasaki-robotics/khi_robot",
+          "revision": "678dd3fbc4f75fd76c1fd5277116d0edc6528f13",
+          "entry_point": "khi_rs_description/urdf/rs013n.urdf.xacro",
+          "model_license_declared": "BSD, KHI CAD license (mesh data, see readme)",
+          "asset_license_declared": "BSD, KHI CAD license (mesh data, see readme)",
+          "existing_blocker": "Unclassified license identifier 'BSD, KHI CAD license (mesh data, see readme)'; manual verification required",
+          "review_category": "khi_cad_terms",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Review the separate Kawasaki CAD terms for the mesh files."
+        }
+      ]
+    },
+    {
+      "model_id": "kawasaki_rs020n",
+      "representations": [
+        {
+          "representation_id": "kawasaki_rs020n@xacro",
+          "repository": "https://github.com/kawasaki-robotics/khi_robot",
+          "revision": "678dd3fbc4f75fd76c1fd5277116d0edc6528f13",
+          "entry_point": "khi_rs_description/urdf/rs020n.urdf.xacro",
+          "model_license_declared": "BSD, KHI CAD license (mesh data, see readme)",
+          "asset_license_declared": "BSD, KHI CAD license (mesh data, see readme)",
+          "existing_blocker": "Unclassified license identifier 'BSD, KHI CAD license (mesh data, see readme)'; manual verification required",
+          "review_category": "khi_cad_terms",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Review the separate Kawasaki CAD terms for the mesh files."
+        }
+      ]
+    },
+    {
+      "model_id": "kawasaki_rs025n",
+      "representations": [
+        {
+          "representation_id": "kawasaki_rs025n@xacro",
+          "repository": "https://github.com/kawasaki-robotics/khi_robot",
+          "revision": "678dd3fbc4f75fd76c1fd5277116d0edc6528f13",
+          "entry_point": "khi_rs_description/urdf/rs025n.urdf.xacro",
+          "model_license_declared": "BSD, KHI CAD license (mesh data, see readme)",
+          "asset_license_declared": "BSD, KHI CAD license (mesh data, see readme)",
+          "existing_blocker": "Unclassified license identifier 'BSD, KHI CAD license (mesh data, see readme)'; manual verification required",
+          "review_category": "khi_cad_terms",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Review the separate Kawasaki CAD terms for the mesh files."
+        }
+      ]
+    },
+    {
+      "model_id": "kawasaki_rs030n",
+      "representations": [
+        {
+          "representation_id": "kawasaki_rs030n@xacro",
+          "repository": "https://github.com/kawasaki-robotics/khi_robot",
+          "revision": "678dd3fbc4f75fd76c1fd5277116d0edc6528f13",
+          "entry_point": "khi_rs_description/urdf/rs030n.urdf.xacro",
+          "model_license_declared": "BSD, KHI CAD license (mesh data, see readme)",
+          "asset_license_declared": "BSD, KHI CAD license (mesh data, see readme)",
+          "existing_blocker": "Unclassified license identifier 'BSD, KHI CAD license (mesh data, see readme)'; manual verification required",
+          "review_category": "khi_cad_terms",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Review the separate Kawasaki CAD terms for the mesh files."
+        }
+      ]
+    },
+    {
+      "model_id": "kawasaki_rs080n",
+      "representations": [
+        {
+          "representation_id": "kawasaki_rs080n@xacro",
+          "repository": "https://github.com/kawasaki-robotics/khi_robot",
+          "revision": "678dd3fbc4f75fd76c1fd5277116d0edc6528f13",
+          "entry_point": "khi_rs_description/urdf/rs080n.urdf.xacro",
+          "model_license_declared": "BSD, KHI CAD license (mesh data, see readme)",
+          "asset_license_declared": "BSD, KHI CAD license (mesh data, see readme)",
+          "existing_blocker": "Unclassified license identifier 'BSD, KHI CAD license (mesh data, see readme)'; manual verification required",
+          "review_category": "khi_cad_terms",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Review the separate Kawasaki CAD terms for the mesh files."
+        }
+      ]
+    },
+    {
+      "model_id": "staubli_rx160",
+      "representations": [
+        {
+          "representation_id": "staubli_rx160@xacro",
+          "repository": "https://github.com/ros-industrial/staubli",
+          "revision": "367d92ec7432867d9ba87c3399d49a940c4afc67",
+          "entry_point": "staubli_rx160_support/urdf/rx160.xacro",
+          "model_license_declared": "Apache2.0",
+          "asset_license_declared": "Apache2.0",
+          "existing_blocker": "Unclassified license identifier 'Apache2.0'; manual verification required",
+          "review_category": "noncanonical_identifier",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Confirm the exact license text and asset scope before normalizing."
+        },
+        {
+          "representation_id": "staubli_rx160@xacro_2",
+          "repository": "https://github.com/ros-industrial/staubli_experimental",
+          "revision": "256a71acea2161b64e12af1a6b925a7f26695007",
+          "entry_point": "staubli_rx160_gazebo/urdf/rx160.xacro",
+          "model_license_declared": "Apache2.0",
+          "asset_license_declared": "Apache2.0",
+          "existing_blocker": "Unclassified license identifier 'Apache2.0'; manual verification required",
+          "review_category": "noncanonical_identifier",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Confirm the exact license text and asset scope before normalizing."
+        }
+      ]
+    },
+    {
+      "model_id": "staubli_rx160l",
+      "representations": [
+        {
+          "representation_id": "staubli_rx160l@xacro",
+          "repository": "https://github.com/ros-industrial/staubli",
+          "revision": "367d92ec7432867d9ba87c3399d49a940c4afc67",
+          "entry_point": "staubli_rx160_support/urdf/rx160l.xacro",
+          "model_license_declared": "Apache2.0",
+          "asset_license_declared": "Apache2.0",
+          "existing_blocker": "Unclassified license identifier 'Apache2.0'; manual verification required",
+          "review_category": "noncanonical_identifier",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Confirm the exact license text and asset scope before normalizing."
+        },
+        {
+          "representation_id": "staubli_rx160l@xacro_2",
+          "repository": "https://github.com/ros-industrial/staubli_experimental",
+          "revision": "256a71acea2161b64e12af1a6b925a7f26695007",
+          "entry_point": "staubli_rx160_gazebo/urdf/rx160l.xacro",
+          "model_license_declared": "Apache2.0",
+          "asset_license_declared": "Apache2.0",
+          "existing_blocker": "Unclassified license identifier 'Apache2.0'; manual verification required",
+          "review_category": "noncanonical_identifier",
+          "disposition": "keep_unbundled_pending_pinned_asset_review",
+          "next_action": "Confirm the exact license text and asset scope before normalizing."
+        }
+      ]
+    }
+  ]
+}

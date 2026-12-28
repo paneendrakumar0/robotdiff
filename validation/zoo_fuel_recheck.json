@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0",
+  "cache_dir": "/tmp/robotdiff-zoo-fuel",
+  "counts": {
+    "unique_physical_robots": 1,
+    "total_representations": 1,
+    "successfully_downloaded": 1,
+    "successfully_parsed": 1,
+    "fully_validated": 0,
+    "partially_supported": 1,
+    "unsupported": 0,
+    "upstream_invalid": 0,
+    "unresolved": 0,
+    "not_run": 0,
+    "licensing_blockers": 0,
+    "representation_status_counts": {
+      "passed": 0,
+      "partially_supported": 1,
+      "unsupported": 0,
+      "upstream_invalid": 0,
+      "unresolved": 0,
+      "not_run": 0
+    }
+  },
+  "results": [
+    {
+      "model_id": "open_robotics_turtlebot2",
+      "representation_id": "open_robotics_turtlebot2@sdf",
+      "format": "sdf",
+      "source_ecosystem": "gazebo_fuel",
+      "license": "CC0-1.0",
+      "redistribution_allowed": true,
+      "validation": {
+        "status": "partially_supported",
+        "reason": "22 unresolved mesh URI(s); hierarchy=partial; mass_inertia=partial",
+        "checks": {
+          "parse": "passed",
+          "hierarchy": "partial",
+          "joint_limits": "passed",
+          "mass_inertia": "partial",
+          "meshes": "failed",
+          "fk": "passed",
+          "jacobian": "not_applicable",
+          "gravity": "passed",
+          "collision": "passed",
+          "render": "passed",
+          "impact": "passed"
+        },
+        "metrics": {
+          "links": 3,
+          "joints": 2,
+          "actuated_dof": 2,
+          "total_mass_kg": 2.234,
+          "com_world_m": [
+            0.001453,
+            -0.000453,
+            0.029787
+          ],
+          "reach_mm": 405.7655,
+          "missing_mesh_count": 22,
+          "warning_count": 24,
+          "error_count": 2,
+          "execution_seconds": 0.2272
+        },
+        "supported_operations": [
+          "parse",
+          "audit",
+          "fk",
+          "gravity",
+          "collision",
+          "render",
+          "impact",
+          "diff"
+        ],
+        "tested_at": "2026-12-28T07:53:35Z"
+      }
+    }
+  ]
+}
