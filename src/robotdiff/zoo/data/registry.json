@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0",
   "registry_version": "1.0.0",
-  "generated_at": "2026-12-23T16:32:21Z",
+  "generated_at": "2026-12-28T07:41:46.010508+00:00",
   "summary": {
-    "unique_physical_robots": 489,
-    "total_representations": 634,
+    "unique_physical_robots": 500,
+    "total_representations": 645,
     "ecosystems": {
       "drake_models": 32,
       "example_robot_data": 32,
@@ -12,20 +12,20 @@
       "manufacturer_repo": 168,
       "mujoco_menagerie": 73,
       "nvidia_isaac_sim": 9,
-      "robot_descriptions": 108,
+      "robot_descriptions": 119,
       "ros_industrial": 154,
       "university_lab": 18
     },
     "formats": {
       "mjcf": 109,
       "sdf": 49,
-      "urdf": 216,
+      "urdf": 225,
       "usd": 3,
-      "xacro": 257
+      "xacro": 259
     },
     "statuses": {
-      "partially_supported": 190,
-      "passed": 230,
+      "partially_supported": 192,
+      "passed": 239,
       "unresolved": 53,
       "unsupported": 3,
       "upstream_invalid": 13
@@ -15643,7 +15643,9 @@
       "variants": [],
       "primary_format": "xacro",
       "validation_status": "unresolved",
-      "supported_operations": [],
+      "supported_operations": [
+        "parse"
+      ],
       "representations": [
         {
           "id": "clearpath_husky_a200@xacro",
@@ -15656,18 +15658,21 @@
           "asset_dirs": [
             "clearpath_common",
             "clearpath_generator_common",
-            "clearpath_platform_description"
+            "clearpath_platform_description",
+            "clearpath_control"
           ],
           "dependencies": {
             "ros_packages": [
               "clearpath_common",
               "clearpath_generator_common",
-              "clearpath_platform_description"
+              "clearpath_platform_description",
+              "clearpath_control"
             ],
             "package_map": {
               "clearpath_common": "clearpath_common",
               "clearpath_generator_common": "clearpath_generator_common",
-              "clearpath_platform_description": "clearpath_platform_description"
+              "clearpath_platform_description": "clearpath_platform_description",
+              "clearpath_control": "clearpath_control"
             },
             "xacro_args": {},
             "external_includes": [],
@@ -15687,9 +15692,9 @@
           },
           "validation": {
             "status": "unresolved",
-            "reason": "XacroExpansionError: /dev/shm/robotdiff-zoo-cache/sources/clearpathrobotics_clearpath_common-3ef850050f5b/clearpath_platform_description/urdf/a200/a200.urdf.xacro:8: Could not resolve '$(find clearpath_control)' without ROS installed",
+            "reason": "Pinned entry is a Xacro macro library: expansion yields zero links without a caller instantiating xacro:a200; requires a verified standalone upstream wrapper.",
             "checks": {
-              "parse": "failed",
+              "parse": "passed",
               "hierarchy": "not_run",
               "joint_limits": "not_run",
               "mass_inertia": "not_run",
@@ -15702,19 +15707,21 @@
               "impact": "not_run"
             },
             "metrics": {
-              "links": null,
-              "joints": null,
-              "actuated_dof": null,
+              "links": 0,
+              "joints": 0,
+              "actuated_dof": 0,
               "total_mass_kg": null,
               "com_world_m": null,
               "reach_mm": null,
               "missing_mesh_count": 0,
-              "warning_count": 0,
+              "warning_count": 1,
               "error_count": 0,
-              "execution_seconds": 0.1097
+              "execution_seconds": 0.0881
             },
-            "supported_operations": [],
-            "tested_at": "2026-12-27T16:35:17Z"
+            "supported_operations": [
+              "parse"
+            ],
+            "tested_at": "2026-12-28T07:52:13Z"
           }
         },
         {
@@ -23514,11 +23521,20 @@
       "name": "TurtleBot 2",
       "manufacturer": "Open Robotics",
       "category": "mobile_robot",
-      "dof": null,
+      "dof": 2,
       "variants": [],
       "primary_format": "sdf",
-      "validation_status": "unresolved",
-      "supported_operations": [],
+      "validation_status": "partially_supported",
+      "supported_operations": [
+        "parse",
+        "audit",
+        "fk",
+        "gravity",
+        "collision",
+        "render",
+        "impact",
+        "diff"
+      ],
       "representations": [
         {
           "id": "open_robotics_turtlebot2@sdf",
@@ -23540,44 +23556,57 @@
           "asset_license": "CC0-1.0",
           "redistribution_allowed": true,
           "license_blocker": null,
-          "dof": null,
+          "dof": 2,
           "variant": null,
           "integrity": {
             "revision": "3",
-            "entry_sha256": null,
-            "archive_sha256": null,
-            "verified_bytes": null
+            "entry_sha256": "9386c8ce227dfc36d3c98b1950ab86c58fdf255ab036ee69ae405402f0ef8290",
+            "archive_sha256": "97be5e051d2ad5f198a8505cf98c922595e8fd184bd2ae3735a1ec8f3c117be9",
+            "verified_bytes": 14059
           },
           "validation": {
-            "status": "unresolved",
-            "reason": "RobotDiffError: Download failed for 'https://fuel.gazebosim.org/1.0/OpenRobotics/models/TurtleBot/3/TurtleBot.zip': HTTP Error 502: Bad Gateway",
+            "status": "partially_supported",
+            "reason": "22 unresolved mesh URI(s); hierarchy=partial; mass_inertia=partial",
             "checks": {
-              "parse": "not_run",
-              "hierarchy": "not_run",
-              "joint_limits": "not_run",
-              "mass_inertia": "not_run",
-              "meshes": "not_run",
-              "fk": "not_run",
-              "jacobian": "not_run",
-              "gravity": "not_run",
-              "collision": "not_run",
-              "render": "not_run",
-              "impact": "not_run"
+              "parse": "passed",
+              "hierarchy": "partial",
+              "joint_limits": "passed",
+              "mass_inertia": "partial",
+              "meshes": "failed",
+              "fk": "passed",
+              "jacobian": "not_applicable",
+              "gravity": "passed",
+              "collision": "passed",
+              "render": "passed",
+              "impact": "passed"
             },
             "metrics": {
-              "links": null,
-              "joints": null,
-              "actuated_dof": null,
-              "total_mass_kg": null,
-              "com_world_m": null,
-              "reach_mm": null,
-              "missing_mesh_count": 0,
-              "warning_count": 0,
-              "error_count": 0,
-              "execution_seconds": null
+              "links": 3,
+              "joints": 2,
+              "actuated_dof": 2,
+              "total_mass_kg": 2.234,
+              "com_world_m": [
+                0.001453,
+                -0.000453,
+                0.029787
+              ],
+              "reach_mm": 405.7655,
+              "missing_mesh_count": 22,
+              "warning_count": 24,
+              "error_count": 2,
+              "execution_seconds": 0.2272
             },
-            "supported_operations": [],
-            "tested_at": "2026-12-27T16:35:46Z"
+            "supported_operations": [
+              "parse",
+              "audit",
+              "fk",
+              "gravity",
+              "collision",
+              "render",
+              "impact",
+              "diff"
+            ],
+            "tested_at": "2026-12-28T07:53:35Z"
           }
         }
       ]
@@ -26128,18 +26157,21 @@
           "asset_dirs": [
             "clearpath_common",
             "clearpath_generator_common",
-            "clearpath_platform_description"
+            "clearpath_platform_description",
+            "clearpath_control"
           ],
           "dependencies": {
             "ros_packages": [
               "clearpath_common",
               "clearpath_generator_common",
-              "clearpath_platform_description"
+              "clearpath_platform_description",
+              "clearpath_control"
             ],
             "package_map": {
               "clearpath_common": "clearpath_common",
               "clearpath_generator_common": "clearpath_generator_common",
-              "clearpath_platform_description": "clearpath_platform_description"
+              "clearpath_platform_description": "clearpath_platform_description",
+              "clearpath_control": "clearpath_control"
             },
             "xacro_args": {},
             "external_includes": [],
@@ -26213,18 +26245,21 @@
           "asset_dirs": [
             "clearpath_common",
             "clearpath_generator_common",
-            "clearpath_platform_description"
+            "clearpath_platform_description",
+            "clearpath_control"
           ],
           "dependencies": {
             "ros_packages": [
               "clearpath_common",
               "clearpath_generator_common",
-              "clearpath_platform_description"
+              "clearpath_platform_description",
+              "clearpath_control"
             ],
             "package_map": {
               "clearpath_common": "clearpath_common",
               "clearpath_generator_common": "clearpath_generator_common",
-              "clearpath_platform_description": "clearpath_platform_description"
+              "clearpath_platform_description": "clearpath_platform_description",
+              "clearpath_control": "clearpath_control"
             },
             "xacro_args": {},
             "external_includes": [],
@@ -26298,18 +26333,21 @@
           "asset_dirs": [
             "clearpath_common",
             "clearpath_generator_common",
-            "clearpath_platform_description"
+            "clearpath_platform_description",
+            "clearpath_control"
           ],
           "dependencies": {
             "ros_packages": [
               "clearpath_common",
               "clearpath_generator_common",
-              "clearpath_platform_description"
+              "clearpath_platform_description",
+              "clearpath_control"
             ],
             "package_map": {
               "clearpath_common": "clearpath_common",
               "clearpath_generator_common": "clearpath_generator_common",
-              "clearpath_platform_description": "clearpath_platform_description"
+              "clearpath_platform_description": "clearpath_platform_description",
+              "clearpath_control": "clearpath_control"
             },
             "xacro_args": {},
             "external_includes": [],
@@ -26383,18 +26421,21 @@
           "asset_dirs": [
             "clearpath_common",
             "clearpath_generator_common",
-            "clearpath_platform_description"
+            "clearpath_platform_description",
+            "clearpath_control"
           ],
           "dependencies": {
             "ros_packages": [
               "clearpath_common",
               "clearpath_generator_common",
-              "clearpath_platform_description"
+              "clearpath_platform_description",
+              "clearpath_control"
             ],
             "package_map": {
               "clearpath_common": "clearpath_common",
               "clearpath_generator_common": "clearpath_generator_common",
-              "clearpath_platform_description": "clearpath_platform_description"
+              "clearpath_platform_description": "clearpath_platform_description",
+              "clearpath_control": "clearpath_control"
             },
             "xacro_args": {},
             "external_includes": [],
@@ -26468,18 +26509,21 @@
           "asset_dirs": [
             "clearpath_common",
             "clearpath_generator_common",
-            "clearpath_platform_description"
+            "clearpath_platform_description",
+            "clearpath_control"
           ],
           "dependencies": {
             "ros_packages": [
               "clearpath_common",
               "clearpath_generator_common",
-              "clearpath_platform_description"
+              "clearpath_platform_description",
+              "clearpath_control"
             ],
             "package_map": {
               "clearpath_common": "clearpath_common",
               "clearpath_generator_common": "clearpath_generator_common",
-              "clearpath_platform_description": "clearpath_platform_description"
+              "clearpath_platform_description": "clearpath_platform_description",
+              "clearpath_control": "clearpath_control"
             },
             "xacro_args": {},
             "external_includes": [],
@@ -26553,18 +26597,21 @@
           "asset_dirs": [
             "clearpath_common",
             "clearpath_generator_common",
-            "clearpath_platform_description"
+            "clearpath_platform_description",
+            "clearpath_control"
           ],
           "dependencies": {
             "ros_packages": [
               "clearpath_common",
               "clearpath_generator_common",
-              "clearpath_platform_description"
+              "clearpath_platform_description",
+              "clearpath_control"
             ],
             "package_map": {
               "clearpath_common": "clearpath_common",
               "clearpath_generator_common": "clearpath_generator_common",
-              "clearpath_platform_description": "clearpath_platform_description"
+              "clearpath_platform_description": "clearpath_platform_description",
+              "clearpath_control": "clearpath_control"
             },
             "xacro_args": {},
             "external_includes": [],
@@ -26638,18 +26685,21 @@
           "asset_dirs": [
             "clearpath_common",
             "clearpath_generator_common",
-            "clearpath_platform_description"
+            "clearpath_platform_description",
+            "clearpath_control"
           ],
           "dependencies": {
             "ros_packages": [
               "clearpath_common",
               "clearpath_generator_common",
-              "clearpath_platform_description"
+              "clearpath_platform_description",
+              "clearpath_control"
             ],
             "package_map": {
               "clearpath_common": "clearpath_common",
               "clearpath_generator_common": "clearpath_generator_common",
-              "clearpath_platform_description": "clearpath_platform_description"
+              "clearpath_platform_description": "clearpath_platform_description",
+              "clearpath_control": "clearpath_control"
             },
             "xacro_args": {},
             "external_includes": [],
@@ -26723,18 +26773,21 @@
           "asset_dirs": [
             "clearpath_common",
             "clearpath_generator_common",
-            "clearpath_platform_description"
+            "clearpath_platform_description",
+            "clearpath_control"
           ],
           "dependencies": {
             "ros_packages": [
               "clearpath_common",
               "clearpath_generator_common",
-              "clearpath_platform_description"
+              "clearpath_platform_description",
+              "clearpath_control"
             ],
             "package_map": {
               "clearpath_common": "clearpath_common",
               "clearpath_generator_common": "clearpath_generator_common",
-              "clearpath_platform_description": "clearpath_platform_description"
+              "clearpath_platform_description": "clearpath_platform_description",
+              "clearpath_control": "clearpath_control"
             },
             "xacro_args": {},
             "external_includes": [],
@@ -59689,6 +59742,1086 @@
             },
             "supported_operations": [],
             "tested_at": "2026-12-27T16:44:24Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "flexiv_enlight_l",
+      "name": "Enlight-L",
+      "manufacturer": "Flexiv Robotics",
+      "category": "manipulator",
+      "dof": 7,
+      "variants": [],
+      "primary_format": "xacro",
+      "validation_status": "passed",
+      "supported_operations": [
+        "parse",
+        "audit",
+        "fk",
+        "jacobian",
+        "gravity",
+        "collision",
+        "render",
+        "impact",
+        "diff"
+      ],
+      "representations": [
+        {
+          "id": "flexiv_enlight_l@xacro",
+          "format": "xacro",
+          "source_ecosystem": "robot_descriptions",
+          "source_type": "git",
+          "repository": "https://github.com/flexivrobotics/flexiv_description",
+          "revision": "d0ece5a5d2c5e434b57e21506d4c0e8659438991",
+          "entry_point": "urdf/flexiv.urdf.xacro",
+          "asset_dirs": [
+            "urdf",
+            "meshes",
+            "config"
+          ],
+          "dependencies": {
+            "ros_packages": [],
+            "package_map": {
+              "flexiv_description": "."
+            },
+            "xacro_args": {
+              "robot_type": "Enlight-L"
+            },
+            "external_includes": [],
+            "python_extras": []
+          },
+          "license": "Apache-2.0",
+          "asset_license": "NOASSERTION",
+          "redistribution_allowed": false,
+          "license_blocker": "Pinned asset license scope requires per-repository review",
+          "dof": 7,
+          "variant": null,
+          "integrity": {
+            "revision": "d0ece5a5d2c5e434b57e21506d4c0e8659438991",
+            "entry_sha256": "fe53acd80345fff83a0f9afb3cae44847e0e1548534f9f66349bf6e416abffa9",
+            "archive_sha256": null,
+            "verified_bytes": 21519
+          },
+          "validation": {
+            "status": "passed",
+            "reason": "All applicable validation checks passed",
+            "checks": {
+              "parse": "passed",
+              "hierarchy": "passed",
+              "joint_limits": "passed",
+              "mass_inertia": "passed",
+              "meshes": "passed",
+              "fk": "passed",
+              "jacobian": "passed",
+              "gravity": "passed",
+              "collision": "passed",
+              "render": "passed",
+              "impact": "passed"
+            },
+            "metrics": {
+              "links": 10,
+              "joints": 9,
+              "actuated_dof": 7,
+              "total_mass_kg": 15.36,
+              "com_world_m": [
+                0.000123,
+                0.00083,
+                0.453772
+              ],
+              "reach_mm": 1012.4595,
+              "missing_mesh_count": 0,
+              "warning_count": 1,
+              "error_count": 1,
+              "execution_seconds": 4.312
+            },
+            "supported_operations": [
+              "parse",
+              "audit",
+              "fk",
+              "jacobian",
+              "gravity",
+              "collision",
+              "render",
+              "impact",
+              "diff"
+            ],
+            "tested_at": "2026-12-28T07:47:46Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "flexiv_rizon10",
+      "name": "Rizon10",
+      "manufacturer": "Flexiv Robotics",
+      "category": "manipulator",
+      "dof": 7,
+      "variants": [],
+      "primary_format": "xacro",
+      "validation_status": "passed",
+      "supported_operations": [
+        "parse",
+        "audit",
+        "fk",
+        "jacobian",
+        "gravity",
+        "collision",
+        "render",
+        "impact",
+        "diff"
+      ],
+      "representations": [
+        {
+          "id": "flexiv_rizon10@xacro",
+          "format": "xacro",
+          "source_ecosystem": "robot_descriptions",
+          "source_type": "git",
+          "repository": "https://github.com/flexivrobotics/flexiv_description",
+          "revision": "d0ece5a5d2c5e434b57e21506d4c0e8659438991",
+          "entry_point": "urdf/flexiv.urdf.xacro",
+          "asset_dirs": [
+            "urdf",
+            "meshes",
+            "config"
+          ],
+          "dependencies": {
+            "ros_packages": [],
+            "package_map": {
+              "flexiv_description": "."
+            },
+            "xacro_args": {
+              "robot_type": "Rizon10"
+            },
+            "external_includes": [],
+            "python_extras": []
+          },
+          "license": "Apache-2.0",
+          "asset_license": "NOASSERTION",
+          "redistribution_allowed": false,
+          "license_blocker": "Pinned asset license scope requires per-repository review",
+          "dof": 7,
+          "variant": null,
+          "integrity": {
+            "revision": "d0ece5a5d2c5e434b57e21506d4c0e8659438991",
+            "entry_sha256": "fe53acd80345fff83a0f9afb3cae44847e0e1548534f9f66349bf6e416abffa9",
+            "archive_sha256": null,
+            "verified_bytes": 21519
+          },
+          "validation": {
+            "status": "passed",
+            "reason": "All applicable validation checks passed",
+            "checks": {
+              "parse": "passed",
+              "hierarchy": "passed",
+              "joint_limits": "passed",
+              "mass_inertia": "passed",
+              "meshes": "passed",
+              "fk": "passed",
+              "jacobian": "passed",
+              "gravity": "passed",
+              "collision": "passed",
+              "render": "passed",
+              "impact": "passed"
+            },
+            "metrics": {
+              "links": 10,
+              "joints": 9,
+              "actuated_dof": 7,
+              "total_mass_kg": 38.485,
+              "com_world_m": [
+                -0.000301,
+                -0.069445,
+                0.592276
+              ],
+              "reach_mm": 1461.2545,
+              "missing_mesh_count": 0,
+              "warning_count": 1,
+              "error_count": 0,
+              "execution_seconds": 1.0657
+            },
+            "supported_operations": [
+              "parse",
+              "audit",
+              "fk",
+              "jacobian",
+              "gravity",
+              "collision",
+              "render",
+              "impact",
+              "diff"
+            ],
+            "tested_at": "2026-12-28T07:47:52Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "galaxea_r1_pro",
+      "name": "R1 Pro",
+      "manufacturer": "Galaxea AI",
+      "category": "mobile_manipulator",
+      "dof": 22,
+      "variants": [],
+      "primary_format": "urdf",
+      "validation_status": "passed",
+      "supported_operations": [
+        "parse",
+        "audit",
+        "fk",
+        "jacobian",
+        "gravity",
+        "collision",
+        "render",
+        "impact",
+        "diff"
+      ],
+      "representations": [
+        {
+          "id": "galaxea_r1_pro@urdf",
+          "format": "urdf",
+          "source_ecosystem": "robot_descriptions",
+          "source_type": "git",
+          "repository": "https://github.com/OpenGalaxea/GalaxeaManipSim",
+          "revision": "abe7f5161eeaa150e6eaffdf443af5df7f23f356",
+          "entry_point": "galaxea_sim/assets/r1_pro/robot.urdf",
+          "asset_dirs": [
+            "galaxea_sim/assets/r1_pro"
+          ],
+          "dependencies": {
+            "ros_packages": [],
+            "package_map": {},
+            "xacro_args": {},
+            "external_includes": [],
+            "python_extras": []
+          },
+          "license": "Apache-2.0",
+          "asset_license": "NOASSERTION",
+          "redistribution_allowed": false,
+          "license_blocker": "Pinned asset license scope requires per-repository review",
+          "dof": 22,
+          "variant": null,
+          "integrity": {
+            "revision": "abe7f5161eeaa150e6eaffdf443af5df7f23f356",
+            "entry_sha256": "ed0bfa3343c7602fc38883d57d846f16d5decb844d82920918313713593e8681",
+            "archive_sha256": null,
+            "verified_bytes": 38983
+          },
+          "validation": {
+            "status": "passed",
+            "reason": "All applicable validation checks passed",
+            "checks": {
+              "parse": "passed",
+              "hierarchy": "passed",
+              "joint_limits": "passed",
+              "mass_inertia": "passed",
+              "meshes": "passed",
+              "fk": "passed",
+              "jacobian": "passed",
+              "gravity": "passed",
+              "collision": "passed",
+              "render": "passed",
+              "impact": "passed"
+            },
+            "metrics": {
+              "links": 36,
+              "joints": 35,
+              "actuated_dof": 22,
+              "total_mass_kg": 91.16549,
+              "com_world_m": [
+                -0.05475,
+                0.001229,
+                0.525103
+              ],
+              "reach_mm": 1700.2529,
+              "missing_mesh_count": 0,
+              "warning_count": 0,
+              "error_count": 2,
+              "execution_seconds": 15.4555
+            },
+            "supported_operations": [
+              "parse",
+              "audit",
+              "fk",
+              "jacobian",
+              "gravity",
+              "collision",
+              "render",
+              "impact",
+              "diff"
+            ],
+            "tested_at": "2026-12-28T07:44:48Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "i2rt_big_yam",
+      "name": "Big YAM",
+      "manufacturer": "I2RT Robotics",
+      "category": "manipulator",
+      "dof": 8,
+      "variants": [],
+      "primary_format": "urdf",
+      "validation_status": "passed",
+      "supported_operations": [
+        "parse",
+        "audit",
+        "fk",
+        "jacobian",
+        "gravity",
+        "collision",
+        "render",
+        "impact",
+        "diff"
+      ],
+      "representations": [
+        {
+          "id": "i2rt_big_yam@urdf",
+          "format": "urdf",
+          "source_ecosystem": "robot_descriptions",
+          "source_type": "git",
+          "repository": "https://github.com/i2rt-robotics/i2rt",
+          "revision": "120c3c81400171174604e503943f8d1ebc891058",
+          "entry_point": "i2rt/robot_models/arm/big_yam/v1/big_yam.urdf",
+          "asset_dirs": [
+            "i2rt/robot_models/arm/big_yam/v1"
+          ],
+          "dependencies": {
+            "ros_packages": [],
+            "package_map": {},
+            "xacro_args": {},
+            "external_includes": [],
+            "python_extras": []
+          },
+          "license": "MIT",
+          "asset_license": "NOASSERTION",
+          "redistribution_allowed": false,
+          "license_blocker": "Pinned asset license scope requires per-repository review",
+          "dof": 8,
+          "variant": null,
+          "integrity": {
+            "revision": "120c3c81400171174604e503943f8d1ebc891058",
+            "entry_sha256": "b49f6afbf92c7e493f262a12219b4d31fc87278a4627f7b83cbd74ececaf11a8",
+            "archive_sha256": null,
+            "verified_bytes": 9841
+          },
+          "validation": {
+            "status": "passed",
+            "reason": "All applicable validation checks passed",
+            "checks": {
+              "parse": "passed",
+              "hierarchy": "passed",
+              "joint_limits": "passed",
+              "mass_inertia": "passed",
+              "meshes": "passed",
+              "fk": "passed",
+              "jacobian": "passed",
+              "gravity": "passed",
+              "collision": "passed",
+              "render": "passed",
+              "impact": "passed"
+            },
+            "metrics": {
+              "links": 9,
+              "joints": 8,
+              "actuated_dof": 8,
+              "total_mass_kg": 5.999634,
+              "com_world_m": [
+                -0.030368,
+                9e-06,
+                0.148285
+              ],
+              "reach_mm": 438.4881,
+              "missing_mesh_count": 0,
+              "warning_count": 0,
+              "error_count": 1,
+              "execution_seconds": 4.6266
+            },
+            "supported_operations": [
+              "parse",
+              "audit",
+              "fk",
+              "jacobian",
+              "gravity",
+              "collision",
+              "render",
+              "impact",
+              "diff"
+            ],
+            "tested_at": "2026-12-28T07:43:05Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "i2rt_yam_pro",
+      "name": "YAM Pro",
+      "manufacturer": "I2RT Robotics",
+      "category": "manipulator",
+      "dof": 8,
+      "variants": [],
+      "primary_format": "urdf",
+      "validation_status": "passed",
+      "supported_operations": [
+        "parse",
+        "audit",
+        "fk",
+        "jacobian",
+        "gravity",
+        "collision",
+        "render",
+        "impact",
+        "diff"
+      ],
+      "representations": [
+        {
+          "id": "i2rt_yam_pro@urdf",
+          "format": "urdf",
+          "source_ecosystem": "robot_descriptions",
+          "source_type": "git",
+          "repository": "https://github.com/i2rt-robotics/i2rt",
+          "revision": "120c3c81400171174604e503943f8d1ebc891058",
+          "entry_point": "i2rt/robot_models/arm/yam_pro/v1/yam_pro.urdf",
+          "asset_dirs": [
+            "i2rt/robot_models/arm/yam_pro/v1"
+          ],
+          "dependencies": {
+            "ros_packages": [],
+            "package_map": {},
+            "xacro_args": {},
+            "external_includes": [],
+            "python_extras": []
+          },
+          "license": "MIT",
+          "asset_license": "NOASSERTION",
+          "redistribution_allowed": false,
+          "license_blocker": "Pinned asset license scope requires per-repository review",
+          "dof": 8,
+          "variant": null,
+          "integrity": {
+            "revision": "120c3c81400171174604e503943f8d1ebc891058",
+            "entry_sha256": "fbdb9928a2bb149890c9e3198d715c2daa8fc069868ae6668d7df1a71f7c74bf",
+            "archive_sha256": null,
+            "verified_bytes": 9186
+          },
+          "validation": {
+            "status": "passed",
+            "reason": "All applicable validation checks passed",
+            "checks": {
+              "parse": "passed",
+              "hierarchy": "passed",
+              "joint_limits": "passed",
+              "mass_inertia": "passed",
+              "meshes": "passed",
+              "fk": "passed",
+              "jacobian": "passed",
+              "gravity": "passed",
+              "collision": "passed",
+              "render": "passed",
+              "impact": "passed"
+            },
+            "metrics": {
+              "links": 9,
+              "joints": 8,
+              "actuated_dof": 8,
+              "total_mass_kg": 5.04151,
+              "com_world_m": [
+                -0.022092,
+                -0.000263,
+                0.132244
+              ],
+              "reach_mm": 313.6707,
+              "missing_mesh_count": 0,
+              "warning_count": 0,
+              "error_count": 4,
+              "execution_seconds": 2.7243
+            },
+            "supported_operations": [
+              "parse",
+              "audit",
+              "fk",
+              "jacobian",
+              "gravity",
+              "collision",
+              "render",
+              "impact",
+              "diff"
+            ],
+            "tested_at": "2026-12-28T07:43:14Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "i2rt_yam_ultra_v1",
+      "name": "YAM Ultra v1",
+      "manufacturer": "I2RT Robotics",
+      "category": "manipulator",
+      "dof": 8,
+      "variants": [],
+      "primary_format": "urdf",
+      "validation_status": "passed",
+      "supported_operations": [
+        "parse",
+        "audit",
+        "fk",
+        "jacobian",
+        "gravity",
+        "collision",
+        "render",
+        "impact",
+        "diff"
+      ],
+      "representations": [
+        {
+          "id": "i2rt_yam_ultra_v1@urdf",
+          "format": "urdf",
+          "source_ecosystem": "robot_descriptions",
+          "source_type": "git",
+          "repository": "https://github.com/i2rt-robotics/i2rt",
+          "revision": "120c3c81400171174604e503943f8d1ebc891058",
+          "entry_point": "i2rt/robot_models/arm/yam_ultra/v1/yam_ultra.urdf",
+          "asset_dirs": [
+            "i2rt/robot_models/arm/yam_ultra/v1"
+          ],
+          "dependencies": {
+            "ros_packages": [],
+            "package_map": {},
+            "xacro_args": {},
+            "external_includes": [],
+            "python_extras": []
+          },
+          "license": "MIT",
+          "asset_license": "NOASSERTION",
+          "redistribution_allowed": false,
+          "license_blocker": "Pinned asset license scope requires per-repository review",
+          "dof": 8,
+          "variant": null,
+          "integrity": {
+            "revision": "120c3c81400171174604e503943f8d1ebc891058",
+            "entry_sha256": "7938f5bb4aafe67eea0436e8d0581ee56fc4ef069b75003616e54bce3d033e8a",
+            "archive_sha256": null,
+            "verified_bytes": 9069
+          },
+          "validation": {
+            "status": "passed",
+            "reason": "All applicable validation checks passed",
+            "checks": {
+              "parse": "passed",
+              "hierarchy": "passed",
+              "joint_limits": "passed",
+              "mass_inertia": "passed",
+              "meshes": "passed",
+              "fk": "passed",
+              "jacobian": "passed",
+              "gravity": "passed",
+              "collision": "passed",
+              "render": "passed",
+              "impact": "passed"
+            },
+            "metrics": {
+              "links": 9,
+              "joints": 8,
+              "actuated_dof": 8,
+              "total_mass_kg": 5.213111,
+              "com_world_m": [
+                -0.022992,
+                3e-05,
+                0.135326
+              ],
+              "reach_mm": 318.9708,
+              "missing_mesh_count": 0,
+              "warning_count": 0,
+              "error_count": 4,
+              "execution_seconds": 10.594
+            },
+            "supported_operations": [
+              "parse",
+              "audit",
+              "fk",
+              "jacobian",
+              "gravity",
+              "collision",
+              "render",
+              "impact",
+              "diff"
+            ],
+            "tested_at": "2026-12-28T07:43:31Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "i2rt_yam_ultra_v2",
+      "name": "YAM Ultra v2",
+      "manufacturer": "I2RT Robotics",
+      "category": "manipulator",
+      "dof": 8,
+      "variants": [],
+      "primary_format": "urdf",
+      "validation_status": "passed",
+      "supported_operations": [
+        "parse",
+        "audit",
+        "fk",
+        "jacobian",
+        "gravity",
+        "collision",
+        "render",
+        "impact",
+        "diff"
+      ],
+      "representations": [
+        {
+          "id": "i2rt_yam_ultra_v2@urdf",
+          "format": "urdf",
+          "source_ecosystem": "robot_descriptions",
+          "source_type": "git",
+          "repository": "https://github.com/i2rt-robotics/i2rt",
+          "revision": "120c3c81400171174604e503943f8d1ebc891058",
+          "entry_point": "i2rt/robot_models/arm/yam_ultra/v2/yam_ultra.urdf",
+          "asset_dirs": [
+            "i2rt/robot_models/arm/yam_ultra/v2"
+          ],
+          "dependencies": {
+            "ros_packages": [],
+            "package_map": {},
+            "xacro_args": {},
+            "external_includes": [],
+            "python_extras": []
+          },
+          "license": "MIT",
+          "asset_license": "NOASSERTION",
+          "redistribution_allowed": false,
+          "license_blocker": "Pinned asset license scope requires per-repository review",
+          "dof": 8,
+          "variant": null,
+          "integrity": {
+            "revision": "120c3c81400171174604e503943f8d1ebc891058",
+            "entry_sha256": "7c30b3fd68d677f294582f85b75fcc1ec23170b03cc632a5f6e0c5e9b667b871",
+            "archive_sha256": null,
+            "verified_bytes": 9451
+          },
+          "validation": {
+            "status": "passed",
+            "reason": "All applicable validation checks passed",
+            "checks": {
+              "parse": "passed",
+              "hierarchy": "passed",
+              "joint_limits": "passed",
+              "mass_inertia": "passed",
+              "meshes": "passed",
+              "fk": "passed",
+              "jacobian": "passed",
+              "gravity": "passed",
+              "collision": "passed",
+              "render": "passed",
+              "impact": "passed"
+            },
+            "metrics": {
+              "links": 9,
+              "joints": 8,
+              "actuated_dof": 8,
+              "total_mass_kg": 5.289713,
+              "com_world_m": [
+                -0.02428,
+                1.7e-05,
+                0.135876
+              ],
+              "reach_mm": 318.9691,
+              "missing_mesh_count": 0,
+              "warning_count": 0,
+              "error_count": 4,
+              "execution_seconds": 2.3758
+            },
+            "supported_operations": [
+              "parse",
+              "audit",
+              "fk",
+              "jacobian",
+              "gravity",
+              "collision",
+              "render",
+              "impact",
+              "diff"
+            ],
+            "tested_at": "2026-12-28T07:43:50Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "meta_trifinger_edu",
+      "name": "TriFingerEdu",
+      "manufacturer": "Meta Research",
+      "category": "robotic_hand",
+      "dof": 9,
+      "variants": [],
+      "primary_format": "urdf",
+      "validation_status": "partially_supported",
+      "supported_operations": [
+        "parse",
+        "audit",
+        "fk",
+        "jacobian",
+        "gravity",
+        "collision",
+        "render",
+        "impact",
+        "diff"
+      ],
+      "representations": [
+        {
+          "id": "meta_trifinger_edu@urdf",
+          "format": "urdf",
+          "source_ecosystem": "robot_descriptions",
+          "source_type": "git",
+          "repository": "https://github.com/facebookresearch/differentiable-robot-model",
+          "revision": "d7bd1b3b8ef1d6dabe9b68474a622185c510e112",
+          "entry_point": "diff_robot_data/trifinger_edu_description/trifinger_edu.urdf",
+          "asset_dirs": [
+            "diff_robot_data/trifinger_edu_description"
+          ],
+          "dependencies": {
+            "ros_packages": [],
+            "package_map": {},
+            "xacro_args": {},
+            "external_includes": [],
+            "python_extras": []
+          },
+          "license": "MIT",
+          "asset_license": "NOASSERTION",
+          "redistribution_allowed": false,
+          "license_blocker": "Pinned asset license scope requires per-repository review",
+          "dof": 9,
+          "variant": null,
+          "integrity": {
+            "revision": "d7bd1b3b8ef1d6dabe9b68474a622185c510e112",
+            "entry_sha256": "110b18a797b0f512be583f5f6c71b0d3828ae0301893eb12f581a91f3dced970",
+            "archive_sha256": null,
+            "verified_bytes": 18622
+          },
+          "validation": {
+            "status": "partially_supported",
+            "reason": "mass_inertia=failed",
+            "checks": {
+              "parse": "passed",
+              "hierarchy": "passed",
+              "joint_limits": "passed",
+              "mass_inertia": "failed",
+              "meshes": "passed",
+              "fk": "passed",
+              "jacobian": "passed",
+              "gravity": "passed",
+              "collision": "passed",
+              "render": "passed",
+              "impact": "passed"
+            },
+            "metrics": {
+              "links": 17,
+              "joints": 16,
+              "actuated_dof": 9,
+              "total_mass_kg": 5.01334,
+              "com_world_m": [
+                -0.0,
+                0.0,
+                0.498031
+              ],
+              "reach_mm": 489.2947,
+              "missing_mesh_count": 0,
+              "warning_count": 0,
+              "error_count": 3,
+              "execution_seconds": 0.8141
+            },
+            "supported_operations": [
+              "parse",
+              "audit",
+              "fk",
+              "jacobian",
+              "gravity",
+              "collision",
+              "render",
+              "impact",
+              "diff"
+            ],
+            "tested_at": "2026-12-28T07:45:51Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "poppy_humanoid",
+      "name": "Poppy Humanoid",
+      "manufacturer": "Poppy Project",
+      "category": "humanoid",
+      "dof": 25,
+      "variants": [],
+      "primary_format": "urdf",
+      "validation_status": "passed",
+      "supported_operations": [
+        "parse",
+        "audit",
+        "fk",
+        "jacobian",
+        "gravity",
+        "collision",
+        "render",
+        "impact",
+        "diff"
+      ],
+      "representations": [
+        {
+          "id": "poppy_humanoid@urdf",
+          "format": "urdf",
+          "source_ecosystem": "robot_descriptions",
+          "source_type": "git",
+          "repository": "https://github.com/poppy-project/poppy-humanoid",
+          "revision": "7e2d9c73c51d5868aeea4b2a9f4c6892d328c149",
+          "entry_point": "hardware/URDF/robots/Poppy_Humanoid.URDF",
+          "asset_dirs": [
+            "hardware/URDF"
+          ],
+          "dependencies": {
+            "ros_packages": [],
+            "package_map": {
+              "meshes": "hardware/URDF/meshes"
+            },
+            "xacro_args": {},
+            "external_includes": [],
+            "python_extras": []
+          },
+          "license": "CC-BY-SA-4.0",
+          "asset_license": "NOASSERTION",
+          "redistribution_allowed": false,
+          "license_blocker": "Pinned asset license scope requires per-repository review",
+          "dof": 25,
+          "variant": null,
+          "integrity": {
+            "revision": "7e2d9c73c51d5868aeea4b2a9f4c6892d328c149",
+            "entry_sha256": "504c928ffc1edcd813913081f47f0bc32b3077ec4667d73d59fd5bf656f3f682",
+            "archive_sha256": null,
+            "verified_bytes": 29355
+          },
+          "validation": {
+            "status": "passed",
+            "reason": "All applicable validation checks passed",
+            "checks": {
+              "parse": "passed",
+              "hierarchy": "passed",
+              "joint_limits": "passed",
+              "mass_inertia": "passed",
+              "meshes": "passed",
+              "fk": "passed",
+              "jacobian": "passed",
+              "gravity": "passed",
+              "collision": "passed",
+              "render": "passed",
+              "impact": "passed"
+            },
+            "metrics": {
+              "links": 26,
+              "joints": 25,
+              "actuated_dof": 25,
+              "total_mass_kg": 2.60747,
+              "com_world_m": [
+                -3e-06,
+                -0.007945,
+                0.067614
+              ],
+              "reach_mm": 522.289,
+              "missing_mesh_count": 0,
+              "warning_count": 0,
+              "error_count": 4,
+              "execution_seconds": 1.452
+            },
+            "supported_operations": [
+              "parse",
+              "audit",
+              "fk",
+              "jacobian",
+              "gravity",
+              "collision",
+              "render",
+              "impact",
+              "diff"
+            ],
+            "tested_at": "2026-12-28T07:46:29Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "psyonic_ability_hand",
+      "name": "Ability Hand",
+      "manufacturer": "PSYONIC",
+      "category": "robotic_hand",
+      "dof": 6,
+      "variants": [],
+      "primary_format": "urdf",
+      "validation_status": "passed",
+      "supported_operations": [
+        "parse",
+        "audit",
+        "fk",
+        "jacobian",
+        "gravity",
+        "collision",
+        "render",
+        "impact",
+        "diff"
+      ],
+      "representations": [
+        {
+          "id": "psyonic_ability_hand@urdf",
+          "format": "urdf",
+          "source_ecosystem": "robot_descriptions",
+          "source_type": "git",
+          "repository": "https://github.com/psyonicinc/ability-hand-api",
+          "revision": "89407424edfc22faceaedcd7c3ea2b7947cbbb2c",
+          "entry_point": "URDF/ability_hand_left_large.urdf",
+          "asset_dirs": [
+            "URDF"
+          ],
+          "dependencies": {
+            "ros_packages": [],
+            "package_map": {},
+            "xacro_args": {},
+            "external_includes": [],
+            "python_extras": []
+          },
+          "license": "MIT",
+          "asset_license": "NOASSERTION",
+          "redistribution_allowed": false,
+          "license_blocker": "Pinned asset license scope requires per-repository review",
+          "dof": 6,
+          "variant": null,
+          "integrity": {
+            "revision": "89407424edfc22faceaedcd7c3ea2b7947cbbb2c",
+            "entry_sha256": "6bae18b9db30babd0457ebe652580f669ee64b2cc8703696ea809a62adc21696",
+            "archive_sha256": null,
+            "verified_bytes": 21530
+          },
+          "validation": {
+            "status": "passed",
+            "reason": "All applicable validation checks passed",
+            "checks": {
+              "parse": "passed",
+              "hierarchy": "passed",
+              "joint_limits": "passed",
+              "mass_inertia": "passed",
+              "meshes": "passed",
+              "fk": "passed",
+              "jacobian": "passed",
+              "gravity": "passed",
+              "collision": "passed",
+              "render": "passed",
+              "impact": "passed"
+            },
+            "metrics": {
+              "links": 47,
+              "joints": 46,
+              "actuated_dof": 6,
+              "total_mass_kg": 0.48655,
+              "com_world_m": [
+                0.008995,
+                -0.006304,
+                0.059613
+              ],
+              "reach_mm": 184.7169,
+              "missing_mesh_count": 0,
+              "warning_count": 0,
+              "error_count": 4,
+              "execution_seconds": 1.2434
+            },
+            "supported_operations": [
+              "parse",
+              "audit",
+              "fk",
+              "jacobian",
+              "gravity",
+              "collision",
+              "render",
+              "impact",
+              "diff"
+            ],
+            "tested_at": "2026-12-28T07:44:06Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "upkie_cookie",
+      "name": "Cookie",
+      "manufacturer": "Upkie Project",
+      "category": "legged_wheeled",
+      "dof": 6,
+      "variants": [],
+      "primary_format": "urdf",
+      "validation_status": "unresolved",
+      "supported_operations": [],
+      "representations": [
+        {
+          "id": "upkie_cookie@urdf",
+          "format": "urdf",
+          "source_ecosystem": "robot_descriptions",
+          "source_type": "git",
+          "repository": "https://codeberg.org/upkie/cookie_description.git",
+          "revision": "564352e35a0aba0d5e239d4341b851231175dbdc",
+          "entry_point": "urdf/cookie.urdf",
+          "asset_dirs": [
+            "urdf",
+            "meshes"
+          ],
+          "dependencies": {
+            "ros_packages": [],
+            "package_map": {},
+            "xacro_args": {},
+            "external_includes": [],
+            "python_extras": []
+          },
+          "license": "Apache-2.0",
+          "asset_license": "NOASSERTION",
+          "redistribution_allowed": false,
+          "license_blocker": "Pinned asset license scope requires per-repository review",
+          "dof": 6,
+          "variant": null,
+          "integrity": {
+            "revision": "564352e35a0aba0d5e239d4341b851231175dbdc",
+            "entry_sha256": null,
+            "archive_sha256": null,
+            "verified_bytes": null
+          },
+          "validation": {
+            "status": "unresolved",
+            "reason": "RobotDiffError: git fetch --depth failed: fatal: unable to access 'https://codeberg.org/upkie/cookie_description.git/': The requested URL returned error: 504",
+            "checks": {
+              "parse": "not_run",
+              "hierarchy": "not_run",
+              "joint_limits": "not_run",
+              "mass_inertia": "not_run",
+              "meshes": "not_run",
+              "fk": "not_run",
+              "jacobian": "not_run",
+              "gravity": "not_run",
+              "collision": "not_run",
+              "render": "not_run",
+              "impact": "not_run"
+            },
+            "metrics": {
+              "links": null,
+              "joints": null,
+              "actuated_dof": null,
+              "total_mass_kg": null,
+              "com_world_m": null,
+              "reach_mm": null,
+              "missing_mesh_count": 0,
+              "warning_count": 0,
+              "error_count": 0,
+              "execution_seconds": null
+            },
+            "supported_operations": [],
+            "tested_at": "2026-12-28T07:45:04Z"
           }
         }
       ]

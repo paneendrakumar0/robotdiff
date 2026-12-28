@@ -84,7 +84,7 @@ def summarize(registry_path: Path, raw_path: Path, excluded_path: Path) -> dict[
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--registry", type=Path, default=Path("src/robotdiff/zoo/data/registry.json")
+        "--registry", type=Path, default=Path("validation/zoo_registry_baseline_489.json")
     )
     parser.add_argument(
         "--raw", type=Path, default=Path("validation/zoo_benchmark_results.json")
