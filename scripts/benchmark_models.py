@@ -104,6 +104,23 @@ def _positive_env_int(name: str, *, default: int | None) -> int | None:
     return value
 
 
+def _worker_environment(root: Path, item: dict[str, object]) -> dict[str, str]:
+    env = os.environ.copy()
+    root_resolved = root.resolve()
+    package_map: dict[str, str] = {}
+    for package, raw_path in dict(item.get("package_map", {})).items():
+        rel = PurePosixPath(str(raw_path))
+        if rel.is_absolute() or ".." in rel.parts:
+            raise ValueError(f"Unsafe package_map target for {package!r}")
+        target = (root_resolved / str(rel)).resolve()
+        if not target.is_relative_to(root_resolved) or not target.is_dir():
+            raise ValueError(f"Unresolved package_map target for {package!r}")
+        package_map[str(package)] = str(target)
+    if package_map:
+        env["ROBOTDIFF_PACKAGE_MAP"] = json.dumps(package_map)
+    return env
+
+
 def _download(repository: str, commit: str, cache: Path, model_dirs: set[str]) -> Path:
     owner_repo = repository.removeprefix("https://github.com/").removesuffix(".git").strip("/")
     if len(owner_repo.split("/")) != 2 or not all(c in "0123456789abcdef" for c in commit):
@@ -189,6 +206,7 @@ def run(manifest_path: Path, output_path: Path) -> None:
                     text=True,
                     timeout=timeout_seconds,
                     check=False,
+                    env=_worker_environment(root, item),
                 )
             if process.returncode:
                 row.update({"parse_success": False, "error": process.stderr[-1000:]})
