@@ -46,6 +46,7 @@ class _CompilerConfig:
     strippath: bool = False
     autolimits: bool = True
     inertiafromgeom: str = "auto"
+    inertiagrouprange: tuple[int, int] = (0, 5)
 
 
 _ACTUATOR_TAGS = frozenset(
@@ -365,6 +366,15 @@ def _parse_compiler(
 
     if (inertiafromgeom := comp_elem.get("inertiafromgeom")) is not None:
         cfg.inertiafromgeom = inertiafromgeom.strip().lower()
+
+    if (group_range := comp_elem.get("inertiagrouprange")) is not None:
+        values = parse_float_vector(
+            group_range, expected_len=2, field_name="compiler@inertiagrouprange",
+            elem=comp_elem, file_path=file_path,
+        )
+        if any(not value.is_integer() for value in values) or values[0] > values[1]:
+            raise ParseError("Invalid compiler@inertiagrouprange", file_path=file_path)
+        cfg.inertiagrouprange = (int(values[0]), int(values[1]))
 
     coord = comp_elem.get("coordinate")
     if coord is not None and coord.strip().lower() == "global":
@@ -772,13 +782,13 @@ def _parse_body_tree(
     if (
         inertial_elem is None
         and ctx.compiler.inertiafromgeom != "false"
-        and _has_implicit_geom_mass(body_elem, childclass=childclass, ctx=ctx)
+        and _has_unsupported_geom_mass(body_elem, childclass=childclass, ctx=ctx)
     ):
         ctx.warnings.append(
             ParseWarning(
                 message=(
-                    f"MJCF body '{body_name}' may derive mass from geom density; "
-                    "RobotDiff does not calculate its implicit mass or inertia, so total "
+                    f"MJCF body '{body_name}' has geometry-derived mass or inertia "
+                    "RobotDiff cannot calculate exactly, so total "
                     "mass, CoM, composite inertia, and gravity loads may be incorrect"
                 ),
                 line=body_elem.sourceline,
@@ -822,7 +832,7 @@ def _parse_body_tree(
         )
 
 
-def _has_implicit_geom_mass(
+def _has_unsupported_geom_mass(
     body_elem: etree._Element, *, childclass: str | None, ctx: _MjcfContext
 ) -> bool:
     for geom_elem in body_elem.findall("geom"):
@@ -832,15 +842,30 @@ def _has_implicit_geom_mass(
             inherited_class=childclass,
             defaults=ctx.defaults,
         )
-        if "mass" in attrs or attrs.get("type", "sphere") in ("plane", "hfield", "sdf", "flex"):
-            continue
-        density = parse_float(
-            attrs.get("density", "1000"),
-            field_name="geom@density",
-            elem=geom_elem,
+        group = int(parse_float(
+            attrs.get("group", "0"), field_name="geom@group", elem=geom_elem,
             file_path=ctx.file_path,
-        )
-        if density > 0.0:
+        ))
+        if not (ctx.compiler.inertiagrouprange[0] <= group <= ctx.compiler.inertiagrouprange[1]):
+            continue
+        geom_type = attrs.get("type", "sphere")
+        if geom_type in ("plane", "hfield", "sdf", "flex"):
+            continue
+        if "mass" in attrs:
+            contributes = parse_float(
+                attrs["mass"], field_name="geom@mass", elem=geom_elem,
+                file_path=ctx.file_path,
+            ) > 0.0
+        else:
+            contributes = parse_float(
+                attrs.get("density", "1000"), field_name="geom@density",
+                elem=geom_elem, file_path=ctx.file_path,
+            ) > 0.0
+        if not contributes:
+            continue
+        if geom_type not in ("box", "sphere", "cylinder"):
+            return True
+        if attrs.get("shellinertia", "false").lower() == "true":
             return True
     return False
 
@@ -1054,6 +1079,8 @@ def _parse_geoms(
             visuals.append(geom)
             collisions.append(geom)
 
+        if not (ctx.compiler.inertiagrouprange[0] <= group <= ctx.compiler.inertiagrouprange[1]):
+            continue
         if "mass" in attrs:
             g_mass = parse_float(
                 attrs["mass"],
@@ -1062,8 +1089,26 @@ def _parse_geoms(
                 file_path=ctx.file_path,
             )
             geom_masses.append((geom, g_mass))
+        elif attrs.get("shellinertia", "false").lower() != "true":
+            density = parse_float(
+                attrs.get("density", "1000"), field_name="geom@density",
+                elem=geom_elem, file_path=ctx.file_path,
+            )
+            volume = _supported_geom_volume(geom)
+            if volume is not None and density > 0.0:
+                geom_masses.append((geom, density * volume))
 
     return visuals, collisions, geom_masses
+
+
+def _supported_geom_volume(geom: Geometry) -> float | None:
+    if geom.kind == GeometryKind.BOX and geom.size is not None:
+        return math.prod(geom.size)
+    if geom.kind == GeometryKind.SPHERE and geom.radius is not None:
+        return 4.0 * math.pi * geom.radius**3 / 3.0
+    if geom.kind == GeometryKind.CYLINDER and geom.radius is not None and geom.length is not None:
+        return math.pi * geom.radius**2 * geom.length
+    return None
 
 
 def _parse_single_geom(

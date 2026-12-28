@@ -128,6 +128,9 @@ class _MacroDef:
     line: int | None
 
 
+_MAX_XACRO_DEPTH = 64
+
+
 @dataclass
 class _XacroContext:
     args: dict[str, Any] = field(default_factory=dict)
@@ -139,6 +142,7 @@ class _XacroContext:
     parent: _XacroContext | None = None
     macro_depth: int = 0
     expanded_count: list[int] = field(default_factory=lambda: [0])
+    block_depth: int = 0
 
     def __post_init__(self) -> None:
         if self.global_properties is None:
@@ -155,6 +159,7 @@ class _XacroContext:
             parent=self,
             macro_depth=self.macro_depth + (1 if increment_macro_depth else 0),
             expanded_count=self.expanded_count,
+            block_depth=self.block_depth,
         )
 
 
@@ -254,11 +259,10 @@ def _expand_root(
         )
 
     new_root = etree.Element("robot")
+    children = _expand_children(list(root), ctx=ctx, file_path=file_path)
     for attr_name, attr_val in root.attrib.items():
         if not attr_name.startswith("{"):
             new_root.set(attr_name, _eval_string(attr_val, ctx, file_path, root.sourceline))
-
-    children = _expand_children(list(root), ctx=ctx, file_path=file_path)
     for child in children:
         new_root.append(child)
     return new_root
@@ -427,11 +431,21 @@ def _handle_xacro_directive(
                 file_path=file_path,
                 line=elem.sourceline,
             )
-        return _expand_children(
-            [copy.deepcopy(c) for c in ctx.blocks[block_name]],
-            ctx=ctx,
-            file_path=file_path,
-        )
+        if ctx.block_depth >= _MAX_XACRO_DEPTH:
+            raise XacroExpansionError(
+                f"Maximum Xacro block insertion depth ({_MAX_XACRO_DEPTH}) exceeded",
+                file_path=file_path,
+                line=elem.sourceline,
+            )
+        ctx.block_depth += 1
+        try:
+            return _expand_children(
+                [copy.deepcopy(c) for c in ctx.blocks[block_name]],
+                ctx=ctx,
+                file_path=file_path,
+            )
+        finally:
+            ctx.block_depth -= 1
 
     if tag in ctx.macros:
         return _invoke_macro(ctx.macros[tag], call_elem=elem, ctx=ctx, file_path=file_path)
@@ -441,6 +455,53 @@ def _handle_xacro_directive(
         file_path=file_path,
         line=elem.sourceline,
     )
+
+
+def _resolve_block_arg_inserts(
+    elem: etree._Element,
+    *,
+    ctx: _XacroContext,
+    file_path: Path,
+    depth: int = 0,
+) -> list[etree._Element]:
+    """Expand nested <xacro:insert_block> in a macro's block argument using caller scope."""
+    if depth >= _MAX_XACRO_DEPTH:
+        raise XacroExpansionError(
+            f"Maximum Xacro block insertion depth ({_MAX_XACRO_DEPTH}) exceeded",
+            file_path=file_path,
+            line=elem.sourceline,
+        )
+    if (
+        isinstance(elem.tag, str)
+        and _is_xacro_elem(elem, ctx)
+        and local_tag(elem) == "insert_block"
+    ):
+        bname = elem.get("name")
+        if bname and bname in ctx.blocks:
+            resolved: list[etree._Element] = []
+            for item in ctx.blocks[bname]:
+                resolved.extend(
+                    _resolve_block_arg_inserts(
+                        copy.deepcopy(item), ctx=ctx, file_path=file_path, depth=depth + 1
+                    )
+                )
+            return resolved
+    clone = copy.deepcopy(elem)
+    new_children: list[etree._Element] = []
+    changed = False
+    for child in list(clone):
+        if not isinstance(child.tag, str):
+            continue
+        expanded = _resolve_block_arg_inserts(child, ctx=ctx, file_path=file_path, depth=depth + 1)
+        if len(expanded) != 1 or expanded[0] is not child:
+            changed = True
+        new_children.extend(expanded)
+    if changed:
+        for old_c in list(clone):
+            clone.remove(old_c)
+        for new_c in new_children:
+            clone.append(new_c)
+    return [clone]
 
 
 def _parse_macro_params(params_str: str) -> list[tuple[str, str | None, bool]]:
@@ -507,7 +568,9 @@ def _invoke_macro(
     for pname, default_expr, is_block in macro.params:
         if is_block:
             if child_idx < len(call_children):
-                local_ctx.blocks[pname] = [call_children[child_idx]]
+                local_ctx.blocks[pname] = _resolve_block_arg_inserts(
+                    call_children[child_idx], ctx=ctx, file_path=file_path
+                )
                 child_idx += 1
             else:
                 raise XacroExpansionError(
@@ -637,6 +700,10 @@ def _eval_typed_value(
         return _safe_eval_expr(full_match.group(1), ctx, file_path, line)
     if _EXPR_PATTERN.search(prepared):
         return _eval_string(prepared, ctx, file_path, line)
+    if prepared in ("true", "True"):
+        return True
+    if prepared in ("false", "False"):
+        return False
     # Try numeric literal if clean float/int
     try:
         return float(prepared) if "." in prepared or "e" in prepared.lower() else int(prepared)
@@ -900,13 +967,58 @@ def _eval_ast_node(
         return env["xacro.load_yaml"](args[0])
     if isinstance(node, ast.Subscript):
         obj = _eval_ast_node(node.value, env, expr, file_path, line, depth=nxt)
+        if isinstance(node.slice, ast.Slice):
+            if not isinstance(obj, (list, tuple, str)):
+                raise XacroExpansionError(
+                    f"Invalid slice target in xacro expression '${{{expr}}}'",
+                    file_path=file_path,
+                    line=line,
+                )
+            lower = (
+                _eval_ast_node(node.slice.lower, env, expr, file_path, line, depth=nxt)
+                if node.slice.lower is not None
+                else None
+            )
+            upper = (
+                _eval_ast_node(node.slice.upper, env, expr, file_path, line, depth=nxt)
+                if node.slice.upper is not None
+                else None
+            )
+            step = (
+                _eval_ast_node(node.slice.step, env, expr, file_path, line, depth=nxt)
+                if node.slice.step is not None
+                else None
+            )
+            try:
+                return obj[slice(lower, upper, step)]
+            except (TypeError, ValueError) as exc:
+                raise XacroExpansionError(
+                    f"Invalid slice in xacro expression '${{{expr}}}': {exc}",
+                    file_path=file_path,
+                    line=line,
+                ) from exc
         key = _eval_ast_node(node.slice, env, expr, file_path, line, depth=nxt)
-        if isinstance(obj, dict) and isinstance(key, (str, int)) and key in obj:
+        if isinstance(obj, Mapping) and isinstance(key, (str, int)) and key in obj:
             return obj[key]
         if isinstance(obj, (list, tuple)) and isinstance(key, int) and -len(obj) <= key < len(obj):
             return obj[key]
         raise XacroExpansionError(
             f"Invalid lookup in xacro expression '${{{expr}}}'", file_path=file_path, line=line
+        )
+    if isinstance(node, ast.Attribute):
+        if node.attr.startswith("_"):
+            raise XacroExpansionError(
+                f"Forbidden attribute '{node.attr}' in xacro expression '${{{expr}}}'",
+                file_path=file_path,
+                line=line,
+            )
+        obj = _eval_ast_node(node.value, env, expr, file_path, line, depth=nxt)
+        if isinstance(obj, Mapping) and node.attr in obj:
+            return obj[node.attr]
+        raise XacroExpansionError(
+            f"Invalid attribute lookup '{node.attr}' in xacro expression '${{{expr}}}'",
+            file_path=file_path,
+            line=line,
         )
     if isinstance(node, (ast.Tuple, ast.List)):
         return [_eval_ast_node(elt, env, expr, file_path, line, depth=nxt) for elt in node.elts]
