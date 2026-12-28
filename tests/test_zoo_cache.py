@@ -571,3 +571,30 @@ def test_disk_exhaustion_corrupt_cleanup_lru_reserve_and_concurrent_fetches(
     assert "m2" in cached_ids
     assert "m1" not in cached_ids
     assert len(gzip.compress(b"X" * (256 * 1024))) < 2048
+
+
+def test_restricted_license_blocks_auto_download_unless_explicitly_accepted(tmp_path: Path) -> None:
+    repo = tmp_path / "restricted_repo"
+    urdf = '<robot name="ur"><link name="base_link"/></robot>\n'
+    rev = _init_local_git_repo(repo, {"arm.urdf": urdf})
+    entry, rep = _make_git_entry(
+        model_id="restricted_arm", repo_path=repo, rev=rev, entry_point="arm.urdf"
+    )
+    rep.license = "Universal Robots A/S Graphical Documentation T&Cs"
+    rep.asset_license = "Universal Robots A/S Graphical Documentation T&Cs"
+    rep.redistribution_allowed = False
+    rep.auto_download_allowed = False
+    rep.download_restriction = "Manufacturer Graphical T&Cs prohibit unrestricted auto-download"
+
+    blocked_cache = ModelCache(tmp_path / "blocked_cache", allow_local_remotes=True)
+    with pytest.raises(RobotDiffError, match="Automatic download blocked"):
+        blocked_cache.fetch(entry, rep)
+
+    opt_in_cache = ModelCache(
+        tmp_path / "opt_in_cache",
+        allow_local_remotes=True,
+        allow_restricted_downloads=True,
+    )
+    fetched = opt_in_cache.fetch(entry, rep)
+    assert fetched.entry_path.is_file()
+    assert rep.redistribution_allowed is False

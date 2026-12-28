@@ -112,9 +112,12 @@ _PERMISSIVE_OR_NOTICE_SPDX = frozenset(
 
 _LICENSE_ALIASES: dict[str, str] = {
     "mit": "MIT",
+    "mit license": "MIT",
     "bsd": "BSD-3-Clause",
+    "bsd-3": "BSD-3-Clause",
     "bsd-3-clause": "BSD-3-Clause",
     "bsd 3-clause": "BSD-3-Clause",
+    "bsd 3-clause license": "BSD-3-Clause",
     "3-clause bsd": "BSD-3-Clause",
     "new bsd": "BSD-3-Clause",
     "modified bsd": "BSD-3-Clause",
@@ -122,8 +125,13 @@ _LICENSE_ALIASES: dict[str, str] = {
     "bsd 2-clause": "BSD-2-Clause",
     "2-clause bsd": "BSD-2-Clause",
     "bsd-3-clause-clear": "BSD-3-Clause-Clear",
+    "bsd 3-clause clear": "BSD-3-Clause-Clear",
+    "bsd 3-clause clear license": "BSD-3-Clause-Clear",
     "apache-2.0": "Apache-2.0",
     "apache 2.0": "Apache-2.0",
+    "apache license 2.0": "Apache-2.0",
+    "apache2.0": "Apache-2.0",
+    "apache2": "Apache-2.0",
     "apachev2": "Apache-2.0",
     "asl 2.0": "Apache-2.0",
     "creative commons zero v1.0 universal": "CC0-1.0",
@@ -133,7 +141,9 @@ _LICENSE_ALIASES: dict[str, str] = {
     "cc-by-4.0": "CC-BY-4.0",
     "cc-by-3.0": "CC-BY-3.0",
     "cc-by-sa-4.0": "CC-BY-SA-4.0",
+    "creative commons attribution-sharealike 4.0 international": "CC-BY-SA-4.0",
     "gpl-3.0": "GPL-3.0",
+    "gpl3": "GPL-3.0",
     "gplv3": "GPL-3.0",
     "gplv2": "GPL-2.0",
     "lgpl-3.0": "LGPL-3.0",
@@ -154,19 +164,30 @@ def classify_license(raw_license: str | None) -> tuple[str, bool, str | None]:
         )
 
     lower = cleaned.lower()
-    if "non commercial" in lower or "noncommercial" in lower or "cc-by-nc" in lower:
+    if (
+        "non commercial" in lower
+        or "non-commercial" in lower
+        or "noncommercial" in lower
+        or "cc-by-nc" in lower
+        or "by-nc" in lower
+    ):
         return (
             cleaned,
             False,
             f"Upstream license '{cleaned}' contains non-commercial restriction",
         )
-    if "no derivatives" in lower or "cc-by-nd" in lower:
+    if (
+        "no derivatives" in lower
+        or "noderivatives" in lower
+        or "cc-by-nd" in lower
+        or "by-nd" in lower
+    ):
         return (
             cleaned,
             False,
             f"Upstream license '{cleaned}' contains no-derivatives restriction",
         )
-    if "proprietary" in lower or "nvidia" in lower or "eula" in lower:
+    if "proprietary" in lower or "nvidia" in lower or "eula" in lower or "t&c" in lower:
         return (
             cleaned,
             False,
@@ -399,6 +420,14 @@ class ModelRepresentation:
     asset_license: str = "NOASSERTION"
     redistribution_allowed: bool = False
     license_blocker: str | None = None
+    description_license: str | None = None
+    visual_mesh_license: str | None = None
+    collision_mesh_license: str | None = None
+    texture_license: str | None = None
+    attribution_notice: str | None = None
+    usage_restrictions: str | None = None
+    auto_download_allowed: bool = True
+    download_restriction: str | None = None
     dof: int | None = None
     variant: str | None = None
     integrity: IntegrityInfo | None = None
@@ -410,7 +439,7 @@ class ModelRepresentation:
 
     def to_dict(self) -> dict[str, Any]:
         assert self.integrity is not None
-        return {
+        out: dict[str, Any] = {
             "id": self.id,
             "format": self.format,
             "source_ecosystem": self.source_ecosystem,
@@ -424,11 +453,24 @@ class ModelRepresentation:
             "asset_license": self.asset_license,
             "redistribution_allowed": self.redistribution_allowed,
             "license_blocker": self.license_blocker,
+            "auto_download_allowed": self.auto_download_allowed,
+            "download_restriction": self.download_restriction,
             "dof": self.dof,
             "variant": self.variant,
             "integrity": self.integrity.to_dict(),
             "validation": self.validation.to_dict(),
         }
+        for key, val in (
+            ("description_license", self.description_license),
+            ("visual_mesh_license", self.visual_mesh_license),
+            ("collision_mesh_license", self.collision_mesh_license),
+            ("texture_license", self.texture_license),
+            ("attribution_notice", self.attribution_notice),
+            ("usage_restrictions", self.usage_restrictions),
+        ):
+            if val is not None:
+                out[key] = val
+        return out
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> ModelRepresentation:
@@ -446,6 +488,14 @@ class ModelRepresentation:
             asset_license=str(data.get("asset_license", "NOASSERTION")),
             redistribution_allowed=bool(data.get("redistribution_allowed", False)),
             license_blocker=data.get("license_blocker"),
+            description_license=data.get("description_license"),
+            visual_mesh_license=data.get("visual_mesh_license"),
+            collision_mesh_license=data.get("collision_mesh_license"),
+            texture_license=data.get("texture_license"),
+            attribution_notice=data.get("attribution_notice"),
+            usage_restrictions=data.get("usage_restrictions"),
+            auto_download_allowed=bool(data.get("auto_download_allowed", True)),
+            download_restriction=data.get("download_restriction"),
             dof=data.get("dof"),
             variant=data.get("variant"),
             integrity=IntegrityInfo.from_dict(data["integrity"]),
