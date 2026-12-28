@@ -59,3 +59,27 @@ def test_mjcf_equality_constraint_is_classified_unsupported(tmp_path: Path) -> N
     assert result.checks.parse == CheckOutcome.PASSED
     assert result.status == ValidationStatus.UNSUPPORTED
     assert "equality constraints" in (result.reason or "")
+
+
+def test_sdf_screw_joint_is_classified_unsupported(tmp_path: Path) -> None:
+    model = tmp_path / "screw.sdf"
+    model.write_text(
+        '<sdf version="1.9"><model name="screw">'
+        '<link name="base"/><link name="tip"/>'
+        '<joint name="thread" type="screw"><parent>base</parent>'
+        '<child>tip</child></joint></model></sdf>',
+        encoding="utf-8",
+    )
+    cached = CachedModel(
+        model_id="screw",
+        representation_id="screw@sdf",
+        format="sdf",
+        checkout_root=tmp_path,
+        entry_path=model,
+        entry_sha256="0" * 64,
+        verified_bytes=model.stat().st_size,
+    )
+    result = evaluate_cached_model(cached, render_enabled=False)
+    assert result.checks.parse == CheckOutcome.FAILED
+    assert result.status == ValidationStatus.UNSUPPORTED
+    assert "Unsupported SDF joint type" in (result.reason or "")
