@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.0",
+  "tolerance": 1e-08,
+  "rows": [
+    {
+      "available": true,
+      "reference": "MuJoCo",
+      "reference_version": "4.2.0",
+      "configuration_count": 100,
+      "tolerance": 1e-08,
+      "metrics": {
+        "mass_error_kg_max": 5.695793348081679e-08,
+        "com_error_m_max": 1.5773723692137953e-09,
+        "fk_position_error_m_max": 7.135936359693696e-16,
+        "fk_rotation_error_max": 1.2212453270876722e-15,
+        "jacobian_error_max": 1.4710455076283324e-15,
+        "gravity_load_error_max": 2.1316282072803006e-14
+      },
+      "mean_errors": {
+        "mass_error_kg": 5.695793348081679e-08,
+        "com_error_m": 1.222149328047762e-09,
+        "fk_position_error_m": 7.522844936445912e-17,
+        "fk_rotation_error": 2.7078599779128964e-16,
+        "jacobian_error": 5.200657612891568e-16,
+        "gravity_load_error": 1.9272995239359415e-15
+      },
+      "rms_errors": {
+        "mass_error_kg": 5.6957933480816785e-08,
+        "com_error_m": 1.2428316483646166e-09,
+        "fk_position_error_m": 1.2064529254529596e-16,
+        "fk_rotation_error": 3.3179502499435663e-16,
+        "jacobian_error": 5.527833627794392e-16,
+        "gravity_load_error": 3.7090709415427e-15
+      },
+      "passed": false,
+      "model_id": "flexiv_rizon4",
+      "representation_id": "flexiv_rizon4@mjcf",
+      "revision": "0b8773ab17a2472e819ac366cd9f73d4df352435"
+    },
+    {
+      "available": true,
+      "reference": "MuJoCo",
+      "reference_version": "4.2.0",
+      "configuration_count": 100,
+      "tolerance": 1e-08,
+      "metrics": {
+        "mass_error_kg_max": 2.0623364349603435e-08,
+        "com_error_m_max": 4.824300725521852e-10,
+        "fk_position_error_m_max": 1.0418512929668255e-15,
+        "fk_rotation_error_max": 2.55351295663786e-15,
+        "jacobian_error_max": 3.4416913763379853e-15,
+        "gravity_load_error_max": 5.684341886080802e-14
+      },
+      "mean_errors": {
+        "mass_error_kg": 2.0623364349603435e-08,
+        "com_error_m": 3.71630513951245e-10,
+        "fk_position_error_m": 2.3688285975350275e-16,
+        "fk_rotation_error": 8.078361475131561e-16,
+        "jacobian_error": 1.9101734083371015e-15,
+        "gravity_load_error": 8.525121333075829e-15
+      },
+      "rms_errors": {
+        "mass_error_kg": 2.0623364349603435e-08,
+        "com_error_m": 3.7780595215196425e-10,
+        "fk_position_error_m": 3.5115992407615364e-16,
+        "fk_rotation_error": 1.0469989642657898e-15,
+        "jacobian_error": 1.984615151973449e-15,
+        "gravity_load_error": 1.421567260832018e-14
+      },
+      "passed": false,
+      "model_id": "franka_fr3",
+      "representation_id": "franka_fr3@mjcf",
+      "revision": "0b8773ab17a2472e819ac366cd9f73d4df352435"
+    },
+    {
+      "available": true,
+      "reference": "MuJoCo",
+      "reference_version": "4.2.0",
+      "configuration_count": 100,
+      "tolerance": 1e-08,
+      "metrics": {
+        "mass_error_kg_max": 2.220446049250313e-16,
+        "com_error_m_max": 8.019696235715559e-17,
+        "fk_position_error_m_max": 1.0659731080981682e-16,
+        "fk_rotation_error_max": 1.0547118733938987e-15,
+        "jacobian_error_max": 6.661338147750939e-16,
+        "gravity_load_error_max": 4.85722573273506e-17
+      },
+      "mean_errors": {
+        "mass_error_kg": 2.220446049250313e-16,
+        "com_error_m": 6.840516741618159e-17,
+        "fk_position_error_m": 2.4315724490522236e-17,
+        "fk_rotation_error": 3.6089647120249066e-16,
+        "jacobian_error": 4.729463348729368e-16,
+        "gravity_load_error": 6.8882032171787946e-18
+      },
+      "rms_errors": {
+        "mass_error_kg": 2.220446049250313e-16,
+        "com_error_m": 6.860941321681057e-17,
+        "fk_position_error_m": 3.153822411816068e-17,
+        "fk_rotation_error": 4.0519562718799733e-16,
+        "jacobian_error": 4.753636520570213e-16,
+        "gravity_load_error": 9.896159024234129e-18
+      },
+      "passed": true,
+      "model_id": "wonik_allegro_hand",
+      "representation_id": "wonik_allegro_hand@mjcf",
+      "revision": "0b8773ab17a2472e819ac366cd9f73d4df352435"
+    }
+  ]
+}
