@@ -115,3 +115,20 @@ def test_mjcf_equality_constraints_are_explicitly_warned() -> None:
         '</equality></mujoco>'
     )
     assert any(w.code == "unsupported_mjcf_equality_constraints" for w in model.warnings)
+
+
+def test_mesh_default_scale_and_joint_pivot_offset() -> None:
+    model = parse_mjcf_string(
+        '<mujoco><default><mesh scale="0.1 0.1 0.1"/></default>'
+        '<asset><mesh name="tet" vertex="0 0 0 1 0 0 0 1 0 0 0 1" '
+        'face="0 1 2 0 1 3 0 2 3 1 2 3"/></asset>'
+        '<worldbody><body name="base"><geom type="mesh" mesh="tet"/>'
+        '<body name="arm" pos="0 0 1">'
+        '<joint name="j" type="hinge" axis="0 1 0" pos="0 0 0.5"/>'
+        '<inertial pos="0 0 0" mass="1" diaginertia="0.01 0.01 0.01"/>'
+        '</body></body></worldbody></mujoco>'
+    )
+    assert math.isclose(model.links["base"].mass, 1.0 / 6.0, rel_tol=1e-6)
+    tf_half = compute_kinematics(model, joint_positions={"j": math.pi / 2.0}).link_transforms["arm"]
+    assert math.isclose(tf_half[0, 3], -0.5, abs_tol=1e-12)
+    assert math.isclose(tf_half[2, 3], 1.5, abs_tol=1e-12)

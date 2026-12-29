@@ -17,7 +17,7 @@ import urllib.parse
 import urllib.request
 import zipfile
 from collections.abc import Callable, Iterator, Mapping
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -480,8 +480,22 @@ class ModelCache:
             return key, (self.root / "fuel" / _SAFE_SEGMENT_RE.sub("_", owner) / slug / f"v{ver}")
         slug = _repo_slug(rep.repository)
         rev_short = rep.revision[:12]
-        key = f"git:{slug}:{rep.revision}"
-        return key, (self.root / "sources" / f"{slug}-{rev_short}")
+        legacy_key = f"git:{slug}:{rep.revision}"
+        legacy_slot = self.root / "sources" / f"{slug}-{rev_short}"
+        if not rep.asset_dirs:
+            return legacy_key, legacy_slot
+        rel_entry = Path(rep.entry_point.strip().replace("\\", "/"))
+        if (
+            legacy_slot.is_dir()
+            and not rel_entry.is_absolute()
+            and ".." not in rel_entry.parts
+            and (legacy_slot / rel_entry).is_file()
+        ):
+            return legacy_key, legacy_slot
+        patterns = _sparse_patterns(rep)
+        scope_hash = hashlib.sha256("\0".join(patterns).encode("utf-8")).hexdigest()[:8]
+        key = f"git:{slug}:{rep.revision}:{scope_hash}"
+        return key, (self.root / "sources" / f"{slug}-{rev_short}-{scope_hash}")
 
     def _validate_remote_url(self, url: str) -> None:
         cleaned = url.strip()
@@ -759,7 +773,7 @@ class ModelCache:
         deadline = time.monotonic() + self.timeout_seconds
         while True:
             try:
-                stdout, stderr = proc.communicate(timeout=0.05)
+                stdout, stderr = proc.communicate(timeout=0.25)
                 break
             except subprocess.TimeoutExpired as exc:
                 staged = _dir_size_bytes(staging_dir) if staging_dir and staging_dir.exists() else 0
@@ -815,19 +829,16 @@ class ModelCache:
         repo_dir: Path,
         revision: str,
         patterns: list[str],
-        *,
-        slot_key: str,
-    ) -> int:
-        raw = self._run_git(repo_dir, "ls-tree", "-r", "-l", "--full-tree", "-z", revision)
-        matched_bytes = 0
+    ) -> None:
+        raw = self._run_git(repo_dir, "ls-tree", "-r", "--full-tree", "-z", revision)
         for rec in raw.split("\0"):
             if not rec:
                 continue
             header, _, rel_path = rec.partition("\t")
             parts = header.split()
-            if len(parts) < 4 or not rel_path:
+            if len(parts) < 3 or not rel_path:
                 continue
-            mode, obj_type, _oid, size_tok = parts[0], parts[1], parts[2], parts[3]
+            mode, obj_type = parts[0], parts[1]
             if not _matches_sparse_patterns(rel_path, patterns):
                 continue
             validate_safe_relative_path(rel_path, field_name="git tree entry")
@@ -839,27 +850,34 @@ class ModelCache:
                 raise RobotDiffError(
                     f"Symbolic link entry '{rel_path}' is disallowed in Model Zoo downloads"
                 )
-            if size_tok.isdigit():
-                matched_bytes += int(size_tok)
 
-        self.last_fetch_stats["preflight_blob_bytes"] = matched_bytes
-        if self.max_model_bytes > 0 and matched_bytes > self.max_model_bytes:
+    def _check_checkout_budget(self, worktree_dir: Path, *, slot_key: str) -> int:
+        checkout_bytes = 0
+        for root, dirs, files in os.walk(worktree_dir, followlinks=False):
+            dirs[:] = [d for d in dirs if d != ".git"]
+            root_path = Path(root)
+            for fname in files:
+                fp = root_path / fname
+                with suppress(OSError):
+                    checkout_bytes += fp.lstat().st_size
+        self.last_fetch_stats["preflight_blob_bytes"] = checkout_bytes
+        if self.max_model_bytes > 0 and checkout_bytes > self.max_model_bytes:
             raise RobotDiffError(
-                f"Model sparse checkout preflight ({matched_bytes} bytes) exceeds "
+                f"Model checkout ({checkout_bytes} bytes) exceeds "
                 f"max_model_bytes ({self.max_model_bytes})"
             )
-        if self.max_cache_bytes > 0 and matched_bytes > self.max_cache_bytes:
+        if self.max_cache_bytes > 0 and checkout_bytes > self.max_cache_bytes:
             raise RobotDiffError(
-                f"Model sparse checkout preflight ({matched_bytes} bytes) exceeds "
+                f"Model checkout ({checkout_bytes} bytes) exceeds "
                 f"cache budget of {self.max_cache_bytes} bytes"
             )
-        self._check_disk_headroom(self.staging_root, required_bytes=matched_bytes)
+        self._check_disk_headroom(self.staging_root, required_bytes=checkout_bytes)
         if self.max_cache_bytes > 0:
             self._prune_unlocked(
-                max_bytes=max(0, self.max_cache_bytes - matched_bytes),
+                max_bytes=max(0, self.max_cache_bytes - checkout_bytes),
                 preserve_keys={slot_key},
             )
-        return matched_bytes
+        return checkout_bytes
 
     def _github_tar_url(self, rep: ModelRepresentation) -> str | None:
         if not _GIT_SHA_RE.match(rep.revision):
@@ -935,7 +953,7 @@ class ModelCache:
             missing = [p for p in patterns if p not in existing]
             entry_candidate = slot_root / rep.entry_point
             if missing or not entry_candidate.is_file():
-                self._audit_sparse_tree(slot_root, rep.revision, patterns, slot_key=key)
+                self._audit_sparse_tree(slot_root, rep.revision, patterns)
                 if missing:
                     self._run_git(
                         slot_root,
@@ -956,6 +974,7 @@ class ModelCache:
                     preserve_keys={key},
                 )
                 _audit_tree_no_symlinks(slot_root)
+                self._check_checkout_budget(slot_root, slot_key=key)
             return
 
         slot_root.parent.mkdir(parents=True, exist_ok=True)
@@ -977,7 +996,7 @@ class ModelCache:
                 fsize_limit_bytes=fsize_cap,
                 preserve_keys={key},
             )
-            self._audit_sparse_tree(tmp_dir, "FETCH_HEAD", patterns, slot_key=key)
+            self._audit_sparse_tree(tmp_dir, "FETCH_HEAD", patterns)
             self._run_git(tmp_dir, "sparse-checkout", "init", "--no-cone")
             self._run_git(tmp_dir, "sparse-checkout", "set", "--no-cone", *patterns)
             self._run_git(
@@ -993,6 +1012,7 @@ class ModelCache:
             if _GIT_SHA_RE.match(rep.revision) and head != rep.revision:
                 raise RobotDiffError(f"Checked-out commit {head} != pinned {rep.revision}")
             _audit_tree_no_symlinks(tmp_dir)
+            self._check_checkout_budget(tmp_dir, slot_key=key)
             staged_bytes = _dir_size_bytes(tmp_dir)
             if staged_bytes > int(self.last_fetch_stats.get("peak_staging_bytes", 0)):
                 self.last_fetch_stats["peak_staging_bytes"] = staged_bytes

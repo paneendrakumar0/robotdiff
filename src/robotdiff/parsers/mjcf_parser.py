@@ -80,6 +80,7 @@ class _MeshAsset:
 class _DefaultClass:
     geom: dict[str, str] = field(default_factory=dict)
     joint: dict[str, str] = field(default_factory=dict)
+    mesh: dict[str, str] = field(default_factory=dict)
     actuator: dict[str, str] = field(default_factory=dict)
     site: dict[str, str] = field(default_factory=dict)
     camera: dict[str, str] = field(default_factory=dict)
@@ -153,7 +154,9 @@ def parse_mjcf_element(root: etree._Element, *, source_path: Path | None = None)
 
     compiler = _parse_compiler(root, base_dir=base_dir, file_path=source_path, warnings=warnings)
     defaults = _parse_defaults(root)
-    meshes, materials = _parse_assets(root, compiler=compiler, file_path=source_path)
+    meshes, materials = _parse_assets(
+        root, compiler=compiler, defaults=defaults, file_path=source_path
+    )
     actuator_efforts = _parse_actuator_efforts(root, defaults=defaults, file_path=source_path)
 
     worldbodies = root.findall("worldbody")
@@ -406,6 +409,7 @@ def _parse_defaults(root: etree._Element) -> dict[str, _DefaultClass]:
         current = _DefaultClass(
             geom=dict(existing.geom),
             joint=dict(existing.joint),
+            mesh=dict(existing.mesh),
             actuator=dict(existing.actuator),
             site=dict(existing.site),
             camera=dict(existing.camera),
@@ -417,6 +421,8 @@ def _parse_defaults(root: etree._Element) -> dict[str, _DefaultClass]:
                 current.geom.update(child.attrib)
             elif tag == "joint":
                 current.joint.update(child.attrib)
+            elif tag == "mesh":
+                current.mesh.update(child.attrib)
             elif tag == "site":
                 current.site.update(child.attrib)
             elif tag == "camera":
@@ -447,6 +453,8 @@ def _effective_attrs(
         base = dict(def_obj.geom)
     elif elem_kind == "joint":
         base = dict(def_obj.joint)
+    elif elem_kind == "mesh":
+        base = dict(def_obj.mesh)
     elif elem_kind == "site":
         base = dict(def_obj.site)
     elif elem_kind == "camera":
@@ -469,6 +477,7 @@ def _parse_assets(
     root: etree._Element,
     *,
     compiler: _CompilerConfig,
+    defaults: dict[str, _DefaultClass],
     file_path: Path | None,
 ) -> tuple[dict[str, _MeshAsset], dict[str, tuple[float, float, float, float]]]:
     meshes: dict[str, _MeshAsset] = {}
@@ -476,8 +485,11 @@ def _parse_assets(
 
     for asset_elem in root.findall("asset"):
         for mesh_elem in asset_elem.findall("mesh"):
-            raw_file = mesh_elem.get("file", "").strip()
-            name = mesh_elem.get("name", "").strip() or (Path(raw_file).stem if raw_file else "")
+            attrs = _effective_attrs(
+                mesh_elem, elem_kind="mesh", inherited_class=None, defaults=defaults
+            )
+            raw_file = attrs.get("file", "").strip()
+            name = attrs.get("name", "").strip() or (Path(raw_file).stem if raw_file else "")
             if not name:
                 raise ParseError(
                     "<mesh> inside <asset> requires 'name' or 'file'",
@@ -488,7 +500,7 @@ def _parse_assets(
                 raw_file = Path(raw_file).name
 
             scale = (1.0, 1.0, 1.0)
-            if (scale_raw := mesh_elem.get("scale")) is not None:
+            if (scale_raw := attrs.get("scale")) is not None:
                 svec = parse_float_vector(
                     scale_raw,
                     expected_len=3,
@@ -500,7 +512,7 @@ def _parse_assets(
 
             vertices: NDArray[np.float64] | None = None
             faces: NDArray[np.int64] | None = None
-            if (vert_raw := mesh_elem.get("vertex")) is not None and vert_raw.strip():
+            if (vert_raw := attrs.get("vertex")) is not None and vert_raw.strip():
                 vlist = parse_float_vector(
                     vert_raw,
                     expected_len=None,
@@ -515,7 +527,7 @@ def _parse_assets(
                         line=mesh_elem.sourceline,
                     )
                 vertices = np.array(vlist, dtype=np.float64).reshape((-1, 3))
-            if (face_raw := mesh_elem.get("face")) is not None and face_raw.strip():
+            if (face_raw := attrs.get("face")) is not None and face_raw.strip():
                 ftokens = face_raw.strip().split()
                 if len(ftokens) % 3 != 0:
                     raise ParseError(
@@ -532,11 +544,11 @@ def _parse_assets(
                         line=mesh_elem.sourceline,
                     ) from exc
 
-            inertia_mode = (mesh_elem.get("inertia") or "legacy").strip().lower()
+            inertia_mode = (attrs.get("inertia") or "legacy").strip().lower()
             if inertia_mode not in ("legacy", "exact", "convex", "shell"):
                 inertia_mode = "legacy"
             refpos = (0.0, 0.0, 0.0)
-            if (rp_raw := mesh_elem.get("refpos")) is not None:
+            if (rp_raw := attrs.get("refpos")) is not None:
                 rp_vec = parse_float_vector(
                     rp_raw,
                     expected_len=3,
@@ -546,7 +558,7 @@ def _parse_assets(
                 )
                 refpos = (rp_vec[0], rp_vec[1], rp_vec[2])
             refquat = (1.0, 0.0, 0.0, 0.0)
-            if (rq_raw := mesh_elem.get("refquat")) is not None:
+            if (rq_raw := attrs.get("refquat")) is not None:
                 rq_vec = parse_float_vector(
                     rq_raw,
                     expected_len=4,
@@ -947,20 +959,48 @@ def _attach_body_joints(
         )
         return
 
-    # Chain multi-joint bodies via zero-mass virtual links to preserve 1-parent tree invariant.
+    # Chain joints via zero-mass virtual links when a body has multiple joints or joint@pos offsets.
+    body_rot = Rotation.from_euler("xyz", body_rpy, degrees=False).as_matrix()
+    joint_offsets: list[NDArray[np.float64]] = []
+    for j_elem in joint_elems:
+        if local_tag(j_elem) == "freejoint":
+            joint_offsets.append(np.zeros(3, dtype=np.float64))
+            continue
+        j_attrs = _effective_attrs(
+            j_elem, elem_kind="joint", inherited_class=childclass, defaults=ctx.defaults
+        )
+        if "pos" in j_attrs:
+            joint_offsets.append(
+                np.array(
+                    parse_float_vector(
+                        j_attrs["pos"],
+                        expected_len=3,
+                        field_name="joint@pos",
+                        elem=j_elem,
+                        file_path=ctx.file_path,
+                    ),
+                    dtype=np.float64,
+                )
+            )
+        else:
+            joint_offsets.append(np.zeros(3, dtype=np.float64))
+
+    needs_return_offset = bool(np.any(np.abs(joint_offsets[-1]) > 1e-12))
     curr_parent = parent_name
-    for idx, j_elem in enumerate(joint_elems):
+    for idx, (j_elem, jpos) in enumerate(zip(joint_elems, joint_offsets, strict=True)):
         is_first = idx == 0
-        is_last = idx == len(joint_elems) - 1
-        next_child = body_name if is_last else f"{body_name}__virtual_joint_{idx}"
-        if not is_last:
+        is_final_body = (idx == len(joint_elems) - 1) and not needs_return_offset
+        next_child = body_name if is_final_body else f"{body_name}__virtual_joint_{idx}"
+        if not is_final_body:
             ctx.links[next_child] = Link(name=next_child)
+        origin_xyz = body_pos + body_rot @ jpos if is_first else jpos - joint_offsets[idx - 1]
+        origin_rpy = body_rpy if is_first else np.zeros(3, dtype=np.float64)
         joint = _parse_mjcf_joint(
             j_elem,
             parent_name=curr_parent,
             child_name=next_child,
-            origin_xyz=body_pos if is_first else np.zeros(3, dtype=np.float64),
-            origin_rpy=body_rpy if is_first else np.zeros(3, dtype=np.float64),
+            origin_xyz=origin_xyz,
+            origin_rpy=origin_rpy,
             inherited_class=childclass,
             ctx=ctx,
         )
@@ -972,6 +1012,18 @@ def _attach_body_joints(
             )
         ctx.joints[joint.name] = joint
         curr_parent = next_child
+
+    if needs_return_offset:
+        ret_name = f"{body_name}__joint_offset_fixed"
+        ctx.joints[ret_name] = Joint(
+            name=ret_name,
+            joint_type=JointType.FIXED,
+            parent=curr_parent,
+            child=body_name,
+            origin_xyz=-joint_offsets[-1],
+            origin_rpy=np.zeros(3, dtype=np.float64),
+            source_line=body_elem.sourceline,
+        )
 
 
 def _parse_inertial(
