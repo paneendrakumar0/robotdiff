@@ -3,7 +3,7 @@
 Evaluated 105 targeted representations against commit `cd20ec3fac09085fde3376c02c2d5161227e9ebf` (baseline triage preserved unchanged in `validation/ZOO_FAILURE_TRIAGE.md`).
 
 - **Updated registry physical-robot statuses:** `{'partially_supported': 194, 'passed': 255, 'unresolved': 23, 'unsupported': 17, 'upstream_invalid': 11}`
-- **MJCF mesh/capsule inertia rechecks:** 20 representations
+- **MJCF mesh/capsule inertia rechecks:** 20 representations (`flybody@mjcf` MuJoCo row rechecked after the `kinematics.py` mesh LRU cache optimization; other 19 rows measured at `cd20ec3fac09085fde3376c02c2d5161227e9ebf`)
 
 ## Flexiv Rizon4, Franka FR3, and MJCF Mesh/Capsule Inertia Recheck (100 poses vs MuJoCo)
 
@@ -15,7 +15,7 @@ Evaluated 105 targeted representations against commit `cd20ec3fac09085fde3376c02
 | `rainbow_robotics_rby1@mjcf_2` | partial (127.565444) | partial (131.270269) | 131.270269 | - | - | False |
 | `unitree_h2@mjcf` | partial (67.039757) | passed (71.28785) | 71.28785 | 1.42e-14 | 8.89e-16 | True |
 | `flexiv_rizon4@mjcf` | partial (16.295) | passed (18.169882) | 18.169882 | 1.07e-14 | 5.77e-16 | True |
-| `flybody@mjcf` | failed (0.000356) | failed (0.000985) | 0.000985 | - | - | False |
+| `flybody@mjcf` | failed (0.000356) | failed (0.000985) | 0.000985 | 8.67e-19 | 6.74e-17 | True |
 | `franka_fr3@mjcf` | partial (15.494813) | passed (18.315485) | 18.315485 | 1.07e-14 | 6.74e-16 | True |
 | `google_robot@mjcf` | failed (8.855866) | passed (152.75302) | 152.75302 | 9.41e-05 | 8.13e-07 | False |
 | `hello_robot_stretch@mjcf` | failed (22.793677) | partial (22.793677) | 22.793677 | 3.55e-15 | 4.94e-16 | True |

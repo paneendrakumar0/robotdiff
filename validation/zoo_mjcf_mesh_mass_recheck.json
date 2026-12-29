@@ -179,11 +179,26 @@
       "new_mass_kg": 0.000985,
       "new_reason": "mass_inertia=failed",
       "mujoco_100_pose": {
-        "passed": false,
-        "tolerance": null,
-        "max_errors": null,
-        "rms_errors": null,
-        "error": "MuJoCo worker timed out at 180 s"
+        "passed": true,
+        "tolerance": 1e-08,
+        "max_errors": {
+          "mass_error_kg_max": 8.673617379884035e-19,
+          "com_error_m_max": 6.744399854651208e-17,
+          "fk_position_error_m_max": 2.6209972533416883e-16,
+          "fk_rotation_error_max": 1.887379141862766e-15,
+          "jacobian_error_max": 1.7763568394002505e-15,
+          "gravity_load_error_max": 4.0657581468206416e-19
+        },
+        "rms_errors": {
+          "mass_error_kg": 8.673617379884035e-19,
+          "com_error_m": 4.305620400394432e-17,
+          "fk_position_error_m": 6.226885746582128e-17,
+          "fk_rotation_error": 6.919845732660347e-16,
+          "jacobian_error": 1.2568957739709457e-15,
+          "gravity_load_error": 3.187916730688157e-20
+        },
+        "error": null,
+        "recheck_provenance": "Rechecked after kinematics._load_cached_mesh optimization (post-5eda5d4)"
       }
     },
     {
