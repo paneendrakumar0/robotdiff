@@ -892,6 +892,60 @@ class ModelCache:
         repo_name = parts[1].removesuffix(".git")
         return f"https://codeload.github.com/{owner}/{repo_name}/tar.gz/{rep.revision}"
 
+    def _make_write_budget_checker(
+        self,
+        *,
+        slot_key: str | None = None,
+        staging_dir: Path | None = None,
+        dest_file: Path | None = None,
+    ) -> Callable[[int], None]:
+        """Track streaming/extraction growth incrementally without walking cache per chunk."""
+        target = staging_dir if staging_dir is not None else dest_file
+        inside_root = target is not None and target.is_relative_to(self.root)
+        staged_est = _dir_size_bytes(staging_dir) if staging_dir is not None else 0
+        other_bytes = 0
+        if self.max_cache_bytes > 0:
+            root_bytes = _dir_size_bytes(self.root)
+            if staging_dir is not None and inside_root:
+                other_bytes = max(0, root_bytes - staged_est)
+            else:
+                other_bytes = root_bytes
+
+        def _check(incoming_bytes: int) -> None:
+            nonlocal staged_est, other_bytes
+            staged_est += incoming_bytes
+            if staging_dir is not None and staged_est > int(
+                self.last_fetch_stats.get("peak_staging_bytes", 0)
+            ):
+                self.last_fetch_stats["peak_staging_bytes"] = staged_est
+            if self.max_cache_bytes <= 0 or (other_bytes + staged_est) <= self.max_cache_bytes:
+                return
+            if staging_dir is not None:
+                staged_disk = _dir_size_bytes(staging_dir)
+                staged_est = staged_disk + incoming_bytes
+                if (other_bytes + staged_est) <= self.max_cache_bytes:
+                    return
+            self._prune_unlocked(
+                max_bytes=max(0, self.max_cache_bytes - staged_est),
+                preserve_keys={slot_key} if slot_key else None,
+            )
+            root_after = _dir_size_bytes(self.root)
+            if staging_dir is not None:
+                staged_disk = _dir_size_bytes(staging_dir)
+                staged_est = staged_disk + incoming_bytes
+                other_bytes = max(0, root_after - staged_disk) if inside_root else root_after
+            elif inside_root:
+                already_written = staged_est - incoming_bytes
+                other_bytes = max(0, root_after - already_written)
+            else:
+                other_bytes = root_after
+            if (other_bytes + staged_est) > self.max_cache_bytes:
+                raise RobotDiffError(
+                    f"Download or extraction exceeds cache budget of {self.max_cache_bytes} bytes"
+                )
+
+        return _check
+
     def _check_write_budget(
         self,
         incoming_bytes: int,
@@ -899,27 +953,7 @@ class ModelCache:
         slot_key: str | None = None,
         staging_dir: Path | None = None,
     ) -> None:
-        if staging_dir is not None and staging_dir.exists():
-            staged = _dir_size_bytes(staging_dir) + incoming_bytes
-            if staged > int(self.last_fetch_stats.get("peak_staging_bytes", 0)):
-                self.last_fetch_stats["peak_staging_bytes"] = staged
-        if self.max_cache_bytes <= 0:
-            return
-        total_now = _dir_size_bytes(self.root)
-        if staging_dir is not None and not staging_dir.is_relative_to(self.root):
-            total_now += _dir_size_bytes(staging_dir)
-        if total_now + incoming_bytes > self.max_cache_bytes:
-            self._prune_unlocked(
-                max_bytes=max(0, self.max_cache_bytes - incoming_bytes),
-                preserve_keys={slot_key} if slot_key else None,
-            )
-            rechecked = _dir_size_bytes(self.root)
-            if staging_dir is not None and not staging_dir.is_relative_to(self.root):
-                rechecked += _dir_size_bytes(staging_dir)
-            if rechecked + incoming_bytes > self.max_cache_bytes:
-                raise RobotDiffError(
-                    f"Download or extraction exceeds cache budget of {self.max_cache_bytes} bytes"
-                )
+        self._make_write_budget_checker(slot_key=slot_key, staging_dir=staging_dir)(incoming_bytes)
 
     def _fetch_git(
         self, rep: ModelRepresentation, slot_root: Path, *, slot_key: str | None = None
@@ -1051,8 +1085,8 @@ class ModelCache:
                     max_bytes=max_uncompressed,
                     strip_top_dir=True,
                     include_predicate=lambda rel: _matches_sparse_patterns(rel, patterns),
-                    before_write=lambda n: self._check_write_budget(
-                        n, slot_key=key, staging_dir=tmp_dir
+                    before_write=self._make_write_budget_checker(
+                        slot_key=key, staging_dir=tmp_dir
                     ),
                 )
                 archive_sha256 = stream.digest.hexdigest()
@@ -1093,8 +1127,8 @@ class ModelCache:
                 zip_path,
                 extract_dir,
                 max_bytes=self.max_model_bytes,
-                before_write=lambda n: self._check_write_budget(
-                    n, slot_key=key, staging_dir=tmp_dir
+                before_write=self._make_write_budget_checker(
+                    slot_key=key, staging_dir=tmp_dir
                 ),
             )
             zip_path.unlink(missing_ok=True)
@@ -1157,6 +1191,9 @@ class ModelCache:
                         f"Remote asset '{url}' exceeds max_model_bytes ({self.max_model_bytes})"
                     )
                 self._check_disk_headroom(dest.parent, required_bytes=int(content_len or 0))
+                budget_check = self._make_write_budget_checker(
+                    slot_key=slot_key, staging_dir=staging_dir, dest_file=dest
+                )
                 with dest.open("wb") as handle:
                     while chunk := resp.read(65536):
                         total += len(chunk)
@@ -1164,9 +1201,7 @@ class ModelCache:
                             raise RobotDiffError(
                                 f"Download from '{url}' exceeded size limit {self.max_model_bytes}"
                             )
-                        self._check_write_budget(
-                            len(chunk), slot_key=slot_key, staging_dir=staging_dir
-                        )
+                        budget_check(len(chunk))
                         digest.update(chunk)
                         handle.write(chunk)
         except OSError as exc:
