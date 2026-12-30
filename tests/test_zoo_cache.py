@@ -653,3 +653,40 @@ def test_prune_accounts_for_index_metadata_overhead(tmp_path: Path) -> None:
     assert root_bytes <= cache.max_cache_bytes
 
 
+def test_repo_slug_compaction_and_rlimit_fsize_translation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Long local repository paths stay bounded under Windows MAX_PATH, and fast
+    kernel RLIMIT_FSIZE git fetch aborts map cleanly to budget errors on POSIX."""
+    from robotdiff.zoo.cache import _repo_slug
+
+    assert _repo_slug("https://github.com/frankaemika/franka_description") == (
+        "frankaemika_franka_description"
+    )
+    long_win = (
+        "C:/Users/runneradmin/AppData/Local/Temp/pytest-of-runneradmin/"
+        "pytest-0/test_disk_exhaustion_corrupt_cleanup/r2"
+    )
+    compacted = _repo_slug(long_win)
+    assert len(compacted) <= 48
+    assert compacted != _repo_slug(long_win + "_other")
+
+    if os.name == "posix":
+        class _FakeProc:
+            returncode = 128
+
+            def communicate(self, timeout: float | None = None) -> tuple[str, str]:
+                return (
+                    "",
+                    "warning: filtering not recognized by server, ignoring\n"
+                    "fatal: fetch-pack: invalid index-pack output\n",
+                )
+
+            def kill(self) -> None:
+                pass
+
+        cache = ModelCache(tmp_path / "rlimit_cache", max_cache_mb=1, max_model_mb=250)
+        monkeypatch.setattr("robotdiff.zoo.cache.subprocess.Popen", lambda *a, **kw: _FakeProc())
+        with pytest.raises(RobotDiffError, match="cache budget"):
+            cache._run_git(tmp_path, "fetch", "--depth", "1", fsize_limit_bytes=1_048_576)
+
