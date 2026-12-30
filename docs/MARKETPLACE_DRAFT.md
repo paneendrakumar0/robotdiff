@@ -51,3 +51,13 @@ jobs:
         with:
           sarif_file: robotdiff.sarif
 ```
+
+---
+
+## GitHub Repository Metadata (Prepared — Not Applied Yet)
+
+- **Repository Description:**
+  `Zero-ROS semantic diff, kinematics/inertia/collision audit, 3D ghost viewer, CI Action, MCP server, and Model Zoo for URDF, Xacro, MJCF, SDF, and OpenUSD.`
+- **Repository Topics (`18` / `20` GitHub max):**
+  `robotics`, `ros2`, `urdf`, `xacro`, `mjcf`, `mujoco`, `sdf`, `openusd`, `gazebo`, `kinematics`, `simulation`, `self-collision`, `github-action`, `pre-commit`, `mcp`, `sarif`, `ci-cd`, `python`
+

@@ -63,6 +63,25 @@ robotdiff-mcp = "robotdiff.mcp_server:main"
 requires = ["uv_build>=0.9.0,<0.15.0"]
 build-backend = "uv_build"
 
+[tool.uv.build-backend]
+source-exclude = [
+    ".research/**",
+    "research/**",
+    "robotdiff-research/**",
+    "docs/PAPER_OUTLINE.md",
+    "docs/BENCHMARK_TABLES.md",
+    "*manuscript*",
+    "*.tex",
+    "*.bib",
+]
+wheel-exclude = [
+    "*.tex",
+    "*.bib",
+    "*manuscript*",
+    "*PAPER_OUTLINE*",
+    "*BENCHMARK_TABLES*",
+]
+
 [dependency-groups]
 dev = [
     "hypothesis>=6.0",
