@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import math
 import os
 import struct
@@ -296,6 +297,14 @@ def _iter_uri_root_candidates(
     base_dir: Path | None,
 ) -> list[Path]:
     candidates: list[Path] = []
+    pkg_map_raw = os.environ.get("ROBOTDIFF_PACKAGE_MAP", "").strip()
+    if pkg_map_raw:
+        try:
+            pkg_map = json.loads(pkg_map_raw)
+            if isinstance(pkg_map, dict) and name in pkg_map:
+                candidates.append(Path(str(pkg_map[name])))
+        except (ValueError, OSError):
+            pass
     if base_dir is not None:
         current = base_dir.resolve()
         for _ in range(8):
@@ -336,8 +345,12 @@ def _iter_uri_root_candidates(
             else:
                 if root.name == name:
                     candidates.append(root)
+                if scheme == "package://" and _package_xml_matches(root, name):
+                    candidates.append(root)
                 candidates.append(root / name)
                 if scheme == "model://":
+                    if _model_config_matches(root, name):
+                        candidates.append(root)
                     candidates.append(root / "models" / name)
     return candidates
 
@@ -509,6 +522,16 @@ def resolve_mesh_path(
         search_dirs.extend(extra_dirs)
     if base_dir is not None:
         search_dirs.append(base_dir)
+        if base_dir.name.lower() in {
+            "urdf",
+            "xacro",
+            "sdf",
+            "mjcf",
+            "xml",
+            "usd",
+            "robots",
+        }:
+            search_dirs.append(base_dir.parent)
 
     has_parent_hop = ".." in uri.replace("\\", "/").split("/")
     for directory in search_dirs:

@@ -411,14 +411,21 @@ def _parse_geom_container(
         scale_raw = shape.get("scale")
         scale = (1.0, 1.0, 1.0)
         if scale_raw is not None:
-            svec = parse_float_vector(
-                scale_raw,
-                expected_len=3,
-                field_name="mesh@scale",
-                elem=shape,
-                file_path=file_path,
-            )
-            scale = (svec[0], svec[1], svec[2])
+            tokens = scale_raw.strip().split()
+            if len(tokens) == 1:
+                scalar = parse_float(
+                    tokens[0], field_name="mesh@scale", elem=shape, file_path=file_path
+                )
+                scale = (scalar, scalar, scalar)
+            else:
+                svec = parse_float_vector(
+                    scale_raw,
+                    expected_len=3,
+                    field_name="mesh@scale",
+                    elem=shape,
+                    file_path=file_path,
+                )
+                scale = (svec[0], svec[1], svec[2])
 
         resolved, exists = resolve_mesh_path(raw_uri, base_dir=base_dir)
         if not exists:
@@ -482,11 +489,14 @@ def _parse_joint(
         )
     parent = require_attr(parent_elem, "link", file_path=file_path)
     if parent not in links:
-        raise ParseError(
-            f"Joint '{name}' references unknown parent link '{parent}'",
-            file_path=file_path,
-            line=parent_elem.sourceline,
-        )
+        if parent == "world":
+            links["world"] = Link(name="world", mass=0.0, has_inertial=False)
+        else:
+            raise ParseError(
+                f"Joint '{name}' references unknown parent link '{parent}'",
+                file_path=file_path,
+                line=parent_elem.sourceline,
+            )
 
     child_elem = elem.find("child")
     if child_elem is None:
@@ -926,8 +936,12 @@ def _parse_transmissions(
             joint_reductions.append(_parse_optional_reduction(j_elem, file_path=file_path))
 
         t_actuators: list[TransmissionActuator] = []
-        for a_idx, a_elem in enumerate(tr_elem.findall("actuator")):
-            aname = require_attr(a_elem, "name", file_path=file_path)
+        act_elems = tr_elem.findall("actuator")
+        for a_idx, a_elem in enumerate(act_elems):
+            raw_aname = (a_elem.get("name") or "").strip()
+            aname = raw_aname or (
+                f"{tname}_actuator" if len(act_elems) == 1 else f"{tname}_actuator_{a_idx}"
+            )
             red = _parse_optional_reduction(a_elem, file_path=file_path)
             if red is None and a_idx < len(joint_reductions):
                 red = joint_reductions[a_idx]

@@ -1,0 +1,318 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/paneendrakumar0/robotdiff/blob/main/src/robotdiff/zoo/registry.schema.json",
+  "title": "RobotDiff Model Zoo Registry Schema",
+  "description": "Machine-readable schema for curated physical robot entries and multi-format representations.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "registry_version",
+    "generated_at",
+    "summary",
+    "models"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "registry_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "generated_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "unique_physical_robots",
+        "total_representations",
+        "ecosystems",
+        "formats",
+        "statuses"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "unique_physical_robots": { "type": "integer", "minimum": 0 },
+        "total_representations": { "type": "integer", "minimum": 0 },
+        "ecosystems": {
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        },
+        "formats": {
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        },
+        "statuses": {
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "models": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/ZooModelEntry" }
+    }
+  },
+  "$defs": {
+    "RobotCategory": {
+      "type": "string",
+      "enum": [
+        "industrial_manipulator",
+        "manipulator",
+        "humanoid",
+        "quadruped",
+        "mobile_robot",
+        "mobile_manipulator",
+        "robotic_hand",
+        "drone",
+        "autonomous_vehicle",
+        "legged_wheeled",
+        "simulation_benchmark",
+        "educational"
+      ]
+    },
+    "DescriptionFormat": {
+      "type": "string",
+      "enum": ["urdf", "xacro", "mjcf", "sdf", "usd"]
+    },
+    "SourceEcosystem": {
+      "type": "string",
+      "enum": [
+        "robot_descriptions",
+        "mujoco_menagerie",
+        "ros_industrial",
+        "gazebo_fuel",
+        "nvidia_isaac_sim",
+        "drake_models",
+        "example_robot_data",
+        "manufacturer_repo",
+        "university_lab"
+      ]
+    },
+    "ValidationStatus": {
+      "type": "string",
+      "enum": [
+        "passed",
+        "partially_supported",
+        "unsupported",
+        "upstream_invalid",
+        "unresolved",
+        "not_run"
+      ]
+    },
+    "CheckOutcome": {
+      "type": "string",
+      "enum": ["passed", "partial", "failed", "skipped", "not_applicable", "not_run"]
+    },
+    "DependencySpec": {
+      "type": "object",
+      "required": ["ros_packages", "package_map", "xacro_args", "external_includes", "python_extras"],
+      "additionalProperties": false,
+      "properties": {
+        "ros_packages": { "type": "array", "items": { "type": "string" } },
+        "package_map": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "xacro_args": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "external_includes": { "type": "array", "items": { "type": "string" } },
+        "python_extras": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "IntegrityInfo": {
+      "type": "object",
+      "required": ["revision", "entry_sha256", "archive_sha256", "verified_bytes"],
+      "additionalProperties": false,
+      "properties": {
+        "revision": { "type": "string", "minLength": 1 },
+        "entry_sha256": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "archive_sha256": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "verified_bytes": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    },
+    "ValidationChecks": {
+      "type": "object",
+      "required": [
+        "parse",
+        "hierarchy",
+        "joint_limits",
+        "mass_inertia",
+        "meshes",
+        "fk",
+        "jacobian",
+        "gravity",
+        "collision",
+        "render",
+        "impact"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "parse": { "$ref": "#/$defs/CheckOutcome" },
+        "hierarchy": { "$ref": "#/$defs/CheckOutcome" },
+        "joint_limits": { "$ref": "#/$defs/CheckOutcome" },
+        "mass_inertia": { "$ref": "#/$defs/CheckOutcome" },
+        "meshes": { "$ref": "#/$defs/CheckOutcome" },
+        "fk": { "$ref": "#/$defs/CheckOutcome" },
+        "jacobian": { "$ref": "#/$defs/CheckOutcome" },
+        "gravity": { "$ref": "#/$defs/CheckOutcome" },
+        "collision": { "$ref": "#/$defs/CheckOutcome" },
+        "render": { "$ref": "#/$defs/CheckOutcome" },
+        "impact": { "$ref": "#/$defs/CheckOutcome" }
+      }
+    },
+    "ValidationMetrics": {
+      "type": "object",
+      "required": [
+        "links",
+        "joints",
+        "actuated_dof",
+        "total_mass_kg",
+        "com_world_m",
+        "reach_mm",
+        "missing_mesh_count",
+        "warning_count",
+        "error_count",
+        "execution_seconds"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "links": { "type": ["integer", "null"], "minimum": 0 },
+        "joints": { "type": ["integer", "null"], "minimum": 0 },
+        "actuated_dof": { "type": ["integer", "null"], "minimum": 0 },
+        "total_mass_kg": { "type": ["number", "null"] },
+        "com_world_m": {
+          "type": ["array", "null"],
+          "items": { "type": "number" },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "reach_mm": { "type": ["number", "null"] },
+        "missing_mesh_count": { "type": "integer", "minimum": 0 },
+        "warning_count": { "type": "integer", "minimum": 0 },
+        "error_count": { "type": "integer", "minimum": 0 },
+        "execution_seconds": { "type": ["number", "null"], "minimum": 0 }
+      }
+    },
+    "RepresentationValidation": {
+      "type": "object",
+      "required": ["status", "reason", "checks", "metrics", "supported_operations", "tested_at"],
+      "additionalProperties": false,
+      "properties": {
+        "status": { "$ref": "#/$defs/ValidationStatus" },
+        "reason": { "type": ["string", "null"] },
+        "checks": { "$ref": "#/$defs/ValidationChecks" },
+        "metrics": { "$ref": "#/$defs/ValidationMetrics" },
+        "supported_operations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["parse", "audit", "fk", "jacobian", "gravity", "collision", "render", "impact", "diff"]
+          }
+        },
+        "tested_at": { "type": ["string", "null"] }
+      }
+    },
+    "ModelRepresentation": {
+      "type": "object",
+      "required": [
+        "id",
+        "format",
+        "source_ecosystem",
+        "source_type",
+        "repository",
+        "revision",
+        "entry_point",
+        "asset_dirs",
+        "dependencies",
+        "license",
+        "asset_license",
+        "redistribution_allowed",
+        "license_blocker",
+        "dof",
+        "variant",
+        "integrity",
+        "validation"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "format": { "$ref": "#/$defs/DescriptionFormat" },
+        "source_ecosystem": { "$ref": "#/$defs/SourceEcosystem" },
+        "source_type": { "type": "string", "enum": ["git", "fuel", "http"] },
+        "repository": { "type": "string", "pattern": "^https://" },
+        "revision": { "type": "string", "minLength": 1 },
+        "entry_point": { "type": "string", "minLength": 1 },
+        "asset_dirs": { "type": "array", "items": { "type": "string" } },
+        "dependencies": { "$ref": "#/$defs/DependencySpec" },
+        "license": { "type": "string", "minLength": 1 },
+        "asset_license": { "type": "string", "minLength": 1 },
+        "redistribution_allowed": { "type": "boolean" },
+        "license_blocker": { "type": ["string", "null"] },
+        "description_license": { "type": ["string", "null"] },
+        "visual_mesh_license": { "type": ["string", "null"] },
+        "collision_mesh_license": { "type": ["string", "null"] },
+        "texture_license": { "type": ["string", "null"] },
+        "attribution_notice": { "type": ["string", "null"] },
+        "usage_restrictions": { "type": ["string", "null"] },
+        "auto_download_allowed": { "type": "boolean" },
+        "download_restriction": { "type": ["string", "null"] },
+        "dof": { "type": ["integer", "null"], "minimum": 0 },
+        "variant": { "type": ["string", "null"] },
+        "integrity": { "$ref": "#/$defs/IntegrityInfo" },
+        "validation": { "$ref": "#/$defs/RepresentationValidation" }
+      }
+    },
+    "ZooModelEntry": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "manufacturer",
+        "category",
+        "dof",
+        "variants",
+        "primary_format",
+        "validation_status",
+        "supported_operations",
+        "representations"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$" },
+        "name": { "type": "string", "minLength": 1 },
+        "manufacturer": { "type": "string", "minLength": 1 },
+        "category": { "$ref": "#/$defs/RobotCategory" },
+        "dof": { "type": ["integer", "null"], "minimum": 0 },
+        "variants": { "type": "array", "items": { "type": "string" } },
+        "primary_format": { "$ref": "#/$defs/DescriptionFormat" },
+        "validation_status": { "$ref": "#/$defs/ValidationStatus" },
+        "supported_operations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["parse", "audit", "fk", "jacobian", "gravity", "collision", "render", "impact", "diff"]
+          }
+        },
+        "description": { "type": "string" },
+        "representations": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/ModelRepresentation" }
+        }
+      }
+    }
+  }
+}

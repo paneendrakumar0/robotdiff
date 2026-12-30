@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0",
+  "stages": [
+    {
+      "stage": 100,
+      "timeout_seconds": 120,
+      "memory_mib": 4096,
+      "elapsed_seconds": 141.603,
+      "cache_dir": "/dev/shm/robotdiff-zoo-cache",
+      "cache_slots": 55,
+      "cache_total_bytes": 8627496766,
+      "cache_total_mib": 8227.82,
+      "peak_worker_rss_kib": 1449160,
+      "peak_worker_rss_rep": "franka_emika_panda@urdf_5",
+      "median_worker_rss_kib": 180704,
+      "counts": {
+        "unique_physical_robots": 100,
+        "total_representations": 223,
+        "successfully_downloaded": 209,
+        "successfully_parsed": 205,
+        "reused_prior_representations": 0,
+        "evaluated_this_stage": 209,
+        "fully_validated": 88,
+        "partially_supported": 10,
+        "unsupported": 0,
+        "upstream_invalid": 1,
+        "unresolved": 1,
+        "not_run": 0,
+        "licensing_blockers": 30,
+        "representation_status_counts": {
+          "passed": 164,
+          "partially_supported": 37,
+          "unsupported": 0,
+          "upstream_invalid": 5,
+          "unresolved": 17,
+          "not_run": 0
+        }
+      }
+    },
+    {
+      "stage": 200,
+      "timeout_seconds": 120,
+      "memory_mib": 4096,
+      "elapsed_seconds": 226.613,
+      "cache_dir": "/dev/shm/robotdiff-zoo-cache",
+      "cache_slots": 75,
+      "cache_total_bytes": 9535266864,
+      "cache_total_mib": 9093.54,
+      "peak_worker_rss_kib": 1449160,
+      "peak_worker_rss_rep": "franka_emika_panda@urdf_5",
+      "median_worker_rss_kib": 186860,
+      "counts": {
+        "unique_physical_robots": 200,
+        "total_representations": 335,
+        "successfully_downloaded": 305,
+        "successfully_parsed": 284,
+        "reused_prior_representations": 223,
+        "evaluated_this_stage": 96,
+        "fully_validated": 133,
+        "partially_supported": 34,
+        "unsupported": 0,
+        "upstream_invalid": 5,
+        "unresolved": 28,
+        "not_run": 0,
+        "licensing_blockers": 42,
+        "representation_status_counts": {
+          "passed": 218,
+          "partially_supported": 62,
+          "unsupported": 0,
+          "upstream_invalid": 10,
+          "unresolved": 45,
+          "not_run": 0
+        }
+      }
+    }
+  ]
+}

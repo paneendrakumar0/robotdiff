@@ -1,0 +1,621 @@
+{
+  "schema_version": "1.0",
+  "git_commit": "cd20ec3fac09085fde3376c02c2d5161227e9ebf",
+  "count": 20,
+  "tolerance_note": "Original strict 1e-8 tolerance retained for every quantity.",
+  "results": [
+    {
+      "model_id": "isaac_isaacgym_ant",
+      "representation_id": "isaac_isaacgym_ant@mjcf",
+      "prev_status": "partially_supported",
+      "prev_mass_inertia": "partial",
+      "prev_mass_kg": 0.0,
+      "new_status": "passed",
+      "new_mass_inertia": "passed",
+      "new_mass_kg": 0.91088,
+      "new_reason": "All applicable validation checks passed",
+      "mujoco_100_pose": {
+        "passed": true,
+        "tolerance": 1e-08,
+        "max_errors": {
+          "mass_error_kg_max": 3.3306690738754696e-16,
+          "com_error_m_max": 4.445768331151997e-16,
+          "fk_position_error_m_max": 7.850462293418876e-17,
+          "fk_rotation_error_max": 4.440892098500626e-16,
+          "jacobian_error_max": 1.1102230246251565e-16,
+          "gravity_load_error_max": 2.220446049250313e-16
+        },
+        "rms_errors": {
+          "mass_error_kg": 3.3306690738754696e-16,
+          "com_error_m": 1.4937672143419527e-16,
+          "fk_position_error_m": 1.530336829712622e-17,
+          "fk_rotation_error": 1.2457819446865633e-16,
+          "jacobian_error": 8.737497524778478e-17,
+          "gravity_load_error": 5.640356825816417e-17
+        },
+        "error": null
+      }
+    },
+    {
+      "model_id": "isaac_isaacgym_humanoid",
+      "representation_id": "isaac_isaacgym_humanoid@mjcf",
+      "prev_status": "partially_supported",
+      "prev_mass_inertia": "partial",
+      "prev_mass_kg": 0.0,
+      "new_status": "partially_supported",
+      "new_mass_inertia": "partial",
+      "new_mass_kg": 40.844021,
+      "new_reason": "mass_inertia=partial",
+      "mujoco_100_pose": {
+        "passed": false,
+        "tolerance": null,
+        "max_errors": null,
+        "rms_errors": null,
+        "error": "MuJoCo worker exit 1: Traceback (most recent call last):\n  File \"/home/paneendra/projects/urdfdiff/scripts/check_zoo_mjcf_reference.py\", line 29, in <module>\n    main()\n  File \"/home/paneendra/projects/urdfdiff/scripts/check_zoo_mjcf_reference.py\", line 24, in main\n    result = verify_against_mujoco(cached, num_poses=100, tolerance=1e-8)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/paneendra/projects/urdfdiff/src/robotdiff/zoo/cross_format.py\", line 255, in verify_against_mujoco\n    mj_model = mujoco.MjModel.from_xml_path(str(cached.entry_path))\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: Error: material 'grid' not found in geom 0\nElement name 'floor', id 0, line 35\n"
+      }
+    },
+    {
+      "model_id": "mujoco_humanoid",
+      "representation_id": "mujoco_humanoid@mjcf",
+      "prev_status": "partially_supported",
+      "prev_mass_inertia": "partial",
+      "prev_mass_kg": 0.0,
+      "new_status": "partially_supported",
+      "new_mass_inertia": "partial",
+      "new_mass_kg": 40.844021,
+      "new_reason": "mass_inertia=partial",
+      "mujoco_100_pose": {
+        "passed": true,
+        "tolerance": 1e-08,
+        "max_errors": {
+          "mass_error_kg_max": 7.105427357601002e-15,
+          "com_error_m_max": 4.475989973903898e-16,
+          "fk_position_error_m_max": 7.108895957933346e-16,
+          "fk_rotation_error_max": 7.771561172376096e-16,
+          "jacobian_error_max": 8.881784197001252e-16,
+          "gravity_load_error_max": 5.684341886080802e-14
+        },
+        "rms_errors": {
+          "mass_error_kg": 7.105427357601002e-15,
+          "com_error_m": 2.0451553853084912e-16,
+          "fk_position_error_m": 1.409879498144785e-16,
+          "fk_rotation_error": 2.5801277076962894e-16,
+          "jacobian_error": 4.282338787618068e-16,
+          "gravity_load_error": 5.4166760672637936e-15
+        },
+        "error": null
+      }
+    },
+    {
+      "model_id": "rainbow_robotics_rby1",
+      "representation_id": "rainbow_robotics_rby1@mjcf_2",
+      "prev_status": "partially_supported",
+      "prev_mass_inertia": "partial",
+      "prev_mass_kg": 127.565444,
+      "new_status": "unsupported",
+      "new_mass_inertia": "partial",
+      "new_mass_kg": 131.270269,
+      "new_reason": "MJCF equality constraints exceed tree-based kinematics scope",
+      "mujoco_100_pose": {
+        "passed": false,
+        "tolerance": null,
+        "max_errors": null,
+        "rms_errors": null,
+        "error": "MuJoCo worker exit 1: Traceback (most recent call last):\n  File \"/home/paneendra/projects/urdfdiff/scripts/check_zoo_mjcf_reference.py\", line 29, in <module>\n    main()\n  File \"/home/paneendra/projects/urdfdiff/scripts/check_zoo_mjcf_reference.py\", line 24, in main\n    result = verify_against_mujoco(cached, num_poses=100, tolerance=1e-8)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/paneendra/projects/urdfdiff/src/robotdiff/zoo/cross_format.py\", line 255, in verify_against_mujoco\n    mj_model = mujoco.MjModel.from_xml_path(str(cached.entry_path))\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: XML Error: File 'assets/WHEEL/geoms.xml' already included\nElement 'include', line 0\n\n"
+      }
+    },
+    {
+      "model_id": "unitree_h2",
+      "representation_id": "unitree_h2@mjcf",
+      "prev_status": "partially_supported",
+      "prev_mass_inertia": "partial",
+      "prev_mass_kg": 67.039757,
+      "new_status": "passed",
+      "new_mass_inertia": "passed",
+      "new_mass_kg": 71.28785,
+      "new_reason": "All applicable validation checks passed",
+      "mujoco_100_pose": {
+        "passed": true,
+        "tolerance": 1e-08,
+        "max_errors": {
+          "mass_error_kg_max": 1.4210854715202004e-14,
+          "com_error_m_max": 8.888828717468144e-16,
+          "fk_position_error_m_max": 9.586729210015212e-16,
+          "fk_rotation_error_max": 1.1102230246251565e-15,
+          "jacobian_error_max": 1.4988010832439613e-15,
+          "gravity_load_error_max": 4.973799150320701e-14
+        },
+        "rms_errors": {
+          "mass_error_kg": 1.4210854715202004e-14,
+          "com_error_m": 3.515996515509818e-16,
+          "fk_position_error_m": 1.9835698534705507e-16,
+          "fk_rotation_error": 3.8944295588735604e-16,
+          "jacobian_error": 5.935204712733354e-16,
+          "gravity_load_error": 5.702326426476282e-15
+        },
+        "error": null
+      }
+    },
+    {
+      "model_id": "flexiv_rizon4",
+      "representation_id": "flexiv_rizon4@mjcf",
+      "prev_status": "partially_supported",
+      "prev_mass_inertia": "partial",
+      "prev_mass_kg": 16.295,
+      "new_status": "passed",
+      "new_mass_inertia": "passed",
+      "new_mass_kg": 18.169882,
+      "new_reason": "All applicable validation checks passed",
+      "mujoco_100_pose": {
+        "passed": true,
+        "tolerance": 1e-08,
+        "max_errors": {
+          "mass_error_kg_max": 1.0658141036401503e-14,
+          "com_error_m_max": 5.765966151911114e-16,
+          "fk_position_error_m_max": 7.135936359693696e-16,
+          "fk_rotation_error_max": 1.2212453270876722e-15,
+          "jacobian_error_max": 1.4710455076283324e-15,
+          "gravity_load_error_max": 2.1316282072803006e-14
+        },
+        "rms_errors": {
+          "mass_error_kg": 1.0658141036401503e-14,
+          "com_error_m": 3.037396563963778e-16,
+          "fk_position_error_m": 1.2064529254529596e-16,
+          "fk_rotation_error": 3.3179502499435663e-16,
+          "jacobian_error": 5.527833627794392e-16,
+          "gravity_load_error": 3.7090709415427e-15
+        },
+        "error": null
+      }
+    },
+    {
+      "model_id": "flybody",
+      "representation_id": "flybody@mjcf",
+      "prev_status": "partially_supported",
+      "prev_mass_inertia": "failed",
+      "prev_mass_kg": 0.000356,
+      "new_status": "partially_supported",
+      "new_mass_inertia": "failed",
+      "new_mass_kg": 0.000985,
+      "new_reason": "mass_inertia=failed",
+      "mujoco_100_pose": {
+        "passed": true,
+        "tolerance": 1e-08,
+        "max_errors": {
+          "mass_error_kg_max": 8.673617379884035e-19,
+          "com_error_m_max": 6.744399854651208e-17,
+          "fk_position_error_m_max": 2.6209972533416883e-16,
+          "fk_rotation_error_max": 1.887379141862766e-15,
+          "jacobian_error_max": 1.7763568394002505e-15,
+          "gravity_load_error_max": 4.0657581468206416e-19
+        },
+        "rms_errors": {
+          "mass_error_kg": 8.673617379884035e-19,
+          "com_error_m": 4.305620400394432e-17,
+          "fk_position_error_m": 6.226885746582128e-17,
+          "fk_rotation_error": 6.919845732660347e-16,
+          "jacobian_error": 1.2568957739709457e-15,
+          "gravity_load_error": 3.187916730688157e-20
+        },
+        "error": null,
+        "recheck_provenance": "Rechecked after kinematics._load_cached_mesh optimization (post-5eda5d4)"
+      }
+    },
+    {
+      "model_id": "franka_fr3",
+      "representation_id": "franka_fr3@mjcf",
+      "prev_status": "partially_supported",
+      "prev_mass_inertia": "partial",
+      "prev_mass_kg": 15.494813,
+      "new_status": "passed",
+      "new_mass_inertia": "passed",
+      "new_mass_kg": 18.315485,
+      "new_reason": "All applicable validation checks passed",
+      "mujoco_100_pose": {
+        "passed": true,
+        "tolerance": 1e-08,
+        "max_errors": {
+          "mass_error_kg_max": 1.0658141036401503e-14,
+          "com_error_m_max": 6.742162969878415e-16,
+          "fk_position_error_m_max": 1.0418512929668255e-15,
+          "fk_rotation_error_max": 2.55351295663786e-15,
+          "jacobian_error_max": 3.4416913763379853e-15,
+          "gravity_load_error_max": 5.684341886080802e-14
+        },
+        "rms_errors": {
+          "mass_error_kg": 1.0658141036401503e-14,
+          "com_error_m": 3.9341677408007477e-16,
+          "fk_position_error_m": 3.5115992407615364e-16,
+          "fk_rotation_error": 1.0469989642657898e-15,
+          "jacobian_error": 1.984615151973449e-15,
+          "gravity_load_error": 1.421567260832018e-14
+        },
+        "error": null
+      }
+    },
+    {
+      "model_id": "google_robot",
+      "representation_id": "google_robot@mjcf",
+      "prev_status": "partially_supported",
+      "prev_mass_inertia": "failed",
+      "prev_mass_kg": 8.855866,
+      "new_status": "passed",
+      "new_mass_inertia": "passed",
+      "new_mass_kg": 152.75302,
+      "new_reason": "All applicable validation checks passed",
+      "mujoco_100_pose": {
+        "passed": false,
+        "tolerance": 1e-08,
+        "max_errors": {
+          "mass_error_kg_max": 9.412314850010262e-05,
+          "com_error_m_max": 8.134563632858548e-07,
+          "fk_position_error_m_max": 9.019494489765868e-16,
+          "fk_rotation_error_max": 9.992007221626409e-16,
+          "jacobian_error_max": 1.4432899320127035e-15,
+          "gravity_load_error_max": 0.0009028224772364979
+        },
+        "rms_errors": {
+          "mass_error_kg": 9.41231485001026e-05,
+          "com_error_m": 5.604225813835585e-07,
+          "fk_position_error_m": 1.7090474381528195e-16,
+          "fk_rotation_error": 3.4075047458377695e-16,
+          "jacobian_error": 5.75496036510449e-16,
+          "gravity_load_error": 0.00020214082426773283
+        },
+        "error": null
+      }
+    },
+    {
+      "model_id": "hello_robot_stretch",
+      "representation_id": "hello_robot_stretch@mjcf",
+      "prev_status": "partially_supported",
+      "prev_mass_inertia": "failed",
+      "prev_mass_kg": 22.793677,
+      "new_status": "unsupported",
+      "new_mass_inertia": "partial",
+      "new_mass_kg": 22.793677,
+      "new_reason": "MJCF equality constraints exceed tree-based kinematics scope",
+      "mujoco_100_pose": {
+        "passed": true,
+        "tolerance": 1e-08,
+        "max_errors": {
+          "mass_error_kg_max": 3.552713678800501e-15,
+          "com_error_m_max": 4.942226878613639e-16,
+          "fk_position_error_m_max": 6.080941944488118e-16,
+          "fk_rotation_error_max": 1.7763568394002505e-15,
+          "jacobian_error_max": 2.3314683517128287e-15,
+          "gravity_load_error_max": 8.881784197001252e-16
+        },
+        "rms_errors": {
+          "mass_error_kg": 3.552713678800501e-15,
+          "com_error_m": 3.82340806760915e-16,
+          "fk_position_error_m": 1.3736458108747086e-16,
+          "fk_rotation_error": 6.275888664945473e-16,
+          "jacobian_error": 1.2978313947707452e-15,
+          "gravity_load_error": 1.1497361264730502e-16
+        },
+        "error": null
+      }
+    },
+    {
+      "model_id": "hello_robot_stretch_3",
+      "representation_id": "hello_robot_stretch_3@mjcf",
+      "prev_status": "partially_supported",
+      "prev_mass_inertia": "failed",
+      "prev_mass_kg": 23.695021,
+      "new_status": "unsupported",
+      "new_mass_inertia": "partial",
+      "new_mass_kg": 23.695021,
+      "new_reason": "MJCF equality constraints exceed tree-based kinematics scope",
+      "mujoco_100_pose": {
+        "passed": false,
+        "tolerance": 1e-08,
+        "max_errors": {
+          "mass_error_kg_max": 7.105427357601002e-15,
+          "com_error_m_max": 2.8013873284104704e-07,
+          "fk_position_error_m_max": 6.087272963323595e-16,
+          "fk_rotation_error_max": 1.5543122344752192e-15,
+          "jacobian_error_max": 2.1094237467877974e-15,
+          "gravity_load_error_max": 6.495394969019408e-05
+        },
+        "rms_errors": {
+          "mass_error_kg": 7.105427357601002e-15,
+          "com_error_m": 2.8013873243323017e-07,
+          "fk_position_error_m": 1.5541504301614018e-16,
+          "fk_rotation_error": 6.229103750340667e-16,
+          "jacobian_error": 1.2518224719016796e-15,
+          "gravity_load_error": 1.1568673886363332e-05
+        },
+        "error": null
+      }
+    },
+    {
+      "model_id": "iit_softfoot",
+      "representation_id": "iit_softfoot@mjcf",
+      "prev_status": "partially_supported",
+      "prev_mass_inertia": "partial",
+      "prev_mass_kg": 0.937152,
+      "new_status": "unsupported",
+      "new_mass_inertia": "partial",
+      "new_mass_kg": 0.937152,
+      "new_reason": "MJCF equality constraints exceed tree-based kinematics scope",
+      "mujoco_100_pose": {
+        "passed": true,
+        "tolerance": 1e-08,
+        "max_errors": {
+          "mass_error_kg_max": 1.3322676295501878e-15,
+          "com_error_m_max": 9.819592201549475e-17,
+          "fk_position_error_m_max": 3.3538984154915454e-16,
+          "fk_rotation_error_max": 2.6645352591003757e-15,
+          "jacobian_error_max": 3.164135620181696e-15,
+          "gravity_load_error_max": 2.220446049250313e-16
+        },
+        "rms_errors": {
+          "mass_error_kg": 1.3322676295501878e-15,
+          "com_error_m": 7.411233486026713e-17,
+          "fk_position_error_m": 1.3080757246397765e-16,
+          "fk_rotation_error": 1.0841424813667625e-15,
+          "jacobian_error": 2.1141806556423026e-15,
+          "gravity_load_error": 2.6232680361438442e-17
+        },
+        "error": null
+      }
+    },
+    {
+      "model_id": "ms_human_700",
+      "representation_id": "ms_human_700@mjcf",
+      "prev_status": "partially_supported",
+      "prev_mass_inertia": "partial",
+      "prev_mass_kg": 57.792,
+      "new_status": "unsupported",
+      "new_mass_inertia": "partial",
+      "new_mass_kg": 57.792,
+      "new_reason": "MJCF equality constraints exceed tree-based kinematics scope",
+      "mujoco_100_pose": {
+        "passed": false,
+        "tolerance": 1e-08,
+        "max_errors": {
+          "mass_error_kg_max": 2.4273168163645664,
+          "com_error_m_max": 0.01342692528528203,
+          "fk_position_error_m_max": 1.2287917140018453e-15,
+          "fk_rotation_error_max": 2.220446049250313e-15,
+          "jacobian_error_max": 1.9984014443252818e-15,
+          "gravity_load_error_max": 23.803846457201416
+        },
+        "rms_errors": {
+          "mass_error_kg": 2.427316816364566,
+          "com_error_m": 0.012227102853840837,
+          "fk_position_error_m": 3.338322716903788e-16,
+          "fk_rotation_error": 8.490698687177044e-16,
+          "jacobian_error": 7.617501838965739e-16,
+          "gravity_load_error": 4.108915679629774
+        },
+        "error": null
+      }
+    },
+    {
+      "model_id": "shadow_dexee",
+      "representation_id": "shadow_dexee@mjcf",
+      "prev_status": "partially_supported",
+      "prev_mass_inertia": "failed",
+      "prev_mass_kg": 4.139471,
+      "new_status": "passed",
+      "new_mass_inertia": "passed",
+      "new_mass_kg": 4.139471,
+      "new_reason": "All applicable validation checks passed",
+      "mujoco_100_pose": {
+        "passed": true,
+        "tolerance": 1e-08,
+        "max_errors": {
+          "mass_error_kg_max": 8.881784197001252e-16,
+          "com_error_m_max": 9.734276009136183e-17,
+          "fk_position_error_m_max": 1.210334856124346e-16,
+          "fk_rotation_error_max": 9.43689570931383e-16,
+          "jacobian_error_max": 9.992007221626409e-16,
+          "gravity_load_error_max": 6.245004513516506e-17
+        },
+        "rms_errors": {
+          "mass_error_kg": 8.881784197001252e-16,
+          "com_error_m": 5.817940544255141e-17,
+          "fk_position_error_m": 2.014660964425874e-17,
+          "fk_rotation_error": 2.7220614986102257e-16,
+          "jacobian_error": 3.6576857371404085e-16,
+          "gravity_load_error": 1.1387174826381858e-17
+        },
+        "error": null
+      }
+    },
+    {
+      "model_id": "sharpa_wave",
+      "representation_id": "sharpa_wave@mjcf",
+      "prev_status": "partially_supported",
+      "prev_mass_inertia": "failed",
+      "prev_mass_kg": 1.31511,
+      "new_status": "passed",
+      "new_mass_inertia": "passed",
+      "new_mass_kg": 1.31511,
+      "new_reason": "All applicable validation checks passed",
+      "mujoco_100_pose": {
+        "passed": true,
+        "tolerance": 1e-08,
+        "max_errors": {
+          "mass_error_kg_max": 4.440892098500626e-16,
+          "com_error_m_max": 1.4008630514924575e-16,
+          "fk_position_error_m_max": 8.778047897690082e-17,
+          "fk_rotation_error_max": 1.6653345369377348e-15,
+          "jacobian_error_max": 1.0547118733938987e-15,
+          "gravity_load_error_max": 6.938893903907228e-17
+        },
+        "rms_errors": {
+          "mass_error_kg": 4.440892098500626e-16,
+          "com_error_m": 1.0494261158213451e-16,
+          "fk_position_error_m": 2.522491140035709e-17,
+          "fk_rotation_error": 5.665848230459758e-16,
+          "jacobian_error": 5.608713628802078e-16,
+          "gravity_load_error": 1.0322095898993558e-17
+        },
+        "error": null
+      }
+    },
+    {
+      "model_id": "stanford_tidybot",
+      "representation_id": "stanford_tidybot@mjcf",
+      "prev_status": "partially_supported",
+      "prev_mass_inertia": "failed",
+      "prev_mass_kg": 69.0879,
+      "new_status": "unsupported",
+      "new_mass_inertia": "partial",
+      "new_mass_kg": 69.090505,
+      "new_reason": "MJCF equality constraints exceed tree-based kinematics scope",
+      "mujoco_100_pose": {
+        "passed": true,
+        "tolerance": 1e-08,
+        "max_errors": {
+          "mass_error_kg_max": 0.0,
+          "com_error_m_max": 3.9362553782237394e-16,
+          "fk_position_error_m_max": 1.700839530946115e-15,
+          "fk_rotation_error_max": 3.4416913763379853e-15,
+          "jacobian_error_max": 4.884981308350689e-15,
+          "gravity_load_error_max": 4.973799150320701e-14
+        },
+        "rms_errors": {
+          "mass_error_kg": 0.0,
+          "com_error_m": 2.2939498299840824e-16,
+          "fk_position_error_m": 7.465931159938011e-16,
+          "fk_rotation_error": 1.819019327135235e-15,
+          "jacobian_error": 2.5676877166176975e-15,
+          "gravity_load_error": 5.515925923914466e-15
+        },
+        "error": null
+      }
+    },
+    {
+      "model_id": "the_robot_studio_so101",
+      "representation_id": "the_robot_studio_so101@mjcf",
+      "prev_status": "partially_supported",
+      "prev_mass_inertia": "failed",
+      "prev_mass_kg": 0.644006,
+      "new_status": "passed",
+      "new_mass_inertia": "passed",
+      "new_mass_kg": 0.64545,
+      "new_reason": "All applicable validation checks passed",
+      "mujoco_100_pose": {
+        "passed": true,
+        "tolerance": 1e-08,
+        "max_errors": {
+          "mass_error_kg_max": 0.0,
+          "com_error_m_max": 1.2719202621569003e-16,
+          "fk_position_error_m_max": 3.243515426387745e-16,
+          "fk_rotation_error_max": 1.7763568394002505e-15,
+          "jacobian_error_max": 2.886579864025407e-15,
+          "gravity_load_error_max": 6.661338147750939e-16
+        },
+        "rms_errors": {
+          "mass_error_kg": 0.0,
+          "com_error_m": 6.678460183991628e-17,
+          "fk_position_error_m": 1.0138582044012391e-16,
+          "fk_rotation_error": 7.58964908059108e-16,
+          "jacobian_error": 1.2009336175674067e-15,
+          "gravity_load_error": 1.377804555019358e-16
+        },
+        "error": null
+      }
+    },
+    {
+      "model_id": "ufactory_lite6",
+      "representation_id": "ufactory_lite6@mjcf",
+      "prev_status": "partially_supported",
+      "prev_mass_inertia": "failed",
+      "prev_mass_kg": 7.57594,
+      "new_status": "partially_supported",
+      "new_mass_inertia": "failed",
+      "new_mass_kg": 7.57594,
+      "new_reason": "mass_inertia=failed",
+      "mujoco_100_pose": {
+        "passed": true,
+        "tolerance": 1e-08,
+        "max_errors": {
+          "mass_error_kg_max": 0.0,
+          "com_error_m_max": 2.2898349882893854e-16,
+          "fk_position_error_m_max": 3.632164660233972e-16,
+          "fk_rotation_error_max": 1.7763568394002505e-15,
+          "jacobian_error_max": 1.7763568394002505e-15,
+          "gravity_load_error_max": 8.881784197001252e-15
+        },
+        "rms_errors": {
+          "mass_error_kg": 0.0,
+          "com_error_m": 1.028376014249116e-16,
+          "fk_position_error_m": 1.1050897937313998e-16,
+          "fk_rotation_error": 5.002623435871075e-16,
+          "jacobian_error": 9.593620386641503e-16,
+          "gravity_load_error": 1.5863274950969275e-15
+        },
+        "error": null
+      }
+    },
+    {
+      "model_id": "umi_gripper",
+      "representation_id": "umi_gripper@mjcf",
+      "prev_status": "partially_supported",
+      "prev_mass_inertia": "partial",
+      "prev_mass_kg": 0.160162,
+      "new_status": "partially_supported",
+      "new_mass_inertia": "partial",
+      "new_mass_kg": 1.720288,
+      "new_reason": "mass_inertia=partial",
+      "mujoco_100_pose": {
+        "passed": true,
+        "tolerance": 1e-08,
+        "max_errors": {
+          "mass_error_kg_max": 2.6645352591003757e-15,
+          "com_error_m_max": 1.2412670766236366e-15,
+          "fk_position_error_m_max": 1.1594391321592913e-15,
+          "fk_rotation_error_max": 1.5543122344752192e-15,
+          "jacobian_error_max": 1.7763568394002505e-15,
+          "gravity_load_error_max": 1.2174341647199114e-14
+        },
+        "rms_errors": {
+          "mass_error_kg": 2.6645352591003757e-15,
+          "com_error_m": 6.994344821425102e-16,
+          "fk_position_error_m": 5.793223197366719e-16,
+          "fk_rotation_error": 8.388306773453739e-16,
+          "jacobian_error": 1.0522770262572048e-15,
+          "gravity_load_error": 5.739116294071028e-15
+        },
+        "error": null
+      }
+    },
+    {
+      "model_id": "wonik_allegro_hand",
+      "representation_id": "wonik_allegro_hand@mjcf",
+      "prev_status": "partially_supported",
+      "prev_mass_inertia": "failed",
+      "prev_mass_kg": 0.0,
+      "new_status": "passed",
+      "new_mass_inertia": "passed",
+      "new_mass_kg": 0.644496,
+      "new_reason": "All applicable validation checks passed",
+      "mujoco_100_pose": {
+        "passed": true,
+        "tolerance": 1e-08,
+        "max_errors": {
+          "mass_error_kg_max": 2.220446049250313e-16,
+          "com_error_m_max": 8.019696235715559e-17,
+          "fk_position_error_m_max": 1.0659731080981682e-16,
+          "fk_rotation_error_max": 1.0547118733938987e-15,
+          "jacobian_error_max": 6.661338147750939e-16,
+          "gravity_load_error_max": 4.85722573273506e-17
+        },
+        "rms_errors": {
+          "mass_error_kg": 2.220446049250313e-16,
+          "com_error_m": 6.860941321681057e-17,
+          "fk_position_error_m": 3.153822411816068e-17,
+          "fk_rotation_error": 4.0519562718799733e-16,
+          "jacobian_error": 4.753636520570213e-16,
+          "gravity_load_error": 9.896159024234129e-18
+        },
+        "error": null
+      }
+    }
+  ]
+}

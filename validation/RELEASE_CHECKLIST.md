@@ -1,41 +1,23 @@
-# v1.5.0 release readiness
+# Release Readiness Checklist (`v1.5.0rc1`)
 
-Updated: 2026-12-28. **Decision: CONDITIONALLY READY — AWAITING EXPLICIT APPROVAL FOR TAG / PUBLICATION.**
-No release tag (`v1.5.0`), PyPI/TestPyPI upload, or GitHub Marketplace publication has been created.
+Development tracks remain independent (no merges to `main`, release tags, PyPI uploads, or Marketplace publishing without explicit approval):
 
-| Gate | Status | Evidence or remaining work |
-|---|---|---|
-| Baseline 100-model benchmark | Verified on current code | [`normalized_final.json`](normalized_final.json) retains the exact 36/43/1/18/2 status counts across all reruns. |
-| Expanded standalone robots | Partial geometry support | Seven original extra inputs retain their results. The original Gen3 Lite URDF references 12 absent assets; a separately pinned official `ros2_kortex` URDF now parses/renders with zero missing meshes, but its mesh rights need review and its audit reports a zero-mass link plus self-collision. Newton four-bar's closed loop is explicitly unsupported. |
-| Articulated OpenUSD | Verified on open trees; closed loop flagged | `cartpole.usda` and `examples/six_dof_arm/v1.usda` × 100 random poses match `pxr.UsdPhysics` (`<= 3.23e-8` m FK, `<= 2.18e-6` N·m gravity) and Pinocchio 4.1.0 (`<= 1.85e-11` vs `v1.urdf`); `boxes_fourbar.usda` emits `unsupported_closed_loop_articulation`. |
-| Independent numerical checks | Verified within stated scope; new MJCF limits flagged | Fixed-base MJCF/URDF + moving floating-base (`v1.urdf`, Go2, G1, ANYmal B, Spot × 100 random $SE(3)$ poses, all `<= 3.20e-14`), primitive & STL triangle-mesh Coal 3.0.3 checks (`<= 5.15e-5` m vs `coal.Convex`, Unitree G1 325 pairs/pose, `0` false negatives vs BVH), and OpenUSD 100-pose checks. Additional pinned MJCF checks: 12/15 pass; Cassie equality constraints and Flexiv/FR3 implicit geometry mass are warned as unsupported/partial for affected quantities. |
-| Security, limits & render memory | Verified | XML/USD/Xacro/STL/MCP/git bounds, `use_xacro_cli` fork guard, triangle rendering budgets cutting Apptronik Apollo peak RSS from `1,256,940` to `258,172` KiB (`-79.5%`) and Fourier N1 from `1,067,928` to `295,740` KiB (`-72.3%`), plus `tests/test_security_and_action.py`. |
-| GitHub Action & fork PRs | Hardened; cross-account live blocker | Draft PR #2 verified gate, SARIF, sticky comment, image, and artifact; workflows enforce `contents: read`, fork PRs disable `use_xacro_cli` & asset pushes (`test_security_and_action.py`). Live cross-account fork PR blocked (`paneendrakumar0` single GitHub account). |
-| Hosted CI matrix | Verified on core commit `9ba1493` | [Run 52252213107](https://github.com/paneendrakumar0/robotdiff/actions/runs/52252213107) passed all six jobs: Ubuntu 3.10–3.13, Windows 3.12, and `macos-15-intel` 3.12. Latest local suite: `135 passed` + Ruff. |
-| Wheel, sdist, fresh install, MCP, pre-commit | Rebuilt and checked locally | Updated RC `7831040` built both artifacts; `twine check` passed; clean wheel/sdist installs report `1.5.0rc1`; installed wheel JSON audit and MCP initialize/tools/audit passed; `pre-commit try-repo` passed. |
-| License and dependencies | Audited; zero copyleft | [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md): MIT package + 26 permissive runtime deps; external `NOASSERTION` benchmark repos remain unbundled outside wheel/sdist. |
-| TestPyPI and publication | Not authorized | Awaiting explicit release approval. Do not tag, upload to PyPI/TestPyPI, publish to Marketplace, or move `v1` without approval. |
+1. **Core PR #3 (`validation/final-engineering`):** Independent core parsers, kinematics, collision, CLI, MCP, Action, pre-commit, and Core validation baseline.
+2. **Model Zoo PR #4 (`feature/model-zoo`):** Offline `500`-robot / `645`-representation registry, `ModelCache` security & storage bounds, license audit, `124`-robot multi-engine validation, Phase 4 parser recovery, and single-commit `645`-run evidence.
+3. **Integrated Candidate PR #5 (`integration/v1.5.0rc1-model-zoo`):** Unified `1.5.0rc1` candidate merging Core RC1 fixes (`load_bounded_mesh`, AST depth guard, render downsampling) and `robotdiff.zoo`.
 
-## TestPyPI plan
+---
 
-Once explicit approval is granted, use a scoped TestPyPI token in a protected
-environment to upload the inspected `1.5.0rc1` wheel and sdist, install each in
-a clean virtual environment from TestPyPI, verify CLI/MCP smoke checks and
-checksums, and only then tag/publish `v1.5.0`. No upload is authorized yet.
+## Core & Model Zoo Engineering Checklist
 
-## Rebuilt release-candidate artifacts (`1.5.0rc1` at `7831040`)
-
-Built cleanly in `/home/paneendra/projects/robotdiff-rc1` (including the
-`validation/final-engineering` MJCF parser correction `1fbc74f`, keeping
-`1.5.0rc1` package metadata):
-
-| File | SHA-256 |
-|---|---|
-| `dist/robotdiff-1.5.0rc1-py3-none-any.whl` | `5ed5bea00927cd416b614cef6a4686fde6c7208dec59c79b0d50c0ee76af10e4` |
-| `dist/robotdiff-1.5.0rc1.tar.gz` | `152cd6d3078c5859035829611c9fe5a21559a846805f0ff621cb88a1b82d2b4b` |
-
-Both artifacts passed `twine check` and fresh clean-venv installation on CPython
-3.11.18. The installed wheel passed CLI JSON audit and `robotdiff-mcp` JSON-RPC
-initialization, `tools/list`, and `audit_robot`. The RC source passed 134 tests
-and `ruff check .`; `pre-commit try-repo` passed.
-
+- [x] **Core RC1 & OpenUSD / Collision baselines (`validation/final-engineering`, `release/v1.5.0rc1-prep`):** `normalized_final.json` (36/43/1/18/2), articulated `cartpole.usda` / `v1.usda` vs `pxr.UsdPhysics`, Coal `BVH` vs `Convex` STL (`unitree G1`), render RSS reductions (`-79.5%` / `-72.3%`), [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md) & [`SBOM.json`](SBOM.json) (`27` permissive runtime deps, `0` copyleft), hosted Core CI [Run 52253896146](https://github.com/paneendrakumar0/robotdiff/actions/runs/52253896146).
+- [x] **Registry scope locked:** `500` unique physical robots, `645` pinned representations, Draft 2020-12 schema & duplicate checks passing.
+- [x] **Phase 1 — Storage & download security:** HTTPS-only + 40-char SHA pinning, `git ls-tree` size/symlink/submodule preflight (`250 MiB` cap), streamed `.tar.gz`/`.zip` bounds, `RLIMIT_FSIZE`, whole-root LRU eviction accounting for metadata/staging headroom (`2971c42`), fail-closed `strict_storage_limit` mode, and `test_zoo_cache.py` + `test_security_and_action.py` + `test_sarif_and_hooks.py` + `test_mcp_server.py` passing (`47 passed`).
+- [x] **Phase 2 — Complete licensing:** All `85` flagged robots (`100` reps) audited across descriptions, meshes, textures, and OEM terms; `41` restricted/uncertain models gated (`auto_download_allowed=false`, `redistribution_allowed=false`); `459` clear; zero bundled third-party assets.
+- [x] **Phase 3 — Independent numerical verification (`>= 100` robots):** `124` evaluated robots (`100` poses each, `seed=20261228`) across MuJoCo `4.2.0`, Pinocchio `4.1.0`, and Coal `3.0.3`; `111` passed all applicable checks (`57` floating-base `SE(3)`, `109` Coal); tolerances & exceptions documented.
+- [x] **Phase 4 — Parser & MJCF recovery:** MJCF mesh/capsule/joint-pivot inertia (`float32`), `insert_block` Xacro forwarding, slice/bool coercion, zero-link Xacro `unsupported` separation (`14`), documented equality/screw/multi-model SDF boundaries, historical baselines preserved.
+- [x] **Phase 5 — Full 645 validation:** Bounded single-commit (`2971c42`) run completed (`312` passed, `209` partially supported, `49` unsupported, `15` upstream_invalid, `60` unresolved, `0` crashes; `max cache 12,284.94 MiB <= 12,288 MiB`); `zoo_cross_format_results.json` (`594a154`) refreshed (`116` pairs, `15/15` MuJoCo, `15/15` Pinocchio).
+- [x] **Phase 7 & 8 — Public docs, adoption & research separation:** Complete API, CLI, Model Zoo, Analysis Guide, Troubleshooting, MCP, GitHub Action, Security, Architecture (`docs/figures/architecture_diagram.{png,svg}`), Reproducibility, Compatibility, Validation Demos, Storyboard, Announcement Drafts, Release Notes, PyPI/Marketplace/Repo Metadata Drafts, Migration/Rollback Guide, TestPyPI Guide, and `CITATION.cff`. Unpublished research-paper materials preserved separately outside the public repository in `/home/paneendra/projects/robotdiff-research`.
+- [x] **Phase 6 — Integrated `1.5.0rc1` packaging & local smoke checks:** PEP 639 metadata (`license = "MIT"`, `license-files = ["LICENSE"]`, `[collada]` optional extra + graceful `.dae` HTML fallback + `[tool.uv.build-backend]` research exclusions); built clean `dist/robotdiff-1.5.0rc1-py3-none-any.whl` (`efcde028f5a2e291054c7ba1757db4aef3ad13bd7147fbd97af15b70a8bf128b`) and `dist/robotdiff-1.5.0rc1.tar.gz` (`5fc3e0fd1351fa405528f31dd0d296c42768d0f0901ebef8212eb8d25d05c6c4`), `twine check` PASSED; verified clean Python `3.11.18` wheel & sdist installs (`robotdiff 1.5.0rc1`, `500/645` Zoo index, `0` third-party assets, `0` research files), offline `examples/six_dof_arm` URDF/OpenUSD JSON/SARIF/impact/PNG/SVG/HTML renders, real-user Panda/UR5e/Unitree G1/ANYmal B/OpenUSD checks, `robotdiff-mcp` stdio (`audit_robot`), `robotdiff-ci`, `robotdiff-hook`, `pre-commit try-repo`, `ruff check .`, and `183 passed`. TestPyPI OIDC prep ready ([`docs/TESTPYPI_GUIDE.md`](../docs/TESTPYPI_GUIDE.md), `.github/workflows/release.yml`; `pypi`/`testpypi` APIs verified HTTP 404).
+- [ ] **External cross-account fork PR security test (Retained Blocker):** Unverified — requires an authorized independent contributor fork PR; documented in [`SECURITY_REPORT.md`](SECURITY_REPORT.md) and [`docs/GITHUB_ACTION.md`](../docs/GITHUB_ACTION.md).
+- [ ] **Explicit user authorization required before:** Creating release tags, uploading wheels/sdists to PyPI/TestPyPI, publishing GitHub Releases, or publishing to GitHub Marketplace.

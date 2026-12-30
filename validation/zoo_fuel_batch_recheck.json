@@ -1,0 +1,825 @@
+{
+  "schema_version": "1.0",
+  "cache_dir": "/tmp/robotdiff-zoo-fuel",
+  "counts": {
+    "unique_physical_robots": 16,
+    "total_representations": 16,
+    "successfully_downloaded": 15,
+    "successfully_parsed": 13,
+    "fully_validated": 4,
+    "partially_supported": 8,
+    "unsupported": 0,
+    "upstream_invalid": 3,
+    "unresolved": 1,
+    "not_run": 0,
+    "licensing_blockers": 0,
+    "representation_status_counts": {
+      "passed": 4,
+      "partially_supported": 8,
+      "unsupported": 0,
+      "upstream_invalid": 3,
+      "unresolved": 1,
+      "not_run": 0
+    }
+  },
+  "results": [
+    {
+      "model_id": "clearpath_husky_a200",
+      "representation_id": "clearpath_husky_a200@sdf",
+      "format": "sdf",
+      "source_ecosystem": "gazebo_fuel",
+      "license": "CC0-1.0",
+      "redistribution_allowed": true,
+      "validation": {
+        "status": "partially_supported",
+        "reason": "9 unresolved mesh URI(s); joint_limits=partial",
+        "checks": {
+          "parse": "passed",
+          "hierarchy": "passed",
+          "joint_limits": "partial",
+          "mass_inertia": "passed",
+          "meshes": "failed",
+          "fk": "passed",
+          "jacobian": "not_applicable",
+          "gravity": "passed",
+          "collision": "passed",
+          "render": "passed",
+          "impact": "passed"
+        },
+        "metrics": {
+          "links": 5,
+          "joints": 4,
+          "actuated_dof": 4,
+          "total_mass_kg": 44.3978,
+          "com_world_m": [
+            -0.065283,
+            -0.00064,
+            0.189906
+          ],
+          "reach_mm": 478.7285,
+          "missing_mesh_count": 9,
+          "warning_count": 9,
+          "error_count": 0,
+          "execution_seconds": 0.1018
+        },
+        "supported_operations": [
+          "parse",
+          "audit",
+          "fk",
+          "gravity",
+          "collision",
+          "render",
+          "impact",
+          "diff"
+        ],
+        "tested_at": "2026-12-28T08:03:52Z"
+      }
+    },
+    {
+      "model_id": "costar_husky_sensor_config_1",
+      "representation_id": "costar_husky_sensor_config_1@sdf",
+      "format": "sdf",
+      "source_ecosystem": "gazebo_fuel",
+      "license": "CC-BY-4.0",
+      "redistribution_allowed": true,
+      "validation": {
+        "status": "passed",
+        "reason": "All applicable validation checks passed",
+        "checks": {
+          "parse": "passed",
+          "hierarchy": "passed",
+          "joint_limits": "passed",
+          "mass_inertia": "passed",
+          "meshes": "passed",
+          "fk": "passed",
+          "jacobian": "not_applicable",
+          "gravity": "passed",
+          "collision": "passed",
+          "render": "passed",
+          "impact": "passed"
+        },
+        "metrics": {
+          "links": 5,
+          "joints": 4,
+          "actuated_dof": 4,
+          "total_mass_kg": 56.612,
+          "com_world_m": [
+            0.0,
+            0.0,
+            0.056831
+          ],
+          "reach_mm": 681.5045,
+          "missing_mesh_count": 0,
+          "warning_count": 0,
+          "error_count": 0,
+          "execution_seconds": 0.1437
+        },
+        "supported_operations": [
+          "parse",
+          "audit",
+          "fk",
+          "gravity",
+          "collision",
+          "render",
+          "impact",
+          "diff"
+        ],
+        "tested_at": "2026-12-28T08:03:58Z"
+      }
+    },
+    {
+      "model_id": "costar_shafter_sensor_config_1",
+      "representation_id": "costar_shafter_sensor_config_1@sdf",
+      "format": "sdf",
+      "source_ecosystem": "gazebo_fuel",
+      "license": "CC-BY-4.0",
+      "redistribution_allowed": true,
+      "validation": {
+        "status": "passed",
+        "reason": "All applicable validation checks passed",
+        "checks": {
+          "parse": "passed",
+          "hierarchy": "passed",
+          "joint_limits": "passed",
+          "mass_inertia": "passed",
+          "meshes": "passed",
+          "fk": "passed",
+          "jacobian": "not_applicable",
+          "gravity": "passed",
+          "collision": "passed",
+          "render": "passed",
+          "impact": "passed"
+        },
+        "metrics": {
+          "links": 5,
+          "joints": 4,
+          "actuated_dof": 4,
+          "total_mass_kg": 3.12,
+          "com_world_m": [
+            -0.000531,
+            -0.0,
+            0.000287
+          ],
+          "reach_mm": 274.895,
+          "missing_mesh_count": 0,
+          "warning_count": 0,
+          "error_count": 0,
+          "execution_seconds": 0.1183
+        },
+        "supported_operations": [
+          "parse",
+          "audit",
+          "fk",
+          "gravity",
+          "collision",
+          "render",
+          "impact",
+          "diff"
+        ],
+        "tested_at": "2026-12-28T08:04:09Z"
+      }
+    },
+    {
+      "model_id": "ctu_cras_norlab_x500_sensor_config_1",
+      "representation_id": "ctu_cras_norlab_x500_sensor_config_1@sdf",
+      "format": "sdf",
+      "source_ecosystem": "gazebo_fuel",
+      "license": "CC-BY-4.0",
+      "redistribution_allowed": true,
+      "validation": {
+        "status": "passed",
+        "reason": "All applicable validation checks passed",
+        "checks": {
+          "parse": "passed",
+          "hierarchy": "passed",
+          "joint_limits": "passed",
+          "mass_inertia": "passed",
+          "meshes": "passed",
+          "fk": "passed",
+          "jacobian": "not_applicable",
+          "gravity": "passed",
+          "collision": "passed",
+          "render": "passed",
+          "impact": "passed"
+        },
+        "metrics": {
+          "links": 6,
+          "joints": 5,
+          "actuated_dof": 4,
+          "total_mass_kg": 3.335,
+          "com_world_m": [
+            0.0,
+            0.0,
+            0.000342
+          ],
+          "reach_mm": 278.4767,
+          "missing_mesh_count": 0,
+          "warning_count": 0,
+          "error_count": 0,
+          "execution_seconds": 0.1652
+        },
+        "supported_operations": [
+          "parse",
+          "audit",
+          "fk",
+          "gravity",
+          "collision",
+          "render",
+          "impact",
+          "diff"
+        ],
+        "tested_at": "2026-12-28T08:04:16Z"
+      }
+    },
+    {
+      "model_id": "irobot_create",
+      "representation_id": "irobot_create@sdf",
+      "format": "sdf",
+      "source_ecosystem": "gazebo_fuel",
+      "license": "CC0-1.0",
+      "redistribution_allowed": true,
+      "validation": {
+        "status": "partially_supported",
+        "reason": "1 unresolved mesh URI(s); mass_inertia=partial; joint_limits=partial",
+        "checks": {
+          "parse": "passed",
+          "hierarchy": "passed",
+          "joint_limits": "partial",
+          "mass_inertia": "partial",
+          "meshes": "failed",
+          "fk": "passed",
+          "jacobian": "not_applicable",
+          "gravity": "passed",
+          "collision": "passed",
+          "render": "passed",
+          "impact": "passed"
+        },
+        "metrics": {
+          "links": 3,
+          "joints": 2,
+          "actuated_dof": 2,
+          "total_mass_kg": 2.254,
+          "com_world_m": [
+            0.00144,
+            -0.000449,
+            0.029807
+          ],
+          "reach_mm": 155.7177,
+          "missing_mesh_count": 1,
+          "warning_count": 1,
+          "error_count": 1,
+          "execution_seconds": 0.1129
+        },
+        "supported_operations": [
+          "parse",
+          "audit",
+          "fk",
+          "gravity",
+          "collision",
+          "render",
+          "impact",
+          "diff"
+        ],
+        "tested_at": "2026-12-28T08:04:22Z"
+      }
+    },
+    {
+      "model_id": "kuka_youbot",
+      "representation_id": "kuka_youbot@sdf",
+      "format": "sdf",
+      "source_ecosystem": "gazebo_fuel",
+      "license": "CC0-1.0",
+      "redistribution_allowed": true,
+      "validation": {
+        "status": "partially_supported",
+        "reason": "28 unresolved mesh URI(s); joint_limits=partial",
+        "checks": {
+          "parse": "passed",
+          "hierarchy": "passed",
+          "joint_limits": "partial",
+          "mass_inertia": "passed",
+          "meshes": "failed",
+          "fk": "passed",
+          "jacobian": "passed",
+          "gravity": "passed",
+          "collision": "passed",
+          "render": "passed",
+          "impact": "passed"
+        },
+        "metrics": {
+          "links": 21,
+          "joints": 20,
+          "actuated_dof": 20,
+          "total_mass_kg": 31.854,
+          "com_world_m": [
+            0.027519,
+            -0.004007,
+            0.037509
+          ],
+          "reach_mm": 460.8881,
+          "missing_mesh_count": 28,
+          "warning_count": 28,
+          "error_count": 0,
+          "execution_seconds": 0.1497
+        },
+        "supported_operations": [
+          "parse",
+          "audit",
+          "fk",
+          "jacobian",
+          "gravity",
+          "collision",
+          "render",
+          "impact",
+          "diff"
+        ],
+        "tested_at": "2026-12-28T08:04:32Z"
+      }
+    },
+    {
+      "model_id": "marble_husky_sensor_config_1",
+      "representation_id": "marble_husky_sensor_config_1@sdf",
+      "format": "sdf",
+      "source_ecosystem": "gazebo_fuel",
+      "license": "CC-BY-4.0",
+      "redistribution_allowed": true,
+      "validation": {
+        "status": "passed",
+        "reason": "All applicable validation checks passed",
+        "checks": {
+          "parse": "passed",
+          "hierarchy": "passed",
+          "joint_limits": "passed",
+          "mass_inertia": "passed",
+          "meshes": "passed",
+          "fk": "passed",
+          "jacobian": "passed",
+          "gravity": "passed",
+          "collision": "passed",
+          "render": "passed",
+          "impact": "passed"
+        },
+        "metrics": {
+          "links": 7,
+          "joints": 6,
+          "actuated_dof": 6,
+          "total_mass_kg": 56.812,
+          "com_world_m": [
+            0.001052,
+            -0.068875,
+            0.058192
+          ],
+          "reach_mm": 691.2585,
+          "missing_mesh_count": 0,
+          "warning_count": 0,
+          "error_count": 0,
+          "execution_seconds": 0.1518
+        },
+        "supported_operations": [
+          "parse",
+          "audit",
+          "fk",
+          "jacobian",
+          "gravity",
+          "collision",
+          "render",
+          "impact",
+          "diff"
+        ],
+        "tested_at": "2026-12-28T08:04:38Z"
+      }
+    },
+    {
+      "model_id": "open_robotics_turtlebot2",
+      "representation_id": "open_robotics_turtlebot2@sdf",
+      "format": "sdf",
+      "source_ecosystem": "gazebo_fuel",
+      "license": "CC0-1.0",
+      "redistribution_allowed": true,
+      "validation": {
+        "status": "partially_supported",
+        "reason": "22 unresolved mesh URI(s); hierarchy=partial; mass_inertia=partial",
+        "checks": {
+          "parse": "passed",
+          "hierarchy": "partial",
+          "joint_limits": "passed",
+          "mass_inertia": "partial",
+          "meshes": "failed",
+          "fk": "passed",
+          "jacobian": "not_applicable",
+          "gravity": "passed",
+          "collision": "passed",
+          "render": "passed",
+          "impact": "passed"
+        },
+        "metrics": {
+          "links": 3,
+          "joints": 2,
+          "actuated_dof": 2,
+          "total_mass_kg": 2.234,
+          "com_world_m": [
+            0.001453,
+            -0.000453,
+            0.029787
+          ],
+          "reach_mm": 405.7655,
+          "missing_mesh_count": 22,
+          "warning_count": 24,
+          "error_count": 2,
+          "execution_seconds": 0.1491
+        },
+        "supported_operations": [
+          "parse",
+          "audit",
+          "fk",
+          "gravity",
+          "collision",
+          "render",
+          "impact",
+          "diff"
+        ],
+        "tested_at": "2026-12-28T08:04:38Z"
+      }
+    },
+    {
+      "model_id": "pioneer_2dx",
+      "representation_id": "pioneer_2dx@sdf",
+      "format": "sdf",
+      "source_ecosystem": "gazebo_fuel",
+      "license": "CC0-1.0",
+      "redistribution_allowed": true,
+      "validation": {
+        "status": "partially_supported",
+        "reason": "1 unresolved mesh URI(s); joint_limits=partial",
+        "checks": {
+          "parse": "passed",
+          "hierarchy": "passed",
+          "joint_limits": "partial",
+          "mass_inertia": "passed",
+          "meshes": "failed",
+          "fk": "passed",
+          "jacobian": "not_applicable",
+          "gravity": "passed",
+          "collision": "passed",
+          "render": "passed",
+          "impact": "passed"
+        },
+        "metrics": {
+          "links": 3,
+          "joints": 2,
+          "actuated_dof": 2,
+          "total_mass_kg": 8.67,
+          "com_world_m": [
+            0.034602,
+            0.0,
+            -0.017301
+          ],
+          "reach_mm": 295.3356,
+          "missing_mesh_count": 1,
+          "warning_count": 1,
+          "error_count": 0,
+          "execution_seconds": 0.1151
+        },
+        "supported_operations": [
+          "parse",
+          "audit",
+          "fk",
+          "gravity",
+          "collision",
+          "render",
+          "impact",
+          "diff"
+        ],
+        "tested_at": "2026-12-28T08:04:48Z"
+      }
+    },
+    {
+      "model_id": "pioneer_3at",
+      "representation_id": "pioneer_3at@sdf",
+      "format": "sdf",
+      "source_ecosystem": "gazebo_fuel",
+      "license": "CC0-1.0",
+      "redistribution_allowed": true,
+      "validation": {
+        "status": "partially_supported",
+        "reason": "5 unresolved mesh URI(s); joint_limits=partial",
+        "checks": {
+          "parse": "passed",
+          "hierarchy": "passed",
+          "joint_limits": "partial",
+          "mass_inertia": "passed",
+          "meshes": "failed",
+          "fk": "passed",
+          "jacobian": "not_applicable",
+          "gravity": "passed",
+          "collision": "passed",
+          "render": "passed",
+          "impact": "passed"
+        },
+        "metrics": {
+          "links": 5,
+          "joints": 4,
+          "actuated_dof": 4,
+          "total_mass_kg": 20.0,
+          "com_world_m": [
+            0.0,
+            0.0,
+            -0.018
+          ],
+          "reach_mm": 244.1844,
+          "missing_mesh_count": 5,
+          "warning_count": 5,
+          "error_count": 0,
+          "execution_seconds": 0.1105
+        },
+        "supported_operations": [
+          "parse",
+          "audit",
+          "fk",
+          "gravity",
+          "collision",
+          "render",
+          "impact",
+          "diff"
+        ],
+        "tested_at": "2026-12-28T08:04:52Z"
+      }
+    },
+    {
+      "model_id": "polaris_ranger_ev",
+      "representation_id": "polaris_ranger_ev@sdf",
+      "format": "sdf",
+      "source_ecosystem": "gazebo_fuel",
+      "license": "CC0-1.0",
+      "redistribution_allowed": true,
+      "validation": {
+        "status": "upstream_invalid",
+        "reason": "Invalid kinematic hierarchy or non-finite FK",
+        "checks": {
+          "parse": "passed",
+          "hierarchy": "failed",
+          "joint_limits": "partial",
+          "mass_inertia": "passed",
+          "meshes": "failed",
+          "fk": "passed",
+          "jacobian": "passed",
+          "gravity": "passed",
+          "collision": "passed",
+          "render": "passed",
+          "impact": "passed"
+        },
+        "metrics": {
+          "links": 12,
+          "joints": 12,
+          "actuated_dof": 12,
+          "total_mass_kg": 771.8,
+          "com_world_m": [
+            0.102574,
+            0.000479,
+            0.396524
+          ],
+          "reach_mm": 1367.3697,
+          "missing_mesh_count": 11,
+          "warning_count": 11,
+          "error_count": 3,
+          "execution_seconds": 0.1438
+        },
+        "supported_operations": [
+          "parse",
+          "audit",
+          "fk",
+          "jacobian",
+          "gravity",
+          "collision",
+          "render",
+          "impact",
+          "diff"
+        ],
+        "tested_at": "2026-12-28T08:05:01Z"
+      }
+    },
+    {
+      "model_id": "pr2_gripper",
+      "representation_id": "pr2_gripper@sdf",
+      "format": "sdf",
+      "source_ecosystem": "gazebo_fuel",
+      "license": "CC0-1.0",
+      "redistribution_allowed": true,
+      "validation": {
+        "status": "upstream_invalid",
+        "reason": "ParseError: /tmp/robotdiff-zoo-fuel/fuel/OpenRobotics/PR2_Gripper/v3/model.sdf:592: Unsupported SDF joint type 'screw' on joint 'r_gripper_r_screw_screw_joint'",
+        "checks": {
+          "parse": "failed",
+          "hierarchy": "not_run",
+          "joint_limits": "not_run",
+          "mass_inertia": "not_run",
+          "meshes": "not_run",
+          "fk": "not_run",
+          "jacobian": "not_run",
+          "gravity": "not_run",
+          "collision": "not_run",
+          "render": "not_run",
+          "impact": "not_run"
+        },
+        "metrics": {
+          "links": null,
+          "joints": null,
+          "actuated_dof": null,
+          "total_mass_kg": null,
+          "com_world_m": null,
+          "reach_mm": null,
+          "missing_mesh_count": 0,
+          "warning_count": 0,
+          "error_count": 0,
+          "execution_seconds": 0.0013
+        },
+        "supported_operations": [],
+        "tested_at": "2026-12-28T08:05:07Z"
+      }
+    },
+    {
+      "model_id": "prius_hybrid",
+      "representation_id": "prius_hybrid@sdf",
+      "format": "sdf",
+      "source_ecosystem": "gazebo_fuel",
+      "license": "CC0-1.0",
+      "redistribution_allowed": true,
+      "validation": {
+        "status": "partially_supported",
+        "reason": "8 unresolved mesh URI(s); joint_limits=partial",
+        "checks": {
+          "parse": "passed",
+          "hierarchy": "passed",
+          "joint_limits": "partial",
+          "mass_inertia": "passed",
+          "meshes": "failed",
+          "fk": "passed",
+          "jacobian": "passed",
+          "gravity": "passed",
+          "collision": "passed",
+          "render": "passed",
+          "impact": "passed"
+        },
+        "metrics": {
+          "links": 7,
+          "joints": 6,
+          "actuated_dof": 8,
+          "total_mass_kg": 1401.0,
+          "com_world_m": [
+            0.000255,
+            -0.220531,
+            0.470855
+          ],
+          "reach_mm": 1697.2312,
+          "missing_mesh_count": 8,
+          "warning_count": 8,
+          "error_count": 0,
+          "execution_seconds": 0.1232
+        },
+        "supported_operations": [
+          "parse",
+          "audit",
+          "fk",
+          "jacobian",
+          "gravity",
+          "collision",
+          "render",
+          "impact",
+          "diff"
+        ],
+        "tested_at": "2026-12-28T08:05:12Z"
+      }
+    },
+    {
+      "model_id": "rubicon",
+      "representation_id": "rubicon@sdf",
+      "format": "sdf",
+      "source_ecosystem": "gazebo_fuel",
+      "license": "CC0-1.0",
+      "redistribution_allowed": true,
+      "validation": {
+        "status": "unresolved",
+        "reason": "RobotDiffError: Extracted archive exceeds max_model_bytes (262144000)",
+        "checks": {
+          "parse": "not_run",
+          "hierarchy": "not_run",
+          "joint_limits": "not_run",
+          "mass_inertia": "not_run",
+          "meshes": "not_run",
+          "fk": "not_run",
+          "jacobian": "not_run",
+          "gravity": "not_run",
+          "collision": "not_run",
+          "render": "not_run",
+          "impact": "not_run"
+        },
+        "metrics": {
+          "links": null,
+          "joints": null,
+          "actuated_dof": null,
+          "total_mass_kg": null,
+          "com_world_m": null,
+          "reach_mm": null,
+          "missing_mesh_count": 0,
+          "warning_count": 0,
+          "error_count": 0,
+          "execution_seconds": null
+        },
+        "supported_operations": [],
+        "tested_at": "2026-12-28T08:05:13Z"
+      }
+    },
+    {
+      "model_id": "simple_arm",
+      "representation_id": "simple_arm@sdf",
+      "format": "sdf",
+      "source_ecosystem": "gazebo_fuel",
+      "license": "CC0-1.0",
+      "redistribution_allowed": true,
+      "validation": {
+        "status": "partially_supported",
+        "reason": "joint_limits=partial",
+        "checks": {
+          "parse": "passed",
+          "hierarchy": "passed",
+          "joint_limits": "partial",
+          "mass_inertia": "passed",
+          "meshes": "not_applicable",
+          "fk": "passed",
+          "jacobian": "passed",
+          "gravity": "passed",
+          "collision": "passed",
+          "render": "passed",
+          "impact": "passed"
+        },
+        "metrics": {
+          "links": 5,
+          "joints": 4,
+          "actuated_dof": 4,
+          "total_mass_kg": 103.5,
+          "com_world_m": [
+            0.016763,
+            0.0,
+            0.028357
+          ],
+          "reach_mm": 2619.0456,
+          "missing_mesh_count": 0,
+          "warning_count": 0,
+          "error_count": 0,
+          "execution_seconds": 0.1299
+        },
+        "supported_operations": [
+          "parse",
+          "audit",
+          "fk",
+          "jacobian",
+          "gravity",
+          "collision",
+          "render",
+          "impact",
+          "diff"
+        ],
+        "tested_at": "2026-12-28T08:08:53Z"
+      }
+    },
+    {
+      "model_id": "wam_v",
+      "representation_id": "wam_v@sdf",
+      "format": "sdf",
+      "source_ecosystem": "gazebo_fuel",
+      "license": "CC-BY-4.0",
+      "redistribution_allowed": true,
+      "validation": {
+        "status": "upstream_invalid",
+        "reason": "ParseError: /tmp/robotdiff-zoo-fuel/fuel/OpenRobotics/wam-v/v4/model.sdf:31: Invalid float '0.1\"' for box/size on <size>",
+        "checks": {
+          "parse": "failed",
+          "hierarchy": "not_run",
+          "joint_limits": "not_run",
+          "mass_inertia": "not_run",
+          "meshes": "not_run",
+          "fk": "not_run",
+          "jacobian": "not_run",
+          "gravity": "not_run",
+          "collision": "not_run",
+          "render": "not_run",
+          "impact": "not_run"
+        },
+        "metrics": {
+          "links": null,
+          "joints": null,
+          "actuated_dof": null,
+          "total_mass_kg": null,
+          "com_world_m": null,
+          "reach_mm": null,
+          "missing_mesh_count": 0,
+          "warning_count": 0,
+          "error_count": 0,
+          "execution_seconds": 0.0015
+        },
+        "supported_operations": [],
+        "tested_at": "2026-12-28T08:08:58Z"
+      }
+    }
+  ]
+}
