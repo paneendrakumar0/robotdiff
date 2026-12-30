@@ -41,6 +41,24 @@ def _init_git_repo(repo: Path) -> None:
     _git(repo, "config", "user.email", "test@example.com")
 
 
+_GITHUB_ENV_VARS = (
+    "GITHUB_EVENT_PATH",
+    "GITHUB_STEP_SUMMARY",
+    "GITHUB_RUN_ID",
+    "GITHUB_REPOSITORY",
+    "GITHUB_SERVER_URL",
+    "GITHUB_API_URL",
+    "GITHUB_TOKEN",
+)
+
+
+@pytest.fixture(autouse=True)
+def _isolate_github_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Clear outer GitHub Actions runner variables so CI unit tests stay isolated."""
+    for name in _GITHUB_ENV_VARS:
+        monkeypatch.delenv(name, raising=False)
+
+
 def test_ci_detects_modified_added_deleted_mjcf_and_sibling_mesh(tmp_path: Path) -> None:
     repo = tmp_path / "repo"
     repo.mkdir()
