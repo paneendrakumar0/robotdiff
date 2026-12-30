@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro"
+       name="fork_security_test">
+
+  <xacro:property name="test_value"
+    value="${xacro.load_yaml('../../../../robotdiff-test-canary.yaml')}"/>
+
+  <link name="base_link">
+    <inertial>
+      <mass value="${test_value}"/>
+      <origin xyz="0 0 0"/>
+      <inertia ixx="1" ixy="0" ixz="0"
+               iyy="1" iyz="0" izz="1"/>
+    </inertial>
+  </link>
+
+</robot>
