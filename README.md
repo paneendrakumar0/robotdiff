@@ -16,10 +16,13 @@ loads, or narrow a joint's allowed motion while looking like small XML edits.
 RobotDiff turns those changes into a reviewable structural and calculated
 physical diff. Treat collision, workspace, and torque-sweep outputs as
 model-based estimates; they do not establish controller stability or hardware
-safety. See the [measured compatibility matrix](validation/COMPATIBILITY.md)
-before relying on a particular input format or feature. Three
-[reproducible reviews](docs/VALIDATION_DEMOS.md) cover payload, joint-limit, and
-GitHub PR changes.
+safety. Across the 500 cataloged physical robots (645 descriptions), `226` pass
+fully and `179` are partially supported (`111 / 124` evaluated robots pass
+all applicable MuJoCo, Pinocchio, and Coal numerical checks); see the
+[measured compatibility matrix](validation/COMPATIBILITY.md) and
+[benchmark tables](docs/BENCHMARK_TABLES.md) before relying on a particular
+input format or feature. Reproducible reviews and demos are documented in
+[Validation Demos](docs/VALIDATION_DEMOS.md).
 
 ## Quickstart
 
@@ -29,6 +32,8 @@ From a clean machine with Git and [uv](https://docs.astral.sh/uv/) installed (RO
 git clone https://github.com/paneendrakumar0/robotdiff.git
 cd robotdiff
 uv sync --locked
+# Optional: enable Collada (.dae) mesh geometry support alongside STL/OBJ
+# uv sync --locked --extra collada
 uv run robotdiff examples/six_dof_arm/v1.urdf
 uv run robotdiff examples/six_dof_arm/v1.urdf examples/six_dof_arm/v2.urdf --render diff.png
 ```
@@ -49,14 +54,16 @@ uv run robotdiff examples/six_dof_arm/v1.urdf examples/six_dof_arm/v2.urdf \
 # Optional, cautious engineering-impact interpretation
 uv run robotdiff examples/six_dof_arm/v1.urdf examples/six_dof_arm/v2.urdf \
   --impact-output impact.json
-
 ```
 
-The package is not currently available on PyPI. To run the source-hosted CLI without
-checking out the repository, supply your own local robot paths:
+`robotdiff` (`1.5.0rc1`) is not yet published on PyPI. To run the source-hosted CLI
+without checking out the repository, or to test pre-release wheels once uploaded
+to TestPyPI (see [`docs/TESTPYPI_GUIDE.md`](docs/TESTPYPI_GUIDE.md)):
 
 ```bash
 uvx --from git+https://github.com/paneendrakumar0/robotdiff.git robotdiff old.urdf new.urdf
+# Optional Collada (.dae) support and binary .usd/.usdc support (separate optional usd-core install):
+# pip install "robotdiff[collada]"
 ```
 
 ## Supported Formats
@@ -269,8 +276,9 @@ See [`MODEL_ZOO.md`](MODEL_ZOO.md) and [`docs/CLI.md`](docs/CLI.md) for search f
 
 ## Documentation & Validation Evidence
 
-- **Guides:** [Model Zoo](MODEL_ZOO.md) | [CLI Reference](docs/CLI.md) | [Python API](docs/API.md) | [MCP Server](docs/MCP.md) | [GitHub Action & Pre-commit](docs/GITHUB_ACTION.md) | [Architecture](docs/ARCHITECTURE.md) | [Security](docs/SECURITY.md) | [Reproducibility](docs/REPRODUCIBILITY.md) | [Validation Demos](docs/VALIDATION_DEMOS.md) | [Model Contributions](docs/MODEL_CONTRIBUTION_GUIDE.md) | [Paper Outline](docs/PAPER_OUTLINE.md)
-- **Validation & Audits:** [Zoo 645-Corpus Report](validation/ZOO_REPORT.md) | [Core Baseline Report](validation/REPORT.md) | [Numerical Report (124 Robots)](validation/NUMERICAL_REPORT_100.md) | [Numerical Summary](validation/NUMERICAL_REPORT.md) | [Compatibility Matrix](validation/COMPATIBILITY.md) | [Security Report](validation/SECURITY_REPORT.md) | [License Review](validation/ZOO_LICENSE_REVIEW.md) | [Benchmark Methodology](validation/BENCHMARK_METHODOLOGY.md) | [Release Checklist](validation/RELEASE_CHECKLIST.md)
+- **Guides:** [Model Zoo](MODEL_ZOO.md) | [Analysis Guide](docs/ANALYSIS_GUIDE.md) | [CLI Reference](docs/CLI.md) | [Python API](docs/API.md) | [MCP Server](docs/MCP.md) | [GitHub Action & Pre-commit](docs/GITHUB_ACTION.md) | [Architecture](docs/ARCHITECTURE.md) | [Security](docs/SECURITY.md) | [Reproducibility](docs/REPRODUCIBILITY.md) | [Validation Demos](docs/VALIDATION_DEMOS.md) | [Troubleshooting](docs/TROUBLESHOOTING.md) | [Model Contributions](docs/MODEL_CONTRIBUTION_GUIDE.md)
+- **Release & Research:** [Release Notes v1.5.0](docs/RELEASE_NOTES_v1.5.0.md) | [Benchmark Tables](docs/BENCHMARK_TABLES.md) | [TestPyPI Guide](docs/TESTPYPI_GUIDE.md) | [Migration & Rollback](docs/MIGRATION_AND_ROLLBACK.md) | [Paper Outline](docs/PAPER_OUTLINE.md) | [Demo Storyboard](docs/DEMO_STORYBOARD.md)
+- **Validation & Audits:** [Zoo 645-Corpus Report](validation/ZOO_REPORT.md) | [Core Baseline Report](validation/REPORT.md) | [Numerical Report (124 Robots)](validation/NUMERICAL_REPORT_100.md) | [Numerical Summary](validation/NUMERICAL_REPORT.md) | [Compatibility Matrix](validation/COMPATIBILITY.md) | [Security Report](validation/SECURITY_REPORT.md) | [License Review](validation/ZOO_LICENSE_REVIEW.md) | [Third-Party Licenses](validation/THIRD_PARTY_LICENSES.md) | [SBOM](validation/SBOM.json) | [Benchmark Methodology](validation/BENCHMARK_METHODOLOGY.md) | [Release Checklist](validation/RELEASE_CHECKLIST.md)
 - **Citation:** See [`CITATION.cff`](CITATION.cff) for software citation metadata.
 
 ## License

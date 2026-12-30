@@ -4,6 +4,10 @@ RobotDiff separates **format parsing**, **physical/kinematic evaluation**, **sem
 
 ## Architectural Layers
 
+![RobotDiff Software Architecture](figures/architecture_diagram.svg)
+
+See also [`figures/architecture_diagram.png`](figures/architecture_diagram.png).
+
 ```text
   Inputs (URDF, Xacro, MJCF, SDF, OpenUSD, Git ref:path, zoo:<id>@<fmt>)
        │
