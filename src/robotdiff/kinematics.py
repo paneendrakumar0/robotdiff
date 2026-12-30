@@ -273,7 +273,7 @@ def compute_kinematics(
         max_reach_m = max(max_reach_m, float(np.linalg.norm(link_pos - base_pos)))
 
         link = model.links[link_name]
-        geoms = link.visuals if link.visuals else link.collisions
+        geoms = link.visuals or link.collisions
         for geom in geoms:
             t_geom = t_world @ se3_from_xyz_rpy(geom.origin_xyz, geom.origin_rpy)
             g_min, g_max, g_reach = _geometry_bounds_and_reach(
@@ -341,6 +341,21 @@ def compute_kinematics(
     )
 
 
+def collect_subtree(
+    link_name: str,
+    tree_children: dict[str, list[str]],
+    cache: dict[str, list[str]],
+) -> list[str]:
+    """Return memoized link subtree rooted at ``link_name`` in preorder."""
+    if link_name in cache:
+        return cache[link_name]
+    nodes = [link_name]
+    for child_name in tree_children.get(link_name, ()):
+        nodes.extend(collect_subtree(child_name, tree_children, cache))
+    cache[link_name] = nodes
+    return nodes
+
+
 def _compute_gravity_loads(
     *,
     model: RobotModel,
@@ -350,16 +365,6 @@ def _compute_gravity_loads(
     link_com_world: dict[str, NDArray[np.float64]],
 ) -> dict[str, JointGravityLoad]:
     descendant_cache: dict[str, list[str]] = {}
-
-    def _subtree(link_name: str) -> list[str]:
-        if link_name in descendant_cache:
-            return descendant_cache[link_name]
-        nodes = [link_name]
-        for child_name in tree_children.get(link_name, ()):
-            nodes.extend(_subtree(child_name))
-        descendant_cache[link_name] = nodes
-        return nodes
-
     loads: dict[str, JointGravityLoad] = {}
     for joint in traversed_joints:
         if joint.joint_type not in (JointType.REVOLUTE, JointType.CONTINUOUS, JointType.PRISMATIC):
@@ -372,7 +377,7 @@ def _compute_gravity_loads(
         p_j = t_joint[:3, 3]
         axis_world = t_joint[:3, :3] @ (joint.axis / axis_norm)
 
-        desc = _subtree(joint.child)
+        desc = collect_subtree(joint.child, tree_children, descendant_cache)
         downstream_mass = sum(model.links[ln].mass for ln in desc)
 
         if joint.joint_type == JointType.PRISMATIC:

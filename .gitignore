@@ -1,18 +1,56 @@
+# Environments & caches
 .venv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
 .ruff_cache/
+.mypy_cache/
+.hypothesis/
+.cache/
+
+# Packaging & build artifacts
 dist/
 build/
 *.egg-info/
+
+# Validation & tool temporary outputs
 validation/.model-cache/
+.robotdiff-out/
+robotdiff-out/
+*.sarif
+*.tmp
+tmp/
+
+# AI-agent working state & generated knowledge graphs
+.agents/
+.gemini/
+.claude/
+graphify-out/
+
+# Local release planning, drafts, & private research materials
+RELEASE_STATUS.md
+validation/RELEASE_CHECKLIST.md
+docs/*_DRAFT*.md
+docs/RELEASE_PREP.md
+docs/RELEASE_NOTES_*.md
+docs/TESTPYPI_GUIDE.md
+docs/PYPI_DESCRIPTION.md
+docs/DEMO_STORYBOARD.md
 .research/
-robotdiff-research/
 research/
+robotdiff-research/
 docs/PAPER_OUTLINE.md
 docs/BENCHMARK_TABLES.md
 *manuscript*
 *.tex
 *.bib
+
+# Local credentials & secrets
+.env
+.env.*
+!.env.example
+.pypirc
+*.pem
+*.key
+credentials.json
 

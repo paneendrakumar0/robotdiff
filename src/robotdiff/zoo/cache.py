@@ -36,7 +36,7 @@ _DEFAULT_TIMEOUT_SECONDS = 180
 _DEFAULT_MIN_FREE_MB = 64
 
 
-def _positive_env_int(name: str, default: int) -> int:
+def _non_negative_env_int(name: str, default: int) -> int:
     raw = os.environ.get(name, "").strip()
     if not raw:
         return default
@@ -338,17 +338,17 @@ class ModelCache:
         self.max_cache_bytes = (
             max_cache_mb
             if max_cache_mb is not None
-            else _positive_env_int("ROBOTDIFF_MAX_CACHE_MB", _DEFAULT_MAX_CACHE_MB)
+            else _non_negative_env_int("ROBOTDIFF_MAX_CACHE_MB", _DEFAULT_MAX_CACHE_MB)
         ) * 1024 * 1024
         self.max_model_bytes = (
             max_model_mb
             if max_model_mb is not None
-            else _positive_env_int("ROBOTDIFF_MAX_MODEL_MB", _DEFAULT_MAX_MODEL_MB)
+            else _non_negative_env_int("ROBOTDIFF_MAX_MODEL_MB", _DEFAULT_MAX_MODEL_MB)
         ) * 1024 * 1024
         self.min_free_bytes = (
             min_free_mb
             if min_free_mb is not None
-            else _positive_env_int("ROBOTDIFF_MIN_FREE_MB", _DEFAULT_MIN_FREE_MB)
+            else _non_negative_env_int("ROBOTDIFF_MIN_FREE_MB", _DEFAULT_MIN_FREE_MB)
         ) * 1024 * 1024
         self.timeout_seconds = timeout_seconds
         self.allow_local_remotes = allow_local_remotes

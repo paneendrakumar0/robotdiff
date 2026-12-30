@@ -792,7 +792,7 @@ def _warn_non_tree_articulation(
     links: dict[str, Link], joints: dict[str, Joint], warnings: list[ParseWarning]
 ) -> None:
     children: dict[str, list[str]] = {name: [] for name in links}
-    indegree = {name: 0 for name in links}
+    indegree = dict.fromkeys(links, 0)
     for joint in joints.values():
         if joint.parent in children and joint.child in indegree:
             children[joint.parent].append(joint.child)

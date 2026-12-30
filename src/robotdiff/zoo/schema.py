@@ -156,7 +156,7 @@ def classify_license(raw_license: str | None) -> tuple[str, bool, str | None]:
     """Normalize an upstream license string and classify redistribution permission."""
     cleaned = (raw_license or "").strip()
     if not cleaned or cleaned.upper() in {"NOASSERTION", "UNKNOWN", "NONE", "TODO"}:
-        label = cleaned if cleaned else "NOASSERTION"
+        label = cleaned or "NOASSERTION"
         return (
             label,
             False,
