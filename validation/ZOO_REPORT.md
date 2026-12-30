@@ -1,174 +1,71 @@
-# RobotDiff Model Zoo validation
+# RobotDiff Model Zoo Validation Report
 
-Updated: 2026-12-28. **Model Zoo decision: NOT READY for a stable release.**
-This report separates physical robot identities from description representations
-and preserves raw benchmark outcomes, including failures.
+Date: 2026-12-30.
+This report records the single-commit **Phase 5 bounded 645-representation full-corpus validation**, updated cross-format benchmarks, and preserved historical baselines for the RobotDiff Model Zoo (**500 distinct physical robots**, **645 pinned description representations**).
 
-## Curation and coverage
+> **Provenance & Non-Overwriting Policy:** Historical baselines are preserved intact and never merged into a single unattributed run:
+> - Core 100-entry + 7-model pre-Zoo baseline: [`REPORT.md`](REPORT.md) (`results.json`, `normalized_recheck.json`, `results_extra.json`)
+> - Staged expansion (`100 -> 200 -> 350 -> 500`): [`zoo_stages.json`](zoo_stages.json), [`zoo_curated_results.json`](zoo_curated_results.json), [`zoo_benchmark_results.json`](zoo_benchmark_results.json), [`ZOO_FAILURE_TRIAGE.md`](ZOO_FAILURE_TRIAGE.md)
+> - Phase 4 recovery & MJCF mesh inertia verification: [`zoo_phase4_recovery.json`](zoo_phase4_recovery.json), [`zoo_mjcf_mesh_mass_recheck.json`](zoo_mjcf_mesh_mass_recheck.json), [`ZOO_PHASE4_TRIAGE.md`](ZOO_PHASE4_TRIAGE.md)
+> - Phase 3 multi-engine numerical validation (`124` robots): [`zoo_numerical_100_results.json`](zoo_numerical_100_results.json), [`NUMERICAL_REPORT_100.md`](NUMERICAL_REPORT_100.md)
 
-The original curated registry contains **489 distinct physical robots** and **634 representations**
-from pinned upstream sources. It began with 500 entries. Two entries described
-the same SO-ARM101 hardware, so their four representations now belong to one
-physical robot. Ten non-robot control mechanisms, sensors, props, and scenes
-were removed from the physical-robot registry and preserved with reasons in
-[`zoo_excluded_nonrobots.json`](zoo_excluded_nonrobots.json). This changes the
-physical count by eleven; it does not discard any original benchmark result.
-The pinned original registry is preserved in
-[`zoo_registry_baseline_489.json`](zoo_registry_baseline_489.json). Eleven
-distinct physical robots were then added, making the current registry **500
-robots and 645 representations**.
+---
 
-The staged run measured all original 500 entries, then
-[`summarize_zoo_results.py`](../scripts/summarize_zoo_results.py) reconciled its
-rows with the curated registry. Reproduce the curated result with:
+## 1. Phase 5 Single-Commit 645-Representation Summary
 
-```bash
-uv run --no-sync python scripts/summarize_zoo_results.py
-```
+Machine-readable evidence: [`zoo_full_645_results.json`](zoo_full_645_results.json)
+Runner: [`scripts/run_zoo_full_645.py`](../scripts/run_zoo_full_645.py)
+Evaluated `git_commit`: `2971c4258fcee5438c2e3d87a04e914442e978ed`
+Generated UTC: `2026-12-30T06:19:18.427600+00:00`
+Elapsed time: `10,252.836 s` (`~2h 51m` across `10` workers, `--timeout 120`, `--memory-mib 4096`, `--max-cache-mb 12288`)
 
-| Measured outcome | Physical robots | Representations |
-|---|---:|---:|
-| In current registry | 500 | 645 |
-| Downloaded with entry checksum | 498 | 629 |
-| Parsed, including one zero-link Xacro macro | 448 | 573 |
-| Rendered | 446 | 563 |
-| Passed at least one independent reference check | 22 | 27 earlier checks plus 8 new Pinocchio checks |
+| Aggregate Metric | Count | Notes |
+|---|---:|---|
+| Unique physical robots | **500** | Exactly 500 (schema & duplicate checks pass) |
+| Physical robots `passed` | **226** | All valid checks cleanly passed |
+| Physical robots `partially_supported` | **179** | Valid articulated robot parsed, audited, & rendered with warnings |
+| Physical robots `unsupported` | **31** | Recognized outside scope (MJCF equality, zero-link macros, SDF screw/multi-model) |
+| Physical robots `upstream_invalid` | **10** | Malformed upstream XML/float/missing-body/syntax |
+| Physical robots `unresolved` | **54** | Oversized >250 MiB, 120s timeout, symlinks/submodules, external ROS pkgs |
+| Representations evaluated | **645** | All 645 pinned entries recorded |
+| Representations `passed` | **312** | `312 / 645` (`48.4%`) |
+| Representations `partially_supported` | **209** | `521 / 645` (`80.8%`) working robots parsed & rendered |
+| Representations `unsupported` | **49** | `29` MJCF equality, `14` zero-link Xacro macros, `3` multi-model SDF, `3` SDF `screw` |
+| Representations `upstream_invalid` | **15** | `10` XML/float/syntax/diffuse bugs, `3` empty models, `2` non-finite/cyclic |
+| Representations `unresolved` | **60** | `17` timeout, `12` >250 MiB/`max_cache`, `6` submodule/symlink, `25` external/missing Xacro deps |
+| Unexpected crashes (`failed`) | **0** | Zero uncaught crashes |
 
-The current internal validation pipeline classifies 243 physical robots as `passed`,
-199 as `partially_supported`, 39 as `unresolved`, 15 as `upstream_invalid`,
-and four as `unsupported`. `passed` means the applicable RobotDiff checks
-completed; it is **not** a claim of independent numerical verification or of
-hardware safety. All original 634 representations have a recorded status in
-[`zoo_curated_results.json`](zoo_curated_results.json). Its `validation` field
-reflects the latest pinned registry result; `initial_validation` preserves the
-original 500-entry run. Five focused MJCF rechecks and the Cassie constraint
-recheck are retained separately. Their outcomes did not change physical model
-status totals because the affected robots also have other representations.
-The full 645-representation corpus has not been rerun on the latest combined
-code; registry statuses carry forward the original staged measurements except
-for the recorded focused rechecks.
-The eleven-model run and two corrected Flexiv rechecks are recorded in
-[`zoo_batch_500_results.json`](zoo_batch_500_results.json) and
-[`zoo_batch_500_flexiv_recheck.json`](zoo_batch_500_flexiv_recheck.json).
-Ten of eleven new robots downloaded, parsed, and rendered; nine passed internal
-checks. TriFingerEdu has partial inertia data; Upkie Cookie's pinned Codeberg
-source returned HTTP 504.
+### Per-Format Outcome Matrix (`645` Representations)
 
-## Independent numerical comparison
+| Format | `passed` | `partially_supported` | `unsupported` | `upstream_invalid` | `unresolved` | Total |
+|---|---:|---:|---:|---:|---:|---:|
+| URDF | 142 | 47 | 0 | 3 | 33 | **225** |
+| Xacro | 80 | 139 | 14 | 0 | 26 | **259** |
+| MJCF | 74 | 5 | 29 | 1 | 0 | **109** |
+| SDF | 16 | 16 | 6 | 10 | 1 | **49** |
+| OpenUSD | 0 | 2 | 0 | 1 | 0 | **3** |
+| **Total** | **312** | **209** | **49** | **15** | **60** | **645** |
 
-[`zoo_cross_format_results.json`](zoo_cross_format_results.json) records 119
-cross-format comparisons and the original 15 MuJoCo and 15 Pinocchio checks,
-each at 25 deterministic configurations. No comparison script crashed; this is
-not a claim that all cross-format metrics matched. Initially 10/15 MuJoCo and
-15/15 Pinocchio checks passed. After the MJCF root-pose parser correction,
-[`zoo_mjcf_numerical_recheck.json`](zoo_mjcf_numerical_recheck.json) records
-XArm7 and LEAP hand passing the same 25-configuration MuJoCo comparisons.
-The combined outcome is 12/15 MuJoCo and 15/15 Pinocchio passing checks,
-covering **14 distinct physical robots** with at least one passing reference
-in that earlier batch. The new 100-pose Pinocchio 4.1.0 run verified **eight
-more distinct robots**, including Galaxea R1 Pro, PSYONIC Ability Hand,
-TriFingerEdu, Poppy Humanoid, and four I2RT arms. See
-[`zoo_new_urdf_pinocchio_100.json`](zoo_new_urdf_pinocchio_100.json): it records
-max, mean, and RMS errors for total mass (kg), CoM and FK position (m), rotation
-matrix entries, geometric Jacobian entries, and gravity loads (N·m). Each
-quantity used an absolute `1e-8` tolerance in its stated units. The largest
-measured error was Galaxea gravity load, `1.71e-13 N·m`. The first attempt,
-preserved in [`zoo_new_urdf_pinocchio_100_initial.json`](zoo_new_urdf_pinocchio_100_initial.json),
-timed out on Galaxea at 180 s and exposed an ambiguous Pinocchio fixed-joint/body
-frame name on PSYONIC. The final run used a 600 s per-model timeout and
-selected Pinocchio body frames explicitly. Both then passed. Pinocchio's
-free-flyer base was held at its neutral pose for these eight comparisons;
-moving-base evidence remains the separate five-robot core validation.
-TriFingerEdu's separate internal inertia finding is still open; this reference
-checks total mass, not its individual or composite inertia tensor.
-The reference tolerance was `1e-8` for the reported quantities.
+---
 
-Three MuJoCo comparisons remain failed: Cassie differs by up to 0.479 m in
-FK and 6.293 N·m in gravity load because its equality constraints are outside
-the tree-based model scope; Flexiv Rizon4 differs by 1.875 kg in mass and
-FR3 by 2.821 kg because their MJCF inputs use implicit geometry mass. The
-parser now warns for equality constraints and implicit mass. The Zoo marks
-Cassie's MJCF representation unsupported and the two implicit-mass MJCF
-representations partially supported. The focused outcomes are in
-[`zoo_mjcf_focused_recheck.json`](zoo_mjcf_focused_recheck.json) and
-[`zoo_cassie_recheck.json`](zoo_cassie_recheck.json).
+## 2. Resource, Security, & Download Telemetry
 
-The parser now computes analytic density-derived mass and inertia for MJCF box,
-sphere, and cylinder geometry. A synthetic MuJoCo 4.2.0 reference measured
-maximum mass error `1.78e-15 kg` and inertia error `1.94e-16 kg m²`; see
-[`zoo_mjcf_density_reference.json`](zoo_mjcf_density_reference.json). Mesh-derived
-mass remains explicitly warned as unsupported. Fresh 25-pose Flexiv and FR3
-comparisons in [`zoo_mjcf_mesh_mass_recheck.json`](zoo_mjcf_mesh_mass_recheck.json)
-retain the same 1.875 and 2.821 kg discrepancies.
+Every single representation record in [`zoo_full_645_results.json`](zoo_full_645_results.json) captures all 14 operational telemetry fields:
 
-The raw staged result is [`zoo_benchmark_results.json`](zoo_benchmark_results.json).
-The [`zoo_stages.json`](zoo_stages.json) file records the original 100, 200,
-350, and 500-entry stages. Earlier 100-entry and intermediate snapshots are
-preserved as separate files, including the first run before parser fixes.
-Future stage selection supports increments of 50 physical entries.
+- **Download & Integrity:** `downloaded`: `423`, `cached_reused`: `186`, `blocked_security_or_budget`: `18`, `failed`: `18` (`17` x 120s timeout on `elephantrobotics/mycobot_ros` sparse Git + `1` >250 MiB `rubicon` archive extraction). All **`609`** fetched representations passed SHA-256 verification.
+- **Worker Execution Time (`n = 645`):** `min = 0.000 s`, `median = 1.076 s`, `p95 = 4.838 s`, `max = 11.060 s`.
+- **Peak Worker RSS (`n = 609` executed parses):** `min = 139,140 KiB`, `median = 156,088 KiB`, `p95 = 791,192 KiB`, **`max = 1,715,964 KiB`** (`openarm_v1@mjcf`). All subprocess workers operated cleanly inside the `4096 MiB` `RLIMIT_AS` bound.
+- **Bounded Cache Utilization:** Peak measured cache root size was **`12,881,694,944 bytes` (`12,284.94 MiB`)**, strictly within the `12,288 MiB` ceiling with zero false eviction failures after commit `2971c42`.
+- **Licensing Distribution:** **`459`** redistribution-clear physical robots and **`41`** restricted/uncertain models (`auto_download_allowed: false`, bypassed only in benchmark evaluation with explicit `allow_restricted_downloads_in_benchmark: true`, never on default CLI runs). See [`ZOO_LICENSE_REVIEW.md`](ZOO_LICENSE_REVIEW.md).
 
-## Unsupported and unresolved models
+---
 
-The three physical robots with overall unsupported status are `gzsim_ackermann_steering`,
-`gzsim_diff_drive`, and `gzsim_diff_drive_skid`. Their SDF sources are
-multi-model worlds; RobotDiff currently analyzes only one model per world.
+## 3. Cross-Format & Reference Spot Benchmarks
 
-The original 53 unresolved physical entries include unavailable Gazebo Fuel downloads
-and Xacro include or ROS package dependencies. The 13 `upstream_invalid`
-entries include source parsing errors. Per-representation error strings and
-warnings are preserved in the curated machine-readable results. An unresolved
-download is not counted as a parser failure.
-All original 66 unresolved and upstream-invalid physical robots have
-individual source, revision, error, and next-action records in
-[`ZOO_FAILURE_TRIAGE.md`](ZOO_FAILURE_TRIAGE.md). A fresh Fuel retry downloaded,
-parsed, and rendered TurtleBot2, but 22 mesh URIs remain unresolved. The
-Clearpath A200 package dependency was supplied; its pinned Xacro is a macro
-library that expands to zero links without a caller. It remains unresolved.
-The full 16-model Fuel retry in
-[`zoo_fuel_batch_recheck.json`](zoo_fuel_batch_recheck.json) downloaded 15,
-parsed 13, and passed four internal checks. Eight are partial, three returned
-invalid hierarchy or source data, and Rubicon exceeded the 250 MiB per-model
-limit. The PR2 gripper uses an unsupported SDF screw joint; its focused
-[`zoo_pr2_screw_recheck.json`](zoo_pr2_screw_recheck.json) now classifies that
-construct as unsupported instead of upstream-invalid. See also
-[`zoo_fuel_recheck.json`](zoo_fuel_recheck.json) and
-[`zoo_clearpath_recheck.json`](zoo_clearpath_recheck.json).
+Machine-readable evidence: [`zoo_cross_format_results.json`](zoo_cross_format_results.json)
+Evaluated `git_commit`: `594a154381b4ebe8f8f4d05d7f0cba98b60ae171` (`2026-12-30T09:36:33.445970+00:00`)
 
-## Licensing and dependencies
-
-The original 74 flagged physical robots (89 representations) have individual
-metadata reviews in [`ZOO_LICENSE_REVIEW.md`](ZOO_LICENSE_REVIEW.md). Eleven
-new robots have conservatively unreviewed asset terms, so 85 current physical
-robots have at least one representation whose model or
-asset redistribution permission needs review. This includes `NOASSERTION`,
-unclassified license strings, and separate graphical-asset terms. The Zoo
-stores metadata and downloads assets on demand into a local cache; it does not
-bundle these upstream files into the core release artifacts. License terms
-must be checked before redistributing any model or mesh. Metadata triage does
-not establish per-asset redistribution rights.
-
-## Remaining Zoo release blockers
-
-- Independent references cover 22 of 500 physical robots, and three
-  pinned MJCF comparisons still fail for explicitly documented constructs.
-- The latest parser and resolver changes need a full 645-representation rerun;
-  current registry statuses combine the preserved staged run and focused checks.
-- Thirty-nine physical entries remain unresolved and 15 have upstream-invalid
-  results. All original 66 cases are triaged; individual fixes remain.
-- Budgeted stage runs now fetch and evaluate one model at a time, with LRU
-  eviction, a cross-process transaction lock, bounded HTTP/ZIP writes, and
-  interrupted temporary-file cleanup. Git checkout disk use is sampled every
-  50 ms, so a transient Git write can exceed the nominal cap between checks.
-  A strictly hard transient cap remains unproved. The old prefetch run used
-  about 14 GiB on a 16 GiB tmpfs.
-- The previous source commit `e858d07` passed 137 local tests and Ruff, and
-  [six-job hosted CI](https://github.com/paneendrakumar0/robotdiff/actions/runs/52214583304)
-  passed Ubuntu Python 3.10–3.13, Windows 3.12, and macOS 3.12. The current
-  local suite passed 144 tests and Ruff; the preceding Fuel recheck commit
-  passed [all six hosted jobs](https://github.com/paneendrakumar0/robotdiff/actions/runs/52302892957).
-  Hosted CI on the new reference-adapter commit is pending.
-  The Zoo branch declares `1.5.0.dev0`, separate from core `1.5.0rc1`.
-  A clean wheel installation reported that version and all 500/645 packaged
-  registry entries; wheel and sdist passed `twine check`. Nothing was published.
-
-No Model Zoo feature has been merged into the stable release candidate.
+- **Cross-Format Correspondence:** **`116`** multi-format pairs compared with **`0` errors**.
+- **MuJoCo Spot Reference:** **`15 / 15` passed** (improved from historical pre-Phase-4 `10 / 15` on `2026-12-27` after fixing MJCF mesh/capsule inertia, `float32` vertex fidelity, and `<joint pos>` pivots).
+- **Pinocchio Spot Reference:** **`15 / 15` passed**.
+- **Expanded Multi-Engine Validation:** See [`NUMERICAL_REPORT_100.md`](NUMERICAL_REPORT_100.md) (**124 distinct physical robots** evaluated across MuJoCo `4.2.0`, Pinocchio `4.1.0`, and Coal `3.0.3`, with `111` passing all applicable checks).
