@@ -7,3 +7,12 @@ dist/
 build/
 *.egg-info/
 validation/.model-cache/
+.research/
+robotdiff-research/
+research/
+docs/PAPER_OUTLINE.md
+docs/BENCHMARK_TABLES.md
+*manuscript*
+*.tex
+*.bib
+

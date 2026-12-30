@@ -19,10 +19,11 @@ model-based estimates; they do not establish controller stability or hardware
 safety. Across the 500 cataloged physical robots (645 descriptions), `226` pass
 fully and `179` are partially supported (`111 / 124` evaluated robots pass
 all applicable MuJoCo, Pinocchio, and Coal numerical checks); see the
-[measured compatibility matrix](validation/COMPATIBILITY.md) and
-[benchmark tables](docs/BENCHMARK_TABLES.md) before relying on a particular
-input format or feature. Reproducible reviews and demos are documented in
-[Validation Demos](docs/VALIDATION_DEMOS.md).
+[measured compatibility matrix](validation/COMPATIBILITY.md),
+[corpus validation report](validation/ZOO_REPORT.md), and
+[numerical validation report](validation/NUMERICAL_REPORT_100.md) before relying
+on a particular input format or feature. Reproducible reviews and demos are
+documented in [Validation Demos](docs/VALIDATION_DEMOS.md).
 
 ## Quickstart
 
@@ -277,7 +278,7 @@ See [`MODEL_ZOO.md`](MODEL_ZOO.md) and [`docs/CLI.md`](docs/CLI.md) for search f
 ## Documentation & Validation Evidence
 
 - **Guides:** [Model Zoo](MODEL_ZOO.md) | [Analysis Guide](docs/ANALYSIS_GUIDE.md) | [CLI Reference](docs/CLI.md) | [Python API](docs/API.md) | [MCP Server](docs/MCP.md) | [GitHub Action & Pre-commit](docs/GITHUB_ACTION.md) | [Architecture](docs/ARCHITECTURE.md) | [Security](docs/SECURITY.md) | [Reproducibility](docs/REPRODUCIBILITY.md) | [Validation Demos](docs/VALIDATION_DEMOS.md) | [Troubleshooting](docs/TROUBLESHOOTING.md) | [Model Contributions](docs/MODEL_CONTRIBUTION_GUIDE.md)
-- **Release & Research:** [Release Notes v1.5.0](docs/RELEASE_NOTES_v1.5.0.md) | [Benchmark Tables](docs/BENCHMARK_TABLES.md) | [TestPyPI Guide](docs/TESTPYPI_GUIDE.md) | [Migration & Rollback](docs/MIGRATION_AND_ROLLBACK.md) | [Paper Outline](docs/PAPER_OUTLINE.md) | [Demo Storyboard](docs/DEMO_STORYBOARD.md)
+- **Release & Adoption:** [Release Notes v1.5.0](docs/RELEASE_NOTES_v1.5.0.md) | [TestPyPI Guide](docs/TESTPYPI_GUIDE.md) | [Migration & Rollback](docs/MIGRATION_AND_ROLLBACK.md) | [PyPI Description Draft](docs/PYPI_DESCRIPTION.md) | [Marketplace Draft](docs/MARKETPLACE_DRAFT.md) | [Demo Storyboard](docs/DEMO_STORYBOARD.md) | [Announcement Drafts](docs/ANNOUNCEMENT_DRAFTS.md)
 - **Validation & Audits:** [Zoo 645-Corpus Report](validation/ZOO_REPORT.md) | [Core Baseline Report](validation/REPORT.md) | [Numerical Report (124 Robots)](validation/NUMERICAL_REPORT_100.md) | [Numerical Summary](validation/NUMERICAL_REPORT.md) | [Compatibility Matrix](validation/COMPATIBILITY.md) | [Security Report](validation/SECURITY_REPORT.md) | [License Review](validation/ZOO_LICENSE_REVIEW.md) | [Third-Party Licenses](validation/THIRD_PARTY_LICENSES.md) | [SBOM](validation/SBOM.json) | [Benchmark Methodology](validation/BENCHMARK_METHODOLOGY.md) | [Release Checklist](validation/RELEASE_CHECKLIST.md)
 - **Citation:** See [`CITATION.cff`](CITATION.cff) for software citation metadata.
 
