@@ -1,6 +1,6 @@
 # RobotDiff Model Zoo
 
-The RobotDiff Model Zoo indexes **500 distinct physical robots** across **645 pinned description representations** (URDF, Xacro, MJCF, SDF, and OpenUSD) using an offline bundled metadata index ([`src/robotdiff/zoo/data/registry.json`](src/robotdiff/zoo/data/registry.json)) conforming to Draft 2020-12 JSON Schema ([`src/robotdiff/zoo/data/registry.schema.json`](src/robotdiff/zoo/data/registry.schema.json)).
+The RobotDiff Model Zoo indexes **500 distinct physical robots** across **645 pinned description representations** (URDF, Xacro, MJCF, SDF, and OpenUSD) using an offline bundled metadata index ([`src/robotdiff/zoo/data/registry.json`](src/robotdiff/zoo/data/registry.json)) conforming to Draft 2020-12 JSON Schema ([`src/robotdiff/zoo/registry.schema.json`](src/robotdiff/zoo/registry.schema.json)).
 
 RobotDiff packages ship **metadata only**—no third-party URDFs, MJCFs, meshes, textures, or SDK assets are bundled inside `robotdiff` wheels or source distributions. Assets are fetched on demand into an isolated local cache at pinned 40-character Git commits or versioned archive coordinates with SHA-256 verification.
 
