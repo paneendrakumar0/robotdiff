@@ -6039,6 +6039,7 @@
           "entry_point": "robots/fr3_duo/fr3_duo.urdf.xacro",
           "asset_dirs": [
             "robots/fr3_duo",
+            "robots/fr3v2",
             "robots/common",
             "end_effectors",
             "accessories",
@@ -13545,6 +13546,9 @@
           "entry_point": "robots/mobile_fr3_duo_v0_2/mobile_fr3_duo_v0_2.urdf.xacro",
           "asset_dirs": [
             "robots/mobile_fr3_duo_v0_2",
+            "robots/tmrv0_2",
+            "robots/fr3_duo",
+            "robots/fr3v2_1",
             "robots/common",
             "end_effectors",
             "accessories",
