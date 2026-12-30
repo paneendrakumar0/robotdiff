@@ -253,3 +253,28 @@ def test_offline_fetch_validate_benchmark_cache_and_diff(tmp_path: Path) -> None
     assert res_clear.exit_code == 0
     assert json.loads(res_clear.stdout)["removed_slots"] == 1
     shutil.rmtree(tmp_path, ignore_errors=True)
+
+
+def test_restricted_license_info_and_cli_fetch_gate(tmp_path: Path) -> None:
+    runner = CliRunner()
+    res_info = runner.invoke(app, ["models", "info", "zoo:universal_robots_ur5e@xacro", "--json"])
+    assert res_info.exit_code == 0, res_info.output
+    info = json.loads(res_info.stdout)["model"]
+    rep = next(r for r in info["representations"] if r["id"] == "universal_robots_ur5e@xacro")
+    assert rep["auto_download_allowed"] is False
+    assert rep["redistribution_allowed"] is False
+    assert rep["download_restriction"]
+
+    res_blocked = runner.invoke(
+        app,
+        [
+            "models",
+            "fetch",
+            "zoo:universal_robots_ur5e@xacro",
+            "--cache-dir",
+            str(tmp_path / "cli_blocked"),
+            "--json",
+        ],
+    )
+    assert res_blocked.exit_code == 2
+    assert "Automatic download blocked" in res_blocked.output

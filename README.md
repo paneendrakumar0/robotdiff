@@ -236,8 +236,23 @@ sweep_samples: 0
 | `--render PATH` / `--render-svg PATH` | Render ghost-diff PNG (`1600x900` iso or `1800x1100` quad) or vector SVG. |
 | `--render-html PATH` | Export standalone Three.js interactive 3D HTML viewer with live joint sliders. |
 | `--views iso\|quad` | Camera layout for `--render` and `--render-svg` (default: `iso`). |
+| `--xacro-arg NAME=VALUE` | Pass Xacro argument(s) explicitly; repeat as needed. |
 | `--fail-on-regression` | Exit with code `1` if any `Severity.ERROR` regression occurs. |
+| `--cache-dir PATH` / `--offline` / `--registry PATH` | Configure Model Zoo local cache directory, offline resolution, or custom `registry.json`. |
 | `-V`, `--version` | Show installed `robotdiff` version and exit. |
+
+### Model Zoo Quickstart (`robotdiff models`)
+
+RobotDiff includes an offline metadata catalog of **500 distinct physical robots** (`645` pinned descriptions across URDF, Xacro, MJCF, SDF, and OpenUSD) with bounded, integrity-verified on-demand caching (`0` third-party assets shipped in wheels/sdists):
+
+```bash
+robotdiff models search panda --redistribution-only
+robotdiff models info franka_emika_panda
+robotdiff models fetch franka_fr3 --all-formats
+robotdiff diff zoo:franka_fr3@xacro zoo:franka_fr3@mjcf --offline --sweep 100
+```
+
+See [`MODEL_ZOO.md`](MODEL_ZOO.md) and [`docs/CLI.md`](docs/CLI.md) for search filters, `--accept-restricted-license`, `--strict-storage`, and cache management.
 
 ### CI Runner (`python -m robotdiff.ci` / `robotdiff-ci`)
 
@@ -251,6 +266,12 @@ sweep_samples: 0
 | `--comment-on-pr` / `comment-on-pr` | Create or update the single sticky PR comment via GitHub REST API. |
 | `--upload-images-branch` / `upload-images-branch` | Commit rendered PNGs to an orphan branch for inline PR images. |
 | `--fail-on-regression` / `fail-on-regression` | Exit with code `1` if any `Severity.ERROR` regression exists. |
+
+## Documentation & Validation Evidence
+
+- **Guides:** [Model Zoo](MODEL_ZOO.md) | [CLI Reference](docs/CLI.md) | [Python API](docs/API.md) | [MCP Server](docs/MCP.md) | [GitHub Action & Pre-commit](docs/GITHUB_ACTION.md) | [Architecture](docs/ARCHITECTURE.md) | [Security](docs/SECURITY.md) | [Reproducibility](docs/REPRODUCIBILITY.md) | [Validation Demos](docs/VALIDATION_DEMOS.md) | [Model Contributions](docs/MODEL_CONTRIBUTION_GUIDE.md) | [Paper Outline](docs/PAPER_OUTLINE.md)
+- **Validation & Audits:** [Zoo 645-Corpus Report](validation/ZOO_REPORT.md) | [Core Baseline Report](validation/REPORT.md) | [Numerical Report (124 Robots)](validation/NUMERICAL_REPORT_100.md) | [Numerical Summary](validation/NUMERICAL_REPORT.md) | [Compatibility Matrix](validation/COMPATIBILITY.md) | [Security Report](validation/SECURITY_REPORT.md) | [License Review](validation/ZOO_LICENSE_REVIEW.md) | [Benchmark Methodology](validation/BENCHMARK_METHODOLOGY.md) | [Release Checklist](validation/RELEASE_CHECKLIST.md)
+- **Citation:** See [`CITATION.cff`](CITATION.cff) for software citation metadata.
 
 ## License
 

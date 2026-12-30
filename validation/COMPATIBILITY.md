@@ -1,29 +1,34 @@
-# Compatibility matrix
+# RobotDiff Compatibility Matrix & Known Limitations
 
-Updated: 2026-12-25. Counts refer only to the pinned corpus in
-[`manifest.json`](manifest.json) and [`manifest_extra.json`](manifest_extra.json).
-`PASS` in the benchmark means parsed, audited, and rendered; it does not mean
-the numerical output or all mesh paths were independently validated.
+Updated: 2026-12-30. Combines the Core PR #3 capability baseline ([`manifest.json`](manifest.json), [`manifest_extra.json`](manifest_extra.json)) with the Model Zoo **645-representation full-corpus evaluation** (commit `2971c42`, cross-format commit `594a154`).
+
+---
+
+## 1. Unified Capability & Core Matrix
 
 | Capability | Status | Evidence and limit |
 |---|---|---|
-| URDF standalone parsing/rendering | Verified on sampled models | 3 baseline plus Unitree Go2/G1 and two Kinova models parsed/rendered. Gen3 Lite emitted 12 missing-mesh warnings. |
-| Xacro standalone parsing/rendering | Partially supported | 2 baseline models and the extra UR10 passed using the built-in fallback. ROS package-dependent CLI expansion and all Xacro constructs are not established. |
-| MJCF standalone parsing/rendering | Verified on sampled models | 28 baseline passes; some upstream fragments are non-standalone. |
-| Single-model SDF | Verified on sampled models | 3 baseline passes. |
-| Multi-model SDF world analysis | Unsupported | 17 baseline worlds emit `unsupported_multi_model_world`; only one model is analyzed. |
-| Articulated OpenUSD | Partial on open trees; closed loop unsupported | Newton cartpole (100 poses) & `six_dof_arm/v1.usda` (100 poses) match `pxr.UsdPhysics` (<= `3.23e-8` m FK, <= `2.18e-6` N·m gravity) and Pinocchio (<= `1.85e-11` on `v1.urdf`); cartpole rail lacks authored mass/inertia. Closed loops emit `unsupported_closed_loop_articulation`. |
-| URDF joint counts, limits, axes and transforms | Verified on three sampled models | Pinocchio agreed on 41 actuated joint counts/limits; all link transforms and one chain Jacobian per model agreed across 100 poses. Other formats need equivalent structural reference checks. |
-| Mesh resolution | Partial across source variants | The original pinned Gen3 Lite URDF has 12 unresolved references to nonexistent uppercase paths. A separately pinned official `ros2_kortex` Gen3 Lite URDF parsed and rendered with zero missing meshes after its actual package root and mesh directories were included. Mesh asset licenses remain unreviewed. |
-| FK, Jacobian, inertia, gravity | Verified on sampled MJCF, URDF, and OpenUSD models | 1 local + 5 external MJCF robots (fixed base), 3 URDF (Pinocchio) + 2 MJCF (MuJoCo) models across 100 random $SE(3)$ floating-base poses (all <= `3.20e-14`), and 100 articulated poses each for `cartpole.usda` and `v1.usda`. |
-| Collision and clearance | Verified for convex hulls & mixed primitives | Primitive arm (100 poses, <= `0.032` mm), convex STLs (`1.11e-16` m), mixed primitives+STL (`2.72e-5` m), concave L-bracket vs `coal.Convex` (`2.78e-17` m), and Unitree G1 (`50` poses, `325` pairs/pose, <= `5.15e-5` m vs `coal.Convex`). Concave STLs use conservative convex hulls (0 false negatives vs BVH; up to `0.102` m / `0.047` m delta). |
-| Sampled workspace/torque | Verified on three sampled URDF models | Identical 100 seeded poses compared with Pinocchio for bounding box, hull volume, reach, and sampled gravity peaks. No global-extremum guarantee. |
-| GitHub Action and code scanning | Hardened for forks; verified on same-repo PR | Draft PR #2 tested failure gate, SARIF, sticky comment, image, artifact. Workflows enforce `contents: read`; fork PRs disable `use_xacro_cli` and token pushes (verified by unit tests). Cross-account live fork PR blocked on single GitHub account. |
-| Linux/Windows/macOS package CI | Verified on draft PR #3 at `4bf2012` | Six hosted jobs passed in [run 51758233209](https://github.com/paneendrakumar0/robotdiff/actions/runs/51758233209): Ubuntu 3.10–3.13, Windows 3.12, and macOS 3.12. |
+| URDF standalone parsing/rendering | Verified | Core baseline + **189 / 225 (`84.0%`)** Zoo representations working (`142` passed, `47` partial); remaining `33` unresolved are >`250 MiB` monoliths, timeouts, or symlinks/submodules. |
+| Xacro standalone parsing/rendering | Supported via ROS CLI or built-in fallback | Pure-Python AST evaluator supports `insert_block` forwarding, `load_yaml`, namespaced includes, slices, `math.*`, and string methods. **219 / 259 (`84.6%`)** Zoo Xacros work (`80` passed, `139` fallback/partial); `14` zero-link macro fragments are classified `unsupported`; external cross-repo ROS pkgs (`13`) remain `unresolved`. |
+| MJCF standalone parsing/rendering | Verified for open trees + mesh/capsule inertia | **79 / 109 (`72.5%`)** Zoo MJCFs work (`74` passed, `5` partial) including mesh/capsule/joint-pivot inertia (`float32` vertex fidelity). **29** closed-loop `<equality>` models stay explicitly `unsupported`. |
+| Single-model & Multi-model SDF | Partial (`65.3%` single-model) | **32 / 49 (`65.3%`)** Zoo SDFs work (`16` passed, `16` partial). `17` Core + `3` Zoo multi-model worlds emit `unsupported_multi_model_world`; `3` PR2 SDF `screw` joints remain `unsupported`; `10` Zoo + `2` Core upstream XML/float syntax errors rejected as `upstream_invalid`. |
+| Articulated OpenUSD | Partial on open trees; closed loop unsupported | Newton `cartpole.usda` & `examples/six_dof_arm/v1.usda` (`100` poses) match `pxr.UsdPhysics` (`<= 3.23e-8` m FK, `<= 2.18e-6` N·m gravity) and Pinocchio (`<= 1.85e-11` on `v1.urdf`); `boxes_fourbar.usda` emits `unsupported_closed_loop_articulation`. Zoo includes `2` partially supported and `1` upstream-invalid `.usda` (`66.7%`); arbitrary binary `.usd`/`.usdc` remains outside verified open-tree scope. |
+| Kinematics, Jacobian, inertia, gravity | Verified across `124` Zoo robots + Core sets | See [`NUMERICAL_REPORT.md`](NUMERICAL_REPORT.md) and [`NUMERICAL_REPORT_100.md`](NUMERICAL_REPORT_100.md): `111 / 124` robots pass every applicable check (`<= 1e-8` kinematics/inertia/gravity; `<= 2e-4` m Coal clearance), including `57` moving floating-base $SE(3)$ robots. |
+| Collision and clearance (GJK) | Verified for primitives & mesh convex hulls | Core convex/mixed/L-bracket/Unitree G1 (`325` pairs/pose, `<= 5.15e-5` m vs `coal.Convex`, `0` false negatives vs `coal.BVHModelOBBRSS`) plus **`152 / 152` Coal clearance** and **`143 / 152` collision agreement** across Zoo targets (`<= 5.56e-5` m). Concave STLs use conservative convex hulls. |
+| GitHub Action, SARIF & Pre-commit | Verified on same-repo PR; external fork unverified | Draft PR #2 verified failure gate, SARIF upload, sticky comment, inline image, artifact. Fork workflows restrict `contents: read` & disable `use_xacro_cli`. External cross-account fork PR live run remains unverified (single GitHub account). |
+| Linux / Windows / macOS CI | Verified across 6-job matrix | Core `9ba1493` passed [Run 52252213107](https://github.com/paneendrakumar0/robotdiff/actions/runs/52252213107) (`ubuntu` 3.10–3.13, `windows` 3.12, `macos-15-intel` 3.12); Phase 6 re-verifies PR #4 and PR #5 after integration. |
 
-The original 100-entry corpus has 36 passes, 43 expected non-standalone inputs,
-18 unsupported entries, two malformed upstream SDF failures, and one Xacro
-argument dependency. The seven-entry expansion rerun has six parse/audit/render
-passes and one unsupported closed loop; Gen3 Lite also has partial geometry.
-Neither count is an estimate
-of overall format compatibility.
+---
+
+## 2. Explicit Scope Boundaries (`645`-Representation Corpus)
+
+RobotDiff rejects or flags unsupported constructs rather than silently mis-modeling dynamics:
+
+1. **MJCF Closed-Loop Equality Constraints (`29` Zoo `unsupported`):** Models using `<equality>` constraints emit `unsupported_mjcf_equality_constraints`.
+2. **Zero-Link Xacro Macro Fragments (`14` Zoo `unsupported`):** Standalone macro libraries without instantiated links are classified `unsupported`, never counted as instantiated robots.
+3. **SDF `screw` Joints (`3` Zoo `unsupported`):** `PR2`, `PR2_SDF17`, and `PR2_Gripper` fail cleanly with `Unsupported SDF joint type 'screw'`.
+4. **Multi-Model SDF Worlds (`3` Zoo `unsupported`, `17` Core baseline):** Emit `unsupported_multi_model_world`.
+5. **External Cross-Repo ROS Packages (`13` Zoo `unresolved`):** Uninstalled `summit_xl_description`, `robotnik_sensors`, `pal_urdf_utils`, `realsense2_description`, `irobot_create_description`, `ros_components_description`, `staubli_rx160_support`, plus 4 cross-repo `neobotix` includes remain `unresolved` offline.
+6. **Storage Security / Timeout Limits (`35` Zoo `unresolved`):** `17` `elephantrobotics/mycobot_ros` `120 s` timeouts (`>250 MiB` archive), `12` >`250 MiB` / cache budget rejections (`doosan`, `unitree_ros`/`pal`, `rubicon`), and `6` Git submodule/symlink blocks.
+7. **Upstream Source Defects (`15` Zoo `upstream_invalid`, `2` Core `FAIL`):** Unmodified upstream malformed XML comments, undeclared prefixes, 3-float RGBA/diffuse, trailing commas/quotes, empty models, or cyclic transforms.
+8. **OpenUSD Articulation Scope:** Validated on specific ASCII `.usda` & Newton examples rather than arbitrary USD simulation graphs.

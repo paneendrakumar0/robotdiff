@@ -176,6 +176,17 @@ def evaluate_cached_model(
             supported_operations=[],
             tested_at=now_iso,
         )
+    except MemoryError:
+        checks.parse = CheckOutcome.FAILED
+        metrics.execution_seconds = round(time.perf_counter() - started, 4)
+        return RepresentationValidation(
+            status=ValidationStatus.UNRESOLVED,
+            reason="Worker virtual-memory limit exhausted during parsing",
+            checks=checks,
+            metrics=metrics,
+            supported_operations=[],
+            tested_at=now_iso,
+        )
     except Exception as exc:
         checks.parse = CheckOutcome.FAILED
         metrics.execution_seconds = round(time.perf_counter() - started, 4)
@@ -188,23 +199,38 @@ def evaluate_cached_model(
             tested_at=now_iso,
         )
 
-    checks.parse = CheckOutcome.PASSED
     metrics.links = len(model.links)
     metrics.joints = len(model.joints)
     metrics.actuated_dof = sum(joint.dof for joint in model.joints.values())
     metrics.warning_count = len(model.warnings)
 
     if not model.links:
-        checks.hierarchy = CheckOutcome.FAILED
+        is_xacro_fragment = cached.format == "xacro"
+        checks.parse = (
+            CheckOutcome.NOT_APPLICABLE if is_xacro_fragment else CheckOutcome.FAILED
+        )
+        checks.hierarchy = (
+            CheckOutcome.NOT_APPLICABLE if is_xacro_fragment else CheckOutcome.FAILED
+        )
         metrics.execution_seconds = round(time.perf_counter() - started, 4)
         return RepresentationValidation(
-            status=ValidationStatus.UPSTREAM_INVALID,
-            reason="Model contains zero links; standalone robot hierarchy absent",
+            status=(
+                ValidationStatus.UNSUPPORTED
+                if is_xacro_fragment
+                else ValidationStatus.UPSTREAM_INVALID
+            ),
+            reason=(
+                "Zero-link Xacro macro/dependency fragment; standalone robot hierarchy absent"
+                if is_xacro_fragment
+                else "Model contains zero links; standalone robot hierarchy absent"
+            ),
             checks=checks,
             metrics=metrics,
-            supported_operations=["parse"],
+            supported_operations=[],
             tested_at=now_iso,
         )
+
+    checks.parse = CheckOutcome.PASSED
 
     warning_codes = {w.code for w in model.warnings}
     audit_report = audit_model(model)

@@ -175,3 +175,23 @@ def test_invalid_schema_and_license_classification(tmp_path: Path) -> None:
     assert nc_spdx == "CC-BY-NC-4.0"
     assert nc_allowed is False
     assert nc_blocker is not None
+
+    clear_spdx, clear_allowed, clear_blocker = classify_license("BSD 3-Clause Clear")
+    assert clear_spdx == "BSD-3-Clause-Clear"
+    assert clear_allowed is True
+    assert clear_blocker is None
+
+    gpl_spdx, gpl_allowed, gpl_blocker = classify_license("GPLv3")
+    assert gpl_spdx == "GPL-3.0"
+    assert gpl_allowed is True
+    assert gpl_blocker is None
+
+    reg = load_registry()
+    summary = summarize_registry(reg)
+    assert summary["licensing_blocker_models"] == 41
+    for m in reg.models:
+        for r in m.representations:
+            assert r.description_license is not None
+            if not r.auto_download_allowed:
+                assert r.redistribution_allowed is False
+                assert r.download_restriction or r.license_blocker

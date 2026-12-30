@@ -187,3 +187,35 @@ def test_trimesh_mesh_reach_and_bounds(tmp_path: Path) -> None:
     assert math.isclose(kin.reach_m, expected_reach, rel_tol=1e-7)
     assert np.allclose(kin.bbox_min_m, [0.0, -0.5, -0.5], atol=1e-7)
     assert np.allclose(kin.bbox_max_m, [2.0, 0.5, 0.5], atol=1e-7)
+
+
+def test_geometry_to_trimesh_cache_copy_and_invalidation(tmp_path: Path) -> None:
+    from robotdiff.kinematics import _load_cached_mesh, geometry_to_trimesh
+
+    _load_cached_mesh.cache_clear()
+    mesh_file = tmp_path / "cached_box.stl"
+    trimesh.creation.box(extents=(1.0, 1.0, 1.0)).export(mesh_file)
+    geom = Geometry(
+        kind=GeometryKind.MESH,
+        mesh_path=str(mesh_file),
+        mesh_exists=True,
+        scale=(1.0, 1.0, 1.0),
+    )
+
+    first = geometry_to_trimesh(geom)
+    assert first is not None
+    assert _load_cached_mesh.cache_info().misses == 1
+    first_bounds = first.bounds.copy()
+    first.vertices += 100.0  # Mutating returned mesh must not corrupt cached vertices.
+
+    second = geometry_to_trimesh(geom)
+    assert second is not None
+    assert _load_cached_mesh.cache_info().hits == 1
+    assert np.allclose(second.bounds, first_bounds, atol=1e-9)
+
+    trimesh.creation.cylinder(radius=1.0, height=2.0).export(mesh_file)
+    updated = geometry_to_trimesh(geom)
+    assert updated is not None
+    assert _load_cached_mesh.cache_info().misses == 2
+    assert np.allclose(updated.extents, [2.0, 2.0, 2.0], atol=1e-2)
+
