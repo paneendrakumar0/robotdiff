@@ -263,7 +263,7 @@ See [`MODEL_ZOO.md`](MODEL_ZOO.md) and [`docs/CLI.md`](docs/CLI.md) for search f
 
 ## Documentation & Validation Evidence
 
-- **Guides:** [Model Zoo](MODEL_ZOO.md) | [CLI Reference](docs/CLI.md) | [Python API](docs/API.md) | [MCP Server](docs/MCP.md) | [GitHub Action & Pre-commit](docs/GITHUB_ACTION.md) | [Architecture](docs/ARCHITECTURE.md) | [Security](docs/SECURITY.md) | [Reproducibility](docs/REPRODUCIBILITY.md) | [Validation Demos](docs/VALIDATION_DEMOS.md) | [Model Contributions](docs/MODEL_CONTRIBUTION_GUIDE.md) | [Paper Outline](docs/PAPER_OUTLINE.md)
+- **Guides:** [Model Zoo](MODEL_ZOO.md) | [CLI Reference](docs/CLI.md) | [Python API](docs/API.md) | [MCP Server](docs/MCP.md) | [GitHub Action & Pre-commit](docs/GITHUB_ACTION.md) | [Architecture](docs/ARCHITECTURE.md) | [Security](docs/SECURITY.md) | [Reproducibility](docs/REPRODUCIBILITY.md) | [Validation Demos](docs/VALIDATION_DEMOS.md) | [Model Contributions](docs/MODEL_CONTRIBUTION_GUIDE.md)
 - **Validation & Audits:** [Zoo 645-Corpus Report](validation/ZOO_REPORT.md) | [Core Baseline Report](validation/REPORT.md) | [Numerical Report (124 Robots)](validation/NUMERICAL_REPORT_100.md) | [Numerical Summary](validation/NUMERICAL_REPORT.md) | [Compatibility Matrix](validation/COMPATIBILITY.md) | [Security Report](validation/SECURITY_REPORT.md) | [License Review](validation/ZOO_LICENSE_REVIEW.md) | [Benchmark Methodology](validation/BENCHMARK_METHODOLOGY.md) | [Release Checklist](validation/RELEASE_CHECKLIST.md)
 - **Citation:** See [`CITATION.cff`](CITATION.cff) for software citation metadata.
 

@@ -15,7 +15,7 @@ All notable changes to `robotdiff` are documented in this file.
 - **Parser Recovery & Independent Validation:**
   - Implemented MJCF mesh/capsule/joint-pivot inertia (`float32` vertex fidelity matching MuJoCo `4.2.0`), Xacro `insert_block` forwarding, slicing/boolean coercion, `trimesh` geometry LRU caching, and zero-link Xacro macro fragment classification (`unsupported`).
   - Verified `124` distinct physical robots (`100` poses each) across MuJoCo `4.2.0`, Pinocchio `4.1.0`, and Coal `3.0.3` (`111` all-applicable passing, `57` floating-base SE(3), `109` Coal) and executed bounded single-commit `645`-representation full-corpus validation (`312` passed, `209` partially supported, `0` crashes).
-- **Documentation & Research Evidence:** Added `MODEL_ZOO.md`, `docs/API.md`, `docs/CLI.md`, `docs/MCP.md`, `docs/GITHUB_ACTION.md`, `docs/ARCHITECTURE.md`, `docs/SECURITY.md`, `docs/REPRODUCIBILITY.md`, `docs/VALIDATION_DEMOS.md`, `docs/PAPER_OUTLINE.md`, `CITATION.cff`, and validation reports.
+- **Documentation & Validation Evidence:** Added `MODEL_ZOO.md`, `docs/API.md`, `docs/CLI.md`, `docs/MCP.md`, `docs/GITHUB_ACTION.md`, `docs/ARCHITECTURE.md`, `docs/SECURITY.md`, `docs/REPRODUCIBILITY.md`, `docs/VALIDATION_DEMOS.md`, `CITATION.cff`, and validation reports.
 
 ## [1.4.0] - 2026-12-18
 
