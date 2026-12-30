@@ -10,7 +10,7 @@ Compare two versions of the bundled 6-DoF manipulator under a non-trivial joint 
 
 ```bash
 # Standalone audit with workspace sampling
-robotdiff audit examples/six_dof_arm/v1.urdf \
+robotdiff examples/six_dof_arm/v1.urdf \
   --pose "j2_shoulder_lift=0.6,j3_elbow=-0.4" \
   --sweep 100
 
