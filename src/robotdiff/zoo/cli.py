@@ -241,7 +241,13 @@ def models_info(
     tbl.add_column("Status")
     tbl.add_column("Entry Point")
     for rep in entry.representations:
-        lic_label = rep.license if rep.redistribution_allowed else f"{rep.license} (blocked)"
+        lic_label = rep.license
+        if not rep.redistribution_allowed:
+            lic_label = (
+                f"{rep.license} (no-redist, no-auto-dl)"
+                if not rep.auto_download_allowed
+                else f"{rep.license} (no-redist)"
+            )
         tbl.add_row(
             rep.id,
             rep.format,
@@ -251,6 +257,16 @@ def models_info(
             rep.entry_point,
         )
     console.print(tbl)
+    for rep in entry.representations:
+        if rep.download_restriction or rep.usage_restrictions or rep.attribution_notice:
+            details = []
+            if rep.download_restriction:
+                details.append(f"download={rep.download_restriction}")
+            if rep.usage_restrictions:
+                details.append(f"usage={rep.usage_restrictions}")
+            if rep.attribution_notice:
+                details.append(f"attribution={rep.attribution_notice}")
+            console.print(f"[dim]{rep.id}: {'; '.join(details)}[/]")
 
 
 @models_app.command("fetch")
@@ -265,6 +281,10 @@ def models_fetch(
     cache_dir: Annotated[
         Path | None, typer.Option("--cache-dir", help="Override Model Zoo cache directory.")
     ] = None,
+    staging_dir: Annotated[
+        Path | None,
+        typer.Option("--staging-dir", help="Transient download staging directory."),
+    ] = None,
     offline: Annotated[
         bool, typer.Option("--offline", help="Verify from local cache without network access.")
     ] = False,
@@ -277,6 +297,20 @@ def models_fetch(
     max_cache_mb: Annotated[
         int | None, typer.Option("--max-cache-mb", min=0, help="LRU cache budget in MiB.")
     ] = None,
+    strict_storage: Annotated[
+        bool,
+        typer.Option(
+            "--strict-storage",
+            help="Require bounded staging FS or streamed archive enforcement.",
+        ),
+    ] = False,
+    accept_restricted_license: Annotated[
+        bool,
+        typer.Option(
+            "--accept-restricted-license",
+            help="Permit download of terms-restricted upstream assets (never redistributes).",
+        ),
+    ] = False,
     json_out: Annotated[bool, typer.Option("--json", help="Emit JSON result.")] = False,
     registry: Annotated[
         Path | None, typer.Option("--registry", help="Custom Model Zoo registry.json path.")
@@ -287,7 +321,13 @@ def models_fetch(
         reg = load_registry(registry)
         entry, primary_rep = get_model(reg, model_id, fmt=format_type)
         reps = entry.representations if all_formats else [primary_rep]
-        cache = ModelCache(cache_dir=cache_dir, max_cache_mb=max_cache_mb)
+        cache = ModelCache(
+            cache_dir=cache_dir,
+            staging_dir=staging_dir,
+            max_cache_mb=max_cache_mb,
+            strict_storage_limit=True if strict_storage else None,
+            allow_restricted_downloads=accept_restricted_license,
+        )
         fetched: list[CachedModel] = [
             cache.fetch(entry, rep, offline=offline, verify_integrity=verify, force=force)
             for rep in reps
@@ -299,6 +339,7 @@ def models_fetch(
     payload = {
         "model_id": entry.id,
         "cache_dir": str(cache.root),
+        "storage_stats": cache.last_fetch_stats,
         "fetched": [
             {
                 "representation_id": item.representation_id,
@@ -492,6 +533,10 @@ def models_validate(
     cache_dir: Annotated[
         Path | None, typer.Option("--cache-dir", help="Override Model Zoo cache directory.")
     ] = None,
+    staging_dir: Annotated[
+        Path | None,
+        typer.Option("--staging-dir", help="Transient download staging directory."),
+    ] = None,
     offline: Annotated[
         bool, typer.Option("--offline", help="Validate only cached models without network calls.")
     ] = False,
@@ -507,6 +552,17 @@ def models_validate(
     max_cache_mb: Annotated[
         int | None, typer.Option("--max-cache-mb", min=0, help="LRU cache cap in MiB.")
     ] = None,
+    strict_storage: Annotated[
+        bool,
+        typer.Option("--strict-storage", help="Require bounded staging FS or stream limit."),
+    ] = False,
+    accept_restricted_license: Annotated[
+        bool,
+        typer.Option(
+            "--accept-restricted-license",
+            help="Permit download of terms-restricted upstream assets (never redistributes).",
+        ),
+    ] = False,
     output: Annotated[
         Path | None, typer.Option("--output", "-o", help="Write validation report JSON.")
     ] = None,
@@ -537,7 +593,14 @@ def models_validate(
         Console(stderr=True).print(f"[bold red]Error:[/] {exc}")
         raise typer.Exit(code=2) from exc
 
-    cache = ModelCache(cache_dir=cache_dir, max_cache_mb=max_cache_mb, timeout_seconds=timeout)
+    cache = ModelCache(
+        cache_dir=cache_dir,
+        staging_dir=staging_dir,
+        max_cache_mb=max_cache_mb,
+        timeout_seconds=timeout,
+        strict_storage_limit=True if strict_storage else None,
+        allow_restricted_downloads=accept_restricted_license,
+    )
     summary = _run_zoo_validation(
         reg=reg,
         entries=entries,
@@ -579,6 +642,10 @@ def benchmark_command(
     cache_dir: Annotated[
         Path | None, typer.Option("--cache-dir", help="Override Model Zoo cache directory.")
     ] = None,
+    staging_dir: Annotated[
+        Path | None,
+        typer.Option("--staging-dir", help="Transient download staging directory."),
+    ] = None,
     offline: Annotated[
         bool, typer.Option("--offline", help="Run offline against cached models only.")
     ] = False,
@@ -594,6 +661,17 @@ def benchmark_command(
     max_cache_mb: Annotated[
         int | None, typer.Option("--max-cache-mb", min=0, help="LRU cache cap in MiB.")
     ] = None,
+    strict_storage: Annotated[
+        bool,
+        typer.Option("--strict-storage", help="Require bounded staging FS or stream limit."),
+    ] = False,
+    accept_restricted_license: Annotated[
+        bool,
+        typer.Option(
+            "--accept-restricted-license",
+            help="Permit download of terms-restricted upstream assets (never redistributes).",
+        ),
+    ] = False,
     output: Annotated[
         Path | None, typer.Option("--output", "-o", help="Write machine-readable JSON results.")
     ] = None,
@@ -623,7 +701,14 @@ def benchmark_command(
         Console(stderr=True).print(f"[bold red]Error:[/] {exc}")
         raise typer.Exit(code=2) from exc
 
-    cache = ModelCache(cache_dir=cache_dir, max_cache_mb=max_cache_mb, timeout_seconds=timeout)
+    cache = ModelCache(
+        cache_dir=cache_dir,
+        staging_dir=staging_dir,
+        max_cache_mb=max_cache_mb,
+        timeout_seconds=timeout,
+        strict_storage_limit=True if strict_storage else None,
+        allow_restricted_downloads=accept_restricted_license,
+    )
     summary = _run_zoo_validation(
         reg=reg,
         entries=entries,

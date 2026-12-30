@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -116,8 +118,21 @@ def run_cross_format(cache_dir: Path, output_path: Path) -> dict[str, Any]:
                         }
                     )
 
+    try:
+        git_commit = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], text=True, stderr=subprocess.DEVNULL
+        ).strip()
+    except Exception:
+        git_commit = "unknown"
+
     payload = {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
+        "git_commit": git_commit,
+        "generated_utc": datetime.now(timezone.utc).isoformat(),
+        "historical_pre_phase4_summary": (
+            "Earlier 2026-12-27 run on pre-Phase-4 code recorded 119 pairs, "
+            "MuJoCo 10/15, and Pinocchio 15/15 prior to MJCF mesh-inertia and cache fixes."
+        ),
         "multi_format_pairs_compared": len(cross_comparisons),
         "cross_format_pairs_errored": sum(1 for c in cross_comparisons if "error" in c),
         "mujoco_reference_checks": len(mujoco_checks),

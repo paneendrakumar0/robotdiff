@@ -2,18 +2,27 @@
 
 from __future__ import annotations
 
+import gzip
 import io
 import os
 import shutil
 import subprocess
+import tarfile
 import time
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path, PurePosixPath
 
 import pytest
 
 from robotdiff.exceptions import RobotDiffError
-from robotdiff.zoo.cache import ModelCache, _safe_extract_zip, load_cached_robot, sha256_file
+from robotdiff.zoo.cache import (
+    ModelCache,
+    _safe_extract_tar_gz,
+    _safe_extract_zip,
+    load_cached_robot,
+    sha256_file,
+)
 from robotdiff.zoo.schema import DependencySpec, IntegrityInfo, ModelRepresentation, ZooModelEntry
 
 
@@ -245,3 +254,402 @@ def test_http_download_counts_temp_bytes_and_cleans_partial_file(
 
     assert not temporary.exists()
     assert cache.status()["total_bytes"] == 0
+
+
+def test_git_submodule_and_tree_symlink_rejected_before_checkout(tmp_path: Path) -> None:
+    sub_repo = tmp_path / "sub_repo"
+    sub_rev = _init_local_git_repo(sub_repo, {"sub.urdf": "<robot name='sub'/>\n"})
+
+    parent_sub = tmp_path / "with_submodule"
+    _init_local_git_repo(parent_sub, {"pkg/robot.urdf": "<robot name='top'/>\n"})
+    subprocess.run(
+        [
+            "git",
+            "-C",
+            str(parent_sub),
+            "update-index",
+            "--add",
+            "--cacheinfo",
+            f"160000,{sub_rev},pkg/dep_sub",
+        ],
+        check=True,
+    )
+    subprocess.run(
+        ["git", "-C", str(parent_sub), "commit", "-q", "-m", "add-submodule"], check=True
+    )
+    parent_rev = subprocess.run(
+        ["git", "-C", str(parent_sub), "rev-parse", "HEAD"],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+
+    cache = ModelCache(tmp_path / "cache", allow_local_remotes=True)
+    entry_sub, rep_sub = _make_git_entry(
+        model_id="sub_bot",
+        repo_path=parent_sub,
+        rev=parent_rev,
+        entry_point="pkg/robot.urdf",
+    )
+    with pytest.raises(RobotDiffError, match="submodule"):
+        cache.fetch(entry_sub, rep_sub)
+    assert not cache._slot_dir_and_key(rep_sub)[1].exists()
+
+    # Git tree symlink entry (120000) inside sparse pattern is also rejected in preflight
+    sym_repo = tmp_path / "with_symlink"
+    sym_repo.mkdir()
+    (sym_repo / "pkg").mkdir()
+    (sym_repo / "pkg/robot.urdf").write_text("<robot name='sym'/>\n", encoding="utf-8")
+    subprocess.run(["git", "-C", str(sym_repo), "init", "-q"], check=True)
+    subprocess.run(
+        ["git", "-C", str(sym_repo), "config", "user.email", "test@example.com"], check=True
+    )
+    subprocess.run(["git", "-C", str(sym_repo), "config", "user.name", "Tester"], check=True)
+    blob_sha = subprocess.run(
+        ["git", "-C", str(sym_repo), "hash-object", "-w", "--stdin"],
+        input="/etc/passwd",
+        text=True,
+        capture_output=True,
+        check=True,
+    ).stdout.strip()
+    subprocess.run(
+        [
+            "git",
+            "-C",
+            str(sym_repo),
+            "update-index",
+            "--add",
+            "--cacheinfo",
+            f"120000,{blob_sha},pkg/leak",
+        ],
+        check=True,
+    )
+    subprocess.run(["git", "-C", str(sym_repo), "add", "pkg/robot.urdf"], check=True)
+    subprocess.run(["git", "-C", str(sym_repo), "commit", "-q", "-m", "sym"], check=True)
+    sym_rev = subprocess.run(
+        ["git", "-C", str(sym_repo), "rev-parse", "HEAD"],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+
+    entry_sym, rep_sym = _make_git_entry(
+        model_id="sym_bot",
+        repo_path=sym_repo,
+        rev=sym_rev,
+        entry_point="pkg/robot.urdf",
+    )
+    with pytest.raises(RobotDiffError, match="Symbolic link"):
+        cache.fetch(entry_sym, rep_sym)
+    assert not cache._slot_dir_and_key(rep_sym)[1].exists()
+
+
+@pytest.mark.parametrize(
+    "bad_url",
+    [
+        "http://github.com/example/robot",
+        "ssh://git@github.com/example/robot.git",
+        "git://github.com/example/robot.git",
+        "file:///tmp/local_repo",
+        "ext::sh -c touch /tmp/pwn",
+        "-u/tmp/upload-pack",
+    ],
+)
+def test_unsafe_remote_protocols_and_option_injection_rejected(
+    tmp_path: Path, bad_url: str
+) -> None:
+    cache = ModelCache(tmp_path / "strict_urls", allow_local_remotes=False)
+    with pytest.raises(RobotDiffError, match="URL|https"):
+        cache._validate_remote_url(bad_url)
+
+
+def test_strict_storage_limit_fails_safely_unless_bounded_fs_or_stream(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repo = tmp_path / "src"
+    rev = _init_local_git_repo(repo, {"arm.urdf": "<robot name='arm'/>\n"})
+    entry, rep = _make_git_entry(
+        model_id="arm", repo_path=repo, rev=rev, entry_point="arm.urdf"
+    )
+    cache = ModelCache(
+        tmp_path / "cache",
+        max_cache_mb=2,
+        max_model_mb=2,
+        allow_local_remotes=True,
+        strict_storage_limit=True,
+    )
+    # Normal unbounded host filesystem exceeds 2 MiB -> must fail safely when strict=True
+    with pytest.raises(RobotDiffError, match="Hard aggregate storage enforcement unavailable"):
+        cache.fetch(entry, rep)
+
+    # Simulated bounded tmpfs mount matching budget -> strict=True succeeds
+    monkeypatch.setattr(
+        "robotdiff.zoo.cache.shutil.disk_usage",
+        lambda _p: shutil._ntuple_diskusage(2 * 1024 * 1024, 512, 2 * 1024 * 1024),
+    )
+    cache_ok = ModelCache(
+        tmp_path / "bounded_cache",
+        staging_dir=tmp_path / "bounded_tmpfs",
+        max_cache_mb=2,
+        max_model_mb=2,
+        min_free_mb=1,
+        allow_local_remotes=True,
+        strict_storage_limit=True,
+    )
+    cached = cache_ok.fetch(entry, rep)
+    assert cached.entry_path.is_file()
+    assert cache_ok.last_fetch_stats["enforcement_mechanism"] == "statvfs_bounded_fs"
+
+
+def test_forged_zip_bomb_and_streamed_tar_gz_security(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Both normal and forged-header zip bombs must be blocked synchronously
+    forged_zip = tmp_path / "forged.zip"
+    payload = b"A" * (512 * 1024)
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("arm.urdf", payload)
+    forged_zip.write_bytes(buf.getvalue())
+    with pytest.raises(RobotDiffError, match="exceeds max_model_bytes"):
+        _safe_extract_zip(forged_zip, tmp_path / "out_zip", max_bytes=128 * 1024)
+
+    orig_infolist = zipfile.ZipFile.infolist
+
+    def _forged_infolist(self: zipfile.ZipFile) -> list[zipfile.ZipInfo]:
+        infos = orig_infolist(self)
+        for info in infos:
+            info.file_size = 10
+        return infos
+
+    monkeypatch.setattr(zipfile.ZipFile, "infolist", _forged_infolist)
+    with pytest.raises(RobotDiffError, match="Corrupt or forged zip|exceeds max_model_bytes"):
+        _safe_extract_zip(forged_zip, tmp_path / "out_zip_forged", max_bytes=128 * 1024)
+    monkeypatch.undo()
+
+    # Tar symlink/hardlink rejection
+    bad_tar = tmp_path / "bad.tar.gz"
+    with tarfile.open(bad_tar, "w:gz") as tf:
+        info = tarfile.TarInfo("pkg/sym")
+        info.type = tarfile.SYMTYPE
+        info.linkname = "/etc/passwd"
+        tf.addfile(info)
+    with pytest.raises(RobotDiffError, match="Symlink or hardlink"):
+        _safe_extract_tar_gz(bad_tar, tmp_path / "out_tar_bad", max_bytes=1024 * 1024)
+
+    # Mocked streamed GitHub tar.gz fetch (zero temp tar archive stored on disk)
+    urdf_bytes = Path("examples/six_dof_arm/v1.urdf").read_bytes()
+    good_tar_bytes = io.BytesIO()
+    with tarfile.open(fileobj=good_tar_bytes, mode="w:gz") as tf:
+        tinfo = tarfile.TarInfo("demo_repo-rev/urdf/v1.urdf")
+        tinfo.size = len(urdf_bytes)
+        tf.addfile(tinfo, io.BytesIO(urdf_bytes))
+    raw_tgz = good_tar_bytes.getvalue()
+
+    class _StreamResp(io.BytesIO):
+        headers = {"Content-Length": str(len(raw_tgz))}
+
+    monkeypatch.setattr(
+        "robotdiff.zoo.cache.urllib.request.urlopen",
+        lambda _req, timeout: _StreamResp(raw_tgz),
+    )
+    rev = "b" * 40
+    rep = ModelRepresentation(
+        id="stream_bot@urdf",
+        format="urdf",
+        source_ecosystem="manufacturer_repo",
+        source_type="git",
+        repository="https://github.com/example/demo_repo",
+        revision=rev,
+        entry_point="urdf/v1.urdf",
+        asset_dirs=["urdf"],
+        dependencies=DependencySpec(),
+        license="MIT",
+        asset_license="MIT",
+        redistribution_allowed=True,
+    )
+    entry = ZooModelEntry(
+        id="stream_bot",
+        name="stream_bot",
+        manufacturer="TestLab",
+        category="manipulator",
+        dof=6,
+        variants=[],
+        primary_format="urdf",
+        representations=[rep],
+    )
+    cache = ModelCache(
+        tmp_path / "stream_cache",
+        max_cache_mb=2,
+        max_model_mb=2,
+        strict_storage_limit=True,
+        prefer_streamed_archive=True,
+    )
+    cached = cache.fetch(entry, rep)
+    assert cached.entry_path.is_file()
+    assert cache.last_fetch_stats["enforcement_mechanism"] == "streamed_tar_gz_byte_counter"
+    assert not any((tmp_path / "stream_cache/.staging").rglob("*"))
+
+    # Forged tar inflation exceeds max_bytes synchronously
+    with pytest.raises(RobotDiffError, match="exceeds max_model_bytes"):
+        _safe_extract_tar_gz(
+            io.BytesIO(raw_tgz), tmp_path / "out_tar_small", max_bytes=100, strip_top_dir=True
+        )
+
+
+def test_disk_exhaustion_corrupt_cleanup_lru_reserve_and_concurrent_fetches(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repo = tmp_path / "ok_repo"
+    urdf = Path("examples/six_dof_arm/v1.urdf").read_text(encoding="utf-8")
+    rev = _init_local_git_repo(repo, {"a.urdf": urdf})
+    entry_bad_sha, rep_bad_sha = _make_git_entry(
+        model_id="bad_sha",
+        repo_path=repo,
+        rev=rev,
+        entry_point="a.urdf",
+        entry_sha256="f" * 64,
+    )
+
+    # Corrupt SHA on download removes slot and temp dirs
+    cache = ModelCache(tmp_path / "sha_cache", allow_local_remotes=True)
+    with pytest.raises(RobotDiffError, match="SHA-256 mismatch"):
+        cache.fetch(entry_bad_sha, rep_bad_sha)
+    assert not cache._slot_dir_and_key(rep_bad_sha)[1].exists()
+    assert cache.status()["slot_count"] == 0
+
+    # Disk exhaustion preflight blocks fetch before touching disk
+    monkeypatch.setattr(
+        "robotdiff.zoo.cache.shutil.disk_usage",
+        lambda _p: shutil._ntuple_diskusage(1024 * 1024 * 1024, 1024, 1024),
+    )
+    entry_ok, rep_ok = _make_git_entry(
+        model_id="low_disk", repo_path=repo, rev=rev, entry_point="a.urdf"
+    )
+    cache_low = ModelCache(tmp_path / "low_disk", min_free_mb=64, allow_local_remotes=True)
+    with pytest.raises(RobotDiffError, match="Insufficient disk space"):
+        cache_low.fetch(entry_ok, rep_ok)
+
+    # Restore real disk_usage for concurrency & LRU tests
+    monkeypatch.undo()
+    pad = "<!-- " + ("z" * (450 * 1024)) + " -->\n"
+    r1 = tmp_path / "r1"
+    r2 = tmp_path / "r2"
+    r3 = tmp_path / "r3"
+    rev1 = _init_local_git_repo(r1, {"m.urdf": urdf + pad})
+    rev2 = _init_local_git_repo(r2, {"m.urdf": urdf + pad})
+    rev3 = _init_local_git_repo(r3, {"m.urdf": urdf + "<!-- " + ("q" * (1200 * 1024)) + " -->\n"})
+
+    lru = ModelCache(
+        tmp_path / "concurrent_lru",
+        max_cache_mb=2,
+        max_model_mb=250,
+        allow_local_remotes=True,
+    )
+    e1, rep1 = _make_git_entry(model_id="m1", repo_path=r1, rev=rev1, entry_point="m.urdf")
+    e2, rep2 = _make_git_entry(model_id="m2", repo_path=r2, rev=rev2, entry_point="m.urdf")
+    e3, rep3 = _make_git_entry(model_id="m3", repo_path=r3, rev=rev3, entry_point="m.urdf")
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        f1 = pool.submit(lru.fetch, e1, rep1)
+        f2 = pool.submit(lru.fetch, e2, rep2)
+        c1 = f1.result()
+        c2 = f2.result()
+    assert c1.entry_path.is_file() and c2.entry_path.is_file()
+    assert lru.status()["slot_count"] == 2
+    assert lru.status()["total_bytes"] <= 2 * 1024 * 1024
+
+    # Touch m2 so m1 is unambiguously oldest, then fetch m3 (~1.2 MiB): evicts only m1
+    time.sleep(0.02)
+    lru.fetch(e2, rep2)
+    lru.fetch(e3, rep3)
+    st = lru.status()
+    assert st["total_bytes"] <= 2 * 1024 * 1024
+    assert lru.last_fetch_stats["peak_staging_bytes"] > 0
+    cached_ids = {mid for slot in st["slots"] for mid in slot["model_ids"]}
+    assert "m3" in cached_ids
+    assert "m2" in cached_ids
+    assert "m1" not in cached_ids
+    assert len(gzip.compress(b"X" * (256 * 1024))) < 2048
+
+
+def test_restricted_license_blocks_auto_download_unless_explicitly_accepted(tmp_path: Path) -> None:
+    repo = tmp_path / "restricted_repo"
+    urdf = '<robot name="ur"><link name="base_link"/></robot>\n'
+    rev = _init_local_git_repo(repo, {"arm.urdf": urdf})
+    entry, rep = _make_git_entry(
+        model_id="restricted_arm", repo_path=repo, rev=rev, entry_point="arm.urdf"
+    )
+    rep.license = "Universal Robots A/S Graphical Documentation T&Cs"
+    rep.asset_license = "Universal Robots A/S Graphical Documentation T&Cs"
+    rep.redistribution_allowed = False
+    rep.auto_download_allowed = False
+    rep.download_restriction = "Manufacturer Graphical T&Cs prohibit unrestricted auto-download"
+
+    blocked_cache = ModelCache(tmp_path / "blocked_cache", allow_local_remotes=True)
+    with pytest.raises(RobotDiffError, match="Automatic download blocked"):
+        blocked_cache.fetch(entry, rep)
+
+    opt_in_cache = ModelCache(
+        tmp_path / "opt_in_cache",
+        allow_local_remotes=True,
+        allow_restricted_downloads=True,
+    )
+    fetched = opt_in_cache.fetch(entry, rep)
+    assert fetched.entry_path.is_file()
+    assert rep.redistribution_allowed is False
+
+
+def test_prune_accounts_for_index_metadata_overhead(tmp_path: Path) -> None:
+    """LRU eviction at a tight boundary accounts for index.json/root metadata overhead."""
+    tiny_urdf = '<robot name="r"><link name="base_link"/></robot>\n'
+    repo_a = tmp_path / "upstream_a"
+    rev_a = _init_local_git_repo(
+        repo_a,
+        {
+            "pkg_a/urdf/arm.urdf": tiny_urdf,
+            "pkg_a/urdf/pad_a.txt": "x" * 950_000,
+        },
+    )
+    entry_a, rep_a = _make_git_entry(
+        model_id="boundary_a",
+        repo_path=repo_a,
+        rev=rev_a,
+        entry_point="pkg_a/urdf/arm.urdf",
+    )
+
+    cache = ModelCache(tmp_path / "cache", max_cache_mb=1, allow_local_remotes=True)
+    fetched_a = cache.fetch(entry_a, rep_a)
+    assert fetched_a.entry_path.is_file()
+    slot_a_bytes = sum(
+        p.lstat().st_size for p in fetched_a.checkout_root.rglob("*") if p.is_file()
+    )
+
+    # Size pad_b so (slot_a + slot_b) stays ~100-300 B under 1 MiB while index.json (~850 B)
+    # pushes total cache root over 1 MiB, requiring eviction on boundary_b fetch.
+    overhead_probe_len = 1_048_576 - slot_a_bytes - 30_700
+    assert overhead_probe_len > 1_000
+
+    repo_b = tmp_path / "upstream_b"
+    rev_b = _init_local_git_repo(
+        repo_b,
+        {
+            "pkg_b/urdf/arm.urdf": tiny_urdf,
+            "pkg_b/urdf/pad_b.txt": "y" * overhead_probe_len,
+        },
+    )
+    entry_b, rep_b = _make_git_entry(
+        model_id="boundary_b",
+        repo_path=repo_b,
+        rev=rev_b,
+        entry_point="pkg_b/urdf/arm.urdf",
+    )
+
+    # Fetching boundary_b must evict boundary_a instead of raising a false cache-budget error.
+    fetched_b = cache.fetch(entry_b, rep_b)
+    assert fetched_b.entry_path.is_file()
+    assert not fetched_a.entry_path.exists()
+    root_bytes = sum(p.lstat().st_size for p in cache.root.rglob("*") if p.is_file())
+    assert root_bytes <= cache.max_cache_bytes
+
+

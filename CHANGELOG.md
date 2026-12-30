@@ -2,6 +2,21 @@
 
 All notable changes to `robotdiff` are documented in this file.
 
+## [1.5.0rc1] - 2026-12-30
+
+### Added & Fixed (Model Zoo & Final Engineering)
+- **Offline Curated Model Zoo (`robotdiff.zoo`, `robotdiff models ...`):**
+  - Bundles metadata only (`500` physical robots / `645` pinned representations across URDF, Xacro, MJCF, SDF, and OpenUSD) in `src/robotdiff/zoo/data/registry.json` validated against Draft 2020-12 JSON Schema (`0` third-party assets packaged).
+  - Adds `robotdiff models list|search|info|fetch|cache|validate`, `zoo:<id>@<format>` resolution on `diff`/`audit`, offline cache mode (`--offline`), and cross-format comparison (`compare_cached_representations`).
+- **Download & Transient Storage Security (`zoo/cache.py`):**
+  - Enforces HTTPS-only remotes, 40-char SHA-1 Git pins, post-checkout entry SHA-256 verification, Git `ls-tree` preflight (`250 MiB` per-model cap, blocking submodules `160000` and symlinks `120000`), streamed `.tar.gz`/`.zip` decompression bounds, POSIX `RLIMIT_FSIZE`, whole-root LRU eviction accounting for `index.json`/staging overhead, and fail-closed `strict_storage_limit`.
+- **Asset-Level Licensing & Opt-In Gate (`ZOO_LICENSE_REVIEW.md`):**
+  - Reviewed all `85` flagged robots (`100` representations) across descriptions, visual/collision meshes, textures, and OEM terms; gates `41` restricted/uncertain models behind `--accept-restricted-license` while keeping `459` clear for redistribution.
+- **Parser Recovery & Independent Validation:**
+  - Implemented MJCF mesh/capsule/joint-pivot inertia (`float32` vertex fidelity matching MuJoCo `4.2.0`), Xacro `insert_block` forwarding, slicing/boolean coercion, `trimesh` geometry LRU caching, and zero-link Xacro macro fragment classification (`unsupported`).
+  - Verified `124` distinct physical robots (`100` poses each) across MuJoCo `4.2.0`, Pinocchio `4.1.0`, and Coal `3.0.3` (`111` all-applicable passing, `57` floating-base SE(3), `109` Coal) and executed bounded single-commit `645`-representation full-corpus validation (`312` passed, `209` partially supported, `0` crashes).
+- **Documentation & Research Evidence:** Added `MODEL_ZOO.md`, `docs/API.md`, `docs/CLI.md`, `docs/MCP.md`, `docs/GITHUB_ACTION.md`, `docs/ARCHITECTURE.md`, `docs/SECURITY.md`, `docs/REPRODUCIBILITY.md`, `docs/VALIDATION_DEMOS.md`, `docs/PAPER_OUTLINE.md`, `CITATION.cff`, and validation reports.
+
 ## [1.4.0] - 2026-12-18
 
 ### Added

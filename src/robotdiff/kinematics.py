@@ -6,6 +6,7 @@ import math
 from collections import deque
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -94,6 +95,23 @@ def _joint_motion_transform(joint: Joint, q: float) -> NDArray[np.float64]:
     return mat
 
 
+@lru_cache(maxsize=256)
+def _load_cached_mesh(
+    path_str: str,
+    mtime_ns: int,
+    size_bytes: int,
+    scale: tuple[float, float, float],
+) -> trimesh.Trimesh | None:
+    loaded = load_bounded_mesh(Path(path_str))
+    if isinstance(loaded, trimesh.Trimesh):
+        mesh = loaded.copy()
+        scale_arr = np.asarray(scale, dtype=np.float64)
+        if not np.allclose(scale_arr, 1.0):
+            mesh.apply_scale(scale_arr)
+        return mesh
+    return None
+
+
 def geometry_to_trimesh(geom: Geometry) -> trimesh.Trimesh | None:
     """Instantiate a trimesh.Trimesh for a Geometry primitive or mesh file."""
     if geom.kind == GeometryKind.BOX and geom.size is not None:
@@ -122,13 +140,11 @@ def geometry_to_trimesh(geom: Geometry) -> trimesh.Trimesh | None:
         if geom.mesh_exists and geom.mesh_path is not None:
             mesh_file = Path(geom.mesh_path)
             if mesh_file.is_file():
-                loaded = load_bounded_mesh(mesh_file)
-                if isinstance(loaded, trimesh.Trimesh):
-                    mesh = loaded.copy()
-                    scale_arr = np.asarray(geom.scale, dtype=np.float64)
-                    if not np.allclose(scale_arr, 1.0):
-                        mesh.apply_scale(scale_arr)
-                    return mesh
+                st = mesh_file.stat()
+                cached = _load_cached_mesh(
+                    str(mesh_file), st.st_mtime_ns, st.st_size, geom.scale
+                )
+                return cached.copy() if cached is not None else None
     return None
 
 
