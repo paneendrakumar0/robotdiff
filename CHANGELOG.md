@@ -2,7 +2,7 @@
 
 All notable changes to `robotdiff` are documented in this file.
 
-## [1.5.0rc1] - 2026-12-30
+## [1.5.0] - 2026-12-30
 
 ### Added & Fixed (Model Zoo & Final Engineering)
 - **Offline Curated Model Zoo (`robotdiff.zoo`, `robotdiff models ...`):**
@@ -17,7 +17,7 @@ All notable changes to `robotdiff` are documented in this file.
   - Verified `124` distinct physical robots (`100` poses each) across MuJoCo `4.2.0`, Pinocchio `4.1.0`, and Coal `3.0.3` (`111` all-applicable passing, `57` floating-base SE(3), `109` Coal) and executed bounded single-commit `645`-representation full-corpus validation (`312` passed, `209` partially supported, `0` crashes).
 - **Documentation & Validation Evidence:** Added `docs/MODEL_ZOO.md`, `docs/API.md`, `docs/CLI.md`, `docs/MCP.md`, `docs/GITHUB_ACTION.md`, `docs/ARCHITECTURE.md`, `docs/SECURITY.md`, `docs/REPRODUCIBILITY.md`, `docs/VALIDATION_DEMOS.md`, `CITATION.cff`, and validation reports.
 
-### Upgrade Notes (`1.4.0` -> `1.5.0rc1`)
+### Upgrade Notes (`1.4.0` -> `1.5.0`)
 - **Optional COLLADA Extra:** Base installations now fall back to box placeholders cleanly instead of failing when `.dae` files are rendered without `pycollada`. Install `robotdiff[collada]` for full `.dae` mesh decoding.
 - **Default License Gating in Model Zoo:** `ModelCache` defaults to `allow_restricted_downloads=False`, blocking automatic download of `41` restricted/uncertain models unless `--accept-restricted-license` is passed.
 - **Fail-Closed Parser Bounds:** `ROBOTDIFF_MAX_XML_BYTES` (`16 MiB`), depth/element limits, and `ROBOTDIFF_MAX_MESH_BYTES` (`64 MiB`) enforce resource bounds by default (override via environment variables for trusted local models).
