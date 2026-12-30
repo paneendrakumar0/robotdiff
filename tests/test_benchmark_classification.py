@@ -24,3 +24,16 @@ def test_macro_library_and_missing_argument_are_not_parser_failures() -> None:
         "MISSING_DEPENDENCY"
     )
     assert classify(top_level, None)[0] == "NOT_RUN"
+
+
+def test_closed_loop_usd_is_unsupported_even_when_rendered() -> None:
+    classify = _classify()
+    item = {"model": "boxes_fourbar.usda"}
+    measured = {
+        "parse_success": True,
+        "render_success": True,
+        "warnings": ["ParseWarning(code='unsupported_closed_loop_articulation')"],
+    }
+    assert classify(item, measured)[0] == "UNSUPPORTED"
+    measured["warnings"] = ["ParseWarning(code='unsupported_multi_parent_articulation')"]
+    assert classify(item, measured)[0] == "UNSUPPORTED"

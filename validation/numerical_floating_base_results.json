@@ -1,0 +1,287 @@
+[
+  {
+    "model": "examples/six_dof_arm/v1.urdf",
+    "format": "urdf",
+    "reference": "Pinocchio",
+    "reference_version": "4.1.0",
+    "seed": 20261225,
+    "configuration_count": 100,
+    "base_pose": "randomized SE(3) position and orientation",
+    "base_velocity_convention": "body-frame twist (RobotDiff base_velocity_frame='body' matches Pinocchio JointModelFreeFlyer LOCAL_WORLD_ALIGNED)",
+    "tolerances": {
+      "mass_error_kg": 1e-08,
+      "com_error_m": 1e-08,
+      "fk_position_max_error_m": 1e-08,
+      "fk_rotation_max_element_error": 1e-08,
+      "composite_inertia_max_element_error_kg_m2": 1e-08,
+      "floating_base_jacobian_max_element_error": 1e-08,
+      "gravity_load_max_error_nm": 1e-08
+    },
+    "summary": {
+      "mass_error_kg": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "rms": 0.0
+      },
+      "com_error_m": {
+        "maximum": 4.996003610813204e-16,
+        "mean": 2.0654178018168928e-16,
+        "rms": 2.4599209230456065e-16
+      },
+      "fk_position_max_error_m": {
+        "maximum": 1.1430445635548515e-15,
+        "mean": 2.7365182673922534e-16,
+        "rms": 3.204254028062267e-16
+      },
+      "fk_rotation_max_element_error": {
+        "maximum": 8.881784197001252e-16,
+        "mean": 4.641426132323545e-16,
+        "rms": 4.876146928639012e-16
+      },
+      "composite_inertia_max_element_error_kg_m2": {
+        "maximum": 4.440892098500626e-15,
+        "mean": 8.682637941959115e-16,
+        "rms": 1.1183368183035005e-15
+      },
+      "floating_base_jacobian_max_element_error": {
+        "maximum": 1.1102230246251565e-15,
+        "mean": 4.2304701408646395e-16,
+        "rms": 4.562630430493567e-16
+      },
+      "gravity_load_max_error_nm": {
+        "maximum": 3.197442310920451e-14,
+        "mean": 1.0819123374972151e-14,
+        "rms": 1.2870214622470863e-14
+      }
+    },
+    "passed": true
+  },
+  {
+    "model": "unitree_ros/go2_description.urdf",
+    "format": "urdf",
+    "reference": "Pinocchio",
+    "reference_version": "4.1.0",
+    "seed": 20261225,
+    "configuration_count": 100,
+    "base_pose": "randomized SE(3) position and orientation",
+    "base_velocity_convention": "body-frame twist (RobotDiff base_velocity_frame='body' matches Pinocchio JointModelFreeFlyer LOCAL_WORLD_ALIGNED)",
+    "tolerances": {
+      "mass_error_kg": 1e-08,
+      "com_error_m": 1e-08,
+      "fk_position_max_error_m": 1e-08,
+      "fk_rotation_max_element_error": 1e-08,
+      "composite_inertia_max_element_error_kg_m2": 1e-08,
+      "floating_base_jacobian_max_element_error": 1e-08,
+      "gravity_load_max_error_nm": 1e-08
+    },
+    "summary": {
+      "mass_error_kg": {
+        "maximum": 3.552713678800501e-15,
+        "mean": 3.552713678800501e-15,
+        "rms": 3.552713678800501e-15
+      },
+      "com_error_m": {
+        "maximum": 9.155133597044475e-16,
+        "mean": 3.0019187261498847e-16,
+        "rms": 3.664629928311689e-16
+      },
+      "fk_position_max_error_m": {
+        "maximum": 7.108895957933346e-16,
+        "mean": 2.934448570085748e-16,
+        "rms": 3.159220557103454e-16
+      },
+      "fk_rotation_max_element_error": {
+        "maximum": 1.2212453270876722e-15,
+        "mean": 5.764833055366125e-16,
+        "rms": 6.0840449668904415e-16
+      },
+      "composite_inertia_max_element_error_kg_m2": {
+        "maximum": 1.1102230246251565e-15,
+        "mean": 3.44134443164279e-16,
+        "rms": 4.0729312382850954e-16
+      },
+      "floating_base_jacobian_max_element_error": {
+        "maximum": 9.992007221626409e-16,
+        "mean": 3.1531418101526934e-16,
+        "rms": 3.5093712699270526e-16
+      },
+      "gravity_load_max_error_nm": {
+        "maximum": 2.9976021664879227e-15,
+        "mean": 1.021934273315317e-15,
+        "rms": 1.1390896328502978e-15
+      }
+    },
+    "passed": true
+  },
+  {
+    "model": "unitree_ros/g1_23dof.urdf",
+    "format": "urdf",
+    "reference": "Pinocchio",
+    "reference_version": "4.1.0",
+    "seed": 20261225,
+    "configuration_count": 100,
+    "base_pose": "randomized SE(3) position and orientation",
+    "base_velocity_convention": "body-frame twist (RobotDiff base_velocity_frame='body' matches Pinocchio JointModelFreeFlyer LOCAL_WORLD_ALIGNED)",
+    "tolerances": {
+      "mass_error_kg": 1e-08,
+      "com_error_m": 1e-08,
+      "fk_position_max_error_m": 1e-08,
+      "fk_rotation_max_element_error": 1e-08,
+      "composite_inertia_max_element_error_kg_m2": 1e-08,
+      "floating_base_jacobian_max_element_error": 1e-08,
+      "gravity_load_max_error_nm": 1e-08
+    },
+    "summary": {
+      "mass_error_kg": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "rms": 0.0
+      },
+      "com_error_m": {
+        "maximum": 7.364386412590295e-16,
+        "mean": 2.744171018059198e-16,
+        "rms": 3.180950182730586e-16
+      },
+      "fk_position_max_error_m": {
+        "maximum": 8.169055794461054e-16,
+        "mean": 3.2870293121268674e-16,
+        "rms": 3.518712003992597e-16
+      },
+      "fk_rotation_max_element_error": {
+        "maximum": 1.2212453270876722e-15,
+        "mean": 6.129818874711646e-16,
+        "rms": 6.361796508559949e-16
+      },
+      "composite_inertia_max_element_error_kg_m2": {
+        "maximum": 7.549516567451064e-15,
+        "mean": 1.8040430260768404e-15,
+        "rms": 2.252769052468259e-15
+      },
+      "floating_base_jacobian_max_element_error": {
+        "maximum": 1.3322676295501878e-15,
+        "mean": 4.1879694157032075e-16,
+        "rms": 4.638721286586097e-16
+      },
+      "gravity_load_max_error_nm": {
+        "maximum": 2.842170943040401e-14,
+        "mean": 6.665570873032323e-15,
+        "rms": 7.615796430922766e-15
+      }
+    },
+    "passed": true
+  },
+  {
+    "model": "mujoco_menagerie/anybotics_anymal_b/anymal_b.xml",
+    "format": "mjcf",
+    "reference": "MuJoCo",
+    "reference_version": "4.2.0",
+    "seed": 20261225,
+    "configuration_count": 100,
+    "base_pose": "randomized SE(3) freejoint position and orientation",
+    "base_velocity_convention": "mixed world-linear / body-angular twist (RobotDiff base_velocity_frame='mixed' matches MuJoCo mjJNT_FREE qvel)",
+    "tolerances": {
+      "mass_error_kg": 1e-08,
+      "com_error_m": 1e-08,
+      "fk_position_max_error_m": 1e-08,
+      "fk_rotation_max_element_error": 1e-08,
+      "composite_inertia_max_element_error_kg_m2": 1e-08,
+      "floating_base_jacobian_max_element_error": 1e-08,
+      "gravity_load_max_error_nm": 1e-08
+    },
+    "summary": {
+      "mass_error_kg": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "rms": 0.0
+      },
+      "com_error_m": {
+        "maximum": 9.934014815290038e-16,
+        "mean": 3.501051776367932e-16,
+        "rms": 4.0150503928564587e-16
+      },
+      "fk_position_max_error_m": {
+        "maximum": 7.292113943468765e-16,
+        "mean": 2.3072443774742595e-16,
+        "rms": 2.6346971929530944e-16
+      },
+      "fk_rotation_max_element_error": {
+        "maximum": 8.881784197001252e-16,
+        "mean": 4.1343664602955246e-16,
+        "rms": 4.317461880304443e-16
+      },
+      "composite_inertia_max_element_error_kg_m2": {
+        "maximum": 4.884981308350689e-15,
+        "mean": 1.0727529975440575e-15,
+        "rms": 1.3589720521600253e-15
+      },
+      "floating_base_jacobian_max_element_error": {
+        "maximum": 7.216449660063518e-16,
+        "mean": 3.1481761642027093e-16,
+        "rms": 3.474196842828261e-16
+      },
+      "gravity_load_max_error_nm": {
+        "maximum": 7.993605777301127e-15,
+        "mean": 2.9540259127713855e-15,
+        "rms": 3.325058879164202e-15
+      }
+    },
+    "passed": true
+  },
+  {
+    "model": "mujoco_menagerie/boston_dynamics_spot/spot.xml",
+    "format": "mjcf",
+    "reference": "MuJoCo",
+    "reference_version": "4.2.0",
+    "seed": 20261225,
+    "configuration_count": 100,
+    "base_pose": "randomized SE(3) freejoint position and orientation",
+    "base_velocity_convention": "mixed world-linear / body-angular twist (RobotDiff base_velocity_frame='mixed' matches MuJoCo mjJNT_FREE qvel)",
+    "tolerances": {
+      "mass_error_kg": 1e-08,
+      "com_error_m": 1e-08,
+      "fk_position_max_error_m": 1e-08,
+      "fk_rotation_max_element_error": 1e-08,
+      "composite_inertia_max_element_error_kg_m2": 1e-08,
+      "floating_base_jacobian_max_element_error": 1e-08,
+      "gravity_load_max_error_nm": 1e-08
+    },
+    "summary": {
+      "mass_error_kg": {
+        "maximum": 2.1316282072803006e-14,
+        "mean": 2.1316282072803006e-14,
+        "rms": 2.1316282072803006e-14
+      },
+      "com_error_m": {
+        "maximum": 1.6764000044290905e-15,
+        "mean": 6.906066067633367e-16,
+        "rms": 7.491226375622805e-16
+      },
+      "fk_position_max_error_m": {
+        "maximum": 6.206335383118183e-16,
+        "mean": 2.2983401977484854e-16,
+        "rms": 2.571775381913173e-16
+      },
+      "fk_rotation_max_element_error": {
+        "maximum": 7.771561172376096e-16,
+        "mean": 4.370115380680772e-16,
+        "rms": 4.520858454191171e-16
+      },
+      "composite_inertia_max_element_error_kg_m2": {
+        "maximum": 2.6645352591003757e-15,
+        "mean": 7.560618797697316e-16,
+        "rms": 9.612890276896698e-16
+      },
+      "floating_base_jacobian_max_element_error": {
+        "maximum": 9.992007221626409e-16,
+        "mean": 3.04643463233667e-16,
+        "rms": 3.4266256984798267e-16
+      },
+      "gravity_load_max_error_nm": {
+        "maximum": 8.881784197001252e-15,
+        "mean": 2.869371407143717e-15,
+        "rms": 3.2333375312637542e-15
+      }
+    },
+    "passed": true
+  }
+]

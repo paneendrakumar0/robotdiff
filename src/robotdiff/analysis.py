@@ -6,9 +6,10 @@ import math
 from collections import deque
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
+from typing import Literal
 
 import numpy as np
-from numpy.typing import NDArray
+from numpy.typing import ArrayLike, NDArray
 from scipy.spatial import ConvexHull, QhullError
 from scipy.spatial.transform import Rotation
 
@@ -224,8 +225,16 @@ def compute_jacobian(
     ee_link: str | None = None,
     joint_positions: Mapping[str, float] | None = None,
     kinematics: KinematicsSummary | None = None,
+    base_transform: ArrayLike | None = None,
+    include_floating_base: bool = False,
+    base_velocity_frame: Literal["world", "body", "mixed"] = "world",
 ) -> JacobianMetrics | None:
     """Compute the 6xN world-frame geometric Jacobian and manipulability metrics."""
+    if base_velocity_frame not in ("world", "body", "mixed"):
+        raise ValueError(
+            f"Unsupported base_velocity_frame '{base_velocity_frame}'; "
+            "expected 'world', 'body', or 'mixed'"
+        )
     target_ee = ee_link if ee_link is not None else find_default_ee_link(model)
     if target_ee is None:
         return None
@@ -235,7 +244,9 @@ def compute_jacobian(
     kin = (
         kinematics
         if kinematics is not None
-        else compute_kinematics(model, joint_positions=joint_positions)
+        else compute_kinematics(
+            model, joint_positions=joint_positions, base_transform=base_transform
+        )
     )
     if target_ee not in kin.link_transforms:
         raise RobotDiffError(
@@ -245,6 +256,48 @@ def compute_jacobian(
     p_ee = kin.link_transforms[target_ee][:3, 3]
     active_joints: list[str] = []
     cols: list[NDArray[np.float64]] = []
+
+    if include_floating_base:
+        floating_joint = next(
+            (joint for joint in chain if joint.joint_type == JointType.FLOATING),
+            None,
+        )
+        base_link = floating_joint.child if floating_joint is not None else model.root_link
+        if base_link is None or base_link not in kin.link_transforms:
+            raise RobotDiffError(
+                f"Base link '{base_link}' has no FK transform in model '{model.name}'"
+            )
+        t_base = kin.link_transforms[base_link]
+        p_base = t_base[:3, 3]
+        r_base = t_base[:3, :3]
+        r_vec = p_ee - p_base
+        skew_r = np.array(
+            [
+                [0.0, -r_vec[2], r_vec[1]],
+                [r_vec[2], 0.0, -r_vec[0]],
+                [-r_vec[1], r_vec[0], 0.0],
+            ],
+            dtype=np.float64,
+        )
+        lin_block = r_base if base_velocity_frame == "body" else np.eye(3, dtype=np.float64)
+        rot_map = np.eye(3, dtype=np.float64) if base_velocity_frame == "world" else r_base
+        base_jac = np.vstack(
+            [
+                np.hstack([lin_block, -skew_r @ rot_map]),
+                np.hstack([np.zeros((3, 3), dtype=np.float64), rot_map]),
+            ]
+        )
+        active_joints.extend(
+            [
+                "floating_base_tx",
+                "floating_base_ty",
+                "floating_base_tz",
+                "floating_base_rx",
+                "floating_base_ry",
+                "floating_base_rz",
+            ]
+        )
+        cols.extend(base_jac[:, col_i] for col_i in range(6))
 
     for joint in chain:
         if joint.joint_type not in _ACTUATED_1DOF or joint.mimic_joint is not None:
@@ -420,6 +473,12 @@ def sweep_workspace(
 
     # Precompute origin SE(3), normalized axis, subtree descendant links, and sampling bounds
     joint_origin_mats = [se3_from_xyz_rpy(j.origin_xyz, j.origin_rpy) for j in traversed_joints]
+    joint_child_origin_mats = [
+        se3_from_xyz_rpy(j.child_origin_xyz, j.child_origin_rpy)
+        if (np.any(j.child_origin_xyz) or np.any(j.child_origin_rpy))
+        else None
+        for j in traversed_joints
+    ]
     joint_axes: list[NDArray[np.float64] | None] = []
     for j in traversed_joints:
         anorm = float(np.linalg.norm(j.axis))
@@ -507,6 +566,9 @@ def sweep_workspace(
                     t_c = t_j_orig
             else:
                 t_c = t_j_orig
+            child_offset = joint_child_origin_mats[j_idx]
+            if child_offset is not None:
+                t_c = t_c @ child_offset
             link_tf[j.child] = t_c
 
         if target_ee and target_ee in link_tf:

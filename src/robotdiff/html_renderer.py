@@ -110,6 +110,8 @@ def _upstream_path_signature(model: RobotModel, link_name: str) -> tuple[Any, ..
                 j.joint_type.value,
                 tuple(round(float(x), 5) for x in j.origin_xyz),
                 tuple(round(float(x), 5) for x in j.origin_rpy),
+                tuple(round(float(x), 5) for x in j.child_origin_xyz),
+                tuple(round(float(x), 5) for x in j.child_origin_rpy),
                 tuple(round(float(x), 5) for x in j.axis),
                 j.mimic_joint,
                 round(float(j.mimic_multiplier), 5),
@@ -143,25 +145,30 @@ def _serialize_kinematic_tree(
         while queue:
             parent = queue.pop(0)
             for j in children_map.get(parent, []):
-                ordered_joints.append(
-                    {
-                        "name": j.name,
-                        "parent": j.parent,
-                        "child": j.child,
-                        "type": j.joint_type.value,
-                        "xyz": [round(float(v), 6) for v in j.origin_xyz],
-                        "rpy": [round(float(v), 6) for v in j.origin_rpy],
-                        "axis": [round(float(v), 6) for v in j.axis],
-                        "lower": float(j.lower) if j.lower is not None else None,
-                        "upper": float(j.upper) if j.upper is not None else None,
-                        "default_q": float(joint_positions.get(j.name, 0.0))
-                        if joint_positions
-                        else 0.0,
-                        "mimic_joint": j.mimic_joint,
-                        "mimic_multiplier": float(j.mimic_multiplier),
-                        "mimic_offset": float(j.mimic_offset),
-                    }
+                has_child_origin = bool(
+                    np.any(j.child_origin_xyz) or np.any(j.child_origin_rpy)
                 )
+                joint_dict: dict[str, Any] = {
+                    "name": j.name,
+                    "parent": j.parent,
+                    "child": j.child,
+                    "type": j.joint_type.value,
+                    "xyz": [round(float(v), 6) for v in j.origin_xyz],
+                    "rpy": [round(float(v), 6) for v in j.origin_rpy],
+                    "axis": [round(float(v), 6) for v in j.axis],
+                    "lower": float(j.lower) if j.lower is not None else None,
+                    "upper": float(j.upper) if j.upper is not None else None,
+                    "default_q": float(joint_positions.get(j.name, 0.0))
+                    if joint_positions
+                    else 0.0,
+                    "mimic_joint": j.mimic_joint,
+                    "mimic_multiplier": float(j.mimic_multiplier),
+                    "mimic_offset": float(j.mimic_offset),
+                }
+                if has_child_origin:
+                    joint_dict["child_xyz"] = [round(float(v), 6) for v in j.child_origin_xyz]
+                    joint_dict["child_rpy"] = [round(float(v), 6) for v in j.child_origin_rpy]
+                ordered_joints.append(joint_dict)
                 if j.child in model.links and j.child not in visited_links:
                     visited_links.add(j.child)
                     queue.append(j.child)
@@ -1002,7 +1009,11 @@ _HTML_TEMPLATE = """<!DOCTYPE html>
         const u = normAxis(j.axis);
         tMotion = matTrans(u[0] * q, u[1] * q, u[2] * q);
       }
-      transforms[j.child] = matMul(matMul(tParent, tOrigin), tMotion);
+      let tChild = matMul(matMul(tParent, tOrigin), tMotion);
+      if (j.child_xyz || j.child_rpy) {
+        tChild = matMul(tChild, matFromXyzRpy(j.child_xyz || [0, 0, 0], j.child_rpy || [0, 0, 0]));
+      }
+      transforms[j.child] = tChild;
     });
 
     let totalMass = 0.0;

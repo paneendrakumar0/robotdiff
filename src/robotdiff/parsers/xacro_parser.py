@@ -19,8 +19,21 @@ from lxml import etree
 
 from robotdiff.exceptions import ParseError, XacroExpansionError
 from robotdiff.models import ParseWarning, RobotModel, SourceFormat
-from robotdiff.parsers._xml_utils import local_tag, parse_xml_file, resolve_package_dir
+from robotdiff.parsers._xml_utils import (
+    is_path_within_allowed_roots,
+    local_tag,
+    parse_xml_file,
+    resolve_package_dir,
+)
 from robotdiff.parsers.urdf_parser import parse_urdf_element, parse_urdf_string
+
+_MAX_MACRO_DEPTH = 64
+_MAX_INCLUDE_DEPTH = 32
+_MAX_EXPANDED_ELEMENTS = 100_000
+_MAX_EXPR_LENGTH = 4096
+_MAX_AST_DEPTH = 64
+_MAX_POW_EXPONENT = 1024
+_MAX_SEQ_REPEAT = 100_000
 
 
 class _XacroYamlLoader(yaml.SafeLoader):
@@ -124,12 +137,14 @@ class _XacroContext:
     include_stack: list[Path] = field(default_factory=list)
     global_properties: dict[str, Any] | None = None
     parent: _XacroContext | None = None
+    macro_depth: int = 0
+    expanded_count: list[int] = field(default_factory=lambda: [0])
 
     def __post_init__(self) -> None:
         if self.global_properties is None:
             self.global_properties = self.properties
 
-    def child_scope(self) -> _XacroContext:
+    def child_scope(self, *, increment_macro_depth: bool = False) -> _XacroContext:
         return _XacroContext(
             args=dict(self.args),
             properties=dict(self.properties),
@@ -138,6 +153,8 @@ class _XacroContext:
             include_stack=list(self.include_stack),
             global_properties=self.global_properties,
             parent=self,
+            macro_depth=self.macro_depth + (1 if increment_macro_depth else 0),
+            expanded_count=self.expanded_count,
         )
 
 
@@ -257,6 +274,13 @@ def _expand_children(
     for elem in elements:
         if not isinstance(elem.tag, str):
             continue
+        ctx.expanded_count[0] += 1
+        if ctx.expanded_count[0] > _MAX_EXPANDED_ELEMENTS:
+            raise XacroExpansionError(
+                f"Xacro expansion exceeds element limit ({_MAX_EXPANDED_ELEMENTS})",
+                file_path=file_path,
+                line=elem.sourceline,
+            )
         if _is_xacro_elem(elem, ctx):
             out.extend(_handle_xacro_directive(elem, ctx=ctx, file_path=file_path))
         else:
@@ -352,6 +376,12 @@ def _handle_xacro_directive(
         if inc_path in ctx.include_stack:
             raise XacroExpansionError(
                 f"Circular <xacro:include> detected for '{inc_path}'",
+                file_path=file_path,
+                line=elem.sourceline,
+            )
+        if len(ctx.include_stack) >= _MAX_INCLUDE_DEPTH:
+            raise XacroExpansionError(
+                f"Maximum <xacro:include> nesting depth ({_MAX_INCLUDE_DEPTH}) exceeded",
                 file_path=file_path,
                 line=elem.sourceline,
             )
@@ -464,7 +494,13 @@ def _invoke_macro(
     ctx: _XacroContext,
     file_path: Path,
 ) -> list[etree._Element]:
-    local_ctx = ctx.child_scope()
+    if ctx.macro_depth >= _MAX_MACRO_DEPTH:
+        raise XacroExpansionError(
+            f"Maximum Xacro macro recursion depth ({_MAX_MACRO_DEPTH}) exceeded",
+            file_path=file_path,
+            line=call_elem.sourceline,
+        )
+    local_ctx = ctx.child_scope(increment_macro_depth=True)
     call_children = [copy.deepcopy(c) for c in call_elem if isinstance(c.tag, str)]
     child_idx = 0
 
@@ -527,9 +563,24 @@ def _resolve_include_path(
     current_file: Path,
     line: int | None,
 ) -> Path:
+    low = raw_path.strip().lower()
+    if low.startswith(("http://", "https://", "ftp://", "data:", "//", "\\\\")):
+        raise XacroExpansionError(
+            f"Unsupported remote Xacro include URI '{raw_path}'",
+            file_path=current_file,
+            line=line,
+        )
     candidate = Path(raw_path)
     if not candidate.is_absolute():
         candidate = (current_file.parent / candidate).resolve()
+    else:
+        candidate = candidate.resolve()
+    if not is_path_within_allowed_roots(candidate, base_dir=current_file.parent):
+        raise XacroExpansionError(
+            f"Included xacro path escapes workspace or package root: '{raw_path}'",
+            file_path=current_file,
+            line=line,
+        )
     if not candidate.is_file():
         raise XacroExpansionError(
             f"Included xacro file not found: '{raw_path}'",
@@ -618,20 +669,69 @@ def _eval_string(
     return curr
 
 
+def _bounded_pow(
+    base: Any, exp: Any, *, expr: str, file_path: Path, line: int | None
+) -> Any:
+    if (
+        isinstance(base, (int, float))
+        and isinstance(exp, (int, float))
+        and (
+            abs(exp) > _MAX_POW_EXPONENT
+            or (isinstance(base, int) and abs(base) > 10 and exp > 64)
+        )
+    ):
+        raise XacroExpansionError(
+            f"Exponent exceeds safe Xacro bounds in '${{{expr}}}'",
+            file_path=file_path,
+            line=line,
+        )
+    try:
+        return pow(base, exp)
+    except (OverflowError, ValueError, TypeError) as exc:
+        raise XacroExpansionError(
+            f"Invalid power operation in xacro expression '${{{expr}}}': {exc}",
+            file_path=file_path,
+            line=line,
+        ) from exc
+
+
 def _safe_eval_expr(
     expr: str,
     ctx: _XacroContext,
     file_path: Path,
     line: int | None,
 ) -> Any:
+    if len(expr) > _MAX_EXPR_LENGTH:
+        raise XacroExpansionError(
+            f"Xacro expression exceeds maximum length ({_MAX_EXPR_LENGTH} chars)",
+            file_path=file_path,
+            line=line,
+        )
     env: dict[str, Any] = dict(_SAFE_MATH_FUNCS)
+    env["pow"] = lambda a, b: _bounded_pow(a, b, expr=expr, file_path=file_path, line=line)
     if ctx.global_properties is not None:
         env.update(ctx.global_properties)
     env.update(ctx.properties)
+
     def _load_yaml(raw_path: str) -> Any:
+        low = raw_path.strip().lower()
+        if low.startswith(("http://", "https://", "ftp://", "data:", "//", "\\\\")):
+            raise XacroExpansionError(
+                f"Unsupported remote URI in xacro.load_yaml: '{raw_path}'",
+                file_path=file_path,
+                line=line,
+            )
         source = Path(raw_path)
         if not source.is_absolute():
-            source = file_path.parent / source
+            source = (file_path.parent / source).resolve()
+        else:
+            source = source.resolve()
+        if not is_path_within_allowed_roots(source, base_dir=file_path.parent):
+            raise XacroExpansionError(
+                f"xacro.load_yaml path escapes workspace or package root: '{raw_path}'",
+                file_path=file_path,
+                line=line,
+            )
         if not source.is_file():
             raise XacroExpansionError(
                 f"xacro.load_yaml file not found: '{source}'", file_path=file_path, line=line
@@ -658,7 +758,7 @@ def _safe_eval_expr(
             line=line,
         ) from exc
 
-    return _eval_ast_node(node.body, env, expr, file_path, line)
+    return _eval_ast_node(node.body, env, expr, file_path, line, depth=0)
 
 
 def _eval_ast_node(
@@ -667,7 +767,16 @@ def _eval_ast_node(
     expr: str,
     file_path: Path,
     line: int | None,
+    *,
+    depth: int = 0,
 ) -> Any:
+    if depth > _MAX_AST_DEPTH:
+        raise XacroExpansionError(
+            f"Xacro expression AST depth exceeds {_MAX_AST_DEPTH}",
+            file_path=file_path,
+            line=line,
+        )
+    nxt = depth + 1
     if isinstance(node, ast.Constant):
         return node.value
     if isinstance(node, ast.Name):
@@ -686,9 +795,34 @@ def _eval_ast_node(
                 file_path=file_path,
                 line=line,
             )
-        left = _eval_ast_node(node.left, env, expr, file_path, line)
-        right = _eval_ast_node(node.right, env, expr, file_path, line)
-        return op_fn(left, right)
+        left = _eval_ast_node(node.left, env, expr, file_path, line, depth=nxt)
+        right = _eval_ast_node(node.right, env, expr, file_path, line, depth=nxt)
+        if isinstance(node.op, ast.Pow):
+            return _bounded_pow(left, right, expr=expr, file_path=file_path, line=line)
+        if isinstance(node.op, ast.Mult):
+            seq_too_large = (
+                isinstance(left, (str, bytes, list, tuple))
+                and isinstance(right, int)
+                and len(left) * max(right, 0) > _MAX_SEQ_REPEAT
+            ) or (
+                isinstance(right, (str, bytes, list, tuple))
+                and isinstance(left, int)
+                and len(right) * max(left, 0) > _MAX_SEQ_REPEAT
+            )
+            if seq_too_large:
+                raise XacroExpansionError(
+                    f"Sequence repetition exceeds safe Xacro bounds in '${{{expr}}}'",
+                    file_path=file_path,
+                    line=line,
+                )
+        try:
+            return op_fn(left, right)
+        except (OverflowError, ZeroDivisionError, TypeError, ValueError) as exc:
+            raise XacroExpansionError(
+                f"Invalid arithmetic in xacro expression '${{{expr}}}': {exc}",
+                file_path=file_path,
+                line=line,
+            ) from exc
     if isinstance(node, ast.UnaryOp):
         op_fn = _UNARY_OPS.get(type(node.op))
         if op_fn is None:
@@ -697,25 +831,25 @@ def _eval_ast_node(
                 file_path=file_path,
                 line=line,
             )
-        operand = _eval_ast_node(node.operand, env, expr, file_path, line)
+        operand = _eval_ast_node(node.operand, env, expr, file_path, line, depth=nxt)
         return op_fn(operand)
     if isinstance(node, ast.BoolOp):
         if isinstance(node.op, ast.And):
             result: Any = True
             for v in node.values:
-                result = _eval_ast_node(v, env, expr, file_path, line)
+                result = _eval_ast_node(v, env, expr, file_path, line, depth=nxt)
                 if not result:
                     return result
             return result
         if isinstance(node.op, ast.Or):
             result = False
             for v in node.values:
-                result = _eval_ast_node(v, env, expr, file_path, line)
+                result = _eval_ast_node(v, env, expr, file_path, line, depth=nxt)
                 if result:
                     return result
             return result
     if isinstance(node, ast.Compare):
-        left = _eval_ast_node(node.left, env, expr, file_path, line)
+        left = _eval_ast_node(node.left, env, expr, file_path, line, depth=nxt)
         for op, comp in zip(node.ops, node.comparators, strict=True):
             op_fn = _CMP_OPS.get(type(op))
             if op_fn is None:
@@ -724,15 +858,15 @@ def _eval_ast_node(
                     file_path=file_path,
                     line=line,
                 )
-            right = _eval_ast_node(comp, env, expr, file_path, line)
+            right = _eval_ast_node(comp, env, expr, file_path, line, depth=nxt)
             if not op_fn(left, right):
                 return False
             left = right
         return True
     if isinstance(node, ast.IfExp):
-        cond = _eval_ast_node(node.test, env, expr, file_path, line)
+        cond = _eval_ast_node(node.test, env, expr, file_path, line, depth=nxt)
         branch = node.body if cond else node.orelse
-        return _eval_ast_node(branch, env, expr, file_path, line)
+        return _eval_ast_node(branch, env, expr, file_path, line, depth=nxt)
     if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
         fn = env.get(node.func.id)
         if not callable(fn) or node.keywords:
@@ -741,8 +875,15 @@ def _eval_ast_node(
                 file_path=file_path,
                 line=line,
             )
-        args = [_eval_ast_node(arg, env, expr, file_path, line) for arg in node.args]
-        return fn(*args)
+        args = [_eval_ast_node(arg, env, expr, file_path, line, depth=nxt) for arg in node.args]
+        try:
+            return fn(*args)
+        except (OverflowError, ValueError, TypeError, ZeroDivisionError) as exc:
+            raise XacroExpansionError(
+                f"Error calling '{node.func.id}' in xacro expression '${{{expr}}}': {exc}",
+                file_path=file_path,
+                line=line,
+            ) from exc
     if (
         isinstance(node, ast.Call)
         and isinstance(node.func, ast.Attribute)
@@ -751,15 +892,15 @@ def _eval_ast_node(
         and node.func.attr == "load_yaml"
         and not node.keywords
     ):
-        args = [_eval_ast_node(arg, env, expr, file_path, line) for arg in node.args]
+        args = [_eval_ast_node(arg, env, expr, file_path, line, depth=nxt) for arg in node.args]
         if len(args) != 1 or not isinstance(args[0], str):
             raise XacroExpansionError(
                 "xacro.load_yaml expects one file path", file_path=file_path, line=line
             )
         return env["xacro.load_yaml"](args[0])
     if isinstance(node, ast.Subscript):
-        obj = _eval_ast_node(node.value, env, expr, file_path, line)
-        key = _eval_ast_node(node.slice, env, expr, file_path, line)
+        obj = _eval_ast_node(node.value, env, expr, file_path, line, depth=nxt)
+        key = _eval_ast_node(node.slice, env, expr, file_path, line, depth=nxt)
         if isinstance(obj, dict) and isinstance(key, (str, int)) and key in obj:
             return obj[key]
         if isinstance(obj, (list, tuple)) and isinstance(key, int) and -len(obj) <= key < len(obj):
@@ -768,7 +909,7 @@ def _eval_ast_node(
             f"Invalid lookup in xacro expression '${{{expr}}}'", file_path=file_path, line=line
         )
     if isinstance(node, (ast.Tuple, ast.List)):
-        return [_eval_ast_node(elt, env, expr, file_path, line) for elt in node.elts]
+        return [_eval_ast_node(elt, env, expr, file_path, line, depth=nxt) for elt in node.elts]
 
     raise XacroExpansionError(
         f"Unsupported syntax in xacro expression '${{{expr}}}'",
