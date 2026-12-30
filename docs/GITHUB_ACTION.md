@@ -18,7 +18,7 @@ Rendered PNGs, SVGs, and Markdown reports are uploaded as the `robotdiff-report`
 
 ### Recommended Workflow
 
-Pin an immutable commit SHA (or review the floating tag) when referencing the action:
+Pin an immutable commit SHA (or review the floating tag) when referencing the action. Split same-repository write-enabled reporting from read-only external fork checks (see also [`.github/workflows/pr-robotdiff.yml`](../.github/workflows/pr-robotdiff.yml) in this repository):
 
 ```yaml
 name: RobotDiff PR Review
@@ -34,8 +34,11 @@ on:
       - "**.usda"
       - ".robotdiff.yml"
 
+permissions:
+  contents: read
+
 jobs:
-  robotdiff:
+  robotdiff-trusted:
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     permissions:
@@ -56,6 +59,23 @@ jobs:
         uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: robotdiff.sarif
+
+  robotdiff-fork:
+    if: github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: paneendrakumar0/robotdiff@v1
+        with:
+          config: ".robotdiff.yml"
+          comment-on-pr: "true"
+          upload-images-branch: "robotdiff-assets"
+          sarif-output: "robotdiff-out/robotdiff.sarif"
+          fail-on-regression: "true"
 ```
 
 ### Security Boundary for Pull Requests from Forks
@@ -97,6 +117,20 @@ repos:
 ```
 
 Non-robot XML files such as ROS `package.xml` and launch files are automatically ignored by `robotdiff-hook`.
+
+### External-Fork Verification Checklist (`.github/workflows/pr-robotdiff.yml`)
+
+An independent collaborator with a separate GitHub account can verify real external-fork isolation against `paneendrakumar0/robotdiff` cleanly (repository maintainers must approve first-time contributor workflow runs in the PR **Actions** tab):
+
+1. Fork `paneendrakumar0/robotdiff` on GitHub and clone your fork (`branch: test/fork-security-check` from `main`).
+2. **Test 1 (Benign diff + read-only isolation):** Edit `examples/six_dof_arm/v1.urdf` (for example, increase link mass by `+0.5` kg), commit, push to your fork, and open a PR against `paneendrakumar0/robotdiff:main` without editing `.github/workflows/`.
+   - Confirm `robotdiff-fork-check` runs under `pull_request` (while `robotdiff-same-repo-check` stays skipped).
+   - Check the **`Set up job` -> `GITHUB_TOKEN Permissions`** step shows read-only scope (`Contents: read`, no `write` grants) and secret masking/absence.
+   - Check logs report `Skipping asset-branch push on fork PR` and `Skipping PR comment update on fork PR` (no `robotdiff-assets` push, no upstream PR comment, no SARIF code-scanning alert upload).
+   - Download the **`robotdiff-report`** workflow artifact and verify it contains `pr_comment.md`, PNG/SVG ghost diffs, and `robotdiff.sarif`.
+3. **Test 2 (Unsafe Xacro & path confinement):** Add a temporary malicious test file `examples/six_dof_arm/malicious_fork_test.urdf.xacro` containing `${xacro.load_yaml('../../../../outside.yaml')}` or `${2**(10**7)}` and push a second commit to the fork PR.
+   - Confirm external ROS `xacro` CLI execution is disabled on fork PRs (`use_xacro_cli=False`) and the run fails closed with `XacroExpansionError` without leaking host files or credentials.
+4. Close the test fork PR without merging once verified.
 
 ## ROS 2, MoveIt & Xacro CI Usage
 

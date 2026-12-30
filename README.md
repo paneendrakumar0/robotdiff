@@ -17,21 +17,25 @@ Small XML or USD edits can quietly shift a robot's center of mass, overload join
 
 ## Installation
 
-Install from a clean Python `3.10+` checkout with Git and [uv](https://docs.astral.sh/uv/) (no ROS installation required):
+Install RobotDiff (`v1.5.0`, Python `3.10+`, no ROS installation required) from PyPI:
+
+```bash
+pip install robotdiff
+
+# Optional COLLADA (.dae) mesh geometry support:
+pip install "robotdiff[collada]"
+
+# Or install / run with uv:
+uv tool install robotdiff
+uvx --from robotdiff robotdiff old.urdf new.urdf
+```
+
+Or install from source:
 
 ```bash
 git clone https://github.com/paneendrakumar0/robotdiff.git
 cd robotdiff
 uv sync --locked
-
-# Optional COLLADA (.dae) mesh geometry support:
-# uv sync --locked --extra collada
-```
-
-Or run the `v1.5.0rc1` pre-release directly from source without checking out the repo (`robotdiff` is not yet published on PyPI):
-
-```bash
-uvx --from git+https://github.com/paneendrakumar0/robotdiff.git robotdiff old.urdf new.urdf
 ```
 
 For binary `.usd`/`.usdc` stages beyond ASCII `.usda`, install `usd-core` separately in your environment.
