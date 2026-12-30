@@ -470,7 +470,7 @@ def _append_link_meshes(
             entries.append(entry)
             all_pts.append(entry.pop("_pts"))
 
-    col_geoms = link.collisions if link.collisions else link.visuals
+    col_geoms = link.collisions or link.visuals
     for geom in col_geoms:
         entry = _geom_to_entry(geom, t_link, link_name=link.name, role=role, geom_mode="collision")
         if entry is not None:
