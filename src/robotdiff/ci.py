@@ -8,7 +8,9 @@ import os
 import re
 import tempfile
 import urllib.error
+import urllib.parse
 import urllib.request
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Annotated, Any, Literal
@@ -96,7 +98,47 @@ def _sanitize_branch_name(raw_branch: str) -> str:
 
 
 def _safe_echo_text(text: str) -> str:
-    return "".join(ch if ord(ch) >= 32 and ord(ch) != 127 else " " for ch in text).replace("::", "")
+    return (
+        "".join(ch if ord(ch) >= 32 and ord(ch) != 127 else " " for ch in text)
+        .replace("::", "")
+        .replace("<!--", "")
+        .replace("-->", "")
+    )
+
+
+def _is_fork_pr(event: Mapping[str, Any]) -> bool:
+    pr = event.get("pull_request")
+    if not isinstance(pr, Mapping):
+        return False
+    head = pr.get("head")
+    base = pr.get("base")
+    if not isinstance(head, Mapping):
+        return False
+    head_repo = head.get("repo")
+    base_repo = base.get("repo") if isinstance(base, Mapping) else None
+    if isinstance(head_repo, Mapping):
+        if head_repo.get("fork") is True:
+            return True
+        if isinstance(base_repo, Mapping):
+            head_name = head_repo.get("full_name")
+            base_name = base_repo.get("full_name")
+            if isinstance(head_name, str) and isinstance(base_name, str) and head_name != base_name:
+                return True
+    return False
+
+
+def _validate_github_base_url(raw_url: str, *, field_name: str) -> str:
+    cleaned = _validate_no_control_chars(raw_url.strip(), field_name=field_name).rstrip("/")
+    parsed = urllib.parse.urlparse(cleaned)
+    host = (parsed.hostname or "").lower()
+    is_loopback = host in {"localhost", "127.0.0.1", "::1"}
+    if parsed.scheme != "https" and not (parsed.scheme == "http" and is_loopback):
+        raise RobotDiffError(
+            f"Unsupported or insecure {field_name} URL '{cleaned}'; expected https://"
+        )
+    if not parsed.netloc:
+        raise RobotDiffError(f"Missing host in {field_name} URL '{cleaned}'")
+    return cleaned
 
 app = typer.Typer(
     name="robotdiff-ci",
@@ -337,6 +379,8 @@ def run_ci(
             field_name="config",
         )
     cfg = load_config(cfg_path, search_dir=repo_root, stop_at=repo_root)
+    event = _load_github_event()
+    is_fork = _is_fork_pr(event)
     resolved_base = resolve_base_ref(base_ref, cwd=repo_root)
     globs = _parse_file_patterns(files)
     changes = detect_changed_robot_files(
@@ -383,7 +427,7 @@ def run_ci(
                     repo_root=repo_root,
                     tree_files=base_tree,
                 )
-                old_model = load_robot(old_file)
+                old_model = load_robot(old_file, use_xacro_cli=not is_fork)
 
             if change.new_path is not None:
                 new_file = _materialize_snapshot(
@@ -393,7 +437,7 @@ def run_ci(
                     repo_root=repo_root,
                     tree_files=head_tree,
                 )
-                new_model = load_robot(new_file)
+                new_model = load_robot(new_file, use_xacro_cli=not is_fork)
 
             if old_model is not None and new_model is not None:
                 report = evaluate_policy(old_model, new_model, config=cfg)
@@ -425,14 +469,6 @@ def run_ci(
                 )
             )
 
-    if safe_branch and entries:
-        _upload_images_to_branch(
-            entries,
-            branch=safe_branch,
-            head_ref=head_ref,
-            repo_root=repo_root,
-        )
-
     if sarif_path is not None:
         sarif_doc = build_sarif_document(
             [(e.report, e.change.new_path or e.change.old_path) for e in entries],
@@ -441,14 +477,38 @@ def run_ci(
         sarif_path.parent.mkdir(parents=True, exist_ok=True)
         sarif_path.write_text(json.dumps(sarif_doc, indent=2) + "\n", encoding="utf-8")
 
+    inline_images_active = False
+    comment_path = out_dir / "pr_comment.md"
     comment_md = build_pr_comment_markdown(
         entries,
         base_ref=resolved_base,
         head_ref=head_ref,
-        has_inline_images=bool(safe_branch),
+        has_inline_images=False,
     )
-    comment_path = out_dir / "pr_comment.md"
     comment_path.write_text(comment_md, encoding="utf-8")
+
+    if safe_branch and entries:
+        if is_fork:
+            typer.echo(
+                "Skipping asset-branch push on fork PR (read-only token scope); "
+                "using workflow artifacts instead.",
+                err=True,
+            )
+        else:
+            _upload_images_to_branch(
+                entries,
+                branch=safe_branch,
+                head_ref=head_ref,
+                repo_root=repo_root,
+            )
+            inline_images_active = True
+            comment_md = build_pr_comment_markdown(
+                entries,
+                base_ref=resolved_base,
+                head_ref=head_ref,
+                has_inline_images=True,
+            )
+            comment_path.write_text(comment_md, encoding="utf-8")
 
     if summary_file := os.environ.get("GITHUB_STEP_SUMMARY"):
         Path(summary_file).write_text(comment_md, encoding="utf-8")
@@ -456,6 +516,7 @@ def run_ci(
     if comment_on_pr:
         post_or_update_pr_comment(comment_md)
 
+    _ = inline_images_active
     has_errors = any(entry.report.has_errors for entry in entries)
     return entries, comment_path, (fail_on_regression and has_errors)
 
@@ -467,8 +528,13 @@ def _upload_images_to_branch(
     head_ref: str,
     repo_root: Path,
 ) -> None:
-    repo_slug = os.environ.get("GITHUB_REPOSITORY", "").strip()
-    server_raw = os.environ.get("GITHUB_SERVER_URL", "https://github.com").rstrip("/")
+    repo_slug = _validate_no_control_chars(
+        os.environ.get("GITHUB_REPOSITORY", "").strip(), field_name="GITHUB_REPOSITORY"
+    )
+    server_raw = _validate_github_base_url(
+        os.environ.get("GITHUB_SERVER_URL", "https://github.com"),
+        field_name="GITHUB_SERVER_URL",
+    )
     raw_base = (
         "https://raw.githubusercontent.com"
         if server_raw == "https://github.com"
@@ -573,23 +639,30 @@ def build_pr_comment_markdown(
             if rep.has_errors
             else (f"WARN ({rep.warning_count})" if rep.warning_count > 0 else "PASS")
         )
+        safe_path = _safe_echo_text(entry.change.display_path).replace("`", "'").replace("|", "/")
         lines.append(
-            f"| `{entry.change.display_path}` | {status} | {mass_str} | "
+            f"| `{safe_path}` | {status} | {mass_str} | "
             f"{rep.com_shift_mm:.2f} mm | {rep.reach_delta_mm:+.2f} mm | {reg_str} |"
         )
     lines.append("")
 
     run_id = os.environ.get("GITHUB_RUN_ID", "").strip()
     repo_slug = os.environ.get("GITHUB_REPOSITORY", "").strip()
-    server_url = os.environ.get("GITHUB_SERVER_URL", "https://github.com").rstrip("/")
+    server_raw = os.environ.get("GITHUB_SERVER_URL", "https://github.com").strip()
+    server_url = (
+        server_raw.rstrip("/")
+        if server_raw.startswith(("https://", "http://localhost", "http://127.0.0.1"))
+        else "https://github.com"
+    )
     artifact_url = (
         f"{server_url}/{repo_slug}/actions/runs/{run_id}"
-        if (run_id and repo_slug)
+        if (run_id and repo_slug and ".." not in repo_slug)
         else ""
     )
 
     for entry in entries:
-        lines.append(f"### `{entry.change.display_path}`")
+        safe_path = _safe_echo_text(entry.change.display_path).replace("`", "'")
+        lines.append(f"### `{safe_path}`")
         lines.append("")
         if entry.image_url:
             lines.append(f"![robotdiff 3D ghost diff]({entry.image_url})")
@@ -668,13 +741,20 @@ def _github_api_request(
 def post_or_update_pr_comment(comment_body: str) -> bool:
     """Create or update the single sticky robotdiff PR comment. Returns True if posted."""
     token = os.environ.get("GITHUB_TOKEN", "").strip()
-    repo = os.environ.get("GITHUB_REPOSITORY", "").strip()
+    repo = _validate_no_control_chars(
+        os.environ.get("GITHUB_REPOSITORY", "").strip(), field_name="GITHUB_REPOSITORY"
+    )
     event = _load_github_event()
     pr_number = _extract_pr_number(event)
     if not (token and repo and pr_number):
         return False
+    if ".." in repo or not _SAFE_BRANCH_RE.match(repo) or "/" not in repo:
+        raise RobotDiffError(f"Unsafe GITHUB_REPOSITORY value: '{repo}'")
 
-    api_base = os.environ.get("GITHUB_API_URL", "https://api.github.com").rstrip("/")
+    api_base = _validate_github_base_url(
+        os.environ.get("GITHUB_API_URL", "https://api.github.com"),
+        field_name="GITHUB_API_URL",
+    )
     list_url = f"{api_base}/repos/{repo}/issues/{pr_number}/comments?per_page=100"
 
     existing_id: int | None = None
@@ -690,12 +770,21 @@ def post_or_update_pr_comment(comment_body: str) -> bool:
     except urllib.error.HTTPError:
         existing_id = None
 
-    if existing_id is not None:
-        patch_url = f"{api_base}/repos/{repo}/issues/comments/{existing_id}"
-        _github_api_request("PATCH", patch_url, token=token, payload={"body": comment_body})
-    else:
-        post_url = f"{api_base}/repos/{repo}/issues/{pr_number}/comments"
-        _github_api_request("POST", post_url, token=token, payload={"body": comment_body})
+    try:
+        if existing_id is not None:
+            patch_url = f"{api_base}/repos/{repo}/issues/comments/{existing_id}"
+            _github_api_request("PATCH", patch_url, token=token, payload={"body": comment_body})
+        else:
+            post_url = f"{api_base}/repos/{repo}/issues/{pr_number}/comments"
+            _github_api_request("POST", post_url, token=token, payload={"body": comment_body})
+    except urllib.error.HTTPError as exc:
+        if _is_fork_pr(event) and exc.code in (401, 403, 404):
+            typer.echo(
+                f"Skipping PR comment update on fork PR (GitHub API HTTP {exc.code}).",
+                err=True,
+            )
+            return False
+        raise
     return True
 
 

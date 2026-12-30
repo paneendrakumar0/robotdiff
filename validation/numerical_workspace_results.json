@@ -1,0 +1,77 @@
+[
+  {
+    "model": "examples/six_dof_arm/v1.urdf",
+    "reference": "Pinocchio",
+    "seed": 42,
+    "configuration_count": 100,
+    "end_link": "ee_gripper_link",
+    "matched_gravity_joint_count": 6,
+    "tolerances": {
+      "bbox_max_element_error_m": 1e-08,
+      "bbox_min_element_error_m": 1e-08,
+      "bbox_volume_error_m3": 1e-08,
+      "hull_volume_error_m3": 1e-08,
+      "max_reach_error_mm": 1e-05,
+      "sampled_gravity_peak_max_error": 1e-08
+    },
+    "errors": {
+      "bbox_max_element_error_m": 1.1102230246251565e-16,
+      "bbox_min_element_error_m": 2.220446049250313e-16,
+      "bbox_volume_error_m3": 0.0,
+      "hull_volume_error_m3": 2.220446049250313e-16,
+      "max_reach_error_mm": 0.0,
+      "sampled_gravity_peak_max_error": 7.105427357601002e-15
+    },
+    "passed": true
+  },
+  {
+    "model": "validation/.model-cache/unitreerobotics_unitree_ros-743b282fe037feace1e4a4b7e3439fbbdb16c4b6/robots/go2_description/urdf/go2_description.urdf",
+    "reference": "Pinocchio",
+    "seed": 42,
+    "configuration_count": 100,
+    "end_link": "RR_calflower1",
+    "matched_gravity_joint_count": 12,
+    "tolerances": {
+      "bbox_max_element_error_m": 1e-08,
+      "bbox_min_element_error_m": 1e-08,
+      "bbox_volume_error_m3": 1e-08,
+      "hull_volume_error_m3": 1e-08,
+      "max_reach_error_mm": 1e-05,
+      "sampled_gravity_peak_max_error": 1e-08
+    },
+    "errors": {
+      "bbox_max_element_error_m": 8.326672684688674e-17,
+      "bbox_min_element_error_m": 5.551115123125783e-17,
+      "bbox_volume_error_m3": 0.0,
+      "hull_volume_error_m3": 0.0,
+      "max_reach_error_mm": 0.0,
+      "sampled_gravity_peak_max_error": 2.220446049250313e-16
+    },
+    "passed": true
+  },
+  {
+    "model": "validation/.model-cache/unitreerobotics_unitree_ros-743b282fe037feace1e4a4b7e3439fbbdb16c4b6/robots/g1_description/g1_23dof.urdf",
+    "reference": "Pinocchio",
+    "seed": 42,
+    "configuration_count": 100,
+    "end_link": "right_ankle_roll_link",
+    "matched_gravity_joint_count": 23,
+    "tolerances": {
+      "bbox_max_element_error_m": 1e-08,
+      "bbox_min_element_error_m": 1e-08,
+      "bbox_volume_error_m3": 1e-08,
+      "hull_volume_error_m3": 1e-08,
+      "max_reach_error_mm": 1e-05,
+      "sampled_gravity_peak_max_error": 1e-08
+    },
+    "errors": {
+      "bbox_max_element_error_m": 2.220446049250313e-16,
+      "bbox_min_element_error_m": 1.1102230246251565e-16,
+      "bbox_volume_error_m3": 4.440892098500626e-16,
+      "hull_volume_error_m3": 4.440892098500626e-16,
+      "max_reach_error_mm": 2.2737367544323206e-13,
+      "sampled_gravity_peak_max_error": 7.105427357601002e-15
+    },
+    "passed": true
+  }
+]

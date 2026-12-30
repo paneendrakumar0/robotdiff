@@ -9,7 +9,7 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 
 import numpy as np
-from numpy.typing import NDArray
+from numpy.typing import ArrayLike, NDArray
 
 from robotdiff.kinematics import (
     KinematicsSummary,
@@ -45,6 +45,7 @@ class SelfCollisionResult:
     colliding_pairs: list[CollisionPair] = field(default_factory=list)
     min_clearance_m: float | None = None
     checked_pairs_count: int = 0
+    pair_distances: dict[tuple[str, str], float] = field(default_factory=dict)
 
 
 @dataclass(slots=True)
@@ -117,6 +118,7 @@ def check_self_collisions(
     *,
     kinematics: KinematicsSummary | None = None,
     joint_positions: Mapping[str, float] | None = None,
+    base_transform: ArrayLike | None = None,
     ignore_links: Iterable[str] = (),
     ignore_pairs: Iterable[tuple[str, str]] = (),
     compute_clearance: bool = True,
@@ -125,7 +127,9 @@ def check_self_collisions(
     kin = (
         kinematics
         if kinematics is not None
-        else compute_kinematics(model, joint_positions=joint_positions)
+        else compute_kinematics(
+            model, joint_positions=joint_positions, base_transform=base_transform
+        )
     )
 
     ignore_patterns = [str(p) for p in ignore_links]
@@ -148,6 +152,7 @@ def check_self_collisions(
             link_names.append(lname)
 
     colliding_pairs: list[CollisionPair] = []
+    pair_distances: dict[tuple[str, str], float] = {}
     min_clearance: float | None = None
     checked_count = 0
 
@@ -188,16 +193,18 @@ def check_self_collisions(
                 colliding_pairs.append(
                     CollisionPair(link_a=key[0], link_b=key[1], min_distance_m=0.0)
                 )
+                pair_distances[key] = 0.0
                 min_clearance = 0.0
-            elif pair_min_dist is not None and (
-                min_clearance is None or pair_min_dist < min_clearance
-            ):
-                min_clearance = pair_min_dist
+            elif pair_min_dist is not None:
+                pair_distances[key] = float(pair_min_dist)
+                if min_clearance is None or pair_min_dist < min_clearance:
+                    min_clearance = pair_min_dist
 
     return SelfCollisionResult(
         colliding_pairs=colliding_pairs,
         min_clearance_m=min_clearance,
         checked_pairs_count=checked_count,
+        pair_distances=pair_distances,
     )
 
 
