@@ -685,6 +685,8 @@ class ModelCache:
                 archive_sha256=archive_sha256,
             )
             if self.max_cache_bytes > 0 and _dir_size_bytes(self.root) > self.max_cache_bytes:
+                self._prune_unlocked(max_bytes=self.max_cache_bytes, preserve_keys={slot_key})
+            if self.max_cache_bytes > 0 and _dir_size_bytes(self.root) > self.max_cache_bytes:
                 shutil.rmtree(slot_root, onerror=_remove_readonly)
                 index = self._load_index()
                 index.pop(slot_key, None)
@@ -788,16 +790,24 @@ class ModelCache:
                 if total_footprint > int(self.last_fetch_stats.get("peak_cache_bytes", 0)):
                     self.last_fetch_stats["peak_cache_bytes"] = total_footprint
                 if self.max_cache_bytes > 0 and total_footprint > self.max_cache_bytes:
+                    outside = (
+                        staging_dir is not None and not staging_dir.is_relative_to(self.root)
+                    )
+                    headroom = (
+                        min(64 * 1024 * 1024, self.max_cache_bytes // 8)
+                        if self.max_cache_bytes >= 16 * 1024 * 1024
+                        else 0
+                    )
                     self._prune_unlocked(
-                        max_bytes=max(0, self.max_cache_bytes - staged),
+                        max_bytes=self.max_cache_bytes,
+                        reserve_bytes=(staged if outside else 0) + headroom,
                         preserve_keys=preserve_keys,
                     )
                     cached_after = _dir_size_bytes(self.root) if self.root.exists() else 0
-                    after_footprint = cached_after + (
-                        staged
-                        if staging_dir is not None and not staging_dir.is_relative_to(self.root)
-                        else 0
+                    staged_after = (
+                        _dir_size_bytes(staging_dir) if staging_dir and staging_dir.exists() else 0
                     )
+                    after_footprint = cached_after + (staged_after if outside else 0)
                     if after_footprint > self.max_cache_bytes:
                         proc.kill()
                         proc.communicate()
@@ -873,8 +883,10 @@ class ModelCache:
             )
         self._check_disk_headroom(self.staging_root, required_bytes=checkout_bytes)
         if self.max_cache_bytes > 0:
+            outside = not worktree_dir.is_relative_to(self.root)
             self._prune_unlocked(
-                max_bytes=max(0, self.max_cache_bytes - checkout_bytes),
+                max_bytes=self.max_cache_bytes,
+                reserve_bytes=checkout_bytes if outside else 0,
                 preserve_keys={slot_key},
             )
         return checkout_bytes
@@ -926,7 +938,8 @@ class ModelCache:
                 if (other_bytes + staged_est) <= self.max_cache_bytes:
                     return
             self._prune_unlocked(
-                max_bytes=max(0, self.max_cache_bytes - staged_est),
+                max_bytes=self.max_cache_bytes,
+                reserve_bytes=incoming_bytes if inside_root else staged_est,
                 preserve_keys={slot_key} if slot_key else None,
             )
             root_after = _dir_size_bytes(self.root)
@@ -1299,7 +1312,11 @@ class ModelCache:
             return self._prune_unlocked(max_bytes=max_bytes, preserve_keys=preserve_keys)
 
     def _prune_unlocked(
-        self, *, max_bytes: int | None = None, preserve_keys: set[str] | None = None
+        self,
+        *,
+        max_bytes: int | None = None,
+        reserve_bytes: int = 0,
+        preserve_keys: set[str] | None = None,
     ) -> int:
         limit = self.max_cache_bytes if max_bytes is None else max_bytes
         if limit < 0 or not self.root.is_dir():
@@ -1310,7 +1327,7 @@ class ModelCache:
             k: _dir_size_bytes(Path(str(v.get("path", ""))))
             for k, v in index.items()
         }
-        total = sum(sizes.values())
+        total = _dir_size_bytes(self.root) + max(0, reserve_bytes)
         if total <= limit:
             return 0
 

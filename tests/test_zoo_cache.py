@@ -598,3 +598,58 @@ def test_restricted_license_blocks_auto_download_unless_explicitly_accepted(tmp_
     fetched = opt_in_cache.fetch(entry, rep)
     assert fetched.entry_path.is_file()
     assert rep.redistribution_allowed is False
+
+
+def test_prune_accounts_for_index_metadata_overhead(tmp_path: Path) -> None:
+    """LRU eviction at a tight boundary accounts for index.json/root metadata overhead."""
+    tiny_urdf = '<robot name="r"><link name="base_link"/></robot>\n'
+    repo_a = tmp_path / "upstream_a"
+    rev_a = _init_local_git_repo(
+        repo_a,
+        {
+            "pkg_a/urdf/arm.urdf": tiny_urdf,
+            "pkg_a/urdf/pad_a.txt": "x" * 950_000,
+        },
+    )
+    entry_a, rep_a = _make_git_entry(
+        model_id="boundary_a",
+        repo_path=repo_a,
+        rev=rev_a,
+        entry_point="pkg_a/urdf/arm.urdf",
+    )
+
+    cache = ModelCache(tmp_path / "cache", max_cache_mb=1, allow_local_remotes=True)
+    fetched_a = cache.fetch(entry_a, rep_a)
+    assert fetched_a.entry_path.is_file()
+    slot_a_bytes = sum(
+        p.lstat().st_size for p in fetched_a.checkout_root.rglob("*") if p.is_file()
+    )
+
+    # Size pad_b so (slot_a + slot_b) stays ~100-300 B under 1 MiB while index.json (~850 B)
+    # pushes total cache root over 1 MiB, requiring eviction on boundary_b fetch.
+    overhead_probe_len = 1_048_576 - slot_a_bytes - 30_700
+    assert overhead_probe_len > 1_000
+
+    repo_b = tmp_path / "upstream_b"
+    rev_b = _init_local_git_repo(
+        repo_b,
+        {
+            "pkg_b/urdf/arm.urdf": tiny_urdf,
+            "pkg_b/urdf/pad_b.txt": "y" * overhead_probe_len,
+        },
+    )
+    entry_b, rep_b = _make_git_entry(
+        model_id="boundary_b",
+        repo_path=repo_b,
+        rev=rev_b,
+        entry_point="pkg_b/urdf/arm.urdf",
+    )
+
+    # Fetching boundary_b must evict boundary_a instead of raising a false cache-budget error.
+    fetched_b = cache.fetch(entry_b, rep_b)
+    assert fetched_b.entry_path.is_file()
+    assert not fetched_a.entry_path.exists()
+    root_bytes = sum(p.lstat().st_size for p in cache.root.rglob("*") if p.is_file())
+    assert root_bytes <= cache.max_cache_bytes
+
+
