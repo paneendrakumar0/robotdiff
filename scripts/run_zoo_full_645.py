@@ -231,7 +231,7 @@ def _evaluate_cached_batch(
                 "ros_packages": list(rep.dependencies.ros_packages),
                 "package_map": dict(rep.dependencies.package_map),
                 "xacro_args": dict(rep.dependencies.xacro_args),
-                "mesh_count": val.metrics.mesh_count,
+                "meshes_status": str(val.checks.meshes),
                 "missing_mesh_count": val.metrics.missing_mesh_count,
             },
             "parsing_status": str(val.checks.parse),
@@ -239,7 +239,14 @@ def _evaluate_cached_batch(
             "joints": val.metrics.joints,
             "actuated_dof": val.metrics.actuated_dof,
             "audit_results": {
-                "status": str(val.checks.audit),
+                "status": (
+                    "passed"
+                    if parsed_ok and val.metrics.error_count == 0
+                    else ("failed" if parsed_ok else str(val.checks.parse))
+                ),
+                "hierarchy": str(val.checks.hierarchy),
+                "joint_limits": str(val.checks.joint_limits),
+                "mass_inertia": str(val.checks.mass_inertia),
                 "error_count": val.metrics.error_count,
                 "warning_count": val.metrics.warning_count,
             },
@@ -248,7 +255,10 @@ def _evaluate_cached_batch(
                 "core_checks": val.checks.to_dict(),
                 "independent_reference": phase3_cov.get(rep.id),
             },
-            "warnings": list(val.warnings),
+            "warnings": {
+                "warning_count": val.metrics.warning_count,
+                "details": val.reason if (val.metrics.warning_count > 0 and parsed_ok) else None,
+            },
             "license_status": {
                 "license": rep.license,
                 "asset_license": rep.asset_license,
@@ -275,7 +285,7 @@ def main() -> int:
     parser.add_argument("--max-cache-mb", type=int, default=8192)
     parser.add_argument("--batch-size", type=int, default=60)
     parser.add_argument("--timeout", type=int, default=120)
-    parser.add_argument("--memory-mib", type=int, default=2048)
+    parser.add_argument("--memory-mib", type=int, default=4096)
     parser.add_argument("--workers", type=int, default=10)
     parser.add_argument("--no-render", action="store_true")
     parser.add_argument("--update-registry", action="store_true")
