@@ -1,0 +1,2790 @@
+{
+  "schema_version": "1.0",
+  "source_registry": "src/robotdiff/zoo/data/registry.json",
+  "reviewed_flagged_physical_robots": 85,
+  "reviewed_representations": 100,
+  "cleared_after_pinned_evidence": 44,
+  "restricted_redistribution_and_auto_download": 41,
+  "categories_by_representation": {
+    "khi_cad_terms": 8,
+    "missing_license_text": 4,
+    "mixed_oem_provenance": 14,
+    "noncommercial": 4,
+    "noncommercial_hardware": 1,
+    "noncommercial_noderiv": 1,
+    "unlicensed_aggregator": 2,
+    "unlicensed_repo": 1,
+    "unlicensed_todo": 2,
+    "ur_graphical_terms": 13,
+    "verified_open": 50
+  },
+  "dispositions_by_representation": {
+    "blocked_uncertain": 8,
+    "cleared_copyleft": 3,
+    "cleared_permissive": 47,
+    "restricted_manufacturer_terms": 21,
+    "restricted_noncommercial": 6,
+    "restricted_uncertain_rights": 15
+  },
+  "scope": "Pinned repository, description, visual mesh, collision mesh, texture, and manufacturer terms audit across all 85 flagged physical robots.",
+  "results": [
+    {
+      "model_id": "kuka_iiwa_14",
+      "overall_redistribution_allowed": false,
+      "overall_auto_download_allowed": false,
+      "representations": [
+        {
+          "representation_id": "kuka_iiwa_14@sdf",
+          "repository": "https://github.com/RobotLocomotion/models",
+          "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
+          "entry_point": "iiwa_description/sdf/iiwa14_no_collision.sdf",
+          "description_license": "BSD-3-Clause (Drake/CSAIL per-folder LICENSE.TXT)",
+          "visual_mesh_license": "Mixed OEM CAD provenance (NOASSERTION at OEM level)",
+          "collision_mesh_license": "BSD-3-Clause / converted convex hulls",
+          "texture_license": "Mixed / NOASSERTION",
+          "attribution_notice": "Robot Locomotion Group @ CSAIL; see per-folder LICENSE.TXT notices",
+          "usage_restrictions": "Root package.xml states Various; third-party CAD mesh origins require review",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Mixed OEM mesh provenance; auto-download blocked pending opt-in",
+          "review_category": "mixed_oem_provenance",
+          "disposition": "restricted_uncertain_rights",
+          "evidence_files": [
+            "package.xml",
+            "atlas/LICENSE.TXT",
+            "iiwa_description/LICENSE.TXT",
+            "allegro_hand_description/LICENSE.TXT",
+            "ur_description/LICENSE.TXT"
+          ]
+        },
+        {
+          "representation_id": "kuka_iiwa_14@sdf_2",
+          "repository": "https://github.com/RobotLocomotion/models",
+          "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
+          "entry_point": "iiwa_description/sdf/iiwa14_polytope_collision.sdf",
+          "description_license": "BSD-3-Clause (Drake/CSAIL per-folder LICENSE.TXT)",
+          "visual_mesh_license": "Mixed OEM CAD provenance (NOASSERTION at OEM level)",
+          "collision_mesh_license": "BSD-3-Clause / converted convex hulls",
+          "texture_license": "Mixed / NOASSERTION",
+          "attribution_notice": "Robot Locomotion Group @ CSAIL; see per-folder LICENSE.TXT notices",
+          "usage_restrictions": "Root package.xml states Various; third-party CAD mesh origins require review",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Mixed OEM mesh provenance; auto-download blocked pending opt-in",
+          "review_category": "mixed_oem_provenance",
+          "disposition": "restricted_uncertain_rights",
+          "evidence_files": [
+            "package.xml",
+            "atlas/LICENSE.TXT",
+            "iiwa_description/LICENSE.TXT",
+            "allegro_hand_description/LICENSE.TXT",
+            "ur_description/LICENSE.TXT"
+          ]
+        },
+        {
+          "representation_id": "kuka_iiwa_14@urdf_2",
+          "repository": "https://github.com/RobotLocomotion/models",
+          "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
+          "entry_point": "iiwa_description/urdf/iiwa14_no_collision.urdf",
+          "description_license": "BSD-3-Clause (Drake/CSAIL per-folder LICENSE.TXT)",
+          "visual_mesh_license": "Mixed OEM CAD provenance (NOASSERTION at OEM level)",
+          "collision_mesh_license": "BSD-3-Clause / converted convex hulls",
+          "texture_license": "Mixed / NOASSERTION",
+          "attribution_notice": "Robot Locomotion Group @ CSAIL; see per-folder LICENSE.TXT notices",
+          "usage_restrictions": "Root package.xml states Various; third-party CAD mesh origins require review",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Mixed OEM mesh provenance; auto-download blocked pending opt-in",
+          "review_category": "mixed_oem_provenance",
+          "disposition": "restricted_uncertain_rights",
+          "evidence_files": [
+            "package.xml",
+            "atlas/LICENSE.TXT",
+            "iiwa_description/LICENSE.TXT",
+            "allegro_hand_description/LICENSE.TXT",
+            "ur_description/LICENSE.TXT"
+          ]
+        },
+        {
+          "representation_id": "kuka_iiwa_14@urdf_3",
+          "repository": "https://github.com/RobotLocomotion/models",
+          "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
+          "entry_point": "iiwa_description/urdf/iiwa14_polytope_collision.urdf",
+          "description_license": "BSD-3-Clause (Drake/CSAIL per-folder LICENSE.TXT)",
+          "visual_mesh_license": "Mixed OEM CAD provenance (NOASSERTION at OEM level)",
+          "collision_mesh_license": "BSD-3-Clause / converted convex hulls",
+          "texture_license": "Mixed / NOASSERTION",
+          "attribution_notice": "Robot Locomotion Group @ CSAIL; see per-folder LICENSE.TXT notices",
+          "usage_restrictions": "Root package.xml states Various; third-party CAD mesh origins require review",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Mixed OEM mesh provenance; auto-download blocked pending opt-in",
+          "review_category": "mixed_oem_provenance",
+          "disposition": "restricted_uncertain_rights",
+          "evidence_files": [
+            "package.xml",
+            "atlas/LICENSE.TXT",
+            "iiwa_description/LICENSE.TXT",
+            "allegro_hand_description/LICENSE.TXT",
+            "ur_description/LICENSE.TXT"
+          ]
+        },
+        {
+          "representation_id": "kuka_iiwa_14@urdf_4",
+          "repository": "https://github.com/RobotLocomotion/models",
+          "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
+          "entry_point": "iiwa_description/urdf/iiwa14_primitive_collision.urdf",
+          "description_license": "BSD-3-Clause (Drake/CSAIL per-folder LICENSE.TXT)",
+          "visual_mesh_license": "Mixed OEM CAD provenance (NOASSERTION at OEM level)",
+          "collision_mesh_license": "BSD-3-Clause / converted convex hulls",
+          "texture_license": "Mixed / NOASSERTION",
+          "attribution_notice": "Robot Locomotion Group @ CSAIL; see per-folder LICENSE.TXT notices",
+          "usage_restrictions": "Root package.xml states Various; third-party CAD mesh origins require review",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Mixed OEM mesh provenance; auto-download blocked pending opt-in",
+          "review_category": "mixed_oem_provenance",
+          "disposition": "restricted_uncertain_rights",
+          "evidence_files": [
+            "package.xml",
+            "atlas/LICENSE.TXT",
+            "iiwa_description/LICENSE.TXT",
+            "allegro_hand_description/LICENSE.TXT",
+            "ur_description/LICENSE.TXT"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "pal_tiago",
+      "overall_redistribution_allowed": true,
+      "overall_auto_download_allowed": true,
+      "representations": [
+        {
+          "representation_id": "pal_tiago@xacro",
+          "repository": "https://github.com/pal-robotics/tiago_robot",
+          "revision": "734095ca1844d989c50033833b90c44f6a9264b1",
+          "entry_point": "tiago_description/robots/tiago.urdf.xacro",
+          "description_license": "Apache-2.0",
+          "visual_mesh_license": "Apache-2.0",
+          "collision_mesh_license": "Apache-2.0",
+          "texture_license": "N/A",
+          "attribution_notice": "PAL Robotics S.L. (Apache License 2.0)",
+          "usage_restrictions": "Preserve Apache-2.0 license notice",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE",
+            "tiago_description/package.xml"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "ufactory_xarm7",
+      "overall_redistribution_allowed": true,
+      "overall_auto_download_allowed": true,
+      "representations": [
+        {
+          "representation_id": "ufactory_xarm7@xacro",
+          "repository": "https://github.com/Interbotix/interbotix_ros_manipulators",
+          "revision": "0bb2b0e6d0e619bff02cf74dbd5af5681dcf80c9",
+          "entry_point": "interbotix_ros_uxarms/interbotix_uxarm_descriptions/urdf/uxarm7.urdf.xacro",
+          "description_license": "BSD-3-Clause",
+          "visual_mesh_license": "BSD-3-Clause",
+          "collision_mesh_license": "BSD-3-Clause",
+          "texture_license": "N/A",
+          "attribution_notice": "Copyright (c) 2023 Trossen Robotics (root LICENSE BSD-3-Clause)",
+          "usage_restrictions": "Sub-package package.xml declares TODO; root LICENSE is BSD-3-Clause",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE",
+            "interbotix_ros_uxarms/interbotix_uxarm_descriptions/package.xml"
+          ]
+        },
+        {
+          "representation_id": "ufactory_xarm7@xacro_2",
+          "repository": "https://github.com/xArm-Developer/xarm_ros2",
+          "revision": "ac736c92b02de7ca7e0be6f737d77d46707464d8",
+          "entry_point": "xarm_description/urdf/xarm7/xarm7.urdf.xacro",
+          "description_license": "BSD-3-Clause",
+          "visual_mesh_license": "BSD-3-Clause",
+          "collision_mesh_license": "BSD-3-Clause",
+          "texture_license": "BSD-3-Clause",
+          "attribution_notice": "Copyright (c) 2018 UFACTORY Inc. (root LICENSE BSD-3-Clause)",
+          "usage_restrictions": "xarm_description/package.xml left TODO; root LICENSE is BSD-3-Clause",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE",
+            "xarm_description/package.xml"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "universal_robots_ur10",
+      "overall_redistribution_allowed": false,
+      "overall_auto_download_allowed": false,
+      "representations": [
+        {
+          "representation_id": "universal_robots_ur10@xacro",
+          "repository": "https://github.com/ros-industrial/universal_robot",
+          "revision": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+          "entry_point": "ur_description/urdf/ur10.xacro",
+          "description_license": "BSD-3-Clause",
+          "visual_mesh_license": "Universal Robots A/S Graphical Documentation T&Cs",
+          "collision_mesh_license": "Universal Robots A/S Graphical Documentation T&Cs",
+          "texture_license": "Universal Robots A/S Graphical Documentation T&Cs",
+          "attribution_notice": "Universal Robots A/S (meshes) / ROS-Industrial (BSD-3-Clause URDFs)",
+          "usage_restrictions": "UR Graphical T&Cs (Sec 1.2-1.4) bar competing products and limit third-party sharing",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Manufacturer UR Graphical T&Cs prohibit unrestricted auto-download",
+          "review_category": "ur_graphical_terms",
+          "disposition": "restricted_manufacturer_terms",
+          "evidence_files": [
+            "ur_description/LICENSE",
+            "ur_description/package.xml",
+            "ur_description/meshes/ur15/LICENSE.txt"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "wonik_allegro_hand",
+      "overall_redistribution_allowed": false,
+      "overall_auto_download_allowed": false,
+      "representations": [
+        {
+          "representation_id": "wonik_allegro_hand@sdf",
+          "repository": "https://github.com/RobotLocomotion/models",
+          "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
+          "entry_point": "allegro_hand_description/sdf/allegro_hand_description_left.sdf",
+          "description_license": "BSD-3-Clause (Drake/CSAIL per-folder LICENSE.TXT)",
+          "visual_mesh_license": "Mixed OEM CAD provenance (NOASSERTION at OEM level)",
+          "collision_mesh_license": "BSD-3-Clause / converted convex hulls",
+          "texture_license": "Mixed / NOASSERTION",
+          "attribution_notice": "Robot Locomotion Group @ CSAIL; see per-folder LICENSE.TXT notices",
+          "usage_restrictions": "Root package.xml states Various; third-party CAD mesh origins require review",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Mixed OEM mesh provenance; auto-download blocked pending opt-in",
+          "review_category": "mixed_oem_provenance",
+          "disposition": "restricted_uncertain_rights",
+          "evidence_files": [
+            "package.xml",
+            "atlas/LICENSE.TXT",
+            "iiwa_description/LICENSE.TXT",
+            "allegro_hand_description/LICENSE.TXT",
+            "ur_description/LICENSE.TXT"
+          ]
+        },
+        {
+          "representation_id": "wonik_allegro_hand@sdf_2",
+          "repository": "https://github.com/RobotLocomotion/models",
+          "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
+          "entry_point": "allegro_hand_description/sdf/allegro_hand_description_right.sdf",
+          "description_license": "BSD-3-Clause (Drake/CSAIL per-folder LICENSE.TXT)",
+          "visual_mesh_license": "Mixed OEM CAD provenance (NOASSERTION at OEM level)",
+          "collision_mesh_license": "BSD-3-Clause / converted convex hulls",
+          "texture_license": "Mixed / NOASSERTION",
+          "attribution_notice": "Robot Locomotion Group @ CSAIL; see per-folder LICENSE.TXT notices",
+          "usage_restrictions": "Root package.xml states Various; third-party CAD mesh origins require review",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Mixed OEM mesh provenance; auto-download blocked pending opt-in",
+          "review_category": "mixed_oem_provenance",
+          "disposition": "restricted_uncertain_rights",
+          "evidence_files": [
+            "package.xml",
+            "atlas/LICENSE.TXT",
+            "iiwa_description/LICENSE.TXT",
+            "allegro_hand_description/LICENSE.TXT",
+            "ur_description/LICENSE.TXT"
+          ]
+        },
+        {
+          "representation_id": "wonik_allegro_hand@urdf_3",
+          "repository": "https://github.com/RobotLocomotion/models",
+          "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
+          "entry_point": "allegro_hand_description/urdf/allegro_hand_description_left.urdf",
+          "description_license": "BSD-3-Clause (Drake/CSAIL per-folder LICENSE.TXT)",
+          "visual_mesh_license": "Mixed OEM CAD provenance (NOASSERTION at OEM level)",
+          "collision_mesh_license": "BSD-3-Clause / converted convex hulls",
+          "texture_license": "Mixed / NOASSERTION",
+          "attribution_notice": "Robot Locomotion Group @ CSAIL; see per-folder LICENSE.TXT notices",
+          "usage_restrictions": "Root package.xml states Various; third-party CAD mesh origins require review",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Mixed OEM mesh provenance; auto-download blocked pending opt-in",
+          "review_category": "mixed_oem_provenance",
+          "disposition": "restricted_uncertain_rights",
+          "evidence_files": [
+            "package.xml",
+            "atlas/LICENSE.TXT",
+            "iiwa_description/LICENSE.TXT",
+            "allegro_hand_description/LICENSE.TXT",
+            "ur_description/LICENSE.TXT"
+          ]
+        },
+        {
+          "representation_id": "wonik_allegro_hand@urdf_4",
+          "repository": "https://github.com/RobotLocomotion/models",
+          "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
+          "entry_point": "allegro_hand_description/urdf/allegro_hand_description_right.urdf",
+          "description_license": "BSD-3-Clause (Drake/CSAIL per-folder LICENSE.TXT)",
+          "visual_mesh_license": "Mixed OEM CAD provenance (NOASSERTION at OEM level)",
+          "collision_mesh_license": "BSD-3-Clause / converted convex hulls",
+          "texture_license": "Mixed / NOASSERTION",
+          "attribution_notice": "Robot Locomotion Group @ CSAIL; see per-folder LICENSE.TXT notices",
+          "usage_restrictions": "Root package.xml states Various; third-party CAD mesh origins require review",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Mixed OEM mesh provenance; auto-download blocked pending opt-in",
+          "review_category": "mixed_oem_provenance",
+          "disposition": "restricted_uncertain_rights",
+          "evidence_files": [
+            "package.xml",
+            "atlas/LICENSE.TXT",
+            "iiwa_description/LICENSE.TXT",
+            "allegro_hand_description/LICENSE.TXT",
+            "ur_description/LICENSE.TXT"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "hello_robot_stretch",
+      "overall_redistribution_allowed": false,
+      "overall_auto_download_allowed": false,
+      "representations": [
+        {
+          "representation_id": "hello_robot_stretch@urdf",
+          "repository": "https://github.com/robot-descriptions/stretch_description",
+          "revision": "4b838429fe4c5d9f2937efe698444bd68968f376",
+          "entry_point": "urdf/stretch.urdf",
+          "description_license": "CC-BY-NC-SA-4.0",
+          "visual_mesh_license": "CC-BY-NC-SA-4.0",
+          "collision_mesh_license": "CC-BY-NC-SA-4.0",
+          "texture_license": "N/A",
+          "attribution_notice": "Hello Robot Inc. (package.xml CC BY-NC-SA 4.0, LICENSE)",
+          "usage_restrictions": "Non-commercial ShareAlike covers description and meshes",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Non-commercial CC-BY-NC-SA-4.0 terms; auto-download disabled",
+          "review_category": "noncommercial",
+          "disposition": "restricted_noncommercial",
+          "evidence_files": [
+            "LICENSE",
+            "package.xml"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "uc_berkeley_humanoid",
+      "overall_redistribution_allowed": false,
+      "overall_auto_download_allowed": false,
+      "representations": [
+        {
+          "representation_id": "uc_berkeley_humanoid@urdf",
+          "repository": "https://github.com/HybridRobotics/berkeley_humanoid_description",
+          "revision": "d0d13d3f81d795480e25ed1910eaf83d5f0a1d0b",
+          "entry_point": "urdf/robot.urdf",
+          "description_license": "BSD-3-Clause (declared in README/package.xml; LICENSE missing)",
+          "visual_mesh_license": "Uncertain (no LICENSE file in repo)",
+          "collision_mesh_license": "Uncertain (no LICENSE file in repo)",
+          "texture_license": "Uncertain (thumbnail PNG only in doc/)",
+          "attribution_notice": "Hybrid Robotics (Qiayuan Liao); README links absent LICENSE",
+          "usage_restrictions": "Standalone LICENSE file absent at pinned commit d0d13d3f81d7",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Automatic download blocked: LICENSE text missing at pinned commit",
+          "review_category": "missing_license_text",
+          "disposition": "restricted_uncertain_rights",
+          "evidence_files": [
+            "README.md",
+            "package.xml"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "ufactory_lite6",
+      "overall_redistribution_allowed": true,
+      "overall_auto_download_allowed": true,
+      "representations": [
+        {
+          "representation_id": "ufactory_lite6@xacro",
+          "repository": "https://github.com/xArm-Developer/xarm_ros2",
+          "revision": "ac736c92b02de7ca7e0be6f737d77d46707464d8",
+          "entry_point": "xarm_description/urdf/lite6/lite6.urdf.xacro",
+          "description_license": "BSD-3-Clause",
+          "visual_mesh_license": "BSD-3-Clause",
+          "collision_mesh_license": "BSD-3-Clause",
+          "texture_license": "BSD-3-Clause",
+          "attribution_notice": "Copyright (c) 2018 UFACTORY Inc. (root LICENSE BSD-3-Clause)",
+          "usage_restrictions": "xarm_description/package.xml left TODO; root LICENSE is BSD-3-Clause",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE",
+            "xarm_description/package.xml"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "unitree_a1",
+      "overall_redistribution_allowed": true,
+      "overall_auto_download_allowed": true,
+      "representations": [
+        {
+          "representation_id": "unitree_a1@urdf",
+          "repository": "https://github.com/unitreerobotics/unitree_ros",
+          "revision": "743b282fe037feace1e4a4b7e3439fbbdb16c4b6",
+          "entry_point": "robots/a1_description/urdf/a1.urdf",
+          "description_license": "BSD-3-Clause",
+          "visual_mesh_license": "BSD-3-Clause",
+          "collision_mesh_license": "BSD-3-Clause",
+          "texture_license": "BSD-3-Clause",
+          "attribution_notice": "HangZhou YuShu TECHNOLOGY CO.,LTD. (Unitree Robotics, BSD-3-Clause)",
+          "usage_restrictions": "Sub-package package.xml left TODO; root LICENSE is BSD-3-Clause",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE",
+            "robots/a1_description/package.xml"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "unitree_go1",
+      "overall_redistribution_allowed": true,
+      "overall_auto_download_allowed": true,
+      "representations": [
+        {
+          "representation_id": "unitree_go1@urdf",
+          "repository": "https://github.com/unitreerobotics/unitree_ros",
+          "revision": "743b282fe037feace1e4a4b7e3439fbbdb16c4b6",
+          "entry_point": "robots/go1_description/urdf/go1.urdf",
+          "description_license": "BSD-3-Clause",
+          "visual_mesh_license": "BSD-3-Clause",
+          "collision_mesh_license": "BSD-3-Clause",
+          "texture_license": "BSD-3-Clause",
+          "attribution_notice": "HangZhou YuShu TECHNOLOGY CO.,LTD. (Unitree Robotics, BSD-3-Clause)",
+          "usage_restrictions": "Sub-package package.xml left TODO; root LICENSE is BSD-3-Clause",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE",
+            "robots/a1_description/package.xml"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "unitree_h1",
+      "overall_redistribution_allowed": true,
+      "overall_auto_download_allowed": true,
+      "representations": [
+        {
+          "representation_id": "unitree_h1@urdf",
+          "repository": "https://github.com/unitreerobotics/unitree_ros",
+          "revision": "743b282fe037feace1e4a4b7e3439fbbdb16c4b6",
+          "entry_point": "robots/h1_description/urdf/h1.urdf",
+          "description_license": "BSD-3-Clause",
+          "visual_mesh_license": "BSD-3-Clause",
+          "collision_mesh_license": "BSD-3-Clause",
+          "texture_license": "BSD-3-Clause",
+          "attribution_notice": "HangZhou YuShu TECHNOLOGY CO.,LTD. (Unitree Robotics, BSD-3-Clause)",
+          "usage_restrictions": "Sub-package package.xml left TODO; root LICENSE is BSD-3-Clause",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE",
+            "robots/a1_description/package.xml"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "unitree_z1",
+      "overall_redistribution_allowed": true,
+      "overall_auto_download_allowed": true,
+      "representations": [
+        {
+          "representation_id": "unitree_z1@urdf",
+          "repository": "https://github.com/unitreerobotics/unitree_ros",
+          "revision": "743b282fe037feace1e4a4b7e3439fbbdb16c4b6",
+          "entry_point": "robots/z1_description/xacro/z1.urdf",
+          "description_license": "BSD-3-Clause",
+          "visual_mesh_license": "BSD-3-Clause",
+          "collision_mesh_license": "BSD-3-Clause",
+          "texture_license": "BSD-3-Clause",
+          "attribution_notice": "HangZhou YuShu TECHNOLOGY CO.,LTD. (Unitree Robotics, BSD-3-Clause)",
+          "usage_restrictions": "Sub-package package.xml left TODO; root LICENSE is BSD-3-Clause",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE",
+            "robots/a1_description/package.xml"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "universal_robots_ur10e",
+      "overall_redistribution_allowed": false,
+      "overall_auto_download_allowed": false,
+      "representations": [
+        {
+          "representation_id": "universal_robots_ur10e@xacro",
+          "repository": "https://github.com/ros-industrial/universal_robot",
+          "revision": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+          "entry_point": "ur_description/urdf/ur10e.xacro",
+          "description_license": "BSD-3-Clause",
+          "visual_mesh_license": "Universal Robots A/S Graphical Documentation T&Cs",
+          "collision_mesh_license": "Universal Robots A/S Graphical Documentation T&Cs",
+          "texture_license": "Universal Robots A/S Graphical Documentation T&Cs",
+          "attribution_notice": "Universal Robots A/S (meshes) / ROS-Industrial (BSD-3-Clause URDFs)",
+          "usage_restrictions": "UR Graphical T&Cs (Sec 1.2-1.4) bar competing products and limit third-party sharing",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Manufacturer UR Graphical T&Cs prohibit unrestricted auto-download",
+          "review_category": "ur_graphical_terms",
+          "disposition": "restricted_manufacturer_terms",
+          "evidence_files": [
+            "ur_description/LICENSE",
+            "ur_description/package.xml",
+            "ur_description/meshes/ur15/LICENSE.txt"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "universal_robots_ur3",
+      "overall_redistribution_allowed": false,
+      "overall_auto_download_allowed": false,
+      "representations": [
+        {
+          "representation_id": "universal_robots_ur3@xacro",
+          "repository": "https://github.com/ros-industrial/universal_robot",
+          "revision": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+          "entry_point": "ur_description/urdf/ur3.xacro",
+          "description_license": "BSD-3-Clause",
+          "visual_mesh_license": "Universal Robots A/S Graphical Documentation T&Cs",
+          "collision_mesh_license": "Universal Robots A/S Graphical Documentation T&Cs",
+          "texture_license": "Universal Robots A/S Graphical Documentation T&Cs",
+          "attribution_notice": "Universal Robots A/S (meshes) / ROS-Industrial (BSD-3-Clause URDFs)",
+          "usage_restrictions": "UR Graphical T&Cs (Sec 1.2-1.4) bar competing products and limit third-party sharing",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Manufacturer UR Graphical T&Cs prohibit unrestricted auto-download",
+          "review_category": "ur_graphical_terms",
+          "disposition": "restricted_manufacturer_terms",
+          "evidence_files": [
+            "ur_description/LICENSE",
+            "ur_description/package.xml",
+            "ur_description/meshes/ur15/LICENSE.txt"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "universal_robots_ur3e",
+      "overall_redistribution_allowed": false,
+      "overall_auto_download_allowed": false,
+      "representations": [
+        {
+          "representation_id": "universal_robots_ur3e@xacro",
+          "repository": "https://github.com/ros-industrial/universal_robot",
+          "revision": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+          "entry_point": "ur_description/urdf/ur3e.xacro",
+          "description_license": "BSD-3-Clause",
+          "visual_mesh_license": "Universal Robots A/S Graphical Documentation T&Cs",
+          "collision_mesh_license": "Universal Robots A/S Graphical Documentation T&Cs",
+          "texture_license": "Universal Robots A/S Graphical Documentation T&Cs",
+          "attribution_notice": "Universal Robots A/S (meshes) / ROS-Industrial (BSD-3-Clause URDFs)",
+          "usage_restrictions": "UR Graphical T&Cs (Sec 1.2-1.4) bar competing products and limit third-party sharing",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Manufacturer UR Graphical T&Cs prohibit unrestricted auto-download",
+          "review_category": "ur_graphical_terms",
+          "disposition": "restricted_manufacturer_terms",
+          "evidence_files": [
+            "ur_description/LICENSE",
+            "ur_description/package.xml",
+            "ur_description/meshes/ur15/LICENSE.txt"
+          ]
+        },
+        {
+          "representation_id": "universal_robots_ur3e@urdf",
+          "repository": "https://github.com/RobotLocomotion/models",
+          "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
+          "entry_point": "ur_description/urdf/ur3e_cylinders_collision.urdf",
+          "description_license": "BSD-3-Clause (Drake/CSAIL per-folder LICENSE.TXT)",
+          "visual_mesh_license": "Mixed OEM CAD provenance (NOASSERTION at OEM level)",
+          "collision_mesh_license": "BSD-3-Clause / converted convex hulls",
+          "texture_license": "Mixed / NOASSERTION",
+          "attribution_notice": "Robot Locomotion Group @ CSAIL; see per-folder LICENSE.TXT notices",
+          "usage_restrictions": "Root package.xml states Various; third-party CAD mesh origins require review",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Mixed OEM mesh provenance; auto-download blocked pending opt-in",
+          "review_category": "mixed_oem_provenance",
+          "disposition": "restricted_uncertain_rights",
+          "evidence_files": [
+            "package.xml",
+            "atlas/LICENSE.TXT",
+            "iiwa_description/LICENSE.TXT",
+            "allegro_hand_description/LICENSE.TXT",
+            "ur_description/LICENSE.TXT"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "universal_robots_ur5",
+      "overall_redistribution_allowed": false,
+      "overall_auto_download_allowed": false,
+      "representations": [
+        {
+          "representation_id": "universal_robots_ur5@xacro",
+          "repository": "https://github.com/ros-industrial/universal_robot",
+          "revision": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+          "entry_point": "ur_description/urdf/ur5.xacro",
+          "description_license": "BSD-3-Clause",
+          "visual_mesh_license": "Universal Robots A/S Graphical Documentation T&Cs",
+          "collision_mesh_license": "Universal Robots A/S Graphical Documentation T&Cs",
+          "texture_license": "Universal Robots A/S Graphical Documentation T&Cs",
+          "attribution_notice": "Universal Robots A/S (meshes) / ROS-Industrial (BSD-3-Clause URDFs)",
+          "usage_restrictions": "UR Graphical T&Cs (Sec 1.2-1.4) bar competing products and limit third-party sharing",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Manufacturer UR Graphical T&Cs prohibit unrestricted auto-download",
+          "review_category": "ur_graphical_terms",
+          "disposition": "restricted_manufacturer_terms",
+          "evidence_files": [
+            "ur_description/LICENSE",
+            "ur_description/package.xml",
+            "ur_description/meshes/ur15/LICENSE.txt"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "universal_robots_ur5e",
+      "overall_redistribution_allowed": false,
+      "overall_auto_download_allowed": false,
+      "representations": [
+        {
+          "representation_id": "universal_robots_ur5e@xacro",
+          "repository": "https://github.com/ros-industrial/universal_robot",
+          "revision": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+          "entry_point": "ur_description/urdf/ur5e.xacro",
+          "description_license": "BSD-3-Clause",
+          "visual_mesh_license": "Universal Robots A/S Graphical Documentation T&Cs",
+          "collision_mesh_license": "Universal Robots A/S Graphical Documentation T&Cs",
+          "texture_license": "Universal Robots A/S Graphical Documentation T&Cs",
+          "attribution_notice": "Universal Robots A/S (meshes) / ROS-Industrial (BSD-3-Clause URDFs)",
+          "usage_restrictions": "UR Graphical T&Cs (Sec 1.2-1.4) bar competing products and limit third-party sharing",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Manufacturer UR Graphical T&Cs prohibit unrestricted auto-download",
+          "review_category": "ur_graphical_terms",
+          "disposition": "restricted_manufacturer_terms",
+          "evidence_files": [
+            "ur_description/LICENSE",
+            "ur_description/package.xml",
+            "ur_description/meshes/ur15/LICENSE.txt"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "willow_garage_pr2",
+      "overall_redistribution_allowed": false,
+      "overall_auto_download_allowed": false,
+      "representations": [
+        {
+          "representation_id": "willow_garage_pr2@urdf",
+          "repository": "https://github.com/ankurhanda/robot-assets",
+          "revision": "12f1a3c89c9975194551afaed0dfae1e09fdb27c",
+          "entry_point": "urdfs/robots/pr2/pr2.urdf",
+          "description_license": "NOASSERTION (unlicensed aggregator)",
+          "visual_mesh_license": "NOASSERTION",
+          "collision_mesh_license": "NOASSERTION",
+          "texture_license": "NOASSERTION",
+          "attribution_notice": "Aggregator repo referencing Willow Garage / ABB external sources",
+          "usage_restrictions": "No LICENSE file in repository; aggregated CAD/textures unverified",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Unlicensed third-party aggregator; auto-download blocked",
+          "review_category": "unlicensed_aggregator",
+          "disposition": "blocked_uncertain",
+          "evidence_files": [
+            "README.md"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "unitree_aliengo",
+      "overall_redistribution_allowed": true,
+      "overall_auto_download_allowed": true,
+      "representations": [
+        {
+          "representation_id": "unitree_aliengo@urdf",
+          "repository": "https://github.com/unitreerobotics/unitree_ros",
+          "revision": "743b282fe037feace1e4a4b7e3439fbbdb16c4b6",
+          "entry_point": "robots/aliengo_description/urdf/aliengo.urdf",
+          "description_license": "BSD-3-Clause",
+          "visual_mesh_license": "BSD-3-Clause",
+          "collision_mesh_license": "BSD-3-Clause",
+          "texture_license": "BSD-3-Clause",
+          "attribution_notice": "HangZhou YuShu TECHNOLOGY CO.,LTD. (Unitree Robotics, BSD-3-Clause)",
+          "usage_restrictions": "Sub-package package.xml left TODO; root LICENSE is BSD-3-Clause",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE",
+            "robots/a1_description/package.xml"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "unitree_b1",
+      "overall_redistribution_allowed": true,
+      "overall_auto_download_allowed": true,
+      "representations": [
+        {
+          "representation_id": "unitree_b1@urdf",
+          "repository": "https://github.com/unitreerobotics/unitree_ros",
+          "revision": "743b282fe037feace1e4a4b7e3439fbbdb16c4b6",
+          "entry_point": "robots/b1_description/xacro/b1.urdf",
+          "description_license": "BSD-3-Clause",
+          "visual_mesh_license": "BSD-3-Clause",
+          "collision_mesh_license": "BSD-3-Clause",
+          "texture_license": "BSD-3-Clause",
+          "attribution_notice": "HangZhou YuShu TECHNOLOGY CO.,LTD. (Unitree Robotics, BSD-3-Clause)",
+          "usage_restrictions": "Sub-package package.xml left TODO; root LICENSE is BSD-3-Clause",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE",
+            "robots/a1_description/package.xml"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "unitree_laikago",
+      "overall_redistribution_allowed": true,
+      "overall_auto_download_allowed": true,
+      "representations": [
+        {
+          "representation_id": "unitree_laikago@urdf",
+          "repository": "https://github.com/unitreerobotics/unitree_ros",
+          "revision": "743b282fe037feace1e4a4b7e3439fbbdb16c4b6",
+          "entry_point": "robots/laikago_description/urdf/laikago.urdf",
+          "description_license": "BSD-3-Clause",
+          "visual_mesh_license": "BSD-3-Clause",
+          "collision_mesh_license": "BSD-3-Clause",
+          "texture_license": "BSD-3-Clause",
+          "attribution_notice": "HangZhou YuShu TECHNOLOGY CO.,LTD. (Unitree Robotics, BSD-3-Clause)",
+          "usage_restrictions": "Sub-package package.xml left TODO; root LICENSE is BSD-3-Clause",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE",
+            "robots/a1_description/package.xml"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "universal_ur12e",
+      "overall_redistribution_allowed": false,
+      "overall_auto_download_allowed": false,
+      "representations": [
+        {
+          "representation_id": "universal_ur12e@xacro",
+          "repository": "https://github.com/ros-industrial/universal_robot",
+          "revision": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+          "entry_point": "ur_description/urdf/ur12e.xacro",
+          "description_license": "BSD-3-Clause",
+          "visual_mesh_license": "Universal Robots A/S Graphical Documentation T&Cs",
+          "collision_mesh_license": "Universal Robots A/S Graphical Documentation T&Cs",
+          "texture_license": "Universal Robots A/S Graphical Documentation T&Cs",
+          "attribution_notice": "Universal Robots A/S (meshes) / ROS-Industrial (BSD-3-Clause URDFs)",
+          "usage_restrictions": "UR Graphical T&Cs (Sec 1.2-1.4) bar competing products and limit third-party sharing",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Manufacturer UR Graphical T&Cs prohibit unrestricted auto-download",
+          "review_category": "ur_graphical_terms",
+          "disposition": "restricted_manufacturer_terms",
+          "evidence_files": [
+            "ur_description/LICENSE",
+            "ur_description/package.xml",
+            "ur_description/meshes/ur15/LICENSE.txt"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "universal_ur15",
+      "overall_redistribution_allowed": false,
+      "overall_auto_download_allowed": false,
+      "representations": [
+        {
+          "representation_id": "universal_ur15@xacro",
+          "repository": "https://github.com/ros-industrial/universal_robot",
+          "revision": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+          "entry_point": "ur_description/urdf/ur15.xacro",
+          "description_license": "BSD-3-Clause",
+          "visual_mesh_license": "Universal Robots A/S Graphical Documentation T&Cs",
+          "collision_mesh_license": "Universal Robots A/S Graphical Documentation T&Cs",
+          "texture_license": "Universal Robots A/S Graphical Documentation T&Cs",
+          "attribution_notice": "Universal Robots A/S (meshes) / ROS-Industrial (BSD-3-Clause URDFs)",
+          "usage_restrictions": "UR Graphical T&Cs (Sec 1.2-1.4) bar competing products and limit third-party sharing",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Manufacturer UR Graphical T&Cs prohibit unrestricted auto-download",
+          "review_category": "ur_graphical_terms",
+          "disposition": "restricted_manufacturer_terms",
+          "evidence_files": [
+            "ur_description/LICENSE",
+            "ur_description/package.xml",
+            "ur_description/meshes/ur15/LICENSE.txt"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "universal_ur16e",
+      "overall_redistribution_allowed": false,
+      "overall_auto_download_allowed": false,
+      "representations": [
+        {
+          "representation_id": "universal_ur16e@xacro",
+          "repository": "https://github.com/ros-industrial/universal_robot",
+          "revision": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+          "entry_point": "ur_description/urdf/ur16e.xacro",
+          "description_license": "BSD-3-Clause",
+          "visual_mesh_license": "Universal Robots A/S Graphical Documentation T&Cs",
+          "collision_mesh_license": "Universal Robots A/S Graphical Documentation T&Cs",
+          "texture_license": "Universal Robots A/S Graphical Documentation T&Cs",
+          "attribution_notice": "Universal Robots A/S (meshes) / ROS-Industrial (BSD-3-Clause URDFs)",
+          "usage_restrictions": "UR Graphical T&Cs (Sec 1.2-1.4) bar competing products and limit third-party sharing",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Manufacturer UR Graphical T&Cs prohibit unrestricted auto-download",
+          "review_category": "ur_graphical_terms",
+          "disposition": "restricted_manufacturer_terms",
+          "evidence_files": [
+            "ur_description/LICENSE",
+            "ur_description/package.xml",
+            "ur_description/meshes/ur15/LICENSE.txt"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "universal_ur18",
+      "overall_redistribution_allowed": false,
+      "overall_auto_download_allowed": false,
+      "representations": [
+        {
+          "representation_id": "universal_ur18@xacro",
+          "repository": "https://github.com/ros-industrial/universal_robot",
+          "revision": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+          "entry_point": "ur_description/urdf/ur18.xacro",
+          "description_license": "BSD-3-Clause",
+          "visual_mesh_license": "Universal Robots A/S Graphical Documentation T&Cs",
+          "collision_mesh_license": "Universal Robots A/S Graphical Documentation T&Cs",
+          "texture_license": "Universal Robots A/S Graphical Documentation T&Cs",
+          "attribution_notice": "Universal Robots A/S (meshes) / ROS-Industrial (BSD-3-Clause URDFs)",
+          "usage_restrictions": "UR Graphical T&Cs (Sec 1.2-1.4) bar competing products and limit third-party sharing",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Manufacturer UR Graphical T&Cs prohibit unrestricted auto-download",
+          "review_category": "ur_graphical_terms",
+          "disposition": "restricted_manufacturer_terms",
+          "evidence_files": [
+            "ur_description/LICENSE",
+            "ur_description/package.xml",
+            "ur_description/meshes/ur15/LICENSE.txt"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "universal_ur20",
+      "overall_redistribution_allowed": false,
+      "overall_auto_download_allowed": false,
+      "representations": [
+        {
+          "representation_id": "universal_ur20@xacro",
+          "repository": "https://github.com/ros-industrial/universal_robot",
+          "revision": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+          "entry_point": "ur_description/urdf/ur20.xacro",
+          "description_license": "BSD-3-Clause",
+          "visual_mesh_license": "Universal Robots A/S Graphical Documentation T&Cs",
+          "collision_mesh_license": "Universal Robots A/S Graphical Documentation T&Cs",
+          "texture_license": "Universal Robots A/S Graphical Documentation T&Cs",
+          "attribution_notice": "Universal Robots A/S (meshes) / ROS-Industrial (BSD-3-Clause URDFs)",
+          "usage_restrictions": "UR Graphical T&Cs (Sec 1.2-1.4) bar competing products and limit third-party sharing",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Manufacturer UR Graphical T&Cs prohibit unrestricted auto-download",
+          "review_category": "ur_graphical_terms",
+          "disposition": "restricted_manufacturer_terms",
+          "evidence_files": [
+            "ur_description/LICENSE",
+            "ur_description/package.xml",
+            "ur_description/meshes/ur15/LICENSE.txt"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "universal_ur30",
+      "overall_redistribution_allowed": false,
+      "overall_auto_download_allowed": false,
+      "representations": [
+        {
+          "representation_id": "universal_ur30@xacro",
+          "repository": "https://github.com/ros-industrial/universal_robot",
+          "revision": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+          "entry_point": "ur_description/urdf/ur30.xacro",
+          "description_license": "BSD-3-Clause",
+          "visual_mesh_license": "Universal Robots A/S Graphical Documentation T&Cs",
+          "collision_mesh_license": "Universal Robots A/S Graphical Documentation T&Cs",
+          "texture_license": "Universal Robots A/S Graphical Documentation T&Cs",
+          "attribution_notice": "Universal Robots A/S (meshes) / ROS-Industrial (BSD-3-Clause URDFs)",
+          "usage_restrictions": "UR Graphical T&Cs (Sec 1.2-1.4) bar competing products and limit third-party sharing",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Manufacturer UR Graphical T&Cs prohibit unrestricted auto-download",
+          "review_category": "ur_graphical_terms",
+          "disposition": "restricted_manufacturer_terms",
+          "evidence_files": [
+            "ur_description/LICENSE",
+            "ur_description/package.xml",
+            "ur_description/meshes/ur15/LICENSE.txt"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "universal_ur7e",
+      "overall_redistribution_allowed": false,
+      "overall_auto_download_allowed": false,
+      "representations": [
+        {
+          "representation_id": "universal_ur7e@xacro",
+          "repository": "https://github.com/ros-industrial/universal_robot",
+          "revision": "39ad110d8f2e8f66856a201cca88aa7a7025e3eb",
+          "entry_point": "ur_description/urdf/ur7e.xacro",
+          "description_license": "BSD-3-Clause",
+          "visual_mesh_license": "Universal Robots A/S Graphical Documentation T&Cs",
+          "collision_mesh_license": "Universal Robots A/S Graphical Documentation T&Cs",
+          "texture_license": "Universal Robots A/S Graphical Documentation T&Cs",
+          "attribution_notice": "Universal Robots A/S (meshes) / ROS-Industrial (BSD-3-Clause URDFs)",
+          "usage_restrictions": "UR Graphical T&Cs (Sec 1.2-1.4) bar competing products and limit third-party sharing",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Manufacturer UR Graphical T&Cs prohibit unrestricted auto-download",
+          "review_category": "ur_graphical_terms",
+          "disposition": "restricted_manufacturer_terms",
+          "evidence_files": [
+            "ur_description/LICENSE",
+            "ur_description/package.xml",
+            "ur_description/meshes/ur15/LICENSE.txt"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "fetch_robotics_fetch",
+      "overall_redistribution_allowed": false,
+      "overall_auto_download_allowed": false,
+      "representations": [
+        {
+          "representation_id": "fetch_robotics_fetch@urdf",
+          "repository": "https://github.com/fetchrobotics/fetch_ros",
+          "revision": "d22b98f6c21577895f4d2e3a8bd54e329083732b",
+          "entry_point": "fetch_description/robots/fetch.urdf",
+          "description_license": "CC-BY-NC-SA-4.0",
+          "visual_mesh_license": "CC-BY-NC-SA-4.0",
+          "collision_mesh_license": "CC-BY-NC-SA-4.0",
+          "texture_license": "CC-BY-NC-SA-4.0",
+          "attribution_notice": "Fetch Robotics (fetch_description: CC-BY-NC-SA-4.0)",
+          "usage_restrictions": "Non-commercial ShareAlike only; commercial redistribution prohibited",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Non-commercial CC-BY-NC-SA-4.0 terms; auto-download disabled",
+          "review_category": "noncommercial",
+          "disposition": "restricted_noncommercial",
+          "evidence_files": [
+            "fetch_description/package.xml"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "oli",
+      "overall_redistribution_allowed": true,
+      "overall_auto_download_allowed": true,
+      "representations": [
+        {
+          "representation_id": "oli@urdf",
+          "repository": "https://github.com/limxdynamics/humanoid-description",
+          "revision": "97b2174054103f9f7085ec1e3533972e4d0f2a50",
+          "entry_point": "HU_D04_description/urdf/HU_D04_01.urdf",
+          "description_license": "Apache-2.0",
+          "visual_mesh_license": "Apache-2.0",
+          "collision_mesh_license": "Apache-2.0",
+          "texture_license": "Apache-2.0",
+          "attribution_notice": "LimX Dynamics (root Apache-2.0 LICENSE; package.xml left TODO)",
+          "usage_restrictions": "Retain root Apache-2.0 LICENSE notice",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE",
+            "HU_D04_description/package.xml"
+          ]
+        },
+        {
+          "representation_id": "oli@mjcf",
+          "repository": "https://github.com/limxdynamics/humanoid-description",
+          "revision": "97b2174054103f9f7085ec1e3533972e4d0f2a50",
+          "entry_point": "HU_D04_description/xml/HU_D04_01.xml",
+          "description_license": "Apache-2.0",
+          "visual_mesh_license": "Apache-2.0",
+          "collision_mesh_license": "Apache-2.0",
+          "texture_license": "Apache-2.0",
+          "attribution_notice": "LimX Dynamics (root Apache-2.0 LICENSE; package.xml left TODO)",
+          "usage_restrictions": "Retain root Apache-2.0 LICENSE notice",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE",
+            "HU_D04_description/package.xml"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "nasa_valkyrie",
+      "overall_redistribution_allowed": false,
+      "overall_auto_download_allowed": false,
+      "representations": [
+        {
+          "representation_id": "nasa_valkyrie@urdf",
+          "repository": "https://github.com/gkjohnson/nasa-urdf-robots",
+          "revision": "54cdeb1dbfb529b79ae3185a53e24fce26e1b74b",
+          "entry_point": "val_description/model/robots/valkyrie_A.urdf",
+          "description_license": "NOASSERTION",
+          "visual_mesh_license": "NOASSERTION",
+          "collision_mesh_license": "NOASSERTION",
+          "texture_license": "NOASSERTION",
+          "attribution_notice": "Garrett Johnson mirror of NASA JSC Robonaut2/Valkyrie assets",
+          "usage_restrictions": "No LICENSE file in mirror repo; NASA Software Agreement unbundled",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Missing LICENSE text in mirror repository; auto-download blocked",
+          "review_category": "missing_license_text",
+          "disposition": "blocked_uncertain",
+          "evidence_files": [
+            "README.md"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "abb_yumi_irb14000",
+      "overall_redistribution_allowed": false,
+      "overall_auto_download_allowed": false,
+      "representations": [
+        {
+          "representation_id": "abb_yumi_irb14000@urdf",
+          "repository": "https://github.com/ankurhanda/robot-assets",
+          "revision": "12f1a3c89c9975194551afaed0dfae1e09fdb27c",
+          "entry_point": "urdfs/robots/yumi/yumi.urdf",
+          "description_license": "NOASSERTION (unlicensed aggregator)",
+          "visual_mesh_license": "NOASSERTION",
+          "collision_mesh_license": "NOASSERTION",
+          "texture_license": "NOASSERTION",
+          "attribution_notice": "Aggregator repo referencing Willow Garage / ABB external sources",
+          "usage_restrictions": "No LICENSE file in repository; aggregated CAD/textures unverified",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Unlicensed third-party aggregator; auto-download blocked",
+          "review_category": "unlicensed_aggregator",
+          "disposition": "blocked_uncertain",
+          "evidence_files": [
+            "README.md"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "barrett_hand",
+      "overall_redistribution_allowed": false,
+      "overall_auto_download_allowed": false,
+      "representations": [
+        {
+          "representation_id": "barrett_hand@urdf",
+          "repository": "https://github.com/jhu-lcsr-attic/bhand_model",
+          "revision": "937f4186d6458bd682a7dae825fb6f4efe56ec69",
+          "entry_point": "robots/bhand_model.URDF",
+          "description_license": "NOASSERTION",
+          "visual_mesh_license": "NOASSERTION",
+          "collision_mesh_license": "NOASSERTION",
+          "texture_license": "N/A",
+          "attribution_notice": "jhu-lcsr-attic BarrettHand model (no LICENSE/README/package.xml)",
+          "usage_restrictions": "Repo has zero license declarations; all rights reserved by default",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Unlicensed archive repository; auto-download blocked",
+          "review_category": "unlicensed_repo",
+          "disposition": "blocked_uncertain",
+          "evidence_files": []
+        }
+      ]
+    },
+    {
+      "model_id": "boston_dynamics_atlas",
+      "overall_redistribution_allowed": false,
+      "overall_auto_download_allowed": false,
+      "representations": [
+        {
+          "representation_id": "boston_dynamics_atlas@urdf_2",
+          "repository": "https://github.com/RobotLocomotion/models",
+          "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
+          "entry_point": "atlas/atlas_convex_hull.urdf",
+          "description_license": "BSD-3-Clause (Drake/CSAIL per-folder LICENSE.TXT)",
+          "visual_mesh_license": "Mixed OEM CAD provenance (NOASSERTION at OEM level)",
+          "collision_mesh_license": "BSD-3-Clause / converted convex hulls",
+          "texture_license": "Mixed / NOASSERTION",
+          "attribution_notice": "Robot Locomotion Group @ CSAIL; see per-folder LICENSE.TXT notices",
+          "usage_restrictions": "Root package.xml states Various; third-party CAD mesh origins require review",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Mixed OEM mesh provenance; auto-download blocked pending opt-in",
+          "review_category": "mixed_oem_provenance",
+          "disposition": "restricted_uncertain_rights",
+          "evidence_files": [
+            "package.xml",
+            "atlas/LICENSE.TXT",
+            "iiwa_description/LICENSE.TXT",
+            "allegro_hand_description/LICENSE.TXT",
+            "ur_description/LICENSE.TXT"
+          ]
+        },
+        {
+          "representation_id": "boston_dynamics_atlas@urdf_3",
+          "repository": "https://github.com/RobotLocomotion/models",
+          "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
+          "entry_point": "atlas/atlas_minimal_contact.urdf",
+          "description_license": "BSD-3-Clause (Drake/CSAIL per-folder LICENSE.TXT)",
+          "visual_mesh_license": "Mixed OEM CAD provenance (NOASSERTION at OEM level)",
+          "collision_mesh_license": "BSD-3-Clause / converted convex hulls",
+          "texture_license": "Mixed / NOASSERTION",
+          "attribution_notice": "Robot Locomotion Group @ CSAIL; see per-folder LICENSE.TXT notices",
+          "usage_restrictions": "Root package.xml states Various; third-party CAD mesh origins require review",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Mixed OEM mesh provenance; auto-download blocked pending opt-in",
+          "review_category": "mixed_oem_provenance",
+          "disposition": "restricted_uncertain_rights",
+          "evidence_files": [
+            "package.xml",
+            "atlas/LICENSE.TXT",
+            "iiwa_description/LICENSE.TXT",
+            "allegro_hand_description/LICENSE.TXT",
+            "ur_description/LICENSE.TXT"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "gene01",
+      "overall_redistribution_allowed": false,
+      "overall_auto_download_allowed": false,
+      "representations": [
+        {
+          "representation_id": "gene01@urdf",
+          "repository": "https://github.com/gbionics/gb-robot-models",
+          "revision": "ae990f38968c2ae29caee88851f9153168630b8f",
+          "entry_point": "share/gb_robot_models/robots/gene01_0/model.urdf",
+          "description_license": "CC-BY-NC-4.0",
+          "visual_mesh_license": "CC-BY-NC-4.0",
+          "collision_mesh_license": "CC-BY-NC-4.0",
+          "texture_license": "N/A",
+          "attribution_notice": "Generative Bionics (CC-BY-NC-4.0)",
+          "usage_restrictions": "Attribution-NonCommercial 4.0; commercial rights excluded",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Non-commercial CC-BY-NC-4.0 terms; auto-download disabled",
+          "review_category": "noncommercial",
+          "disposition": "restricted_noncommercial",
+          "evidence_files": [
+            "LICENSE",
+            "package.xml"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "hsrb",
+      "overall_redistribution_allowed": true,
+      "overall_auto_download_allowed": true,
+      "representations": [
+        {
+          "representation_id": "hsrb@xacro",
+          "repository": "https://github.com/hsr-project/hsrb_common",
+          "revision": "5ad6946064b6031a2dd90be926e4d9b77f84d785",
+          "entry_point": "hsrb_description/robots/hsrb4s.urdf.xacro",
+          "description_license": "BSD-3-Clause-Clear",
+          "visual_mesh_license": "BSD-3-Clause-Clear",
+          "collision_mesh_license": "BSD-3-Clause-Clear",
+          "texture_license": "BSD-3-Clause-Clear",
+          "attribution_notice": "Copyright (c) 2025 TOYOTA MOTOR CORPORATION (BSD-3-Clause-Clear)",
+          "usage_restrictions": "Preserve Toyota BSD-3-Clause-Clear notice; no patent rights granted",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE.txt",
+            "hsrb_description/package.xml",
+            "hsrc_description/package.xml"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "hsrc",
+      "overall_redistribution_allowed": true,
+      "overall_auto_download_allowed": true,
+      "representations": [
+        {
+          "representation_id": "hsrc@xacro",
+          "repository": "https://github.com/hsr-project/hsrb_common",
+          "revision": "5ad6946064b6031a2dd90be926e4d9b77f84d785",
+          "entry_point": "hsrc_description/robots/hsrc1s.urdf.xacro",
+          "description_license": "BSD-3-Clause-Clear",
+          "visual_mesh_license": "BSD-3-Clause-Clear",
+          "collision_mesh_license": "BSD-3-Clause-Clear",
+          "texture_license": "BSD-3-Clause-Clear",
+          "attribution_notice": "Copyright (c) 2025 TOYOTA MOTOR CORPORATION (BSD-3-Clause-Clear)",
+          "usage_restrictions": "Preserve Toyota BSD-3-Clause-Clear notice; no patent rights granted",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE.txt",
+            "hsrb_description/package.xml",
+            "hsrc_description/package.xml"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "jsk_jaxon",
+      "overall_redistribution_allowed": true,
+      "overall_auto_download_allowed": true,
+      "representations": [
+        {
+          "representation_id": "jsk_jaxon@urdf",
+          "repository": "https://github.com/robot-descriptions/jaxon_description",
+          "revision": "4a0cb7a4a737864312f8d6e3f89823a741539bfc",
+          "entry_point": "urdf/jaxon_jvrc.urdf",
+          "description_license": "CC-BY-SA-4.0",
+          "visual_mesh_license": "CC-BY-SA-4.0",
+          "collision_mesh_license": "CC-BY-SA-4.0",
+          "texture_license": "N/A",
+          "attribution_notice": "JSK Lab / robot-descriptions (CC-BY-SA-4.0)",
+          "usage_restrictions": "Attribution and ShareAlike required on redistribution",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_copyleft",
+          "evidence_files": [
+            "LICENSE",
+            "README.md"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "microban",
+      "overall_redistribution_allowed": false,
+      "overall_auto_download_allowed": false,
+      "representations": [
+        {
+          "representation_id": "microban@mjcf",
+          "repository": "https://github.com/Rhoban/microban",
+          "revision": "d0a128d180ecfce69eaaf31b295a0fce31280bfd",
+          "entry_point": "src/model/mjcf/robot.xml",
+          "description_license": "GPL-3.0",
+          "visual_mesh_license": "CC-BY-NC-SA-4.0",
+          "collision_mesh_license": "CC-BY-NC-SA-4.0",
+          "texture_license": "N/A",
+          "attribution_notice": "Copyright (c) 2026 Marc Duclusaud (software GPL-3.0, cad/ CC-BY-NC-SA-4.0)",
+          "usage_restrictions": "Hardware STL/STEP meshes restricted to non-commercial ShareAlike use",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Non-commercial CC-BY-NC-SA-4.0 mesh terms; auto-download disabled",
+          "review_category": "noncommercial_hardware",
+          "disposition": "restricted_noncommercial",
+          "evidence_files": [
+            "LICENSE",
+            "README.md",
+            "cad/LICENSE"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "minitaur",
+      "overall_redistribution_allowed": true,
+      "overall_auto_download_allowed": true,
+      "representations": [
+        {
+          "representation_id": "minitaur@urdf",
+          "repository": "https://github.com/bulletphysics/bullet3",
+          "revision": "7dee3436e747958e7088dfdcea0e4ae031ce619e",
+          "entry_point": "data/quadruped/minitaur.urdf",
+          "description_license": "BSD-3-Clause",
+          "visual_mesh_license": "BSD-3-Clause",
+          "collision_mesh_license": "BSD-3-Clause",
+          "texture_license": "BSD-3-Clause",
+          "attribution_notice": "Copyright (c) 2017 Erwin Coumans / Google Inc. (data/quadruped/license.txt, Zlib)",
+          "usage_restrictions": "Retain BSD-3-Clause notice in data/quadruped/license.txt and root Zlib",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE.txt",
+            "data/quadruped/license.txt"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "pal_ari",
+      "overall_redistribution_allowed": false,
+      "overall_auto_download_allowed": false,
+      "representations": [
+        {
+          "representation_id": "pal_ari@xacro",
+          "repository": "https://github.com/pal-robotics/ari_robot",
+          "revision": "262f73b2c07f181d1120dcb216e7ba9f85a3e683",
+          "entry_point": "ari_description/robots/ari.urdf.xacro",
+          "description_license": "CC-BY-NC-ND-3.0",
+          "visual_mesh_license": "CC-BY-NC-ND-3.0",
+          "collision_mesh_license": "CC-BY-NC-ND-3.0",
+          "texture_license": "CC-BY-NC-ND-3.0",
+          "attribution_notice": "PAL Robotics (ari_description: CC BY-NC-ND 3.0)",
+          "usage_restrictions": "Non-commercial and No-Derivatives restriction on ari_description",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Non-commercial / No-Derivatives CC-BY-NC-ND-3.0; auto-dl disabled",
+          "review_category": "noncommercial_noderiv",
+          "disposition": "restricted_noncommercial",
+          "evidence_files": [
+            "ari_description/package.xml"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "poppy_torso",
+      "overall_redistribution_allowed": true,
+      "overall_auto_download_allowed": true,
+      "representations": [
+        {
+          "representation_id": "poppy_torso@urdf",
+          "repository": "https://github.com/poppy-project/poppy_torso_description",
+          "revision": "6beeec3d76fb72b7548cce7c73aad722f8884522",
+          "entry_point": "urdf/Poppy_Torso.URDF",
+          "description_license": "GPL-3.0",
+          "visual_mesh_license": "GPL-3.0",
+          "collision_mesh_license": "GPL-3.0",
+          "texture_license": "N/A",
+          "attribution_notice": "Poppy Project (package.xml GPL3)",
+          "usage_restrictions": "Strong copyleft (GPL-3.0) terms apply to derivatives",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_copyleft",
+          "evidence_files": [
+            "package.xml",
+            "README.md"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "dual_iiwa14_polytope_collision",
+      "overall_redistribution_allowed": false,
+      "overall_auto_download_allowed": false,
+      "representations": [
+        {
+          "representation_id": "dual_iiwa14_polytope_collision@urdf",
+          "repository": "https://github.com/RobotLocomotion/models",
+          "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
+          "entry_point": "iiwa_description/urdf/dual_iiwa14_polytope_collision.urdf",
+          "description_license": "BSD-3-Clause (Drake/CSAIL per-folder LICENSE.TXT)",
+          "visual_mesh_license": "Mixed OEM CAD provenance (NOASSERTION at OEM level)",
+          "collision_mesh_license": "BSD-3-Clause / converted convex hulls",
+          "texture_license": "Mixed / NOASSERTION",
+          "attribution_notice": "Robot Locomotion Group @ CSAIL; see per-folder LICENSE.TXT notices",
+          "usage_restrictions": "Root package.xml states Various; third-party CAD mesh origins require review",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Mixed OEM mesh provenance; auto-download blocked pending opt-in",
+          "review_category": "mixed_oem_provenance",
+          "disposition": "restricted_uncertain_rights",
+          "evidence_files": [
+            "package.xml",
+            "atlas/LICENSE.TXT",
+            "iiwa_description/LICENSE.TXT",
+            "allegro_hand_description/LICENSE.TXT",
+            "ur_description/LICENSE.TXT"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "fetch_robotics_freight",
+      "overall_redistribution_allowed": false,
+      "overall_auto_download_allowed": false,
+      "representations": [
+        {
+          "representation_id": "fetch_robotics_freight@urdf",
+          "repository": "https://github.com/fetchrobotics/fetch_ros",
+          "revision": "d22b98f6c21577895f4d2e3a8bd54e329083732b",
+          "entry_point": "fetch_description/robots/freight.urdf",
+          "description_license": "CC-BY-NC-SA-4.0",
+          "visual_mesh_license": "CC-BY-NC-SA-4.0",
+          "collision_mesh_license": "CC-BY-NC-SA-4.0",
+          "texture_license": "CC-BY-NC-SA-4.0",
+          "attribution_notice": "Fetch Robotics (fetch_description: CC-BY-NC-SA-4.0)",
+          "usage_restrictions": "Non-commercial ShareAlike only; commercial redistribution prohibited",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Non-commercial CC-BY-NC-SA-4.0 terms; auto-download disabled",
+          "review_category": "noncommercial",
+          "disposition": "restricted_noncommercial",
+          "evidence_files": [
+            "fetch_description/package.xml"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "iiwa7_no_collision",
+      "overall_redistribution_allowed": false,
+      "overall_auto_download_allowed": false,
+      "representations": [
+        {
+          "representation_id": "iiwa7_no_collision@sdf",
+          "repository": "https://github.com/RobotLocomotion/models",
+          "revision": "da07bdf71c42d8b37055de871fe83811c4d9a42d",
+          "entry_point": "iiwa_description/sdf/iiwa7_no_collision.sdf",
+          "description_license": "BSD-3-Clause (Drake/CSAIL per-folder LICENSE.TXT)",
+          "visual_mesh_license": "Mixed OEM CAD provenance (NOASSERTION at OEM level)",
+          "collision_mesh_license": "BSD-3-Clause / converted convex hulls",
+          "texture_license": "Mixed / NOASSERTION",
+          "attribution_notice": "Robot Locomotion Group @ CSAIL; see per-folder LICENSE.TXT notices",
+          "usage_restrictions": "Root package.xml states Various; third-party CAD mesh origins require review",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Mixed OEM mesh provenance; auto-download blocked pending opt-in",
+          "review_category": "mixed_oem_provenance",
+          "disposition": "restricted_uncertain_rights",
+          "evidence_files": [
+            "package.xml",
+            "atlas/LICENSE.TXT",
+            "iiwa_description/LICENSE.TXT",
+            "allegro_hand_description/LICENSE.TXT",
+            "ur_description/LICENSE.TXT"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "ufactory_uf850",
+      "overall_redistribution_allowed": true,
+      "overall_auto_download_allowed": true,
+      "representations": [
+        {
+          "representation_id": "ufactory_uf850@xacro",
+          "repository": "https://github.com/xArm-Developer/xarm_ros2",
+          "revision": "ac736c92b02de7ca7e0be6f737d77d46707464d8",
+          "entry_point": "xarm_description/urdf/uf850/uf850.urdf.xacro",
+          "description_license": "BSD-3-Clause",
+          "visual_mesh_license": "BSD-3-Clause",
+          "collision_mesh_license": "BSD-3-Clause",
+          "texture_license": "BSD-3-Clause",
+          "attribution_notice": "Copyright (c) 2018 UFACTORY Inc. (root LICENSE BSD-3-Clause)",
+          "usage_restrictions": "xarm_description/package.xml left TODO; root LICENSE is BSD-3-Clause",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE",
+            "xarm_description/package.xml"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "ufactory_xarm5",
+      "overall_redistribution_allowed": true,
+      "overall_auto_download_allowed": true,
+      "representations": [
+        {
+          "representation_id": "ufactory_xarm5@xacro",
+          "repository": "https://github.com/Interbotix/interbotix_ros_manipulators",
+          "revision": "0bb2b0e6d0e619bff02cf74dbd5af5681dcf80c9",
+          "entry_point": "interbotix_ros_uxarms/interbotix_uxarm_descriptions/urdf/uxarm5.urdf.xacro",
+          "description_license": "BSD-3-Clause",
+          "visual_mesh_license": "BSD-3-Clause",
+          "collision_mesh_license": "BSD-3-Clause",
+          "texture_license": "N/A",
+          "attribution_notice": "Copyright (c) 2023 Trossen Robotics (root LICENSE BSD-3-Clause)",
+          "usage_restrictions": "Sub-package package.xml declares TODO; root LICENSE is BSD-3-Clause",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE",
+            "interbotix_ros_uxarms/interbotix_uxarm_descriptions/package.xml"
+          ]
+        },
+        {
+          "representation_id": "ufactory_xarm5@xacro_2",
+          "repository": "https://github.com/xArm-Developer/xarm_ros2",
+          "revision": "ac736c92b02de7ca7e0be6f737d77d46707464d8",
+          "entry_point": "xarm_description/urdf/xarm5/xarm5.urdf.xacro",
+          "description_license": "BSD-3-Clause",
+          "visual_mesh_license": "BSD-3-Clause",
+          "collision_mesh_license": "BSD-3-Clause",
+          "texture_license": "BSD-3-Clause",
+          "attribution_notice": "Copyright (c) 2018 UFACTORY Inc. (root LICENSE BSD-3-Clause)",
+          "usage_restrictions": "xarm_description/package.xml left TODO; root LICENSE is BSD-3-Clause",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE",
+            "xarm_description/package.xml"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "ufactory_xarm6",
+      "overall_redistribution_allowed": true,
+      "overall_auto_download_allowed": true,
+      "representations": [
+        {
+          "representation_id": "ufactory_xarm6@xacro",
+          "repository": "https://github.com/Interbotix/interbotix_ros_manipulators",
+          "revision": "0bb2b0e6d0e619bff02cf74dbd5af5681dcf80c9",
+          "entry_point": "interbotix_ros_uxarms/interbotix_uxarm_descriptions/urdf/uxarm6.urdf.xacro",
+          "description_license": "BSD-3-Clause",
+          "visual_mesh_license": "BSD-3-Clause",
+          "collision_mesh_license": "BSD-3-Clause",
+          "texture_license": "N/A",
+          "attribution_notice": "Copyright (c) 2023 Trossen Robotics (root LICENSE BSD-3-Clause)",
+          "usage_restrictions": "Sub-package package.xml declares TODO; root LICENSE is BSD-3-Clause",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE",
+            "interbotix_ros_uxarms/interbotix_uxarm_descriptions/package.xml"
+          ]
+        },
+        {
+          "representation_id": "ufactory_xarm6@xacro_2",
+          "repository": "https://github.com/xArm-Developer/xarm_ros2",
+          "revision": "ac736c92b02de7ca7e0be6f737d77d46707464d8",
+          "entry_point": "xarm_description/urdf/xarm6/xarm6.urdf.xacro",
+          "description_license": "BSD-3-Clause",
+          "visual_mesh_license": "BSD-3-Clause",
+          "collision_mesh_license": "BSD-3-Clause",
+          "texture_license": "BSD-3-Clause",
+          "attribution_notice": "Copyright (c) 2018 UFACTORY Inc. (root LICENSE BSD-3-Clause)",
+          "usage_restrictions": "xarm_description/package.xml left TODO; root LICENSE is BSD-3-Clause",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE",
+            "xarm_description/package.xml"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "pal_pmb2",
+      "overall_redistribution_allowed": true,
+      "overall_auto_download_allowed": true,
+      "representations": [
+        {
+          "representation_id": "pal_pmb2@xacro",
+          "repository": "https://github.com/pal-robotics/pmb2_robot",
+          "revision": "e6584136f15356b8f4944c25d70fb8689e3355af",
+          "entry_point": "pmb2_description/robots/pmb2.urdf.xacro",
+          "description_license": "Apache-2.0",
+          "visual_mesh_license": "Apache-2.0",
+          "collision_mesh_license": "Apache-2.0",
+          "texture_license": "Apache-2.0",
+          "attribution_notice": "PAL Robotics S.L. (Apache License 2.0)",
+          "usage_restrictions": "Preserve Apache-2.0 license notice",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE",
+            "pmb2_description/package.xml"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "robonaut_2b",
+      "overall_redistribution_allowed": false,
+      "overall_auto_download_allowed": false,
+      "representations": [
+        {
+          "representation_id": "robonaut_2b@urdf",
+          "repository": "https://github.com/gkjohnson/nasa-urdf-robots",
+          "revision": "54cdeb1dbfb529b79ae3185a53e24fce26e1b74b",
+          "entry_point": "r2_description/robots/r2b.urdf",
+          "description_license": "NOASSERTION",
+          "visual_mesh_license": "NOASSERTION",
+          "collision_mesh_license": "NOASSERTION",
+          "texture_license": "NOASSERTION",
+          "attribution_notice": "Garrett Johnson mirror of NASA JSC Robonaut2/Valkyrie assets",
+          "usage_restrictions": "No LICENSE file in mirror repo; NASA Software Agreement unbundled",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Missing LICENSE text in mirror repository; auto-download blocked",
+          "review_category": "missing_license_text",
+          "disposition": "blocked_uncertain",
+          "evidence_files": [
+            "README.md"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "agilex_bunker",
+      "overall_redistribution_allowed": false,
+      "overall_auto_download_allowed": false,
+      "representations": [
+        {
+          "representation_id": "agilex_bunker@urdf",
+          "repository": "https://github.com/agilexrobotics/ugv_gazebo_sim",
+          "revision": "49e93b4b936f33880f92102d9a1f0d8a8552efd5",
+          "entry_point": "bunker/bunker_description/urdf/bunker.urdf",
+          "description_license": "TODO (unlicensed)",
+          "visual_mesh_license": "NOASSERTION",
+          "collision_mesh_license": "NOASSERTION",
+          "texture_license": "NOASSERTION",
+          "attribution_notice": "Agilex Robotics (no LICENSE file in repo)",
+          "usage_restrictions": "All rights reserved by default; sub-packages contain TODO text",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Uncertain/unlicensed upstream repo (no LICENSE file, TODO)",
+          "review_category": "unlicensed_todo",
+          "disposition": "blocked_uncertain",
+          "evidence_files": [
+            "README.md",
+            "bunker/bunker_description/package.xml",
+            "limo_s2/limo_s2_description/package.xml"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "agilex_limo_s2",
+      "overall_redistribution_allowed": false,
+      "overall_auto_download_allowed": false,
+      "representations": [
+        {
+          "representation_id": "agilex_limo_s2@urdf",
+          "repository": "https://github.com/agilexrobotics/ugv_gazebo_sim",
+          "revision": "49e93b4b936f33880f92102d9a1f0d8a8552efd5",
+          "entry_point": "limo_s2/limo_s2_description/urdf/limo_s2.urdf",
+          "description_license": "TODO (unlicensed)",
+          "visual_mesh_license": "NOASSERTION",
+          "collision_mesh_license": "NOASSERTION",
+          "texture_license": "NOASSERTION",
+          "attribution_notice": "Agilex Robotics (no LICENSE file in repo)",
+          "usage_restrictions": "All rights reserved by default; sub-packages contain TODO text",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Uncertain/unlicensed upstream repo (no LICENSE file, TODO)",
+          "review_category": "unlicensed_todo",
+          "disposition": "blocked_uncertain",
+          "evidence_files": [
+            "README.md",
+            "bunker/bunker_description/package.xml",
+            "limo_s2/limo_s2_description/package.xml"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "doosan_a0509",
+      "overall_redistribution_allowed": true,
+      "overall_auto_download_allowed": true,
+      "representations": [
+        {
+          "representation_id": "doosan_a0509@urdf",
+          "repository": "https://github.com/doosan-robotics/doosan-robot2",
+          "revision": "8a17c43590f30ed21b229fa9beb0047e66def641",
+          "entry_point": "dsr_description2/urdf/a0509.urdf",
+          "description_license": "Apache-2.0",
+          "visual_mesh_license": "Apache-2.0",
+          "collision_mesh_license": "Apache-2.0",
+          "texture_license": "Apache-2.0",
+          "attribution_notice": "Doosan Robotics (Apache-2.0) + gripper/NOTICE (PickNik/ROS-Industrial BSD-3-Clause)",
+          "usage_restrictions": "Preserve Apache-2.0 LICENSE and third-party BSD-3-Clause NOTICE files",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE",
+            "dsr_description2/gripper/NOTICE"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "doosan_a0912",
+      "overall_redistribution_allowed": true,
+      "overall_auto_download_allowed": true,
+      "representations": [
+        {
+          "representation_id": "doosan_a0912@urdf",
+          "repository": "https://github.com/doosan-robotics/doosan-robot2",
+          "revision": "8a17c43590f30ed21b229fa9beb0047e66def641",
+          "entry_point": "dsr_description2/urdf/a0912.urdf",
+          "description_license": "Apache-2.0",
+          "visual_mesh_license": "Apache-2.0",
+          "collision_mesh_license": "Apache-2.0",
+          "texture_license": "Apache-2.0",
+          "attribution_notice": "Doosan Robotics (Apache-2.0) + gripper/NOTICE (PickNik/ROS-Industrial BSD-3-Clause)",
+          "usage_restrictions": "Preserve Apache-2.0 LICENSE and third-party BSD-3-Clause NOTICE files",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE",
+            "dsr_description2/gripper/NOTICE"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "doosan_e0509",
+      "overall_redistribution_allowed": true,
+      "overall_auto_download_allowed": true,
+      "representations": [
+        {
+          "representation_id": "doosan_e0509@urdf",
+          "repository": "https://github.com/doosan-robotics/doosan-robot2",
+          "revision": "8a17c43590f30ed21b229fa9beb0047e66def641",
+          "entry_point": "dsr_description2/urdf/e0509.urdf",
+          "description_license": "Apache-2.0",
+          "visual_mesh_license": "Apache-2.0",
+          "collision_mesh_license": "Apache-2.0",
+          "texture_license": "Apache-2.0",
+          "attribution_notice": "Doosan Robotics (Apache-2.0) + gripper/NOTICE (PickNik/ROS-Industrial BSD-3-Clause)",
+          "usage_restrictions": "Preserve Apache-2.0 LICENSE and third-party BSD-3-Clause NOTICE files",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE",
+            "dsr_description2/gripper/NOTICE"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "doosan_h2017",
+      "overall_redistribution_allowed": true,
+      "overall_auto_download_allowed": true,
+      "representations": [
+        {
+          "representation_id": "doosan_h2017@urdf",
+          "repository": "https://github.com/doosan-robotics/doosan-robot2",
+          "revision": "8a17c43590f30ed21b229fa9beb0047e66def641",
+          "entry_point": "dsr_description2/urdf/h2017.urdf",
+          "description_license": "Apache-2.0",
+          "visual_mesh_license": "Apache-2.0",
+          "collision_mesh_license": "Apache-2.0",
+          "texture_license": "Apache-2.0",
+          "attribution_notice": "Doosan Robotics (Apache-2.0) + gripper/NOTICE (PickNik/ROS-Industrial BSD-3-Clause)",
+          "usage_restrictions": "Preserve Apache-2.0 LICENSE and third-party BSD-3-Clause NOTICE files",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE",
+            "dsr_description2/gripper/NOTICE"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "doosan_h2515",
+      "overall_redistribution_allowed": true,
+      "overall_auto_download_allowed": true,
+      "representations": [
+        {
+          "representation_id": "doosan_h2515@urdf",
+          "repository": "https://github.com/doosan-robotics/doosan-robot2",
+          "revision": "8a17c43590f30ed21b229fa9beb0047e66def641",
+          "entry_point": "dsr_description2/urdf/h2515.urdf",
+          "description_license": "Apache-2.0",
+          "visual_mesh_license": "Apache-2.0",
+          "collision_mesh_license": "Apache-2.0",
+          "texture_license": "Apache-2.0",
+          "attribution_notice": "Doosan Robotics (Apache-2.0) + gripper/NOTICE (PickNik/ROS-Industrial BSD-3-Clause)",
+          "usage_restrictions": "Preserve Apache-2.0 LICENSE and third-party BSD-3-Clause NOTICE files",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE",
+            "dsr_description2/gripper/NOTICE"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "doosan_m0609",
+      "overall_redistribution_allowed": true,
+      "overall_auto_download_allowed": true,
+      "representations": [
+        {
+          "representation_id": "doosan_m0609@urdf",
+          "repository": "https://github.com/doosan-robotics/doosan-robot2",
+          "revision": "8a17c43590f30ed21b229fa9beb0047e66def641",
+          "entry_point": "dsr_description2/urdf/m0609.urdf",
+          "description_license": "Apache-2.0",
+          "visual_mesh_license": "Apache-2.0",
+          "collision_mesh_license": "Apache-2.0",
+          "texture_license": "Apache-2.0",
+          "attribution_notice": "Doosan Robotics (Apache-2.0) + gripper/NOTICE (PickNik/ROS-Industrial BSD-3-Clause)",
+          "usage_restrictions": "Preserve Apache-2.0 LICENSE and third-party BSD-3-Clause NOTICE files",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE",
+            "dsr_description2/gripper/NOTICE"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "doosan_m0617",
+      "overall_redistribution_allowed": true,
+      "overall_auto_download_allowed": true,
+      "representations": [
+        {
+          "representation_id": "doosan_m0617@urdf",
+          "repository": "https://github.com/doosan-robotics/doosan-robot2",
+          "revision": "8a17c43590f30ed21b229fa9beb0047e66def641",
+          "entry_point": "dsr_description2/urdf/m0617.urdf",
+          "description_license": "Apache-2.0",
+          "visual_mesh_license": "Apache-2.0",
+          "collision_mesh_license": "Apache-2.0",
+          "texture_license": "Apache-2.0",
+          "attribution_notice": "Doosan Robotics (Apache-2.0) + gripper/NOTICE (PickNik/ROS-Industrial BSD-3-Clause)",
+          "usage_restrictions": "Preserve Apache-2.0 LICENSE and third-party BSD-3-Clause NOTICE files",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE",
+            "dsr_description2/gripper/NOTICE"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "doosan_m1013",
+      "overall_redistribution_allowed": true,
+      "overall_auto_download_allowed": true,
+      "representations": [
+        {
+          "representation_id": "doosan_m1013@urdf",
+          "repository": "https://github.com/doosan-robotics/doosan-robot2",
+          "revision": "8a17c43590f30ed21b229fa9beb0047e66def641",
+          "entry_point": "dsr_description2/urdf/m1013.urdf",
+          "description_license": "Apache-2.0",
+          "visual_mesh_license": "Apache-2.0",
+          "collision_mesh_license": "Apache-2.0",
+          "texture_license": "Apache-2.0",
+          "attribution_notice": "Doosan Robotics (Apache-2.0) + gripper/NOTICE (PickNik/ROS-Industrial BSD-3-Clause)",
+          "usage_restrictions": "Preserve Apache-2.0 LICENSE and third-party BSD-3-Clause NOTICE files",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE",
+            "dsr_description2/gripper/NOTICE"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "doosan_m1509",
+      "overall_redistribution_allowed": true,
+      "overall_auto_download_allowed": true,
+      "representations": [
+        {
+          "representation_id": "doosan_m1509@urdf",
+          "repository": "https://github.com/doosan-robotics/doosan-robot2",
+          "revision": "8a17c43590f30ed21b229fa9beb0047e66def641",
+          "entry_point": "dsr_description2/urdf/m1509.urdf",
+          "description_license": "Apache-2.0",
+          "visual_mesh_license": "Apache-2.0",
+          "collision_mesh_license": "Apache-2.0",
+          "texture_license": "Apache-2.0",
+          "attribution_notice": "Doosan Robotics (Apache-2.0) + gripper/NOTICE (PickNik/ROS-Industrial BSD-3-Clause)",
+          "usage_restrictions": "Preserve Apache-2.0 LICENSE and third-party BSD-3-Clause NOTICE files",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE",
+            "dsr_description2/gripper/NOTICE"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "doosan_p3020",
+      "overall_redistribution_allowed": true,
+      "overall_auto_download_allowed": true,
+      "representations": [
+        {
+          "representation_id": "doosan_p3020@urdf",
+          "repository": "https://github.com/doosan-robotics/doosan-robot2",
+          "revision": "8a17c43590f30ed21b229fa9beb0047e66def641",
+          "entry_point": "dsr_description2/urdf/p3020.urdf",
+          "description_license": "Apache-2.0",
+          "visual_mesh_license": "Apache-2.0",
+          "collision_mesh_license": "Apache-2.0",
+          "texture_license": "Apache-2.0",
+          "attribution_notice": "Doosan Robotics (Apache-2.0) + gripper/NOTICE (PickNik/ROS-Industrial BSD-3-Clause)",
+          "usage_restrictions": "Preserve Apache-2.0 LICENSE and third-party BSD-3-Clause NOTICE files",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE",
+            "dsr_description2/gripper/NOTICE"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "husarion_rosbot_xl",
+      "overall_redistribution_allowed": true,
+      "overall_auto_download_allowed": true,
+      "representations": [
+        {
+          "representation_id": "husarion_rosbot_xl@xacro",
+          "repository": "https://github.com/husarion/rosbot_xl_ros",
+          "revision": "ea9894d286606dd96420eb1aa36ba6c681ba8d12",
+          "entry_point": "rosbot_xl_description/urdf/rosbot_xl.urdf.xacro",
+          "description_license": "Apache-2.0",
+          "visual_mesh_license": "Apache-2.0",
+          "collision_mesh_license": "Apache-2.0",
+          "texture_license": "Apache-2.0",
+          "attribution_notice": "Copyright (c) 2024 Husarion sp. z o.o. (Apache-2.0 / MIT)",
+          "usage_restrictions": "Preserve Apache-2.0 / MIT license notices from LICENSE.txt",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE.txt",
+            "LICENSE_APACHE2.txt",
+            "rosbot_xl_description/package.xml"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "robonaut_2c5",
+      "overall_redistribution_allowed": false,
+      "overall_auto_download_allowed": false,
+      "representations": [
+        {
+          "representation_id": "robonaut_2c5@urdf",
+          "repository": "https://github.com/gkjohnson/nasa-urdf-robots",
+          "revision": "54cdeb1dbfb529b79ae3185a53e24fce26e1b74b",
+          "entry_point": "r2_description/robots/r2c5.urdf",
+          "description_license": "NOASSERTION",
+          "visual_mesh_license": "NOASSERTION",
+          "collision_mesh_license": "NOASSERTION",
+          "texture_license": "NOASSERTION",
+          "attribution_notice": "Garrett Johnson mirror of NASA JSC Robonaut2/Valkyrie assets",
+          "usage_restrictions": "No LICENSE file in mirror repo; NASA Software Agreement unbundled",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Missing LICENSE text in mirror repository; auto-download blocked",
+          "review_category": "missing_license_text",
+          "disposition": "blocked_uncertain",
+          "evidence_files": [
+            "README.md"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "kawasaki_duaro",
+      "overall_redistribution_allowed": false,
+      "overall_auto_download_allowed": false,
+      "representations": [
+        {
+          "representation_id": "kawasaki_duaro@xacro",
+          "repository": "https://github.com/kawasaki-robotics/khi_robot",
+          "revision": "678dd3fbc4f75fd76c1fd5277116d0edc6528f13",
+          "entry_point": "khi_duaro_description/urdf/duaro.urdf.xacro",
+          "description_license": "BSD-3-Clause",
+          "visual_mesh_license": "KHI CAD Data Disclaimer",
+          "collision_mesh_license": "KHI CAD Data Disclaimer",
+          "texture_license": "KHI CAD Data Disclaimer",
+          "attribution_notice": "Copyright (c) 2019-2022 Kawasaki Heavy Industries, LTD.",
+          "usage_restrictions": "URDFs are BSD-3-Clause; STLs governed by KHI CAD Data Disclaimer",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Manufacturer KHI CAD Terms apply to meshes; explicit opt-in required",
+          "review_category": "khi_cad_terms",
+          "disposition": "restricted_manufacturer_terms",
+          "evidence_files": [
+            "LICENSE",
+            "README.md",
+            "khi_duaro_description/package.xml",
+            "khi_rs_description/package.xml"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "kawasaki_rs007l",
+      "overall_redistribution_allowed": false,
+      "overall_auto_download_allowed": false,
+      "representations": [
+        {
+          "representation_id": "kawasaki_rs007l@xacro",
+          "repository": "https://github.com/kawasaki-robotics/khi_robot",
+          "revision": "678dd3fbc4f75fd76c1fd5277116d0edc6528f13",
+          "entry_point": "khi_rs_description/urdf/rs007l.urdf.xacro",
+          "description_license": "BSD-3-Clause",
+          "visual_mesh_license": "KHI CAD Data Disclaimer",
+          "collision_mesh_license": "KHI CAD Data Disclaimer",
+          "texture_license": "KHI CAD Data Disclaimer",
+          "attribution_notice": "Copyright (c) 2019-2022 Kawasaki Heavy Industries, LTD.",
+          "usage_restrictions": "URDFs are BSD-3-Clause; STLs governed by KHI CAD Data Disclaimer",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Manufacturer KHI CAD Terms apply to meshes; explicit opt-in required",
+          "review_category": "khi_cad_terms",
+          "disposition": "restricted_manufacturer_terms",
+          "evidence_files": [
+            "LICENSE",
+            "README.md",
+            "khi_duaro_description/package.xml",
+            "khi_rs_description/package.xml"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "kawasaki_rs007n",
+      "overall_redistribution_allowed": false,
+      "overall_auto_download_allowed": false,
+      "representations": [
+        {
+          "representation_id": "kawasaki_rs007n@xacro",
+          "repository": "https://github.com/kawasaki-robotics/khi_robot",
+          "revision": "678dd3fbc4f75fd76c1fd5277116d0edc6528f13",
+          "entry_point": "khi_rs_description/urdf/rs007n.urdf.xacro",
+          "description_license": "BSD-3-Clause",
+          "visual_mesh_license": "KHI CAD Data Disclaimer",
+          "collision_mesh_license": "KHI CAD Data Disclaimer",
+          "texture_license": "KHI CAD Data Disclaimer",
+          "attribution_notice": "Copyright (c) 2019-2022 Kawasaki Heavy Industries, LTD.",
+          "usage_restrictions": "URDFs are BSD-3-Clause; STLs governed by KHI CAD Data Disclaimer",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Manufacturer KHI CAD Terms apply to meshes; explicit opt-in required",
+          "review_category": "khi_cad_terms",
+          "disposition": "restricted_manufacturer_terms",
+          "evidence_files": [
+            "LICENSE",
+            "README.md",
+            "khi_duaro_description/package.xml",
+            "khi_rs_description/package.xml"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "kawasaki_rs013n",
+      "overall_redistribution_allowed": false,
+      "overall_auto_download_allowed": false,
+      "representations": [
+        {
+          "representation_id": "kawasaki_rs013n@xacro",
+          "repository": "https://github.com/kawasaki-robotics/khi_robot",
+          "revision": "678dd3fbc4f75fd76c1fd5277116d0edc6528f13",
+          "entry_point": "khi_rs_description/urdf/rs013n.urdf.xacro",
+          "description_license": "BSD-3-Clause",
+          "visual_mesh_license": "KHI CAD Data Disclaimer",
+          "collision_mesh_license": "KHI CAD Data Disclaimer",
+          "texture_license": "KHI CAD Data Disclaimer",
+          "attribution_notice": "Copyright (c) 2019-2022 Kawasaki Heavy Industries, LTD.",
+          "usage_restrictions": "URDFs are BSD-3-Clause; STLs governed by KHI CAD Data Disclaimer",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Manufacturer KHI CAD Terms apply to meshes; explicit opt-in required",
+          "review_category": "khi_cad_terms",
+          "disposition": "restricted_manufacturer_terms",
+          "evidence_files": [
+            "LICENSE",
+            "README.md",
+            "khi_duaro_description/package.xml",
+            "khi_rs_description/package.xml"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "kawasaki_rs020n",
+      "overall_redistribution_allowed": false,
+      "overall_auto_download_allowed": false,
+      "representations": [
+        {
+          "representation_id": "kawasaki_rs020n@xacro",
+          "repository": "https://github.com/kawasaki-robotics/khi_robot",
+          "revision": "678dd3fbc4f75fd76c1fd5277116d0edc6528f13",
+          "entry_point": "khi_rs_description/urdf/rs020n.urdf.xacro",
+          "description_license": "BSD-3-Clause",
+          "visual_mesh_license": "KHI CAD Data Disclaimer",
+          "collision_mesh_license": "KHI CAD Data Disclaimer",
+          "texture_license": "KHI CAD Data Disclaimer",
+          "attribution_notice": "Copyright (c) 2019-2022 Kawasaki Heavy Industries, LTD.",
+          "usage_restrictions": "URDFs are BSD-3-Clause; STLs governed by KHI CAD Data Disclaimer",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Manufacturer KHI CAD Terms apply to meshes; explicit opt-in required",
+          "review_category": "khi_cad_terms",
+          "disposition": "restricted_manufacturer_terms",
+          "evidence_files": [
+            "LICENSE",
+            "README.md",
+            "khi_duaro_description/package.xml",
+            "khi_rs_description/package.xml"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "kawasaki_rs025n",
+      "overall_redistribution_allowed": false,
+      "overall_auto_download_allowed": false,
+      "representations": [
+        {
+          "representation_id": "kawasaki_rs025n@xacro",
+          "repository": "https://github.com/kawasaki-robotics/khi_robot",
+          "revision": "678dd3fbc4f75fd76c1fd5277116d0edc6528f13",
+          "entry_point": "khi_rs_description/urdf/rs025n.urdf.xacro",
+          "description_license": "BSD-3-Clause",
+          "visual_mesh_license": "KHI CAD Data Disclaimer",
+          "collision_mesh_license": "KHI CAD Data Disclaimer",
+          "texture_license": "KHI CAD Data Disclaimer",
+          "attribution_notice": "Copyright (c) 2019-2022 Kawasaki Heavy Industries, LTD.",
+          "usage_restrictions": "URDFs are BSD-3-Clause; STLs governed by KHI CAD Data Disclaimer",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Manufacturer KHI CAD Terms apply to meshes; explicit opt-in required",
+          "review_category": "khi_cad_terms",
+          "disposition": "restricted_manufacturer_terms",
+          "evidence_files": [
+            "LICENSE",
+            "README.md",
+            "khi_duaro_description/package.xml",
+            "khi_rs_description/package.xml"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "kawasaki_rs030n",
+      "overall_redistribution_allowed": false,
+      "overall_auto_download_allowed": false,
+      "representations": [
+        {
+          "representation_id": "kawasaki_rs030n@xacro",
+          "repository": "https://github.com/kawasaki-robotics/khi_robot",
+          "revision": "678dd3fbc4f75fd76c1fd5277116d0edc6528f13",
+          "entry_point": "khi_rs_description/urdf/rs030n.urdf.xacro",
+          "description_license": "BSD-3-Clause",
+          "visual_mesh_license": "KHI CAD Data Disclaimer",
+          "collision_mesh_license": "KHI CAD Data Disclaimer",
+          "texture_license": "KHI CAD Data Disclaimer",
+          "attribution_notice": "Copyright (c) 2019-2022 Kawasaki Heavy Industries, LTD.",
+          "usage_restrictions": "URDFs are BSD-3-Clause; STLs governed by KHI CAD Data Disclaimer",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Manufacturer KHI CAD Terms apply to meshes; explicit opt-in required",
+          "review_category": "khi_cad_terms",
+          "disposition": "restricted_manufacturer_terms",
+          "evidence_files": [
+            "LICENSE",
+            "README.md",
+            "khi_duaro_description/package.xml",
+            "khi_rs_description/package.xml"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "kawasaki_rs080n",
+      "overall_redistribution_allowed": false,
+      "overall_auto_download_allowed": false,
+      "representations": [
+        {
+          "representation_id": "kawasaki_rs080n@xacro",
+          "repository": "https://github.com/kawasaki-robotics/khi_robot",
+          "revision": "678dd3fbc4f75fd76c1fd5277116d0edc6528f13",
+          "entry_point": "khi_rs_description/urdf/rs080n.urdf.xacro",
+          "description_license": "BSD-3-Clause",
+          "visual_mesh_license": "KHI CAD Data Disclaimer",
+          "collision_mesh_license": "KHI CAD Data Disclaimer",
+          "texture_license": "KHI CAD Data Disclaimer",
+          "attribution_notice": "Copyright (c) 2019-2022 Kawasaki Heavy Industries, LTD.",
+          "usage_restrictions": "URDFs are BSD-3-Clause; STLs governed by KHI CAD Data Disclaimer",
+          "redistribution_allowed": false,
+          "auto_download_allowed": false,
+          "download_restriction": "Manufacturer KHI CAD Terms apply to meshes; explicit opt-in required",
+          "review_category": "khi_cad_terms",
+          "disposition": "restricted_manufacturer_terms",
+          "evidence_files": [
+            "LICENSE",
+            "README.md",
+            "khi_duaro_description/package.xml",
+            "khi_rs_description/package.xml"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "staubli_rx160",
+      "overall_redistribution_allowed": true,
+      "overall_auto_download_allowed": true,
+      "representations": [
+        {
+          "representation_id": "staubli_rx160@xacro",
+          "repository": "https://github.com/ros-industrial/staubli",
+          "revision": "367d92ec7432867d9ba87c3399d49a940c4afc67",
+          "entry_point": "staubli_rx160_support/urdf/rx160.xacro",
+          "description_license": "Apache-2.0",
+          "visual_mesh_license": "Apache-2.0",
+          "collision_mesh_license": "Apache-2.0",
+          "texture_license": "N/A",
+          "attribution_notice": "ROS-Industrial / Staubli (root LICENSE Apache-2.0)",
+          "usage_restrictions": "Preserve Apache-2.0 LICENSE and copyright notices",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE",
+            "staubli_resources/package.xml"
+          ]
+        },
+        {
+          "representation_id": "staubli_rx160@xacro_2",
+          "repository": "https://github.com/ros-industrial/staubli_experimental",
+          "revision": "256a71acea2161b64e12af1a6b925a7f26695007",
+          "entry_point": "staubli_rx160_gazebo/urdf/rx160.xacro",
+          "description_license": "Apache-2.0",
+          "visual_mesh_license": "Apache-2.0",
+          "collision_mesh_license": "Apache-2.0",
+          "texture_license": "N/A",
+          "attribution_notice": "ROS-Industrial (root LICENSE Apache-2.0)",
+          "usage_restrictions": "Preserve Apache-2.0 LICENSE and copyright notices",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE",
+            "staubli_experimental/package.xml"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "staubli_rx160l",
+      "overall_redistribution_allowed": true,
+      "overall_auto_download_allowed": true,
+      "representations": [
+        {
+          "representation_id": "staubli_rx160l@xacro",
+          "repository": "https://github.com/ros-industrial/staubli",
+          "revision": "367d92ec7432867d9ba87c3399d49a940c4afc67",
+          "entry_point": "staubli_rx160_support/urdf/rx160l.xacro",
+          "description_license": "Apache-2.0",
+          "visual_mesh_license": "Apache-2.0",
+          "collision_mesh_license": "Apache-2.0",
+          "texture_license": "N/A",
+          "attribution_notice": "ROS-Industrial / Staubli (root LICENSE Apache-2.0)",
+          "usage_restrictions": "Preserve Apache-2.0 LICENSE and copyright notices",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE",
+            "staubli_resources/package.xml"
+          ]
+        },
+        {
+          "representation_id": "staubli_rx160l@xacro_2",
+          "repository": "https://github.com/ros-industrial/staubli_experimental",
+          "revision": "256a71acea2161b64e12af1a6b925a7f26695007",
+          "entry_point": "staubli_rx160_gazebo/urdf/rx160l.xacro",
+          "description_license": "Apache-2.0",
+          "visual_mesh_license": "Apache-2.0",
+          "collision_mesh_license": "Apache-2.0",
+          "texture_license": "N/A",
+          "attribution_notice": "ROS-Industrial (root LICENSE Apache-2.0)",
+          "usage_restrictions": "Preserve Apache-2.0 LICENSE and copyright notices",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE",
+            "staubli_experimental/package.xml"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "flexiv_enlight_l",
+      "overall_redistribution_allowed": true,
+      "overall_auto_download_allowed": true,
+      "representations": [
+        {
+          "representation_id": "flexiv_enlight_l@xacro",
+          "repository": "https://github.com/flexivrobotics/flexiv_description",
+          "revision": "d0ece5a5d2c5e434b57e21506d4c0e8659438991",
+          "entry_point": "urdf/flexiv.urdf.xacro",
+          "description_license": "Apache-2.0",
+          "visual_mesh_license": "Apache-2.0",
+          "collision_mesh_license": "Apache-2.0",
+          "texture_license": "N/A",
+          "attribution_notice": "Flexiv Robotics (Apache License 2.0)",
+          "usage_restrictions": "Preserve Apache-2.0 license notice",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE",
+            "package.xml"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "flexiv_rizon10",
+      "overall_redistribution_allowed": true,
+      "overall_auto_download_allowed": true,
+      "representations": [
+        {
+          "representation_id": "flexiv_rizon10@xacro",
+          "repository": "https://github.com/flexivrobotics/flexiv_description",
+          "revision": "d0ece5a5d2c5e434b57e21506d4c0e8659438991",
+          "entry_point": "urdf/flexiv.urdf.xacro",
+          "description_license": "Apache-2.0",
+          "visual_mesh_license": "Apache-2.0",
+          "collision_mesh_license": "Apache-2.0",
+          "texture_license": "N/A",
+          "attribution_notice": "Flexiv Robotics (Apache License 2.0)",
+          "usage_restrictions": "Preserve Apache-2.0 license notice",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE",
+            "package.xml"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "galaxea_r1_pro",
+      "overall_redistribution_allowed": true,
+      "overall_auto_download_allowed": true,
+      "representations": [
+        {
+          "representation_id": "galaxea_r1_pro@urdf",
+          "repository": "https://github.com/OpenGalaxea/GalaxeaManipSim",
+          "revision": "abe7f5161eeaa150e6eaffdf443af5df7f23f356",
+          "entry_point": "galaxea_sim/assets/r1_pro/robot.urdf",
+          "description_license": "Apache-2.0",
+          "visual_mesh_license": "Apache-2.0",
+          "collision_mesh_license": "Apache-2.0",
+          "texture_license": "Apache-2.0",
+          "attribution_notice": "Copyright 2025 Galaxea (Apache-2.0) + NOTICE (MIT derived)",
+          "usage_restrictions": "Retain Apache-2.0 LICENSE and NOTICE attribution files",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE",
+            "NOTICE",
+            "README.md"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "i2rt_big_yam",
+      "overall_redistribution_allowed": true,
+      "overall_auto_download_allowed": true,
+      "representations": [
+        {
+          "representation_id": "i2rt_big_yam@urdf",
+          "repository": "https://github.com/i2rt-robotics/i2rt",
+          "revision": "120c3c81400171174604e503943f8d1ebc891058",
+          "entry_point": "i2rt/robot_models/arm/big_yam/v1/big_yam.urdf",
+          "description_license": "MIT",
+          "visual_mesh_license": "MIT",
+          "collision_mesh_license": "MIT",
+          "texture_license": "MIT",
+          "attribution_notice": "Copyright (c) I2RT Robotics (MIT)",
+          "usage_restrictions": "Retain MIT copyright and permission notice",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "i2rt_yam_pro",
+      "overall_redistribution_allowed": true,
+      "overall_auto_download_allowed": true,
+      "representations": [
+        {
+          "representation_id": "i2rt_yam_pro@urdf",
+          "repository": "https://github.com/i2rt-robotics/i2rt",
+          "revision": "120c3c81400171174604e503943f8d1ebc891058",
+          "entry_point": "i2rt/robot_models/arm/yam_pro/v1/yam_pro.urdf",
+          "description_license": "MIT",
+          "visual_mesh_license": "MIT",
+          "collision_mesh_license": "MIT",
+          "texture_license": "MIT",
+          "attribution_notice": "Copyright (c) I2RT Robotics (MIT)",
+          "usage_restrictions": "Retain MIT copyright and permission notice",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "i2rt_yam_ultra_v1",
+      "overall_redistribution_allowed": true,
+      "overall_auto_download_allowed": true,
+      "representations": [
+        {
+          "representation_id": "i2rt_yam_ultra_v1@urdf",
+          "repository": "https://github.com/i2rt-robotics/i2rt",
+          "revision": "120c3c81400171174604e503943f8d1ebc891058",
+          "entry_point": "i2rt/robot_models/arm/yam_ultra/v1/yam_ultra.urdf",
+          "description_license": "MIT",
+          "visual_mesh_license": "MIT",
+          "collision_mesh_license": "MIT",
+          "texture_license": "MIT",
+          "attribution_notice": "Copyright (c) I2RT Robotics (MIT)",
+          "usage_restrictions": "Retain MIT copyright and permission notice",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "i2rt_yam_ultra_v2",
+      "overall_redistribution_allowed": true,
+      "overall_auto_download_allowed": true,
+      "representations": [
+        {
+          "representation_id": "i2rt_yam_ultra_v2@urdf",
+          "repository": "https://github.com/i2rt-robotics/i2rt",
+          "revision": "120c3c81400171174604e503943f8d1ebc891058",
+          "entry_point": "i2rt/robot_models/arm/yam_ultra/v2/yam_ultra.urdf",
+          "description_license": "MIT",
+          "visual_mesh_license": "MIT",
+          "collision_mesh_license": "MIT",
+          "texture_license": "MIT",
+          "attribution_notice": "Copyright (c) I2RT Robotics (MIT)",
+          "usage_restrictions": "Retain MIT copyright and permission notice",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "meta_trifinger_edu",
+      "overall_redistribution_allowed": true,
+      "overall_auto_download_allowed": true,
+      "representations": [
+        {
+          "representation_id": "meta_trifinger_edu@urdf",
+          "repository": "https://github.com/facebookresearch/differentiable-robot-model",
+          "revision": "d7bd1b3b8ef1d6dabe9b68474a622185c510e112",
+          "entry_point": "diff_robot_data/trifinger_edu_description/trifinger_edu.urdf",
+          "description_license": "MIT",
+          "visual_mesh_license": "MIT",
+          "collision_mesh_license": "MIT",
+          "texture_license": "MIT",
+          "attribution_notice": "Copyright (c) Facebook, Inc. and its affiliates (MIT)",
+          "usage_restrictions": "Retain MIT copyright and permission notice",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "poppy_humanoid",
+      "overall_redistribution_allowed": true,
+      "overall_auto_download_allowed": true,
+      "representations": [
+        {
+          "representation_id": "poppy_humanoid@urdf",
+          "repository": "https://github.com/poppy-project/poppy-humanoid",
+          "revision": "7e2d9c73c51d5868aeea4b2a9f4c6892d328c149",
+          "entry_point": "hardware/URDF/robots/Poppy_Humanoid.URDF",
+          "description_license": "GPL-3.0",
+          "visual_mesh_license": "CC-BY-SA-4.0",
+          "collision_mesh_license": "CC-BY-SA-4.0",
+          "texture_license": "CC-BY-SA-4.0",
+          "attribution_notice": "Poppy Project (software GPL-3.0; hardware/LICENSE.md CC-BY-SA-4.0)",
+          "usage_restrictions": "ShareAlike copyleft (CC-BY-SA-4.0 hardware / GPL-3.0 software)",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_copyleft",
+          "evidence_files": [
+            "hardware/LICENSE.md",
+            "software/LICENSE"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "psyonic_ability_hand",
+      "overall_redistribution_allowed": true,
+      "overall_auto_download_allowed": true,
+      "representations": [
+        {
+          "representation_id": "psyonic_ability_hand@urdf",
+          "repository": "https://github.com/psyonicinc/ability-hand-api",
+          "revision": "89407424edfc22faceaedcd7c3ea2b7947cbbb2c",
+          "entry_point": "URDF/ability_hand_left_large.urdf",
+          "description_license": "MIT",
+          "visual_mesh_license": "MIT",
+          "collision_mesh_license": "MIT",
+          "texture_license": "MIT",
+          "attribution_notice": "Copyright (c) 2024 PSYONIC, Inc. (MIT)",
+          "usage_restrictions": "Retain MIT copyright and permission notice",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE",
+            "URDF/README.md"
+          ]
+        }
+      ]
+    },
+    {
+      "model_id": "upkie_cookie",
+      "overall_redistribution_allowed": true,
+      "overall_auto_download_allowed": true,
+      "representations": [
+        {
+          "representation_id": "upkie_cookie@urdf",
+          "repository": "https://codeberg.org/upkie/cookie_description.git",
+          "revision": "564352e35a0aba0d5e239d4341b851231175dbdc",
+          "entry_point": "urdf/cookie.urdf",
+          "description_license": "Apache-2.0",
+          "visual_mesh_license": "Apache-2.0",
+          "collision_mesh_license": "Apache-2.0",
+          "texture_license": "N/A",
+          "attribution_notice": "NOTICE: mjbots / Luxonis / M. Mathieu / S. Caron (Apache-2.0)",
+          "usage_restrictions": "Preserve Apache-2.0 license and NOTICE on redistribution",
+          "redistribution_allowed": true,
+          "auto_download_allowed": true,
+          "download_restriction": null,
+          "review_category": "verified_open",
+          "disposition": "cleared_permissive",
+          "evidence_files": [
+            "LICENSE",
+            "NOTICE",
+            "package.xml"
+          ]
+        }
+      ]
+    }
+  ]
+}

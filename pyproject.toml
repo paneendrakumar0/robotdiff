@@ -1,9 +1,10 @@
 [project]
 name = "robotdiff"
-version = "1.4.0"
+version = "1.5.0rc1"
 description = "Zero-ROS CLI and GitHub Action for semantic physical, kinematic, and 3D ghost diffs across URDF, Xacro, MJCF, SDF, and OpenUSD models."
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     { name = "Paneendra Kumar", email = "paneendra100@gmail.com" }
 ]
@@ -44,6 +45,9 @@ dependencies = [
     "typer>=0.15.0",
 ]
 
+[project.optional-dependencies]
+collada = ["pycollada>=0.8"]
+
 [project.urls]
 Homepage = "https://github.com/paneendrakumar0/robotdiff"
 Repository = "https://github.com/paneendrakumar0/robotdiff"
@@ -58,6 +62,25 @@ robotdiff-mcp = "robotdiff.mcp_server:main"
 [build-system]
 requires = ["uv_build>=0.9.0,<0.15.0"]
 build-backend = "uv_build"
+
+[tool.uv.build-backend]
+source-exclude = [
+    ".research/**",
+    "research/**",
+    "robotdiff-research/**",
+    "docs/PAPER_OUTLINE.md",
+    "docs/BENCHMARK_TABLES.md",
+    "*manuscript*",
+    "*.tex",
+    "*.bib",
+]
+wheel-exclude = [
+    "*.tex",
+    "*.bib",
+    "*manuscript*",
+    "*PAPER_OUTLINE*",
+    "*BENCHMARK_TABLES*",
+]
 
 [dependency-groups]
 dev = [

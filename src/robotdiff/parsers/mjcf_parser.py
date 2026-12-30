@@ -46,6 +46,7 @@ class _CompilerConfig:
     strippath: bool = False
     autolimits: bool = True
     inertiafromgeom: str = "auto"
+    inertiagrouprange: tuple[int, int] = (0, 5)
 
 
 _ACTUATOR_TAGS = frozenset(
@@ -70,12 +71,16 @@ class _MeshAsset:
     scale: tuple[float, float, float]
     vertices: NDArray[np.float64] | None = None
     faces: NDArray[np.int64] | None = None
+    inertia_mode: str = "legacy"
+    refpos: tuple[float, float, float] = (0.0, 0.0, 0.0)
+    refquat: tuple[float, float, float, float] = (1.0, 0.0, 0.0, 0.0)
 
 
 @dataclass
 class _DefaultClass:
     geom: dict[str, str] = field(default_factory=dict)
     joint: dict[str, str] = field(default_factory=dict)
+    mesh: dict[str, str] = field(default_factory=dict)
     actuator: dict[str, str] = field(default_factory=dict)
     site: dict[str, str] = field(default_factory=dict)
     camera: dict[str, str] = field(default_factory=dict)
@@ -95,6 +100,9 @@ class _MjcfContext:
     links: dict[str, Link] = field(default_factory=dict)
     joints: dict[str, Joint] = field(default_factory=dict)
     sensors: list[SensorMount] = field(default_factory=list)
+    mesh_mass_cache: dict[
+        tuple[str, bool], tuple[float, NDArray[np.float64], NDArray[np.float64], bool]
+    ] = field(default_factory=dict)
 
 
 def parse_mjcf(path: str | Path) -> RobotModel:
@@ -146,7 +154,9 @@ def parse_mjcf_element(root: etree._Element, *, source_path: Path | None = None)
 
     compiler = _parse_compiler(root, base_dir=base_dir, file_path=source_path, warnings=warnings)
     defaults = _parse_defaults(root)
-    meshes, materials = _parse_assets(root, compiler=compiler, file_path=source_path)
+    meshes, materials = _parse_assets(
+        root, compiler=compiler, defaults=defaults, file_path=source_path
+    )
     actuator_efforts = _parse_actuator_efforts(root, defaults=defaults, file_path=source_path)
 
     worldbodies = root.findall("worldbody")
@@ -173,7 +183,9 @@ def parse_mjcf_element(root: etree._Element, *, source_path: Path | None = None)
     world_sensors: list[SensorMount] = []
     top_bodies: list[etree._Element] = []
     for wb in worldbodies:
-        vis_part, col_part, _ = _parse_geoms(wb, owner_name="world", childclass=None, ctx=ctx)
+        vis_part, col_part, _, _ = _parse_geoms(
+            wb, owner_name="world", childclass=None, ctx=ctx
+        )
         world_vis.extend(vis_part)
         world_col.extend(col_part)
         world_sensors.extend(
@@ -366,6 +378,15 @@ def _parse_compiler(
     if (inertiafromgeom := comp_elem.get("inertiafromgeom")) is not None:
         cfg.inertiafromgeom = inertiafromgeom.strip().lower()
 
+    if (group_range := comp_elem.get("inertiagrouprange")) is not None:
+        values = parse_float_vector(
+            group_range, expected_len=2, field_name="compiler@inertiagrouprange",
+            elem=comp_elem, file_path=file_path,
+        )
+        if any(not value.is_integer() for value in values) or values[0] > values[1]:
+            raise ParseError("Invalid compiler@inertiagrouprange", file_path=file_path)
+        cfg.inertiagrouprange = (int(values[0]), int(values[1]))
+
     coord = comp_elem.get("coordinate")
     if coord is not None and coord.strip().lower() == "global":
         warnings.append(
@@ -388,6 +409,7 @@ def _parse_defaults(root: etree._Element) -> dict[str, _DefaultClass]:
         current = _DefaultClass(
             geom=dict(existing.geom),
             joint=dict(existing.joint),
+            mesh=dict(existing.mesh),
             actuator=dict(existing.actuator),
             site=dict(existing.site),
             camera=dict(existing.camera),
@@ -399,6 +421,8 @@ def _parse_defaults(root: etree._Element) -> dict[str, _DefaultClass]:
                 current.geom.update(child.attrib)
             elif tag == "joint":
                 current.joint.update(child.attrib)
+            elif tag == "mesh":
+                current.mesh.update(child.attrib)
             elif tag == "site":
                 current.site.update(child.attrib)
             elif tag == "camera":
@@ -429,6 +453,8 @@ def _effective_attrs(
         base = dict(def_obj.geom)
     elif elem_kind == "joint":
         base = dict(def_obj.joint)
+    elif elem_kind == "mesh":
+        base = dict(def_obj.mesh)
     elif elem_kind == "site":
         base = dict(def_obj.site)
     elif elem_kind == "camera":
@@ -451,6 +477,7 @@ def _parse_assets(
     root: etree._Element,
     *,
     compiler: _CompilerConfig,
+    defaults: dict[str, _DefaultClass],
     file_path: Path | None,
 ) -> tuple[dict[str, _MeshAsset], dict[str, tuple[float, float, float, float]]]:
     meshes: dict[str, _MeshAsset] = {}
@@ -458,8 +485,11 @@ def _parse_assets(
 
     for asset_elem in root.findall("asset"):
         for mesh_elem in asset_elem.findall("mesh"):
-            raw_file = mesh_elem.get("file", "").strip()
-            name = mesh_elem.get("name", "").strip() or (Path(raw_file).stem if raw_file else "")
+            attrs = _effective_attrs(
+                mesh_elem, elem_kind="mesh", inherited_class=None, defaults=defaults
+            )
+            raw_file = attrs.get("file", "").strip()
+            name = attrs.get("name", "").strip() or (Path(raw_file).stem if raw_file else "")
             if not name:
                 raise ParseError(
                     "<mesh> inside <asset> requires 'name' or 'file'",
@@ -470,7 +500,7 @@ def _parse_assets(
                 raw_file = Path(raw_file).name
 
             scale = (1.0, 1.0, 1.0)
-            if (scale_raw := mesh_elem.get("scale")) is not None:
+            if (scale_raw := attrs.get("scale")) is not None:
                 svec = parse_float_vector(
                     scale_raw,
                     expected_len=3,
@@ -482,7 +512,7 @@ def _parse_assets(
 
             vertices: NDArray[np.float64] | None = None
             faces: NDArray[np.int64] | None = None
-            if (vert_raw := mesh_elem.get("vertex")) is not None and vert_raw.strip():
+            if (vert_raw := attrs.get("vertex")) is not None and vert_raw.strip():
                 vlist = parse_float_vector(
                     vert_raw,
                     expected_len=None,
@@ -497,7 +527,7 @@ def _parse_assets(
                         line=mesh_elem.sourceline,
                     )
                 vertices = np.array(vlist, dtype=np.float64).reshape((-1, 3))
-            if (face_raw := mesh_elem.get("face")) is not None and face_raw.strip():
+            if (face_raw := attrs.get("face")) is not None and face_raw.strip():
                 ftokens = face_raw.strip().split()
                 if len(ftokens) % 3 != 0:
                     raise ParseError(
@@ -514,12 +544,39 @@ def _parse_assets(
                         line=mesh_elem.sourceline,
                     ) from exc
 
+            inertia_mode = (attrs.get("inertia") or "legacy").strip().lower()
+            if inertia_mode not in ("legacy", "exact", "convex", "shell"):
+                inertia_mode = "legacy"
+            refpos = (0.0, 0.0, 0.0)
+            if (rp_raw := attrs.get("refpos")) is not None:
+                rp_vec = parse_float_vector(
+                    rp_raw,
+                    expected_len=3,
+                    field_name="mesh@refpos",
+                    elem=mesh_elem,
+                    file_path=file_path,
+                )
+                refpos = (rp_vec[0], rp_vec[1], rp_vec[2])
+            refquat = (1.0, 0.0, 0.0, 0.0)
+            if (rq_raw := attrs.get("refquat")) is not None:
+                rq_vec = parse_float_vector(
+                    rq_raw,
+                    expected_len=4,
+                    field_name="mesh@refquat",
+                    elem=mesh_elem,
+                    file_path=file_path,
+                )
+                refquat = (rq_vec[0], rq_vec[1], rq_vec[2], rq_vec[3])
+
             meshes[name] = _MeshAsset(
                 name=name,
                 raw_file=raw_file,
                 scale=scale,
                 vertices=vertices,
                 faces=faces,
+                inertia_mode=inertia_mode,
+                refpos=refpos,
+                refquat=refquat,
             )
 
         for mat_elem in asset_elem.findall("material"):
@@ -741,7 +798,7 @@ def _parse_body_tree(
     )
     body_rpy = rotation_matrix_to_rpy(body_rot)
 
-    visuals, collisions, geom_masses = _parse_geoms(
+    visuals, collisions, geom_masses, unsupported_geom_mass = _parse_geoms(
         body_elem, owner_name=body_name, childclass=childclass, ctx=ctx
     )
 
@@ -772,13 +829,13 @@ def _parse_body_tree(
     if (
         inertial_elem is None
         and ctx.compiler.inertiafromgeom != "false"
-        and _has_implicit_geom_mass(body_elem, childclass=childclass, ctx=ctx)
+        and unsupported_geom_mass
     ):
         ctx.warnings.append(
             ParseWarning(
                 message=(
-                    f"MJCF body '{body_name}' may derive mass from geom density; "
-                    "RobotDiff does not calculate its implicit mass or inertia, so total "
+                    f"MJCF body '{body_name}' has geometry-derived mass or inertia "
+                    "RobotDiff cannot calculate exactly, so total "
                     "mass, CoM, composite inertia, and gravity loads may be incorrect"
                 ),
                 line=body_elem.sourceline,
@@ -820,29 +877,6 @@ def _parse_body_tree(
             body_index=idx,
             ctx=ctx,
         )
-
-
-def _has_implicit_geom_mass(
-    body_elem: etree._Element, *, childclass: str | None, ctx: _MjcfContext
-) -> bool:
-    for geom_elem in body_elem.findall("geom"):
-        attrs = _effective_attrs(
-            geom_elem,
-            elem_kind="geom",
-            inherited_class=childclass,
-            defaults=ctx.defaults,
-        )
-        if "mass" in attrs or attrs.get("type", "sphere") in ("plane", "hfield", "sdf", "flex"):
-            continue
-        density = parse_float(
-            attrs.get("density", "1000"),
-            field_name="geom@density",
-            elem=geom_elem,
-            file_path=ctx.file_path,
-        )
-        if density > 0.0:
-            return True
-    return False
 
 
 def _parse_body_sensors(
@@ -925,20 +959,48 @@ def _attach_body_joints(
         )
         return
 
-    # Chain multi-joint bodies via zero-mass virtual links to preserve 1-parent tree invariant.
+    # Chain joints via zero-mass virtual links when a body has multiple joints or joint@pos offsets.
+    body_rot = Rotation.from_euler("xyz", body_rpy, degrees=False).as_matrix()
+    joint_offsets: list[NDArray[np.float64]] = []
+    for j_elem in joint_elems:
+        if local_tag(j_elem) == "freejoint":
+            joint_offsets.append(np.zeros(3, dtype=np.float64))
+            continue
+        j_attrs = _effective_attrs(
+            j_elem, elem_kind="joint", inherited_class=childclass, defaults=ctx.defaults
+        )
+        if "pos" in j_attrs:
+            joint_offsets.append(
+                np.array(
+                    parse_float_vector(
+                        j_attrs["pos"],
+                        expected_len=3,
+                        field_name="joint@pos",
+                        elem=j_elem,
+                        file_path=ctx.file_path,
+                    ),
+                    dtype=np.float64,
+                )
+            )
+        else:
+            joint_offsets.append(np.zeros(3, dtype=np.float64))
+
+    needs_return_offset = bool(np.any(np.abs(joint_offsets[-1]) > 1e-12))
     curr_parent = parent_name
-    for idx, j_elem in enumerate(joint_elems):
+    for idx, (j_elem, jpos) in enumerate(zip(joint_elems, joint_offsets, strict=True)):
         is_first = idx == 0
-        is_last = idx == len(joint_elems) - 1
-        next_child = body_name if is_last else f"{body_name}__virtual_joint_{idx}"
-        if not is_last:
+        is_final_body = (idx == len(joint_elems) - 1) and not needs_return_offset
+        next_child = body_name if is_final_body else f"{body_name}__virtual_joint_{idx}"
+        if not is_final_body:
             ctx.links[next_child] = Link(name=next_child)
+        origin_xyz = body_pos + body_rot @ jpos if is_first else jpos - joint_offsets[idx - 1]
+        origin_rpy = body_rpy if is_first else np.zeros(3, dtype=np.float64)
         joint = _parse_mjcf_joint(
             j_elem,
             parent_name=curr_parent,
             child_name=next_child,
-            origin_xyz=body_pos if is_first else np.zeros(3, dtype=np.float64),
-            origin_rpy=body_rpy if is_first else np.zeros(3, dtype=np.float64),
+            origin_xyz=origin_xyz,
+            origin_rpy=origin_rpy,
             inherited_class=childclass,
             ctx=ctx,
         )
@@ -950,6 +1012,18 @@ def _attach_body_joints(
             )
         ctx.joints[joint.name] = joint
         curr_parent = next_child
+
+    if needs_return_offset:
+        ret_name = f"{body_name}__joint_offset_fixed"
+        ctx.joints[ret_name] = Joint(
+            name=ret_name,
+            joint_type=JointType.FIXED,
+            parent=curr_parent,
+            child=body_name,
+            origin_xyz=-joint_offsets[-1],
+            origin_rpy=np.zeros(3, dtype=np.float64),
+            source_line=body_elem.sourceline,
+        )
 
 
 def _parse_inertial(
@@ -995,16 +1069,24 @@ def _parse_inertial(
     return mass, pos, rot @ inertia_mat @ rot.T
 
 
+@dataclass(frozen=True, slots=True)
+class _GeomInertial:
+    mass: float
+    com_body: NDArray[np.float64]
+    inertia_com_body: NDArray[np.float64]
+
+
 def _parse_geoms(
     container: etree._Element,
     *,
     owner_name: str,
     childclass: str | None,
     ctx: _MjcfContext,
-) -> tuple[list[Geometry], list[Geometry], list[tuple[Geometry, float]]]:
+) -> tuple[list[Geometry], list[Geometry], list[_GeomInertial], bool]:
     visuals: list[Geometry] = []
     collisions: list[Geometry] = []
-    geom_masses: list[tuple[Geometry, float]] = []
+    geom_inertials: list[_GeomInertial] = []
+    unsupported_geom_mass = False
 
     for geom_elem in container.findall("geom"):
         attrs = _effective_attrs(
@@ -1054,16 +1136,23 @@ def _parse_geoms(
             visuals.append(geom)
             collisions.append(geom)
 
-        if "mass" in attrs:
-            g_mass = parse_float(
-                attrs["mass"],
-                field_name="geom@mass",
-                elem=geom_elem,
-                file_path=ctx.file_path,
-            )
-            geom_masses.append((geom, g_mass))
+        if ctx.compiler.inertiafromgeom == "false":
+            continue
+        if not (ctx.compiler.inertiagrouprange[0] <= group <= ctx.compiler.inertiagrouprange[1]):
+            continue
 
-    return visuals, collisions, geom_masses
+        contrib, supported = _geom_mass_contribution(
+            geom,
+            geom_elem=geom_elem,
+            attrs=attrs,
+            ctx=ctx,
+        )
+        if contrib is not None:
+            geom_inertials.append(contrib)
+        if not supported:
+            unsupported_geom_mass = True
+
+    return visuals, collisions, geom_inertials, unsupported_geom_mass
 
 
 def _parse_single_geom(
@@ -1304,51 +1393,337 @@ def _parse_single_geom(
     )
 
 
+def _geom_mass_contribution(
+    geom: Geometry,
+    *,
+    geom_elem: etree._Element,
+    attrs: dict[str, str],
+    ctx: _MjcfContext,
+) -> tuple[_GeomInertial | None, bool]:
+    explicit_mass: float | None = None
+    density = 1000.0
+    if "mass" in attrs:
+        explicit_mass = parse_float(
+            attrs["mass"],
+            field_name="geom@mass",
+            elem=geom_elem,
+            file_path=ctx.file_path,
+        )
+        if explicit_mass <= 0.0:
+            return None, True
+    else:
+        density = parse_float(
+            attrs.get("density", "1000"),
+            field_name="geom@density",
+            elem=geom_elem,
+            file_path=ctx.file_path,
+        )
+        if density <= 0.0:
+            return None, True
+
+    shell_flag = attrs.get("shellinertia", "false").strip().lower() == "true"
+    geom_type = attrs.get("type", "sphere").strip().lower()
+    rot = Rotation.from_euler("xyz", geom.origin_rpy, degrees=False).as_matrix()
+
+    if geom.kind == GeometryKind.MESH:
+        mesh_ref = attrs.get("mesh", "").strip()
+        unit_measure, com_local, unit_inertia, ok = _mjcf_mesh_unit_mass_props(
+            geom, mesh_ref=mesh_ref, shell_override=shell_flag, ctx=ctx
+        )
+        if not ok or unit_measure <= 0.0:
+            if explicit_mass is not None:
+                return _GeomInertial(
+                    mass=explicit_mass,
+                    com_body=geom.origin_xyz.copy(),
+                    inertia_com_body=np.zeros((3, 3), dtype=np.float64),
+                ), False
+            return None, False
+        mass = explicit_mass if explicit_mass is not None else density * unit_measure
+        scale_factor = explicit_mass / unit_measure if explicit_mass is not None else density
+        return _GeomInertial(
+            mass=mass,
+            com_body=geom.origin_xyz + rot @ com_local,
+            inertia_com_body=rot @ (unit_inertia * scale_factor) @ rot.T,
+        ), True
+
+    if shell_flag:
+        if explicit_mass is not None:
+            return _GeomInertial(
+                mass=explicit_mass,
+                com_body=geom.origin_xyz.copy(),
+                inertia_com_body=np.zeros((3, 3), dtype=np.float64),
+            ), False
+        return None, False
+
+    radii: tuple[float, float, float] | None = None
+    if geom_type == "ellipsoid" and "size" in attrs:
+        sv = parse_float_vector(
+            attrs["size"],
+            expected_len=3,
+            field_name="geom@size",
+            elem=geom_elem,
+            file_path=ctx.file_path,
+        )
+        radii = (sv[0], sv[1], sv[2])
+
+    volume, unit_inertia = _primitive_volume_and_unit_inertia(
+        geom, geom_type=geom_type, radii=radii
+    )
+    if volume is None or volume <= 0.0:
+        if explicit_mass is not None:
+            return _GeomInertial(
+                mass=explicit_mass,
+                com_body=geom.origin_xyz.copy(),
+                inertia_com_body=np.zeros((3, 3), dtype=np.float64),
+            ), False
+        return None, False
+
+    mass = explicit_mass if explicit_mass is not None else density * volume
+    return _GeomInertial(
+        mass=mass,
+        com_body=geom.origin_xyz.copy(),
+        inertia_com_body=rot @ (unit_inertia * mass) @ rot.T,
+    ), True
+
+
+def _primitive_volume_and_unit_inertia(
+    geom: Geometry,
+    *,
+    geom_type: str,
+    radii: tuple[float, float, float] | None,
+) -> tuple[float | None, NDArray[np.float64]]:
+    """Return (volume, unit-mass 3x3 inertia in geom frame) for analytical primitives."""
+    if geom_type == "ellipsoid" and radii is not None:
+        rx, ry, rz = radii
+        vol = 4.0 * math.pi * rx * ry * rz / 3.0
+        diag = np.diag(
+            [
+                0.2 * (ry * ry + rz * rz),
+                0.2 * (rx * rx + rz * rz),
+                0.2 * (rx * rx + ry * ry),
+            ]
+        )
+        return vol, diag
+    if geom.kind == GeometryKind.BOX and geom.size is not None:
+        x, y, z = geom.size
+        vol = x * y * z
+        diag = np.diag([(y * y + z * z) / 12.0, (x * x + z * z) / 12.0, (x * x + y * y) / 12.0])
+        return vol, diag
+    if geom.kind == GeometryKind.SPHERE and geom.radius is not None:
+        r = geom.radius
+        vol = 4.0 * math.pi * r**3 / 3.0
+        val = 0.4 * r * r
+        return vol, np.diag([val, val, val])
+    if geom.kind == GeometryKind.CYLINDER and geom.radius is not None and geom.length is not None:
+        r = geom.radius
+        h = geom.length
+        vol = math.pi * r * r * h
+        ixx = (3.0 * r * r + h * h) / 12.0
+        izz = 0.5 * r * r
+        return vol, np.diag([ixx, ixx, izz])
+    if geom.kind == GeometryKind.CAPSULE and geom.radius is not None and geom.length is not None:
+        r = geom.radius
+        h = geom.length
+        v_cyl = math.pi * r * r * h
+        v_sph = 4.0 * math.pi * r**3 / 3.0
+        vol = v_cyl + v_sph
+        if vol <= 0.0:
+            return 0.0, np.zeros((3, 3), dtype=np.float64)
+        f_c = v_cyl / vol
+        f_s = v_sph / vol
+        ixx = f_c * (0.25 * r * r + h * h / 12.0) + f_s * (
+            0.4 * r * r + 0.25 * h * h + 0.375 * r * h
+        )
+        izz = f_c * (0.5 * r * r) + f_s * (0.4 * r * r)
+        return vol, np.diag([ixx, ixx, izz])
+    return None, np.zeros((3, 3), dtype=np.float64)
+
+
+def _mjcf_mesh_unit_mass_props(
+    geom: Geometry,
+    *,
+    mesh_ref: str,
+    shell_override: bool,
+    ctx: _MjcfContext,
+) -> tuple[float, NDArray[np.float64], NDArray[np.float64], bool]:
+    """Compute MuJoCo-convention (unit_volume_or_area, com, unit_inertia, ok) for a mesh geom."""
+    cache_key = (mesh_ref, shell_override)
+    if cache_key in ctx.mesh_mass_cache:
+        return ctx.mesh_mass_cache[cache_key]
+
+    zeros3 = np.zeros(3, dtype=np.float64)
+    zeros33 = np.zeros((3, 3), dtype=np.float64)
+    fail = (0.0, zeros3, zeros33, False)
+
+    asset = ctx.meshes.get(mesh_ref)
+    if asset is None:
+        ctx.mesh_mass_cache[cache_key] = fail
+        return fail
+
+    try:
+        import trimesh
+
+        verts: NDArray[np.float64] | None = None
+        faces: NDArray[np.int64] | None = None
+        if asset.vertices is not None and asset.faces is not None and len(asset.faces) > 0:
+            verts = np.asarray(asset.vertices, dtype=np.float64)
+            faces = np.asarray(asset.faces, dtype=np.int64)
+        elif asset.vertices is not None and len(asset.vertices) >= 4:
+            hull = trimesh.points.PointCloud(
+                np.asarray(asset.vertices, dtype=np.float64)
+            ).convex_hull
+            verts = np.asarray(hull.vertices, dtype=np.float64)
+            faces = np.asarray(hull.faces, dtype=np.int64)
+        elif geom.mesh_exists and geom.mesh_path is not None and Path(geom.mesh_path).is_file():
+            loaded = trimesh.load(str(geom.mesh_path), force="mesh", process=False)
+            if isinstance(loaded, trimesh.Scene):
+                geoms = list(loaded.dump())
+                loaded = trimesh.util.concatenate(geoms) if geoms else None
+            if isinstance(loaded, trimesh.Trimesh) and len(loaded.vertices) > 0:
+                if len(loaded.faces) > 0:
+                    verts = np.asarray(loaded.vertices, dtype=np.float64)
+                    faces = np.asarray(loaded.faces, dtype=np.int64)
+                elif len(loaded.vertices) >= 4:
+                    hull = trimesh.points.PointCloud(np.asarray(loaded.vertices)).convex_hull
+                    verts = np.asarray(hull.vertices, dtype=np.float64)
+                    faces = np.asarray(hull.faces, dtype=np.int64)
+
+        if verts is None or faces is None or len(verts) == 0 or len(faces) == 0:
+            ctx.mesh_mass_cache[cache_key] = fail
+            return fail
+
+        # MuJoCo stores compiled mesh vertices as float32. Integrate those
+        # vertices in float64 so mesh-derived mass matches its compiled model.
+        verts = verts.astype(np.float32).astype(np.float64)
+        faces = faces.astype(np.int64, copy=True)
+
+        # Match mjCMesh::ApplyTransformations + scale handedness flip
+        if asset.refpos != (0.0, 0.0, 0.0):
+            verts -= np.asarray(asset.refpos, dtype=np.float64)
+        if asset.refquat != (1.0, 0.0, 0.0, 0.0):
+            w, x, y, z = asset.refquat
+            qnorm = math.sqrt(w * w + x * x + y * y + z * z)
+            if qnorm > 1e-12:
+                rmat = Rotation.from_quat([x / qnorm, y / qnorm, z / qnorm, w / qnorm]).as_matrix()
+                verts = verts @ rmat
+        scale_arr = np.asarray(asset.scale, dtype=np.float64)
+        if not np.allclose(scale_arr, 1.0):
+            verts *= scale_arr
+        if scale_arr[0] * scale_arr[1] * scale_arr[2] < 0.0:
+            faces[:, [1, 2]] = faces[:, [2, 1]]
+
+        mode = "shell" if shell_override else asset.inertia_mode
+        if mode == "convex":
+            hull = trimesh.Trimesh(vertices=verts, faces=faces, process=False).convex_hull
+            verts = np.asarray(hull.vertices, dtype=np.float64)
+            faces = np.asarray(hull.faces, dtype=np.int64)
+            if len(faces) == 0:
+                ctx.mesh_mass_cache[cache_key] = fail
+                return fail
+
+        v0 = verts[faces[:, 0]]
+        v1 = verts[faces[:, 1]]
+        v2 = verts[faces[:, 2]]
+        centers = (v0 + v1 + v2) / 3.0
+        cross = np.cross(v1 - v0, v2 - v0)
+        double_area = np.linalg.norm(cross, axis=1)
+        area = 0.5 * double_area
+        total_area = float(np.sum(area))
+        if total_area < 1e-15:
+            ctx.mesh_mass_cache[cache_key] = fail
+            return fail
+
+        normals = np.zeros_like(cross)
+        valid = double_area > 1e-15
+        normals[valid] = cross[valid] / double_area[valid, None]
+        facecen = np.sum(area[:, None] * centers, axis=0) / total_area
+
+        if mode == "shell":
+            com = (
+                np.sum(area[:, None] * (0.75 * centers + 0.25 * facecen[None, :]), axis=0)
+                / total_area
+            )
+            w = area
+            denom = 12.0
+        else:
+            vol1 = np.sum((centers - facecen[None, :]) * normals, axis=1) * area / 3.0
+            if mode == "legacy":
+                vol1 = np.abs(vol1)
+            tot_v1 = float(np.sum(vol1))
+            if tot_v1 < 1e-15:
+                ctx.mesh_mass_cache[cache_key] = fail
+                return fail
+            com = (
+                np.sum(vol1[:, None] * (0.75 * centers + 0.25 * facecen[None, :]), axis=0)
+                / tot_v1
+            )
+            d0 = v0 - com[None, :]
+            d1 = v1 - com[None, :]
+            d2 = v2 - com[None, :]
+            c_rel = (d0 + d1 + d2) / 3.0
+            w = np.sum(c_rel * normals, axis=1) * area / 3.0
+            if mode == "legacy":
+                w = np.abs(w)
+            denom = 20.0
+
+        d0 = v0 - com[None, :]
+        d1 = v1 - com[None, :]
+        d2 = v2 - com[None, :]
+        unit_measure = float(np.sum(w))
+        if unit_measure < 1e-15:
+            ctx.mesh_mass_cache[cache_key] = fail
+            return fail
+
+        pairs = ((0, 0), (1, 1), (2, 2), (0, 1), (0, 2), (1, 2))
+        products = np.zeros(6, dtype=np.float64)
+        w_scaled = w / denom
+        for idx, (a, b) in enumerate(pairs):
+            term = (
+                2.0 * (d0[:, a] * d0[:, b] + d1[:, a] * d1[:, b] + d2[:, a] * d2[:, b])
+                + d0[:, a] * d1[:, b]
+                + d0[:, b] * d1[:, a]
+                + d0[:, a] * d2[:, b]
+                + d0[:, b] * d2[:, a]
+                + d1[:, a] * d2[:, b]
+                + d1[:, b] * d2[:, a]
+            )
+            products[idx] = float(np.sum(w_scaled * term))
+
+        unit_inertia = np.array(
+            [
+                [products[1] + products[2], -products[3], -products[4]],
+                [-products[3], products[0] + products[2], -products[5]],
+                [-products[4], -products[5], products[0] + products[1]],
+            ],
+            dtype=np.float64,
+        )
+        res = (unit_measure, com, unit_inertia, True)
+        ctx.mesh_mass_cache[cache_key] = res
+        return res
+    except Exception:
+        ctx.mesh_mass_cache[cache_key] = fail
+        return fail
+
+
 def _combine_geom_inertias(
-    geom_masses: list[tuple[Geometry, float]],
+    geom_inertials: list[_GeomInertial],
 ) -> tuple[float, NDArray[np.float64], NDArray[np.float64]]:
-    total_mass = sum(m for _, m in geom_masses)
+    total_mass = sum(g.mass for g in geom_inertials)
     if total_mass <= 0.0:
         return total_mass, np.zeros(3, dtype=np.float64), np.zeros((3, 3), dtype=np.float64)
 
     com = np.zeros(3, dtype=np.float64)
-    for geom, m in geom_masses:
-        com += m * geom.origin_xyz
+    for g in geom_inertials:
+        com += g.mass * g.com_body
     com /= total_mass
 
     total_inertia = np.zeros((3, 3), dtype=np.float64)
-    for geom, m in geom_masses:
-        local_i = _primitive_inertia(geom, m)
-        rot = Rotation.from_euler("xyz", geom.origin_rpy, degrees=False).as_matrix()
-        r = geom.origin_xyz - com
-        shift = m * (float(np.dot(r, r)) * np.eye(3, dtype=np.float64) - np.outer(r, r))
-        total_inertia += rot @ local_i @ rot.T + shift
+    for g in geom_inertials:
+        r = g.com_body - com
+        shift = g.mass * (float(np.dot(r, r)) * np.eye(3, dtype=np.float64) - np.outer(r, r))
+        total_inertia += g.inertia_com_body + shift
 
     return total_mass, com, total_inertia
-
-
-def _primitive_inertia(geom: Geometry, mass: float) -> NDArray[np.float64]:
-    if mass <= 0.0:
-        return np.zeros((3, 3), dtype=np.float64)
-    if geom.kind == GeometryKind.BOX and geom.size is not None:
-        x, y, z = geom.size
-        return np.diag(
-            [
-                mass * (y * y + z * z) / 12.0,
-                mass * (x * x + z * z) / 12.0,
-                mass * (x * x + y * y) / 12.0,
-            ]
-        )
-    if geom.kind == GeometryKind.SPHERE and geom.radius is not None:
-        val = 0.4 * mass * geom.radius * geom.radius
-        return np.diag([val, val, val])
-    if geom.kind in (GeometryKind.CYLINDER, GeometryKind.CAPSULE):
-        r = geom.radius or 0.0
-        h = geom.length or 0.0
-        ixx = mass * (3.0 * r * r + h * h) / 12.0
-        izz = 0.5 * mass * r * r
-        return np.diag([ixx, ixx, izz])
-    return np.zeros((3, 3), dtype=np.float64)
 
 
 def _parse_mjcf_joint(

@@ -11,6 +11,7 @@ from typer.testing import CliRunner
 
 from robotdiff.cli import app
 from robotdiff.diff_engine import Severity, audit_model, diff_models
+from robotdiff.exceptions import XacroExpansionError
 from robotdiff.formatters import format_json, format_markdown, format_sarif, format_terminal
 from robotdiff.models import JointType
 from robotdiff.parsers.loader import load_robot
@@ -549,3 +550,112 @@ def test_mujoco_2x_and_3x_cross_release_compat(tmp_path: Path) -> None:
     assert inline_geom.material_rgba == pytest.approx((0.2, 0.4, 0.8, 1.0))
     assert len(m3.sensors) == 2
     assert {w.code for w in m3.warnings} >= {"skipped_flex_geom", "skipped_sdf_geom"}
+
+
+def test_urdf_scalar_scale_implicit_world_and_unnamed_actuator() -> None:
+    urdf_xml = """\
+<robot name="compat_bot">
+  <link name="base_link">
+    <inertial>
+      <mass value="1.0"/>
+      <inertia ixx="0.01" ixy="0" ixz="0" iyy="0.01" iyz="0" izz="0.01"/>
+    </inertial>
+    <visual>
+      <geometry><mesh filename="meshes/frame.stl" scale=".00254"/></geometry>
+    </visual>
+  </link>
+  <joint name="world_to_base" type="fixed">
+    <parent link="world"/>
+    <child link="base_link"/>
+  </joint>
+  <transmission name="HipTransmission">
+    <joint name="world_to_base"/>
+    <actuator>
+      <mechanicalReduction>25</mechanicalReduction>
+    </actuator>
+  </transmission>
+</robot>
+"""
+    model = parse_urdf_string(urdf_xml)
+    assert "world" in model.links
+    assert model.links["world"].mass == 0.0
+    assert model.links["base_link"].visuals[0].scale == pytest.approx((0.00254, 0.00254, 0.00254))
+    assert model.transmissions[0].actuator_names == ["HipTransmission_actuator"]
+    assert model.transmissions[0].mechanical_reduction == pytest.approx(25.0)
+
+
+def test_xacro_nested_insert_block_forwarding_and_root_arg_order(tmp_path: Path) -> None:
+    xacro_path = tmp_path / "nested_blocks.urdf.xacro"
+    xacro_path.write_text(
+        """\
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="$(arg bot_name)">
+  <xacro:arg name="bot_name" default="resolved_bot"/>
+  <xacro:macro name="inner" params="link_name *origin">
+    <link name="${link_name}"/>
+    <joint name="j_${link_name}" type="fixed">
+      <xacro:insert_block name="origin"/>
+      <parent link="base_link"/>
+      <child link="${link_name}"/>
+    </joint>
+  </xacro:macro>
+  <xacro:macro name="outer" params="link_name *origin">
+    <xacro:inner link_name="${link_name}">
+      <xacro:insert_block name="origin"/>
+    </xacro:inner>
+  </xacro:macro>
+  <link name="base_link"/>
+  <xacro:outer link_name="tip_link">
+    <origin xyz="0.1 0.2 0.3" rpy="0 0 0"/>
+  </xacro:outer>
+</robot>
+""",
+        encoding="utf-8",
+    )
+    model = load_robot(xacro_path, use_xacro_cli=False)
+    assert model.name == "resolved_bot"
+    assert model.joints["j_tip_link"].origin_xyz == pytest.approx([0.1, 0.2, 0.3])
+
+
+def test_xacro_yaml_dict_attribute_access(tmp_path: Path) -> None:
+    cfg_path = tmp_path / "inertials.yaml"
+    cfg_path.write_text(
+        "link0:\n  mass: 2.5\n  origin:\n    xyz: '0.1 0.2 0.3'\n",
+        encoding="utf-8",
+    )
+    xacro_path = tmp_path / "attr_bot.urdf.xacro"
+    xacro_path.write_text(
+        f"""\
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="attr_bot">
+  <xacro:arg name="no_prefix" default="false"/>
+  <xacro:property name="cfg" value="${{xacro.load_yaml('{cfg_path.as_posix()}')}}"/>
+  <xacro:property name="names" value="${{['zero', 'prefixed']}}"/>
+  <xacro:property name="no_prefix_prop" value="$(arg no_prefix)"/>
+  <xacro:property name="link_id" value="${{'raw' if no_prefix_prop else names[1:][0]}}"/>
+  <link name="${{link_id}}_base_link">
+    <inertial>
+      <origin xyz="${{cfg.link0.origin.xyz}}" rpy="0 0 0"/>
+      <mass value="${{cfg.link0.mass}}"/>
+      <inertia ixx="0.1" ixy="0" ixz="0" iyy="0.1" iyz="0" izz="0.1"/>
+    </inertial>
+  </link>
+</robot>
+""",
+        encoding="utf-8",
+    )
+    model = load_robot(xacro_path, use_xacro_cli=False)
+    assert "prefixed_base_link" in model.links
+    assert model.links["prefixed_base_link"].mass == pytest.approx(2.5)
+    assert model.links["prefixed_base_link"].com_local == pytest.approx([0.1, 0.2, 0.3])
+
+    unsafe_path = tmp_path / "unsafe_attr.urdf.xacro"
+    unsafe_path.write_text(
+        f"""\
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="unsafe_bot">
+  <xacro:property name="cfg" value="${{xacro.load_yaml('{cfg_path.as_posix()}')}}"/>
+  <link name="base_link" extra="${{cfg.__class__}}"/>
+</robot>
+""",
+        encoding="utf-8",
+    )
+    with pytest.raises(XacroExpansionError, match="Forbidden attribute"):
+        load_robot(unsafe_path, use_xacro_cli=False)

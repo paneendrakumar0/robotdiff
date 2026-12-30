@@ -14,6 +14,7 @@ from numpy.typing import NDArray
 
 from robotdiff.analysis import find_default_ee_link
 from robotdiff.diff_engine import AuditReport, DiffReport, LinkDiff, diff_models
+from robotdiff.exceptions import ParseError
 from robotdiff.kinematics import geometry_to_trimesh, se3_from_xyz_rpy
 from robotdiff.models import Geometry, JointType, Link, RobotModel
 
@@ -485,9 +486,14 @@ def _geom_to_entry(
     role: str,
     geom_mode: str,
 ) -> dict[str, Any] | None:
-    mesh = geometry_to_trimesh(geom)
+    try:
+        mesh = geometry_to_trimesh(geom)
+    except ParseError:
+        raise
+    except Exception:
+        mesh = None
     if mesh is None:
-        # Missing meshes fall back to a visible marker box so links stay inspectable.
+        # Missing or unsupported meshes fall back to a visible marker box so links stay inspectable.
         mesh = trimesh.creation.box(extents=(0.08, 0.08, 0.08))
 
     if len(mesh.faces) > _MAX_FACES_PER_GEOM:

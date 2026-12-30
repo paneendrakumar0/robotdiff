@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+title: "RobotDiff: Zero-ROS Semantic, Physical, and Cross-Format Differential Verification for Robot Descriptions"
+message: "If you use RobotDiff or its benchmark evidence in academic work, please cite this software using the metadata below."
+type: software
+version: 1.5.0rc1
+date-released: "2026-12-30"
+license: MIT
+repository-code: "https://github.com/paneendrakumar0/robotdiff"
+url: "https://github.com/paneendrakumar0/robotdiff"
+authors:
+  - family-names: Kumar
+    given-names: Paneendra
+    email: paneendra100@gmail.com
+keywords:
+  - robotics
+  - urdf
+  - xacro
+  - mjcf
+  - sdf
+  - openusd
+  - kinematics
+  - regression-testing
+  - continuous-integration

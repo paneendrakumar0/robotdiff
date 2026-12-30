@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0",
+  "cache_dir": "/tmp/robotdiff-zoo-fuel",
+  "counts": {
+    "unique_physical_robots": 1,
+    "total_representations": 1,
+    "successfully_downloaded": 1,
+    "successfully_parsed": 0,
+    "fully_validated": 0,
+    "partially_supported": 0,
+    "unsupported": 1,
+    "upstream_invalid": 0,
+    "unresolved": 0,
+    "not_run": 0,
+    "licensing_blockers": 0,
+    "representation_status_counts": {
+      "passed": 0,
+      "partially_supported": 0,
+      "unsupported": 1,
+      "upstream_invalid": 0,
+      "unresolved": 0,
+      "not_run": 0
+    }
+  },
+  "results": [
+    {
+      "model_id": "pr2_gripper",
+      "representation_id": "pr2_gripper@sdf",
+      "format": "sdf",
+      "source_ecosystem": "gazebo_fuel",
+      "license": "CC0-1.0",
+      "redistribution_allowed": true,
+      "validation": {
+        "status": "unsupported",
+        "reason": "ParseError: /tmp/robotdiff-zoo-fuel/fuel/OpenRobotics/PR2_Gripper/v3/model.sdf:592: Unsupported SDF joint type 'screw' on joint 'r_gripper_r_screw_screw_joint'",
+        "checks": {
+          "parse": "failed",
+          "hierarchy": "not_run",
+          "joint_limits": "not_run",
+          "mass_inertia": "not_run",
+          "meshes": "not_run",
+          "fk": "not_run",
+          "jacobian": "not_run",
+          "gravity": "not_run",
+          "collision": "not_run",
+          "render": "not_run",
+          "impact": "not_run"
+        },
+        "metrics": {
+          "links": null,
+          "joints": null,
+          "actuated_dof": null,
+          "total_mass_kg": null,
+          "com_world_m": null,
+          "reach_mm": null,
+          "missing_mesh_count": 0,
+          "warning_count": 0,
+          "error_count": 0,
+          "execution_seconds": 0.0013
+        },
+        "supported_operations": [],
+        "tested_at": "2026-12-28T08:10:52Z"
+      }
+    }
+  ]
+}

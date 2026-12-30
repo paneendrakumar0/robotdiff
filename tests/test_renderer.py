@@ -231,3 +231,52 @@ def test_render_html_viewer_and_cli_flag(tmp_path: Path) -> None:
     max_z = max(link3_visual["pos"][2::3])
     assert max_z < 0.25
 
+
+def test_render_html_diff_falls_back_on_missing_optional_codec(
+    tmp_path: Path, monkeypatch
+) -> None:
+    """Optional mesh codecs (e.g. pycollada for .dae) fall back to marker boxes in HTML."""
+    import robotdiff.html_renderer as html_mod
+    from robotdiff.exceptions import ParseError
+
+    dae_mesh = tmp_path / "arm.dae"
+    dae_mesh.write_text("<COLLADA/>", encoding="utf-8")
+
+    model = RobotModel(
+        name="dae_bot",
+        source_format=SourceFormat.URDF,
+        root_link="base",
+        links={
+            "base": Link(
+                name="base",
+                mass=1.0,
+                visuals=[
+                    Geometry(
+                        kind=GeometryKind.MESH,
+                        mesh_path=str(dae_mesh),
+                        mesh_exists=True,
+                    )
+                ],
+            )
+        },
+        joints={},
+    )
+
+    def _raise_missing_codec(_geom: Geometry) -> None:
+        raise ImportError("missing `pip install pycollada`")
+
+    monkeypatch.setattr(html_mod, "geometry_to_trimesh", _raise_missing_codec)
+    out_html = tmp_path / "fallback.html"
+    html_mod.render_html_diff(model, model, out_html)
+    assert out_html.is_file()
+    assert "dae_bot" in out_html.read_text(encoding="utf-8")
+
+    def _raise_security_parse_error(_geom: Geometry) -> None:
+        raise ParseError("Mesh exceeds limit")
+
+    monkeypatch.setattr(html_mod, "geometry_to_trimesh", _raise_security_parse_error)
+    try:
+        html_mod.render_html_diff(model, model, tmp_path / "blocked.html")
+        raise AssertionError("Expected ParseError to propagate")
+    except ParseError:
+        pass
