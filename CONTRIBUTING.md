@@ -43,4 +43,6 @@ uv run robotdiff examples/six_dof_arm/v1.urdf examples/six_dof_arm/v2.urdf --vie
 2. Always raise `ParseError(..., file_path=..., line=elem.sourceline)` on malformed XML or missing required attributes; emit `ParseWarning` only for non-fatal conditions such as missing mesh files.
 3. Register extension and root-tag detection in `src/robotdiff/parsers/loader.py` and `src/robotdiff/ci.py` if needed.
 4. Add fixture files under `tests/fixtures/` and cross-format equivalence tests verifying zero physical delta against an identical URDF model.
-5. Keep code concise, strictly type-annotated (Python 3.11+), and ruff-clean (`line-length = 100`).
+5. Keep code concise, strictly type-annotated (Python 3.10+), and ruff-clean (`line-length = 100`).
+
+See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for layer responsibilities and [`docs/MODEL_ZOO.md#contributing-models`](docs/MODEL_ZOO.md#contributing-models) for adding entries to the Model Zoo index.

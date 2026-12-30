@@ -15,7 +15,14 @@ All notable changes to `robotdiff` are documented in this file.
 - **Parser Recovery & Independent Validation:**
   - Implemented MJCF mesh/capsule/joint-pivot inertia (`float32` vertex fidelity matching MuJoCo `4.2.0`), Xacro `insert_block` forwarding, slicing/boolean coercion, `trimesh` geometry LRU caching, and zero-link Xacro macro fragment classification (`unsupported`).
   - Verified `124` distinct physical robots (`100` poses each) across MuJoCo `4.2.0`, Pinocchio `4.1.0`, and Coal `3.0.3` (`111` all-applicable passing, `57` floating-base SE(3), `109` Coal) and executed bounded single-commit `645`-representation full-corpus validation (`312` passed, `209` partially supported, `0` crashes).
-- **Documentation & Validation Evidence:** Added `MODEL_ZOO.md`, `docs/API.md`, `docs/CLI.md`, `docs/MCP.md`, `docs/GITHUB_ACTION.md`, `docs/ARCHITECTURE.md`, `docs/SECURITY.md`, `docs/REPRODUCIBILITY.md`, `docs/VALIDATION_DEMOS.md`, `CITATION.cff`, and validation reports.
+- **Documentation & Validation Evidence:** Added `docs/MODEL_ZOO.md`, `docs/API.md`, `docs/CLI.md`, `docs/MCP.md`, `docs/GITHUB_ACTION.md`, `docs/ARCHITECTURE.md`, `docs/SECURITY.md`, `docs/REPRODUCIBILITY.md`, `docs/VALIDATION_DEMOS.md`, `CITATION.cff`, and validation reports.
+
+### Upgrade Notes (`1.4.0` -> `1.5.0rc1`)
+- **Optional COLLADA Extra:** Base installations now fall back to box placeholders cleanly instead of failing when `.dae` files are rendered without `pycollada`. Install `robotdiff[collada]` for full `.dae` mesh decoding.
+- **Default License Gating in Model Zoo:** `ModelCache` defaults to `allow_restricted_downloads=False`, blocking automatic download of `41` restricted/uncertain models unless `--accept-restricted-license` is passed.
+- **Fail-Closed Parser Bounds:** `ROBOTDIFF_MAX_XML_BYTES` (`16 MiB`), depth/element limits, and `ROBOTDIFF_MAX_MESH_BYTES` (`64 MiB`) enforce resource bounds by default (override via environment variables for trusted local models).
+- **MJCF & OpenUSD Accuracy:** MJCF mesh/capsule inertia (`float32` vertex fidelity) and OpenUSD joint pivot (`child_origin_xyz`/`rpy`) fixes align results with MuJoCo `4.2.0` and `pxr.UsdPhysics`, changing inertials on previously implicit-mass MJCF models relative to `1.4.0`.
+- **Standalone Audit Invocation:** Single-robot audits use `robotdiff <FILE>` on the main CLI (`robotdiff-hook audit` in pre-commit; `audit_robot` in `robotdiff-mcp`).
 
 ## [1.4.0] - 2026-12-18
 

@@ -97,3 +97,12 @@ repos:
 ```
 
 Non-robot XML files such as ROS `package.xml` and launch files are automatically ignored by `robotdiff-hook`.
+
+## ROS 2, MoveIt & Xacro CI Usage
+
+RobotDiff runs in headless CI containers without a sourced ROS installation:
+
+- **Control & Transmissions:** Diffs `<ros2_control>` hardware plugins, command/state interfaces, parameters, and ROS 1 `<transmission>` blocks, flagging missing joints (`control_joint_not_found`) or removed interfaces (`control_interface_removed`).
+- **MoveIt SRDF (`--srdf`):** Pass explicit `--srdf OLD.srdf NEW.srdf` paths or place sibling `.srdf` files next to robot descriptions for auto-detection, catching stale planning group links/joints (`stale_srdf_reference`) and changed `<disable_collisions>` pairs.
+- **Zero-ROS Package Lookup:** `$(find pkg)` and `$(find-pkg-share pkg)` climb parent workspace folders for `package.xml`/`model.config`, or accept explicit JSON mappings via `ROBOTDIFF_PACKAGE_MAP` and caller args via `--xacro-arg`.
+

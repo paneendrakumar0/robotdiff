@@ -160,10 +160,8 @@ hardening (`contents: read`, disabled `use_xacro_cli` & branch pushes) is
 covered by unit tests while a live cross-account fork PR awaits a second
 GitHub account.
 
-## Release candidate and readiness
+## Related validation reports
 
-See [release checklist](RELEASE_CHECKLIST.md) for current candidate verification,
-hosted CI runs, rebuilt `1.5.0rc1` wheel/sdist SHA-256 hashes, and explicit
-pre-publish approval gates. No upload, release tag, or Marketplace publication
-has occurred.
-
+See [`COMPATIBILITY.md`](COMPATIBILITY.md), [`SECURITY_REPORT.md`](SECURITY_REPORT.md),
+[`NUMERICAL_REPORT.md`](NUMERICAL_REPORT.md), and [`ZOO_REPORT.md`](ZOO_REPORT.md)
+for the integrated corpus matrix, threat-model verification, and license review.

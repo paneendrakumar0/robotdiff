@@ -377,9 +377,7 @@ def _derive_include_name(inc_elem: etree._Element, uri: str, index: int) -> str:
     name_elem = inc_elem.find("name")
     if name_elem is not None and (name_elem.text or "").strip():
         return (name_elem.text or "").strip()
-    cleaned = uri.rstrip("/").split("/")[-1]
-    if cleaned.endswith(".sdf"):
-        cleaned = cleaned[:-4]
+    cleaned = uri.rstrip("/").split("/")[-1].removesuffix(".sdf")
     return cleaned or f"included_{index}"
 
 

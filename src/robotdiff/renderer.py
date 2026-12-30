@@ -267,7 +267,7 @@ def _collect_link_meshes(
     alpha: float,
     linewidth: float,
 ) -> list[_MeshItem]:
-    geoms = link.visuals if link.visuals else link.collisions
+    geoms = link.visuals or link.collisions
     base_rgb = _hex_to_rgb(color_hex)
     er, eg, eb = _hex_to_rgb(edge_hex)
     items: list[_MeshItem] = []
