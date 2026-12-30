@@ -3,6 +3,16 @@ name: Release
 on:
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Publication target (testpypi or pypi)"
+        required: true
+        default: "testpypi"
+        type: choice
+        options:
+          - testpypi
+          - pypi
 
 jobs:
   verify-dist:
@@ -29,10 +39,15 @@ jobs:
       - name: Build sdist and wheel
         run: uv build
 
-      - name: Verify installed wheel in isolated environment
+      - name: Check distribution metadata with twine
+        run: uv tool run twine check dist/*
+
+      - name: Verify installed wheel and sdist in isolated environments
         run: |
           uvx --from dist/robotdiff-*.whl robotdiff --version
           uvx --from dist/robotdiff-*.whl robotdiff examples/six_dof_arm/v1.urdf examples/six_dof_arm/v2.urdf --fail-on-regression
+          uvx --from dist/robotdiff-*.whl robotdiff models list --limit 3 --format json
+          uvx --from dist/robotdiff-*.tar.gz robotdiff --version
 
       - name: Upload distribution artifacts
         uses: actions/upload-artifact@v4
@@ -40,7 +55,31 @@ jobs:
           name: dist-packages
           path: dist/
 
+  publish-testpypi:
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.target == 'testpypi'
+    needs: verify-dist
+    runs-on: ubuntu-latest
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/p/robotdiff
+    permissions:
+      id-token: write
+    steps:
+      - name: Download distribution artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: dist-packages
+          path: dist/
+
+      - name: Publish release candidate to TestPyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+
   publish-pypi:
+    if: >
+      (github.event_name == 'release') ||
+      (github.event_name == 'workflow_dispatch' && github.event.inputs.target == 'pypi')
     needs: verify-dist
     runs-on: ubuntu-latest
     environment:

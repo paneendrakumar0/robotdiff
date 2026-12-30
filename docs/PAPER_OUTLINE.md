@@ -40,3 +40,13 @@
 ## 6. Developer Integration & Open Limitations
 - PR review automation (`robotdiff-ci`, SARIF 2.1.0, Three.js interactive HTML diffs), pre-commit hooks, and stdio MCP server (`robotdiff-mcp`).
 - Honest open scope boundaries: MJCF closed-loop equality constraints (`29` models), SDF screw joints (`3` PR2 models), multi-model SDF worlds (`3`), external multi-repo ROS packages (`~14` Xacros), oversized `>250 MiB` monoliths (`doosan`, `rubicon`, `elephantrobotics` 120s timeout), Windows/macOS kernel resource-limit gaps, and unverified external cross-account fork PR execution.
+
+---
+
+## 7. Reproducible Figures, Tables & Publication Venue Suitability
+
+- **Tables & Plots:** [`docs/BENCHMARK_TABLES.md`](BENCHMARK_TABLES.md), [`figures/architecture_diagram.svg`](figures/architecture_diagram.svg) (`.png`), [`figures/format_compatibility_645.svg`](figures/format_compatibility_645.svg) (`.png`), [`figures/numerical_validation_124.svg`](figures/numerical_validation_124.svg) (`.png`), and [`validation/NUMERICAL_REPORT_100.md`](../validation/NUMERICAL_REPORT_100.md).
+- **Primary Software-Paper Venue Fit — Journal of Open Source Software (JOSS):** Strongest alignment with RobotDiff's contribution and eligibility criteria: OSI-approved MIT license, public source repository, automated test suite, installation/API documentation, and reproducible verification demonstrating clear research utility in robotics CI/CD and sim-to-real auditing without claiming unverified user adoption or novel control theory.
+- **Alternative Software Venues — SoftwareX / Journal of Open Research Software (JORS):** Appropriate if foregrounding software architecture, bounded download security (`ModelCache`), and the reproducible `645`-representation / `124`-robot validation methodology in a longer journal format.
+- **Robotics Venue Option — IEEE RA-L / ICRA (Software & Benchmarks Framing):** Eligible only if framed around empirical cross-format description discrepancy taxonomy and multi-engine validation results (`116` cross-format pairs, `124` evaluated robots) rather than tool packaging alone; any submission must explicitly state the `226` full / `179` partial corpus coverage and excluded constructs (`equality` loops, `screw` joints, multi-model SDF worlds).
+

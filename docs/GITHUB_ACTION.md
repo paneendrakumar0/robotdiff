@@ -62,7 +62,19 @@ jobs:
 
 - Use `pull_request`, **never** `pull_request_target`, when checking out and parsing modified repository files from untrusted forks.
 - Keep `contents: write`, `pull-requests: write`, and `security-events: write` guarded to same-repository branches (`github.event.pull_request.head.repo.full_name == github.repository`), or run read-only artifact generation in a `contents: read` job for external forks.
-- Note: Actual external cross-account fork execution remains unverified in repository CI history ([`validation/GITHUB_INTEGRATION.md`](../validation/GITHUB_INTEGRATION.md)); only same-repository PR validation (Draft PR #2) has been executed end-to-end.
+- **Status:** Actual external cross-account fork execution remains **UNVERIFIED / BLOCKED** in repository CI history ([`validation/GITHUB_INTEGRATION.md`](../validation/GITHUB_INTEGRATION.md)) because an independent second GitHub account was not available; same-repository PR validation (Draft PR #2) and unit-mocked fork tests (`tests/test_security_and_action.py`) are verified.
+
+#### Owner / Authorized Collaborator External-Fork Verification Steps
+
+1. Have an independent authorized GitHub account fork `paneendrakumar0/robotdiff`.
+2. In the fork, create a branch modifying `examples/six_dof_arm/v1.urdf` (benign physical regression plus a sample `.xacro` file) and open a draft Pull Request against `main` (`pull_request` event).
+3. Verify in the resulting GitHub Actions log that:
+   - Workflow runs with a read-only `GITHUB_TOKEN` and zero repository secrets exposed.
+   - `upload-images-branch` logs `Skipping asset-branch push on fork PR (read-only token scope); using workflow artifacts instead.` and leaves `robotdiff-assets` untouched.
+   - `comment-on-pr: true` handles `HTTP 403` without failing the job (`Skipping PR comment update on fork PR`) or `github.event.pull_request.head.repo.full_name == github.repository` skips write steps cleanly.
+   - `use_xacro_cli` stays disabled (`use_xacro_cli=False`) and built-in AST fallback evaluation runs instead.
+   - Read-only `robotdiff-report` artifact and `robotdiff.sarif` generate safely without `pull-requests: write` or `security-events: write`.
+4. Submit a second negative test fork PR with a `../` path escape or symlink and confirm fail-closed `RobotDiffError` confinement before disk writes.
 
 ## Policy Budgets (`.robotdiff.yml`)
 
