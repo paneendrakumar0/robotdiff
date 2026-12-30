@@ -1,27 +1,41 @@
-# Compatibility matrix
+# RobotDiff Compatibility Matrix & Known Limitations
 
-Date: 2026-12-23. Counts refer only to the pinned corpus in
-[`manifest.json`](manifest.json) and [`manifest_extra.json`](manifest_extra.json).
-`PASS` in the benchmark means parsed, audited, and rendered; it does not mean
-the numerical output or all mesh paths were independently validated.
+This document summarizes supported features, verified real-robot format coverage across **645 Model Zoo descriptions**, and remaining documented boundaries as of commit `594a154` (benchmark evidence `2971c42`).
 
-| Capability | Status | Evidence and limit |
-|---|---|---|
-| URDF standalone parsing/rendering | Verified on sampled models | 3 baseline plus Unitree Go2/G1 and two Kinova models parsed/rendered. Gen3 Lite emitted 12 missing-mesh warnings. |
-| Xacro standalone parsing/rendering | Partially supported | 2 baseline models and the extra UR10 passed using the built-in fallback. ROS package-dependent CLI expansion and all Xacro constructs are not established. |
-| MJCF standalone parsing/rendering | Verified on sampled models | 28 baseline passes; some upstream fragments are non-standalone. |
-| Single-model SDF | Verified on sampled models | 3 baseline passes. |
-| Multi-model SDF world analysis | Unsupported | 17 baseline worlds emit `unsupported_multi_model_world`; only one model is analyzed. |
-| Articulated OpenUSD | Verified on two assets | Newton cartpole (5 links/4 joints) and four-bar (4/4) parsed/rendered. General composition, references, and broad articulation compatibility are untested. |
-| Mesh resolution | Partial | Gen3 Lite's 12 unresolved `package://` mesh paths prevent full geometry validation. |
-| FK, Jacobian, inertia, gravity | Verified on sampled MJCF models | One local and five pinned external robots, 100 poses each, compared with MuJoCo. Floating base held fixed. |
-| Collision and clearance | Untested independently | No equivalent independent collision library comparison. |
-| Sampled workspace/torque | Approximation | No global-extremum guarantee; independent workspace sampling comparison pending. |
-| GitHub Action and code scanning | Verified on same-repository PR | Draft PR #2 tested the failure gate, SARIF, sticky comment, image, artifact; actual fork PR untested. |
-| Linux/Windows/macOS package CI | Verified on current pushed main | Six hosted jobs passed in [run 51366113901](https://github.com/paneendrakumar0/robotdiff/actions/runs/51366113901) at `b54af23`. |
+---
 
-The original 100-entry corpus has 36 passes, 43 expected non-standalone inputs,
-18 unsupported entries, two malformed upstream SDF failures, and one Xacro
-argument dependency. The seven-entry expansion has seven parse/audit/render
-passes, including partial geometry on Gen3 Lite. Neither count is an estimate
-of overall format compatibility.
+## 1. Format Support Matrix
+
+| Capability | URDF (`225`) | Xacro (`259`) | MJCF (`109`) | SDF (`49`) | OpenUSD (`3` Zoo + `7` Core) |
+|---|---|---|---|---|---|
+| Tree Kinematics (`FIXED`, `REVOLUTE`, `CONTINUOUS`, `PRISMATIC`, `FLOATING`, `BALL`, `PLANAR`, `UNIVERSAL`) | Yes | Yes | Yes | Yes | Partial (ASCII `.usda`; binary via `pxr`) |
+| Inertial & Composite CoM/Inertia Tensor | Yes | Yes | Yes (analytic + mesh `legacy\|exact\|convex\|shell` + `fromto`) | Yes | Partial (when `PhysicsMassAPI` authored) |
+| Parent `package://` / Relative Mesh Resolution | Yes (recursive workspace climb) | Yes (`$(find ...)` + workspace climb) | Yes (`compiler meshdir` / `<asset>`) | Yes (`model://` resolution) | Limited |
+| Zero-ROS Fallback Expansion | N/A | Yes (AST whitelist: `insert_block`, `load_yaml`, namespaced includes, slices, `math.*`) | N/A | N/A | N/A |
+| Tree Self-Collision & GJK Clearance | Yes | Yes | Yes | Yes | Partial |
+| Full-Corpus Working Rate (`passed` + `partially_supported`) | **189 / 225** (`84.0%`) | **219 / 259** (`84.6%`) | **79 / 109** (`72.5%`) | **32 / 49** (`65.3%`) | **2 / 3** Zoo (`66.7%`); `+2` Core articulations |
+
+---
+
+## 2. Explicit Scope Boundaries & Unresolved Causes
+
+RobotDiff rejects or flags unsupported constructs rather than silently mis-modeling dynamics:
+
+1. **MJCF Closed-Loop Equality Constraints (`29` models `unsupported`):**
+   Models using `<equality>` constraints (e.g., `franka_emika_panda@mjcf` gripper finger coupling, four-bar parallel linkages, closed-chain quadrupeds/humanoids) emit `unsupported_mjcf_equality_constraints` and are classified `unsupported` because loop constraints exceed open-tree kinematics.
+2. **Zero-Link Xacro Macro Fragments (`14` entries `unsupported`):**
+   Reusable helper `.xacro` files defining `<xacro:macro>` templates without an instantiated `<link>` are explicitly classified `unsupported` so dependency libraries do not inflate pass counts.
+3. **SDF `screw` Joints (`3` entries `unsupported`):**
+   `PR2`, `PR2_SDF17`, and `PR2_Gripper` expose SDF `screw` joints, which remain explicitly rejected (`ParseError: Unsupported SDF joint type 'screw'`).
+4. **Multi-Model SDF Worlds (`3` Zoo entries `unsupported`, `17` Core `REPORT.md` entries):**
+   Worlds containing multiple top-level models/includes emit `unsupported_multi_model_world` because multi-body simulation interaction exceeds single-robot tree analysis.
+5. **External Cross-Repo ROS Package Dependencies (`13` Xacro entries `unresolved`):**
+   Descriptions referencing uninstalled external ROS packages outside the pinned repository (e.g., `summit_xl_description`, `robotnik_sensors`, `pal_urdf_utils`, `realsense2_description`, `irobot_create_description`, `ros_components_description`, `staubli_rx160_support`, plus 4 `neobotix` models with missing cross-repo macros) remain `unresolved` under zero-ROS operation.
+6. **Storage Security / Timeout Limits (`35` entries `unresolved`):**
+   - `17` `elephantrobotics/mycobot_ros` models exceed the `120 s` worker Git checkout timeout (streamed archive verification exceeds `250 MiB`: `251.9 MB`).
+   - `12` oversized monolithic repos (`doosan_robots` 9x `373 MB` + 1x cache ceiling, `2` x `280.9 MB` `unitree_ros`/`pal` entries, `1` `rubicon@sdf` >`250 MiB` archive) are cleanly blocked by the `250 MiB` / cache storage safety budget.
+   - `6` repos containing Git submodules (`2`) or symlinks (`3` `solo`/`nextage` + tree links) are rejected by `ModelCache` security preflight.
+7. **Upstream Source Defects (`15` entries `upstream_invalid`):**
+   Malformed comments (`--`), undeclared `drake:` XML prefixes, 3-float `<color rgba>`/`<diffuse>`, dangling commas/quotes (`0.707107,`, `0.1"`), missing `<model>` blocks, empty SDF/URDF files, and cyclic/non-finite transforms are left unmodified and reported verbatim.
+8. **OpenUSD Articulated Coverage (`3` Zoo + `2` Core models):**
+   Articulated USD support is validated on specific `.usda` scenes and Newton assets (`cartpole`, `fourbar` in Core `results_extra.json`; `2` partially supported and `1` syntax-invalid in Zoo) rather than arbitrary binary `.usd`/`.usdc` simulation graphs.
