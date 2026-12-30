@@ -17,6 +17,7 @@ from robotdiff.exceptions import RobotDiffError
 from robotdiff.kinematics import (
     GRAVITY_VECTOR,
     KinematicsSummary,
+    collect_subtree,
     compute_kinematics,
     se3_from_xyz_rpy,
 )
@@ -486,15 +487,6 @@ def sweep_workspace(
 
     subtree_cache: dict[str, list[str]] = {}
 
-    def _subtree(link_name: str) -> list[str]:
-        if link_name in subtree_cache:
-            return subtree_cache[link_name]
-        nodes = [link_name]
-        for child_name in tree_children.get(link_name, ()):
-            nodes.extend(_subtree(child_name))
-        subtree_cache[link_name] = nodes
-        return nodes
-
     sampled_indices: list[int] = []
     lows: list[float] = []
     highs: list[float] = []
@@ -508,7 +500,11 @@ def sweep_workspace(
     actuated_entries: list[tuple[int, Joint, NDArray[np.float64], list[str]]] = []
     for idx, (j, ax) in enumerate(zip(traversed_joints, joint_axes, strict=True)):
         if j.joint_type in _ACTUATED_1DOF and ax is not None:
-            desc = [ln for ln in _subtree(j.child) if ln not in ignored]
+            desc = [
+                ln
+                for ln in collect_subtree(j.child, tree_children, subtree_cache)
+                if ln not in ignored
+            ]
             actuated_entries.append((idx, j, ax, desc))
 
     rng = np.random.default_rng(seed)

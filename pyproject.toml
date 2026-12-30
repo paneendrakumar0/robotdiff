@@ -65,6 +65,22 @@ build-backend = "uv_build"
 
 [tool.uv.build-backend]
 source-exclude = [
+    ".agents/**",
+    ".gemini/**",
+    ".claude/**",
+    "graphify-out/**",
+    ".hypothesis/**",
+    "validation/.model-cache/**",
+    ".robotdiff-out/**",
+    "robotdiff-out/**",
+    "RELEASE_STATUS.md",
+    "validation/RELEASE_CHECKLIST.md",
+    "docs/*_DRAFT*.md",
+    "docs/RELEASE_PREP.md",
+    "docs/RELEASE_NOTES_*.md",
+    "docs/TESTPYPI_GUIDE.md",
+    "docs/PYPI_DESCRIPTION.md",
+    "docs/DEMO_STORYBOARD.md",
     ".research/**",
     "research/**",
     "robotdiff-research/**",
@@ -73,6 +89,11 @@ source-exclude = [
     "*manuscript*",
     "*.tex",
     "*.bib",
+    ".env",
+    ".env.*",
+    ".pypirc",
+    "*.pem",
+    "*.key",
 ]
 wheel-exclude = [
     "*.tex",
@@ -80,6 +101,9 @@ wheel-exclude = [
     "*manuscript*",
     "*PAPER_OUTLINE*",
     "*BENCHMARK_TABLES*",
+    "*.pem",
+    "*.key",
+    ".pypirc",
 ]
 
 [dependency-groups]
