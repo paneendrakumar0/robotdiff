@@ -37,4 +37,5 @@ This document summarizes the security controls, resource ceilings, and platform 
 ## 5. GitHub Action Fork Boundary
 
 - [`action.yml`](../action.yml) workflows must use `pull_request`, never `pull_request_target`, when parsing untrusted PR files.
-- Privileged write steps (`pull-requests: write`, `security-events: write`, `contents: write` for asset branches) must remain gated to same-repository branches (`github.event.pull_request.head.repo.full_name == github.repository`). External cross-account fork PR execution remains unverified (no independent second GitHub account available in release preparation).
+- Privileged write steps (`pull-requests: write`, `security-events: write`, `contents: write` for asset branches) must remain gated to same-repository branches (`github.event.pull_request.head.repo.full_name == github.repository`).
+- Cross-account external fork execution was verified live in closed unmerged PR #8 (`paneendrakumar976/robotdiff` -> `paneendrakumar0/robotdiff:main`): positive run `52784924246` ran with `Contents: read`, skipped asset-branch push and PR comment writes (`HTTP 403`), and produced `robotdiff-report` (`120,650` B); negative run `52785969972` ran with `use_xacro_cli=False` and exited `2` failing closed on out-of-workspace `xacro.load_yaml` traversal.
