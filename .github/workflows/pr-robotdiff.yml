@@ -1,0 +1,47 @@
+name: RobotDiff PR Review
+
+on:
+  pull_request:
+    paths:
+      - "examples/**"
+      - ".robotdiff.yml"
+      - "action.yml"
+      - ".github/workflows/pr-robotdiff.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  robotdiff-fork-check:
+    if: github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Run RobotDiff Action under fork boundary
+        uses: ./
+        with:
+          comment-on-pr: "true"
+          upload-images-branch: "robotdiff-assets"
+          sarif-output: "robotdiff-out/robotdiff.sarif"
+          fail-on-regression: "false"
+
+  robotdiff-same-repo-check:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Run RobotDiff Action (read-only PR check)
+        uses: ./
+        with:
+          comment-on-pr: "false"
+          upload-images-branch: ""
+          sarif-output: "robotdiff-out/robotdiff.sarif"
+          fail-on-regression: "true"

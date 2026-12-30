@@ -6,7 +6,7 @@ It supports MCP protocol versions `2025-03-26` and `2024-11-05`.
 
 ## Client Configuration
 
-### Using an installed environment
+### Using an installed environment (`pip install robotdiff` or `uv tool install robotdiff`)
 
 ```json
 {
@@ -18,7 +18,20 @@ It supports MCP protocol versions `2025-03-26` and `2024-11-05`.
 }
 ```
 
-### Using `uvx` from a source checkout or git tag
+### Using `uvx` from PyPI or `uv run` from source
+
+```json
+{
+  "mcpServers": {
+    "robotdiff": {
+      "command": "uvx",
+      "args": ["--from", "robotdiff", "robotdiff-mcp"]
+    }
+  }
+}
+```
+
+From a local source checkout:
 
 ```json
 {
