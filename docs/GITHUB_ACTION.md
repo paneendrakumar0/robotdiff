@@ -82,19 +82,15 @@ jobs:
 
 - Use `pull_request`, **never** `pull_request_target`, when checking out and parsing modified repository files from untrusted forks.
 - Keep `contents: write`, `pull-requests: write`, and `security-events: write` guarded to same-repository branches (`github.event.pull_request.head.repo.full_name == github.repository`), or run read-only artifact generation in a `contents: read` job for external forks.
-- **Status:** Actual external cross-account fork execution remains **UNVERIFIED / BLOCKED** in repository CI history ([`validation/GITHUB_INTEGRATION.md`](../validation/GITHUB_INTEGRATION.md)) because an independent second GitHub account was not available; same-repository PR validation (Draft PR #2) and unit-mocked fork tests (`tests/test_security_and_action.py`) are verified.
+- **Verified Cross-Account Status ([PR #8](https://github.com/paneendrakumar0/robotdiff/pull/8)):** Closed unmerged external fork PR #8 (`paneendrakumar976/robotdiff` -> `paneendrakumar0/robotdiff:main`) verified end-to-end isolation under [`.github/workflows/pr-robotdiff.yml`](../.github/workflows/pr-robotdiff.yml):
+  - **Positive fork run ([52784924246](https://github.com/paneendrakumar0/robotdiff/actions/runs/52784924246)):** `robotdiff-fork-check` ran with `GITHUB_TOKEN Permissions: Contents: read` (no secrets exposed), logged `Skipping asset-branch push on fork PR (read-only token scope); using workflow artifacts instead.` and `Skipping PR comment update on fork PR (GitHub API HTTP 403).`, left upstream `robotdiff-assets` untouched (`0` bot PR comments), and uploaded workflow artifact `robotdiff-report` (`120,650` B containing PNG, SVG, `pr_comment.md`, and `robotdiff.sarif`).
+  - **Negative fork run ([52785969972](https://github.com/paneendrakumar0/robotdiff/actions/runs/52785969972)):** Ran with `Contents: read` and `use_xacro_cli=False`, failing closed with exit code `2` on out-of-workspace `xacro.load_yaml('../../../../robotdiff-test-canary.yaml')` (`XacroExpansionError: xacro.load_yaml path escapes workspace or package root`).
 
-#### Owner / Authorized Collaborator External-Fork Verification Steps
+#### Reproducing External-Fork Verification (`.github/workflows/pr-robotdiff.yml`)
 
-1. Have an independent authorized GitHub account fork `paneendrakumar0/robotdiff`.
-2. In the fork, create a branch modifying `examples/six_dof_arm/v1.urdf` (benign physical regression plus a sample `.xacro` file) and open a draft Pull Request against `main` (`pull_request` event).
-3. Verify in the resulting GitHub Actions log that:
-   - Workflow runs with a read-only `GITHUB_TOKEN` and zero repository secrets exposed.
-   - `upload-images-branch` logs `Skipping asset-branch push on fork PR (read-only token scope); using workflow artifacts instead.` and leaves `robotdiff-assets` untouched.
-   - `comment-on-pr: true` handles `HTTP 403` without failing the job (`Skipping PR comment update on fork PR`) or `github.event.pull_request.head.repo.full_name == github.repository` skips write steps cleanly.
-   - `use_xacro_cli` stays disabled (`use_xacro_cli=False`) and built-in AST fallback evaluation runs instead.
-   - Read-only `robotdiff-report` artifact and `robotdiff.sarif` generate safely without `pull-requests: write` or `security-events: write`.
-4. Submit a second negative test fork PR with a `../` path escape or symlink and confirm fail-closed `RobotDiffError` confinement before disk writes.
+1. Have an independent GitHub account fork `paneendrakumar0/robotdiff`, add an isolated synthetic robot file under `examples/` (without mutating reference models such as `examples/six_dof_arm/v1.urdf` or editing `.github/workflows/`), and open a PR against `main`.
+2. Approve the first-time contributor workflow run in the PR **Actions** tab and verify `robotdiff-fork-check` runs under `Contents: read`, skips branch pushes/comments, and uploads `robotdiff-report`.
+3. Push a follow-up commit adding an untrusted `.xacro` under `examples/` referencing `../../../../outside.yaml`, approve the workflow run, confirm `XacroExpansionError` exit code `2`, and close the test PR without merging.
 
 ## Policy Budgets (`.robotdiff.yml`)
 
@@ -117,20 +113,6 @@ repos:
 ```
 
 Non-robot XML files such as ROS `package.xml` and launch files are automatically ignored by `robotdiff-hook`.
-
-### External-Fork Verification Checklist (`.github/workflows/pr-robotdiff.yml`)
-
-An independent collaborator with a separate GitHub account can verify real external-fork isolation against `paneendrakumar0/robotdiff` cleanly (repository maintainers must approve first-time contributor workflow runs in the PR **Actions** tab):
-
-1. Fork `paneendrakumar0/robotdiff` on GitHub and clone your fork (`branch: test/fork-security-check` from `main`).
-2. **Test 1 (Benign diff + read-only isolation):** Edit `examples/six_dof_arm/v1.urdf` (for example, increase link mass by `+0.5` kg), commit, push to your fork, and open a PR against `paneendrakumar0/robotdiff:main` without editing `.github/workflows/`.
-   - Confirm `robotdiff-fork-check` runs under `pull_request` (while `robotdiff-same-repo-check` stays skipped).
-   - Check the **`Set up job` -> `GITHUB_TOKEN Permissions`** step shows read-only scope (`Contents: read`, no `write` grants) and secret masking/absence.
-   - Check logs report `Skipping asset-branch push on fork PR` and `Skipping PR comment update on fork PR` (no `robotdiff-assets` push, no upstream PR comment, no SARIF code-scanning alert upload).
-   - Download the **`robotdiff-report`** workflow artifact and verify it contains `pr_comment.md`, PNG/SVG ghost diffs, and `robotdiff.sarif`.
-3. **Test 2 (Unsafe Xacro & path confinement):** Add a temporary malicious test file `examples/six_dof_arm/malicious_fork_test.urdf.xacro` containing `${xacro.load_yaml('../../../../outside.yaml')}` or `${2**(10**7)}` and push a second commit to the fork PR.
-   - Confirm external ROS `xacro` CLI execution is disabled on fork PRs (`use_xacro_cli=False`) and the run fails closed with `XacroExpansionError` without leaking host files or credentials.
-4. Close the test fork PR without merging once verified.
 
 ## ROS 2, MoveIt & Xacro CI Usage
 
