@@ -7,6 +7,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import stat
 import subprocess
 import sys
@@ -118,7 +119,12 @@ def _repo_slug(repo_url: str) -> str:
         .removesuffix(".git")
         .strip("/")
     )
-    return _SAFE_SEGMENT_RE.sub("_", cleaned) or "repo"
+    slug = _SAFE_SEGMENT_RE.sub("_", cleaned) or "repo"
+    if len(slug) > 48:
+        digest = hashlib.sha256(cleaned.encode("utf-8")).hexdigest()[:8]
+        tail = slug[-39:].lstrip("_") or "repo"
+        return f"{tail}_{digest}"
+    return slug
 
 
 def _sparse_patterns(rep: ModelRepresentation) -> list[str]:
@@ -831,6 +837,34 @@ class ModelCache:
             if staged > int(self.last_fetch_stats.get("peak_staging_bytes", 0)):
                 self.last_fetch_stats["peak_staging_bytes"] = staged
         if proc.returncode != 0:
+            lower_err = stderr.lower()
+            sigxfsz = getattr(signal, "SIGXFSZ", 25)
+            rlimit_hit = (
+                os.name == "posix"
+                and fsize_limit_bytes is not None
+                and fsize_limit_bytes > 0
+                and (
+                    proc.returncode in (-sigxfsz, 128 + sigxfsz)
+                    or "file too large" in lower_err
+                    or "efbig" in lower_err
+                    or (
+                        "invalid index-pack output" in lower_err
+                        and (self.max_cache_bytes > 0 or self.max_model_bytes > 0)
+                    )
+                )
+            )
+            if rlimit_hit:
+                if self.max_cache_bytes > 0 and (
+                    self.max_model_bytes <= 0 or self.max_cache_bytes <= self.max_model_bytes
+                ):
+                    raise RobotDiffError(
+                        f"Git fetch hit RLIMIT_FSIZE ({fsize_limit_bytes} bytes); "
+                        f"exceeds cache budget of {self.max_cache_bytes} bytes"
+                    )
+                raise RobotDiffError(
+                    f"Git fetch hit RLIMIT_FSIZE ({fsize_limit_bytes} bytes); "
+                    f"exceeds max_model_bytes ({self.max_model_bytes})"
+                )
             raise RobotDiffError(f"git {' '.join(args[:2])} failed: {stderr[-500:].strip()}")
         return stdout.strip()
 
