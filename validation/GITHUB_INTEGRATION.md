@@ -37,11 +37,10 @@ The first Action run exposed an artifact packaging defect: `actions/upload-artif
   verifies fork-PR detection, disabled CLI execution, skipped asset pushes,
   and intact SARIF/artifact generation under simulated restricted fork tokens.
 
-### External fork-PR blocker
+### External cross-account fork-PR verification (PR #8)
 
-A genuine cross-account external fork PR was **not** executed live because
-`gh auth status` in this environment has credentials only for the repository
-owner (`paneendrakumar0`), with no independent second GitHub account available.
-This remains an explicit external environment blocker rather than an unverified
-claim.
+Live cross-account external fork execution was verified on 2026-12-30 via closed unmerged [PR #8](https://github.com/paneendrakumar0/robotdiff/pull/8) (`paneendrakumar976/robotdiff` -> `paneendrakumar0/robotdiff:main`) under [`.github/workflows/pr-robotdiff.yml`](../.github/workflows/pr-robotdiff.yml):
+
+- **Positive fork check ([run 52784924246](https://github.com/paneendrakumar0/robotdiff/actions/runs/52784924246)):** `robotdiff-fork-check` passed (`robotdiff-same-repo-check` skipped) with `GITHUB_TOKEN Permissions: Contents: read`, logged `Skipping asset-branch push on fork PR (read-only token scope); using workflow artifacts instead.` and `Skipping PR comment update on fork PR (GitHub API HTTP 403).`, left `robotdiff-assets` untouched (`6d59cc8`, 2026-12-17) and `0` bot comments on PR #8, and uploaded `robotdiff-report` (`120,650` B containing PNG, SVG, `pr_comment.md`, and `robotdiff.sarif`). Sibling CI run [52784924251](https://github.com/paneendrakumar0/robotdiff/actions/runs/52784924251) passed all `6/6` cross-platform jobs.
+- **Negative fork check ([run 52785969972](https://github.com/paneendrakumar0/robotdiff/actions/runs/52785969972)):** With `use_xacro_cli=False` and `Contents: read`, submitting out-of-workspace `xacro.load_yaml('../../../../robotdiff-test-canary.yaml')` failed closed with exit code `2` (`XacroExpansionError: xacro.load_yaml path escapes workspace or package root`). Sibling CI run [52785969970](https://github.com/paneendrakumar0/robotdiff/actions/runs/52785969970) passed all `6/6` jobs including `macos-15-intel`.
 

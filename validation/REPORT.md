@@ -155,10 +155,11 @@ and draft PR #3 ([run 51755921993](https://github.com/paneendrakumar0/robotdiff/
 [run 51758233209](https://github.com/paneendrakumar0/robotdiff/actions/runs/51758233209))
 validated Ubuntu 3.10–3.13, Windows 3.12, and `macos-15-intel` 3.12. Draft PR #2
 ([GITHUB_INTEGRATION.md](GITHUB_INTEGRATION.md)) verified failure gates, SARIF,
-sticky PR comments, inline PNG, and report artifact on same-repo PRs; fork-PR
-hardening (`contents: read`, disabled `use_xacro_cli` & branch pushes) is
-covered by unit tests while a live cross-account fork PR awaits a second
-GitHub account.
+sticky PR comments, inline PNG, and report artifact on same-repo PRs; cross-account
+external fork PR hardening (`Contents: read`, skipped asset pushes/PR comments,
+artifact generation, and fail-closed `use_xacro_cli=False` `xacro.load_yaml`
+rejection) was verified live in closed unmerged PR #8 (`52784924246`, `52785969972`)
+alongside `tests/test_security_and_action.py`.
 
 ## Related validation reports
 
