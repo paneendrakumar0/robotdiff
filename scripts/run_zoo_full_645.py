@@ -85,6 +85,8 @@ def _load_phase3_coverage(path: Path) -> dict[str, dict[str, Any]]:
 
 def _classify_download_error(exc: Exception) -> str:
     msg = str(exc).lower()
+    if "automatic download blocked for" in msg or "restricted asset:" in msg:
+        return "blocked_restricted_license"
     blocked_tokens = ("disallowed", "exceeds", "traversal", "symlink", "submodule", "budget")
     if any(tok in msg for tok in blocked_tokens):
         return "blocked_security_or_budget"

@@ -220,6 +220,18 @@ def test_full_corpus_runner_does_not_override_restricted_gate() -> None:
     assert not re.search(r"allow_restricted_downloads\s*=\s*True", source)
 
 
+def test_full_corpus_labels_license_block_separately(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    runner = runpy.run_path(str(ROOT / "scripts" / "run_zoo_full_645.py"))
+    classify = runner["_classify_download_error"]
+    assert classify(RobotDiffError("Automatic download blocked for 'dummy'")) == (
+        "blocked_restricted_license"
+    )
+    assert classify(RobotDiffError("model exceeds byte budget")) == "blocked_security_or_budget"
+
+
 def test_stage_prefetch_never_retrieves_restricted_entry(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
