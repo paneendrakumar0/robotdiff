@@ -34,7 +34,7 @@ uvx --from robotdiff robotdiff --help
 
 On Ubuntu installations with an externally managed system Python, use the virtual environment
 above or `uv tool install robotdiff`. Do not install into the system Python with `sudo pip`.
-On Windows, activate a virtual environment with `.venv\Scripts\activate`.
+On Windows PowerShell, activate a virtual environment with `.venv\Scripts\Activate.ps1`.
 
 Or install from source:
 
@@ -64,6 +64,23 @@ cat > example.urdf <<'URDF'
   </joint>
 </robot>
 URDF
+robotdiff example.urdf
+```
+
+Windows PowerShell uses this equivalent package-only example:
+
+<!-- package-only-quickstart-windows -->
+```powershell
+@'
+<robot name="example">
+  <link name="base"/>
+  <link name="tool"/>
+  <joint name="tool_mount" type="fixed">
+    <parent link="base"/><child link="tool"/>
+    <origin xyz="0.1 0 0"/>
+  </joint>
+</robot>
+'@ | Set-Content -Encoding utf8 example.urdf
 robotdiff example.urdf
 ```
 

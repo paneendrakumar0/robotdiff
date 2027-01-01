@@ -248,11 +248,20 @@ def test_release_claims_identify_historical_evidence() -> None:
 
 def test_package_only_quickstart_is_self_contained(tmp_path: Path) -> None:
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    match = re.search(r"<!-- package-only-quickstart -->\n```bash\n(.*?)\n```", readme, re.S)
+    if os.name == "nt":
+        match = re.search(
+            r"<!-- package-only-quickstart-windows -->\n```powershell\n(.*?)\n```",
+            readme,
+            re.S,
+        )
+        command = ["pwsh", "-NoProfile", "-NonInteractive", "-Command"]
+    else:
+        match = re.search(r"<!-- package-only-quickstart -->\n```bash\n(.*?)\n```", readme, re.S)
+        command = ["bash", "-e", "-c"]
     assert match, "README lacks a marked package-only quickstart"
     env = {**os.environ, "PATH": str(Path(sys.executable).parent) + os.pathsep + os.environ["PATH"]}
     result = subprocess.run(
-        ["bash", "-e", "-c", match.group(1)],
+        [*command, match.group(1)],
         cwd=tmp_path,
         capture_output=True,
         text=True,
