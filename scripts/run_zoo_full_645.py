@@ -311,7 +311,6 @@ def main() -> int:
         cache_dir=args.cache_dir,
         max_cache_mb=args.max_cache_mb,
         timeout_seconds=args.timeout,
-        allow_restricted_downloads=True,
     )
     lock_handle = _acquire_batch_lock(cache.root)
     try:
@@ -411,7 +410,7 @@ def _build_summary(
             "memory_mib_per_worker": args.memory_mib,
             "timeout_seconds_per_worker": args.timeout,
             "workers": args.workers,
-            "allow_restricted_downloads_in_benchmark": True,
+            "allow_restricted_downloads_in_benchmark": False,
             "default_cli_restricted_gate_enforced": True,
         },
         "total_representations_evaluated": len(rows),

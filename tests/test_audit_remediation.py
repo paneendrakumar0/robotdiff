@@ -1,0 +1,263 @@
+"""Regression cases established by the independent v1.5.0 audit."""
+
+from __future__ import annotations
+
+import json
+import math
+import os
+import re
+import runpy
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from robotdiff.analysis import compute_jacobian, sweep_workspace
+from robotdiff.coordinates import build_joint_coordinate_map
+from robotdiff.diff_engine import audit_model
+from robotdiff.exceptions import RobotDiffError
+from robotdiff.kinematics import compute_kinematics
+from robotdiff.models import JointType
+from robotdiff.parsers import load_robot
+from robotdiff.zoo.cache import ModelCache
+from robotdiff.zoo.schema import ModelRepresentation, ZooModelEntry
+
+ROOT = Path(__file__).resolve().parents[1]
+MIMIC = ROOT / "tests" / "fixtures" / "audit_mimic_chain.urdf"
+
+
+def test_auditor_mimic_jacobian_and_effort_at_100_poses() -> None:
+    model = load_robot(MIMIC)
+    rng = np.random.default_rng(20270101)
+    for q in rng.uniform(-0.6, 0.6, 100):
+        pose = {"j1": float(q)}
+        metrics = compute_jacobian(model, ee_link="ee", joint_positions=pose)
+        assert metrics is not None
+        assert metrics.active_joints == ["j1"]
+        expected = np.array(
+            [-math.sin(q) - 3 * math.sin(3 * q), 0, -math.cos(q) - 3 * math.cos(3 * q)]
+        )
+        assert np.allclose(metrics.jacobian[:3, 0], expected, atol=1e-9, rtol=0)
+        epsilon = 1e-6
+        plus = compute_kinematics(model, joint_positions={"j1": float(q + epsilon)})
+        minus = compute_kinematics(model, joint_positions={"j1": float(q - epsilon)})
+        finite_difference = (
+            plus.link_transforms["ee"][:3, 3] - minus.link_transforms["ee"][:3, 3]
+        ) / (2 * epsilon)
+        assert np.allclose(metrics.jacobian[:3, 0], finite_difference, atol=1e-8, rtol=0)
+
+    zero = compute_kinematics(model, joint_positions={"j1": 0.0})
+    assert zero.gravity_loads["j1"].torque_nm == pytest.approx(39.2266, abs=1e-6)
+    assert zero.gravity_loads["j1"].utilization_pct == pytest.approx(130.7553333333)
+    report = audit_model(model, joint_positions={"j1": 0.0})
+    assert any(r.code == "gravity_torque_exceeds_effort_limit" for r in report.regressions)
+
+
+@pytest.mark.parametrize(
+    ("multiplier", "offset", "nested", "branched", "joint_type"),
+    [
+        (2.0, 0.0, False, False, "revolute"),
+        (-1.5, 0.25, False, False, "revolute"),
+        (0.0, -0.2, False, False, "revolute"),
+        (1.5, 0.1, True, False, "revolute"),
+        (-2.0, 0.2, False, True, "revolute"),
+        (2.0, 0.05, False, False, "prismatic"),
+    ],
+)
+def test_mimic_mapping_jacobian_and_virtual_work_100_poses(
+    tmp_path: Path, multiplier: float, offset: float, nested: bool,
+    branched: bool, joint_type: str,
+) -> None:
+    axis = "0 0 1" if joint_type == "prismatic" else "0 1 0"
+    j2_parent = "base" if branched else "l1"
+    links = ['<link name="base"/>']
+    for name in ("l1", "l2", "l3"):
+        links.append(
+            f'<link name="{name}"><inertial><mass value="1"/>'
+            '<inertia ixx="0.01" iyy="0.01" izz="0.01" '
+            'ixy="0" ixz="0" iyz="0"/></inertial></link>'
+        )
+    joints = [
+        f'<joint name="j1" type="{joint_type}"><parent link="base"/>'
+        f'<child link="l1"/><axis xyz="{axis}"/>'
+        '<limit lower="-1" upper="1" effort="100" velocity="1"/></joint>',
+        f'<joint name="j2" type="{joint_type}"><parent link="{j2_parent}"/>'
+        f'<child link="l2"/><origin xyz="1 0 0"/><axis xyz="{axis}"/>'
+        f'<mimic joint="j1" multiplier="{multiplier}" offset="{offset}"/></joint>',
+    ]
+    if nested:
+        joints.append(
+            f'<joint name="j3" type="{joint_type}"><parent link="l2"/>'
+            f'<child link="l3"/><origin xyz="1 0 0"/><axis xyz="{axis}"/>'
+            '<mimic joint="j2" multiplier="-0.5" offset="0.3"/></joint>'
+        )
+    else:
+        joints.append('<joint name="j3" type="fixed"><parent link="l2"/>'
+                      '<child link="l3"/><origin xyz="1 0 0"/></joint>')
+    path = tmp_path / "coupled.urdf"
+    path.write_text('<robot name="coupled">' + "".join(links + joints) + '</robot>')
+    model = load_robot(path)
+    end = "l3"
+    rng = np.random.default_rng(20270101)
+    eps = 1e-6
+    gravity = np.array([0.0, 0.0, -9.80665])
+    for q in rng.uniform(-0.7, 0.7, 100):
+        pose = {"j1": float(q)}
+        mapping = build_joint_coordinate_map(model, pose)
+        assert mapping.positions["j2"] == pytest.approx(multiplier * q + offset)
+        if nested:
+            assert mapping.positions["j3"] == pytest.approx(
+                -0.5 * (multiplier * q + offset) + 0.3
+            )
+        plus = compute_kinematics(model, joint_positions={"j1": float(q + eps)})
+        minus = compute_kinematics(model, joint_positions={"j1": float(q - eps)})
+        metrics = compute_jacobian(model, ee_link=end, joint_positions=pose)
+        assert metrics is not None and metrics.active_joints == ["j1"]
+        derivative = (
+            plus.link_transforms[end][:3, 3] - minus.link_transforms[end][:3, 3]
+        ) / (2 * eps)
+        assert np.allclose(metrics.jacobian[:3, 0], derivative, atol=1e-8, rtol=0)
+        virtual_work = sum(
+            model.links[name].mass
+            * float(np.dot(gravity, (plus.link_com_world[name] - minus.link_com_world[name])))
+            / (2 * eps)
+            for name in model.links
+        )
+        center = compute_kinematics(model, joint_positions=pose)
+        assert center.gravity_loads["j1"].torque_nm == pytest.approx(
+            virtual_work, abs=1e-7
+        )
+        assert center.gravity_loads["j2"].effort_limit is None
+
+
+def test_mimic_invalid_graphs_and_overrides() -> None:
+    model = load_robot(MIMIC)
+    model.joints["j2"].mimic_joint = "missing"
+    with pytest.raises(RobotDiffError, match="missing master"):
+        compute_kinematics(model)
+    model.joints["j2"].mimic_joint = "j1"
+    model.joints["j1"].mimic_joint = "j2"
+    with pytest.raises(RobotDiffError, match="Cyclic mimic"):
+        compute_kinematics(model)
+    model.joints["j1"].mimic_joint = None
+    model.joints["j2"].joint_type = JointType.PRISMATIC
+    with pytest.raises(RobotDiffError, match="incompatible types"):
+        compute_kinematics(model)
+    model.joints["j2"].joint_type = JointType.REVOLUTE
+    with pytest.raises(RobotDiffError, match="override conflicts"):
+        compute_kinematics(model, joint_positions={"j1": 0.2, "j2": 0.0})
+    valid = compute_kinematics(model, joint_positions={"j1": 0.2, "j2": 0.4})
+    assert valid.link_transforms["ee"].shape == (4, 4)
+
+
+def test_mimic_workspace_peak_uses_master_effort() -> None:
+    model = load_robot(MIMIC)
+    samples = 100
+    sweep = sweep_workspace(model, samples=samples, seed=20270101, ee_link="ee")
+    draws = np.random.default_rng(20270101).uniform(-1, 1, size=(samples, 1))
+    reference = max(
+        abs(compute_kinematics(model, joint_positions={"j1": float(q[0])})
+            .gravity_loads["j1"].torque_nm)
+        for q in draws
+    )
+    assert sweep.joint_peaks["j1"].peak_abs_torque == pytest.approx(reference, abs=1e-8)
+
+
+def test_branch_master_without_direct_payload_still_reports_coupled_load() -> None:
+    model = load_robot(MIMIC)
+    model.joints["j2"].parent = "base"
+    model.links["arm"].mass = 0.0
+    pose = {"j1": 0.0}
+    kin = compute_kinematics(model, joint_positions=pose)
+    assert kin.gravity_loads["j1"].downstream_mass_kg == 0.0
+    assert kin.gravity_loads["j1"].torque_nm == pytest.approx(19.6133, abs=1e-6)
+    jac = compute_jacobian(model, ee_link="ee", joint_positions=pose)
+    assert jac is not None and jac.active_joints == ["j1"]
+    assert jac.jacobian[2, 0] == pytest.approx(-2.0)
+    audit = audit_model(model, joint_positions=pose)
+    assert any(load.joint_name == "j1" for load in audit.gravity_loads)
+    sweep = sweep_workspace(model, samples=100, seed=20270101, ee_link="ee")
+    assert sweep.joint_peaks["j1"].peak_abs_torque > 0
+
+
+def _restricted_entry() -> tuple[ZooModelEntry, ModelRepresentation]:
+    rep = ModelRepresentation(
+        id="audit_dummy@urdf",
+        format="urdf",
+        source_ecosystem="audit_fixture",
+        source_type="git",
+        repository="https://example.invalid/dummy.git",
+        revision="0" * 40,
+        entry_point="robot.urdf",
+        license="LicenseRef-Review",
+        auto_download_allowed=False,
+    )
+    entry = ZooModelEntry(
+        id="audit_dummy", name="Audit dummy", manufacturer="Audit", category="manipulator",
+        dof=0, variants=[], primary_format="urdf", representations=[rep],
+    )
+    return entry, rep
+
+
+def test_restricted_cache_is_gated_in_online_and_offline_modes(tmp_path: Path) -> None:
+    entry, rep = _restricted_entry()
+    cache = ModelCache(cache_dir=tmp_path)
+    _, slot_root = cache._slot_dir_and_key(rep)
+    slot_root.mkdir(parents=True)
+    (slot_root / "robot.urdf").write_text('<robot name="dummy"><link name="base"/></robot>')
+    for offline in (False, True):
+        with pytest.raises(RobotDiffError, match="^Automatic download blocked"):
+            cache.fetch(entry, rep, offline=offline)
+    assert (slot_root / "robot.urdf").is_file()
+    authorized = ModelCache(cache_dir=tmp_path, allow_restricted_downloads=True)
+    assert authorized.fetch(entry, rep, offline=True).entry_path == slot_root / "robot.urdf"
+
+
+def test_full_corpus_runner_does_not_override_restricted_gate() -> None:
+    source = (ROOT / "scripts" / "run_zoo_full_645.py").read_text(encoding="utf-8")
+    assert not re.search(r"allow_restricted_downloads\s*=\s*True", source)
+
+
+def test_stage_prefetch_never_retrieves_restricted_entry(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    entry, rep = _restricted_entry()
+
+    def forbidden(*args: object, **kwargs: object) -> None:
+        raise AssertionError("restricted upstream fetch was attempted")
+
+    runner = runpy.run_path(str(ROOT / "scripts" / "run_zoo_stages.py"))
+    prefetch = runner["_prefetch_stage_sources"]
+    monkeypatch.setitem(prefetch.__globals__, "_prefetch_git_slot", forbidden)
+    cache = ModelCache(cache_dir=tmp_path)
+    errors = prefetch([entry], cache=cache, all_formats=True, fetch_workers=1)
+    assert "Restricted asset" in errors[rep.id]
+
+
+def test_release_claims_identify_historical_evidence() -> None:
+    full = json.loads((ROOT / "validation" / "zoo_full_645_results.json").read_text())
+    numerical = json.loads((ROOT / "validation" / "zoo_numerical_100_results.json").read_text())
+    assert full["summary"]["git_commit"] != numerical["git_commit"]
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "historical benchmark" in readme.lower()
+    assert full["summary"]["git_commit"][:12] in readme
+    assert numerical["git_commit"][:12] in readme
+
+
+def test_package_only_quickstart_is_self_contained(tmp_path: Path) -> None:
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    match = re.search(r"<!-- package-only-quickstart -->\n```bash\n(.*?)\n```", readme, re.S)
+    assert match, "README lacks a marked package-only quickstart"
+    env = {**os.environ, "PATH": str(Path(sys.executable).parent) + os.pathsep + os.environ["PATH"]}
+    result = subprocess.run(
+        ["bash", "-e", "-c", match.group(1)],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        timeout=30,
+        env=env,
+    )
+    assert result.returncode == 0, result.stderr
+    assert "example" in result.stdout.lower()

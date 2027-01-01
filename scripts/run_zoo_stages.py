@@ -90,10 +90,14 @@ def _prefetch_stage_sources(
     fetch_cache._ensure_layout()
     git_groups: dict[str, tuple[str, str, Path, set[str]]] = {}
     other_reps: dict[str, tuple[ZooModelEntry, ModelRepresentation]] = {}
+    fetch_errors: dict[str, str] = {}
 
     for entry in entries:
         reps = entry.representations if all_formats else [entry.get_representation()]
         for rep in reps:
+            if not rep.auto_download_allowed:
+                fetch_errors[rep.id] = "Restricted asset: explicit authorization required"
+                continue
             if (skip_rep_ids and rep.id in skip_rep_ids) or (
                 skip_completed and _has_completed_evidence(rep)
             ):
@@ -108,8 +112,6 @@ def _prefetch_stage_sources(
                     grp[3].update(pats)
             else:
                 other_reps.setdefault(slot_key, (entry, rep))
-
-    fetch_errors: dict[str, str] = {}
 
     def _do_git(item: tuple[str, tuple[str, str, Path, set[str]]]) -> tuple[str, str | None]:
         key, (repo, rev, root, pats) = item
