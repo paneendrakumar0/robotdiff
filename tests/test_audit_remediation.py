@@ -295,6 +295,21 @@ def test_full_corpus_runner_does_not_override_restricted_gate() -> None:
     assert not re.search(r"allow_restricted_downloads\s*=\s*True", source)
 
 
+def test_full_corpus_resume_rejects_foreign_commit(tmp_path: Path) -> None:
+    checkpoint = tmp_path / "checkpoint.json"
+    checkpoint.write_text(json.dumps({
+        "summary": {"git_commit": "unrelated-commit"}, "results": [],
+    }), encoding="utf-8")
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "run_zoo_full_645.py"),
+         "--resume", "--cache-dir", str(tmp_path / "cache"),
+         "--output", str(checkpoint)],
+        capture_output=True, text=True, cwd=ROOT, check=False,
+    )
+    assert result.returncode != 0
+    assert "different commit" in result.stderr
+
+
 def test_full_corpus_labels_license_block_separately(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

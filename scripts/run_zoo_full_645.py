@@ -289,6 +289,9 @@ def main() -> int:
     parser.add_argument("--timeout", type=int, default=120)
     parser.add_argument("--memory-mib", type=int, default=4096)
     parser.add_argument("--workers", type=int, default=10)
+    parser.add_argument(
+        "--resume", action="store_true", help="Resume a same-commit batch checkpoint"
+    )
     parser.add_argument("--no-render", action="store_true")
     parser.add_argument("--update-registry", action="store_true")
     parser.add_argument(
@@ -302,6 +305,8 @@ def main() -> int:
         default=Path("validation/zoo_full_645_results.json"),
     )
     args = parser.parse_args()
+    if args.resume and args.update_registry:
+        parser.error("--resume cannot be combined with --update-registry")
 
     # Keep BLAS single-threaded in workers to respect bounded RLIMIT_AS memory limits.
     os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
@@ -323,9 +328,51 @@ def main() -> int:
         t_all = time.monotonic()
 
         all_rows: list[dict[str, Any]] = []
-        max_observed_cache_bytes = cache.status()["total_bytes"]
+        elapsed_prior = 0.0
+        if args.resume and args.output.is_file():
+            prior = json.loads(args.output.read_text(encoding="utf-8"))
+            prior_summary = prior["summary"]
+            all_rows = prior["results"]
+            if prior_summary.get("git_commit") != commit_sha:
+                raise ValueError("Cannot resume full-corpus results from a different commit")
+            prior_config = prior_summary.get("bounded_config", {})
+            expected_config = {
+                "max_cache_mb": args.max_cache_mb,
+                "memory_mib_per_worker": args.memory_mib,
+                "timeout_seconds_per_worker": args.timeout,
+                "workers": args.workers,
+                "batch_size": args.batch_size,
+            }
+            if any(prior_config.get(k) != v for k, v in expected_config.items()):
+                raise ValueError("Cannot resume full-corpus results with different resource limits")
+            if len(all_rows) % args.batch_size and len(all_rows) != len(all_pairs):
+                raise ValueError("Full-corpus checkpoint ends inside a batch")
+            expected_ids = [rep.id for _entry, rep in all_pairs[:len(all_rows)]]
+            if [row["representation_id"] for row in all_rows] != expected_ids:
+                raise ValueError("Full-corpus checkpoint does not match registry order")
+            started_utc = prior_summary["generated_utc"]
+            elapsed_prior = float(prior_summary["elapsed_seconds"])
 
-        for offset in range(0, len(all_pairs), args.batch_size):
+        # A partial checkpoint must never borrow historical registry statuses.
+        for entry in reg.models:
+            for rep in entry.representations:
+                rep.validation = RepresentationValidation()
+            entry.refresh_summary_fields()
+        restored = {row["representation_id"]: row for row in all_rows}
+        for entry in reg.models:
+            for rep in entry.representations:
+                if rep.id in restored:
+                    row = restored[rep.id]
+                    rep.validation.status = ValidationStatus(row["status"])
+                    rep.validation.metrics.actuated_dof = row.get("actuated_dof")
+            entry.refresh_summary_fields()
+        max_observed_cache_bytes = max(
+            cache.status()["total_bytes"],
+            int(prior_summary.get("max_observed_cache_bytes", 0))
+            if args.resume and args.output.is_file() else 0,
+        )
+
+        for offset in range(len(all_rows), len(all_pairs), args.batch_size):
             batch = all_pairs[offset : offset + args.batch_size]
             batch_rows = _evaluate_cached_batch(
                 batch,
@@ -351,7 +398,7 @@ def main() -> int:
                 f"[full645 {done_n}/{len(all_pairs)}] "
                 f"passed={ok_n} partial={part_n} "
                 f"cache={cur_cache_bytes / (1024 * 1024):.1f} MiB "
-                f"elapsed={time.monotonic() - t_all:.1f}s",
+                f"elapsed={elapsed_prior + time.monotonic() - t_all:.1f}s",
                 flush=True,
             )
 
@@ -360,7 +407,7 @@ def main() -> int:
                 rows=all_rows,
                 commit_sha=commit_sha,
                 started_utc=started_utc,
-                elapsed_s=round(time.monotonic() - t_all, 3),
+                elapsed_s=round(elapsed_prior + time.monotonic() - t_all, 3),
                 max_cache_bytes=max_observed_cache_bytes,
                 args=args,
             )
@@ -376,6 +423,15 @@ def main() -> int:
             assert not dups, dups
             save_registry(reg, reg.source_path)
 
+        summary = _build_summary(
+            reg=reg,
+            rows=all_rows,
+            commit_sha=commit_sha,
+            started_utc=started_utc,
+            elapsed_s=round(elapsed_prior + time.monotonic() - t_all, 3),
+            max_cache_bytes=max_observed_cache_bytes,
+            args=args,
+        )
         print("FULL645 SUMMARY:", json.dumps(summary, indent=2), flush=True)
     finally:
         lock_handle.close()
@@ -412,6 +468,7 @@ def _build_summary(
             "memory_mib_per_worker": args.memory_mib,
             "timeout_seconds_per_worker": args.timeout,
             "workers": args.workers,
+            "batch_size": args.batch_size,
             "allow_restricted_downloads_in_benchmark": False,
             "default_cli_restricted_gate_enforced": True,
         },

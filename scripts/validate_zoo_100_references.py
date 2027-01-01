@@ -451,13 +451,13 @@ def _write_markdown_report(payload: dict[str, Any], path: Path) -> None:
             "- **Floating-Base SE(3):** Sampled 100 random 3D translations in `[-1.5, 1.5]` m "
             "and uniform SO(3) rotations per eligible floating-base model against Pinocchio "
             "`JointModelFreeFlyer` and MuJoCo `<freejoint>` (`mj_rne(flg_acc=0)` gravity bias).",
-            "- **Coal (`3.0.3`):** Compares unshrunk Coal Box/Sphere/Cylinder/Capsule/Convex "
+            "- **Coal:** Compares unshrunk Coal Box/Sphere/Cylinder/Capsule/Convex "
             "shapes against RobotDiff `check_self_collisions` (`link.collisions or link.visuals`, "
             "`1e-5` m primitive shrink margin, clamped `>= 0` clearance). Derived tolerance "
             "`2.0e-4` m accounts for `2e-5` m shrink shift plus RobotDiff's `v^2 - dot(v, w) <= "
-            "1e-8 * max(v^2, 1.0)` GJK convergence band (~`1.4e-4` m near contact); 152/152 "
-            "clearance checks passed (worst `5.55e-5` m), while 9/152 models had 1–3 grazing "
-            "convex-hull collision boundary differences outside `2e-4` m.",
+            "1e-8 * max(v^2, 1.0)` GJK convergence band (~`1.4e-4` m near contact). "
+            "Actual pass and failure counts are reported in the tables above; collision "
+            "boundary disagreements remain failures.",
             "",
         ]
     )
