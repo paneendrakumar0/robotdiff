@@ -1,5 +1,9 @@
 # RobotDiff Model Zoo Validation Report
 
+> **Historical evidence:** The 645-representation outcome file cites commit
+> `2971c4258fce`, before the v1.5.1 candidate. Do not promote these physical
+> robot or representation counts to candidate-specific validation results.
+
 Date: 2026-12-30.
 This report records the single-commit **Phase 5 bounded 645-representation full-corpus validation**, updated cross-format benchmarks, and preserved historical baselines for the RobotDiff Model Zoo (**500 distinct physical robots**, **645 pinned description representations**).
 

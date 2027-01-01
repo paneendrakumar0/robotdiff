@@ -244,6 +244,12 @@ def test_release_claims_identify_historical_evidence() -> None:
     assert "historical benchmark" in readme.lower()
     assert full["summary"]["git_commit"][:12] in readme
     assert numerical["git_commit"][:12] in readme
+    for name in (
+        "REPORT.md", "COMPATIBILITY.md", "ZOO_REPORT.md", "NUMERICAL_REPORT_100.md",
+        "NUMERICAL_REPORT.md",
+    ):
+        report = (ROOT / "validation" / name).read_text(encoding="utf-8")
+        assert "**Historical evidence:**" in report
 
 
 def test_package_only_quickstart_is_self_contained(tmp_path: Path) -> None:

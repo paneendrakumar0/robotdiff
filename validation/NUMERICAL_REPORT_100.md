@@ -1,5 +1,9 @@
 # Phase 3 Independent Numerical Validation Report (100+ Robots)
 
+> **Historical evidence:** These independent reference results were measured at
+> commit `695634ed087c`, before the v1.5.1 candidate. The 124/111 counts are
+> not candidate-specific validation results.
+
 - **Generated UTC:** `2026-12-30T03:25:09.357846+00:00`
 - **Git commit:** `695634ed087c56f1ca6b9fa46bd53843e529d761`
 - **Permissively licensed corpus:** Yes (`auto_download_allowed=True` only)

@@ -1,5 +1,9 @@
 # Numerical Validation Summary Report
 
+> **Historical evidence:** The 124-robot reference run cites commit
+> `695634ed087c`; the cross-format run cites `594a154381b4`. Both predate the
+> v1.5.1 candidate. Their counts remain reproducible historical observations.
+
 Updated: 2026-12-30. Combines all Core PR #3 numerical reference suites with the Model Zoo **124-robot multi-engine validation** ([`zoo_numerical_100_results.json`](zoo_numerical_100_results.json), [`NUMERICAL_REPORT_100.md`](NUMERICAL_REPORT_100.md)) and post-Phase-5 cross-format benchmarks ([`zoo_cross_format_results.json`](zoo_cross_format_results.json)).
 
 Core machine-readable evidence files:
