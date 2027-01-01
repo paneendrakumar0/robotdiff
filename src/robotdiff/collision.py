@@ -482,23 +482,20 @@ def _origin_in_tetrahedron(
     c: NDArray[np.float64],
     d: NDArray[np.float64],
 ) -> bool:
-    for v0, v1, v2, opp in (
-        (a, b, c, d),
-        (a, c, d, b),
-        (a, d, b, c),
-        (b, d, c, a),
-    ):
-        normal = np.cross(v1 - v0, v2 - v0)
-        n_norm = float(np.linalg.norm(normal))
-        opp_norm = float(np.linalg.norm(opp - v0))
-        scale = n_norm * opp_norm
-        if scale < 1e-15:
-            return False
-        sign_opp = float(np.dot(normal, opp - v0))
-        if abs(sign_opp) <= 1e-9 * scale:
-            # Degenerate coplanar simplex cannot enclose 3D interior around origin.
-            return False
-        sign_origin = float(np.dot(normal, -v0))
-        if sign_opp * sign_origin < -1e-12 * scale:
-            return False
-    return True
+    # Test barycentric coordinates in one orientation. Face-sign products can
+    # underflow for an almost coplanar simplex and incorrectly accept a remote
+    # origin as enclosed (a false collision for separated mesh hulls).
+    u, v, w = a - d, b - d, c - d
+    cross_vw = np.cross(v, w)
+    det = float(np.dot(u, cross_vw))
+    scale = float(np.linalg.norm(u) * np.linalg.norm(v) * np.linalg.norm(w))
+    if scale == 0.0 or abs(det) <= 1e-12 * scale:
+        return False
+    target = -d
+    weights = (
+        float(np.dot(target, cross_vw)) / det,
+        float(np.dot(u, np.cross(target, w))) / det,
+        float(np.dot(u, np.cross(v, target))) / det,
+    )
+    last = 1.0 - sum(weights)
+    return all(-1e-10 <= value <= 1.0 + 1e-10 for value in (*weights, last))

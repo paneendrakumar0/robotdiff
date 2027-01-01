@@ -11,7 +11,7 @@ import trimesh
 from typer.testing import CliRunner
 
 from robotdiff.cli import app
-from robotdiff.collision import check_self_collisions
+from robotdiff.collision import _origin_in_tetrahedron, check_self_collisions
 from robotdiff.diff_engine import Severity, diff_models
 from robotdiff.formatters import format_json, format_markdown, format_terminal
 from robotdiff.models import (
@@ -275,6 +275,25 @@ def test_mesh_convex_hull_collision_and_ignore_pair(tmp_path: Path) -> None:
 
     res_ignored = check_self_collisions(model, ignore_pairs=[("b", "a")])
     assert res_ignored.colliding_pairs == []
+
+
+def test_nearly_coplanar_gjk_simplex_does_not_report_remote_collision() -> None:
+    # Captured Minkowski simplex from a Unitree G1 pose where Coal measured
+    # 0.03615 m clearance but the old face-sign test reported a collision.
+    vertices = np.array(
+        [
+            [0.080240485535, 0.070695233346, -0.036148726310],
+            [-0.000078725352, -0.000041137634, -0.036149888600],
+            [0.003079462142, -0.000741838663, -0.036149888600],
+            [-0.003061725481, 0.001171783359, -0.036149888600],
+        ]
+    )
+    assert not _origin_in_tetrahedron(*vertices)
+
+    enclosing = np.array(
+        [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0], [-1.0, -1.0, -1.0]]
+    )
+    assert _origin_in_tetrahedron(*enclosing)
 
 
 def test_cli_fails_on_new_self_collision(tmp_path: Path) -> None:
