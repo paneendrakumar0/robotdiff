@@ -6,12 +6,14 @@ import argparse
 import json
 import math
 import os
-import resource
 import time
 import warnings
 from copy import copy
 from pathlib import Path
 from typing import Any
+
+if os.name == "posix":
+    import resource
 
 for _blas_env in (
     "OPENBLAS_NUM_THREADS",
