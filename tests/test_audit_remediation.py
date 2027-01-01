@@ -317,6 +317,17 @@ def test_full_corpus_resume_rejects_foreign_commit(
         main()
 
 
+def test_full_corpus_equivalent_checkpoint_requires_real_ancestor(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    runner = runpy.run_path(str(ROOT / "scripts" / "run_zoo_full_645.py"))
+    equivalent = runner["_equivalent_packaged_source"]
+    head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    assert equivalent(head, head)
+    assert not equivalent("not-a-commit", head)
+
+
 def test_full_corpus_labels_license_block_separately(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -339,6 +350,34 @@ def test_full_corpus_fetch_has_wall_clock_limit(monkeypatch: pytest.MonkeyPatch)
     with pytest.raises(TimeoutError, match="wall-clock fetch limit"):
         runner["_fetch_with_deadline"](slow_cache, None, None, 0.02)
     assert time.monotonic() - started < 0.15
+
+
+def test_full_corpus_reuses_pinned_source_timeout(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    runner = runpy.run_path(str(ROOT / "scripts" / "run_zoo_full_645.py"))
+    evaluate = runner["_evaluate_cached_batch"]
+    entry, rep = _restricted_entry()
+    calls = 0
+
+    def timed_out(*_args: object) -> None:
+        nonlocal calls
+        calls += 1
+        raise TimeoutError("dummy source exceeded wall-clock fetch limit")
+
+    monkeypatch.setitem(evaluate.__globals__, "_fetch_with_deadline", timed_out)
+    source_timeouts: dict[str, str] = {}
+    rows = evaluate(
+        [(entry, rep), (entry, rep)], cache=ModelCache(cache_dir=tmp_path),
+        timeout_seconds=1, fetch_timeout_seconds=1, memory_mib=128, workers=1,
+        render_enabled=False, phase3_cov={}, source_timeouts=source_timeouts,
+    )
+    assert calls == 1
+    assert [r["download_status"] for r in rows] == [
+        "fetch_timeout", "source_fetch_timeout_inherited",
+    ]
+    assert all(r["status"] == "unresolved" for r in rows)
 
 
 def test_stage_prefetch_never_retrieves_restricted_entry(

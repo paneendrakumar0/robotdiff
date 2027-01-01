@@ -50,6 +50,21 @@ def _git_head() -> str:
     ).stdout.strip()
 
 
+def _equivalent_packaged_source(previous: str, current: str) -> bool:
+    """Permit checkpoint reuse only when shipped code and registry are unchanged."""
+    ancestor = subprocess.run(
+        ["git", "merge-base", "--is-ancestor", previous, current],
+        check=False, capture_output=True,
+    )
+    if ancestor.returncode != 0:
+        return False
+    changed = subprocess.run(
+        ["git", "diff", "--quiet", previous, current, "--", "src", "pyproject.toml", "uv.lock"],
+        check=False, capture_output=True,
+    )
+    return changed.returncode == 0
+
+
 def _load_phase3_coverage(path: Path) -> dict[str, dict[str, Any]]:
     if not path.is_file():
         return {}
@@ -128,6 +143,7 @@ def _evaluate_cached_batch(
     workers: int,
     render_enabled: bool,
     phase3_cov: dict[str, dict[str, Any]],
+    source_timeouts: dict[str, str],
 ) -> list[dict[str, Any]]:
     fetched_items: list[
         tuple[
@@ -143,11 +159,16 @@ def _evaluate_cached_batch(
     ] = []
 
     for entry, rep in batch:
-        _, slot_root = cache._slot_dir_and_key(rep)
+        slot_key, slot_root = cache._slot_dir_and_key(rep)
         was_cached = slot_root.is_dir() and (slot_root / rep.entry_point).is_file()
         expected_sha = rep.integrity.entry_sha256 if rep.integrity else None
         t_dl = time.monotonic()
+        inherited_timeout = slot_key in source_timeouts and not was_cached
         try:
+            if inherited_timeout:
+                raise TimeoutError(
+                    f"Pinned source fetch previously timed out: {source_timeouts[slot_key]}"
+                )
             cached = _fetch_with_deadline(cache, entry, rep, fetch_timeout_seconds)
             dl_elapsed = round(time.monotonic() - t_dl, 3)
             dl_status = "cached_reused" if was_cached else "downloaded"
@@ -163,13 +184,16 @@ def _evaluate_cached_batch(
             _ = dl_elapsed
         except Exception as exc:
             err_msg = f"{type(exc).__name__}: {exc}"
+            status = _classify_download_error(exc)
+            if status == "fetch_timeout" and not inherited_timeout:
+                source_timeouts[slot_key] = rep.id
             fetched_items.append(
                 (
                     entry,
                     rep,
                     None,
                     err_msg,
-                    _classify_download_error(exc),
+                    "source_fetch_timeout_inherited" if inherited_timeout else status,
                     0,
                     False,
                     expected_sha,
@@ -319,6 +343,10 @@ def main() -> int:
     parser.add_argument(
         "--resume", action="store_true", help="Resume a same-commit batch checkpoint"
     )
+    parser.add_argument(
+        "--allow-equivalent-checkpoint", action="store_true",
+        help="Accept an ancestor checkpoint only if packaged source and registry are unchanged",
+    )
     parser.add_argument("--no-render", action="store_true")
     parser.add_argument("--update-registry", action="store_true")
     parser.add_argument(
@@ -355,13 +383,21 @@ def main() -> int:
         t_all = time.monotonic()
 
         all_rows: list[dict[str, Any]] = []
+        source_timeouts: dict[str, str] = {}
         elapsed_prior = 0.0
         if args.resume and args.output.is_file():
             prior = json.loads(args.output.read_text(encoding="utf-8"))
             prior_summary = prior["summary"]
             all_rows = prior["results"]
-            if prior_summary.get("git_commit") != commit_sha:
+            previous_commit = prior_summary.get("git_commit")
+            if previous_commit != commit_sha and not (
+                args.allow_equivalent_checkpoint
+                and isinstance(previous_commit, str)
+                and _equivalent_packaged_source(previous_commit, commit_sha)
+            ):
                 raise ValueError("Cannot resume full-corpus results from a different commit")
+            for row in all_rows:
+                row.setdefault("benchmark_commit", previous_commit)
             prior_config = prior_summary.get("bounded_config", {})
             expected_config = {
                 "max_cache_mb": args.max_cache_mb,
@@ -393,6 +429,9 @@ def main() -> int:
                     row = restored[rep.id]
                     rep.validation.status = ValidationStatus(row["status"])
                     rep.validation.metrics.actuated_dof = row.get("actuated_dof")
+                    if row["download_status"] == "fetch_timeout":
+                        slot_key, _slot_root = cache._slot_dir_and_key(rep)
+                        source_timeouts[slot_key] = rep.id
             entry.refresh_summary_fields()
         max_observed_cache_bytes = max(
             cache.status()["total_bytes"],
@@ -411,7 +450,10 @@ def main() -> int:
                 workers=args.workers,
                 render_enabled=not args.no_render,
                 phase3_cov=phase3_cov,
+                source_timeouts=source_timeouts,
             )
+            for row in batch_rows:
+                row["benchmark_commit"] = commit_sha
             all_rows.extend(batch_rows)
             cur_cache_bytes = cache.status()["total_bytes"]
             if cur_cache_bytes > max_observed_cache_bytes:
@@ -490,6 +532,9 @@ def _build_summary(
     reg_summary = summarize_registry(reg)
     return {
         "git_commit": commit_sha,
+        "benchmark_execution_commits": dict(
+            Counter(row.get("benchmark_commit", commit_sha) for row in rows)
+        ),
         "generated_utc": started_utc,
         "elapsed_seconds": elapsed_s,
         "bounded_config": {
