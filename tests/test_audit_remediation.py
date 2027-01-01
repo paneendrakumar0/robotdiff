@@ -9,6 +9,7 @@ import re
 import runpy
 import subprocess
 import sys
+import time
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -295,19 +296,25 @@ def test_full_corpus_runner_does_not_override_restricted_gate() -> None:
     assert not re.search(r"allow_restricted_downloads\s*=\s*True", source)
 
 
-def test_full_corpus_resume_rejects_foreign_commit(tmp_path: Path) -> None:
+def test_full_corpus_resume_rejects_foreign_commit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
     checkpoint = tmp_path / "checkpoint.json"
     checkpoint.write_text(json.dumps({
         "summary": {"git_commit": "unrelated-commit"}, "results": [],
     }), encoding="utf-8")
-    result = subprocess.run(
-        [sys.executable, str(ROOT / "scripts" / "run_zoo_full_645.py"),
-         "--resume", "--cache-dir", str(tmp_path / "cache"),
-         "--output", str(checkpoint)],
-        capture_output=True, text=True, cwd=ROOT, check=False,
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    runner = runpy.run_path(str(ROOT / "scripts" / "run_zoo_full_645.py"))
+    main = runner["main"]
+    monkeypatch.setitem(
+        main.__globals__, "_acquire_batch_lock", lambda _root: SimpleNamespace(close=lambda: None)
     )
-    assert result.returncode != 0
-    assert "different commit" in result.stderr
+    monkeypatch.setattr(sys, "argv", [
+        "run_zoo_full_645.py", "--resume", "--cache-dir", str(tmp_path / "cache"),
+        "--output", str(checkpoint),
+    ])
+    with pytest.raises(ValueError, match="different commit"):
+        main()
 
 
 def test_full_corpus_labels_license_block_separately(
@@ -320,6 +327,18 @@ def test_full_corpus_labels_license_block_separately(
         "blocked_restricted_license"
     )
     assert classify(RobotDiffError("model exceeds byte budget")) == "blocked_security_or_budget"
+    assert classify(TimeoutError("fetch timed out")) == "fetch_timeout"
+
+
+@pytest.mark.skipif(os.name != "posix", reason="full-corpus runner requires POSIX timers")
+def test_full_corpus_fetch_has_wall_clock_limit(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    runner = runpy.run_path(str(ROOT / "scripts" / "run_zoo_full_645.py"))
+    slow_cache = SimpleNamespace(fetch=lambda *_args, **_kwargs: time.sleep(0.2))
+    started = time.monotonic()
+    with pytest.raises(TimeoutError, match="wall-clock fetch limit"):
+        runner["_fetch_with_deadline"](slow_cache, None, None, 0.02)
+    assert time.monotonic() - started < 0.15
 
 
 def test_stage_prefetch_never_retrieves_restricted_entry(

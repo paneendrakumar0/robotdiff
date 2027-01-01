@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import signal
 import subprocess
 import time
 from collections import Counter
@@ -85,6 +86,8 @@ def _load_phase3_coverage(path: Path) -> dict[str, dict[str, Any]]:
 
 def _classify_download_error(exc: Exception) -> str:
     msg = str(exc).lower()
+    if isinstance(exc, TimeoutError) or "wall-clock fetch limit" in msg:
+        return "fetch_timeout"
     if "automatic download blocked for" in msg or "restricted asset:" in msg:
         return "blocked_restricted_license"
     blocked_tokens = ("disallowed", "exceeds", "traversal", "symlink", "submodule", "budget")
@@ -93,11 +96,34 @@ def _classify_download_error(exc: Exception) -> str:
     return "failed"
 
 
+def _fetch_with_deadline(
+    cache: ModelCache, entry: ZooModelEntry, rep: ModelRepresentation,
+    timeout_seconds: int,
+) -> Any:
+    """Bound a network fetch even when a socket keeps delivering slow chunks."""
+    if os.name != "posix":
+        raise RuntimeError("The full-corpus runner requires POSIX fetch timers")
+    if timeout_seconds <= 0:
+        raise ValueError("fetch timeout must be positive")
+
+    def expire(_signum: int, _frame: Any) -> None:
+        raise TimeoutError(f"Fetch exceeded wall-clock fetch limit of {timeout_seconds}s")
+
+    previous_handler = signal.signal(signal.SIGALRM, expire)
+    previous_timer = signal.setitimer(signal.ITIMER_REAL, timeout_seconds)
+    try:
+        return cache.fetch(entry, rep, offline=False, verify_integrity=True)
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, *previous_timer)
+        signal.signal(signal.SIGALRM, previous_handler)
+
+
 def _evaluate_cached_batch(
     batch: list[tuple[ZooModelEntry, ModelRepresentation]],
     *,
     cache: ModelCache,
     timeout_seconds: int,
+    fetch_timeout_seconds: int,
     memory_mib: int,
     workers: int,
     render_enabled: bool,
@@ -122,7 +148,7 @@ def _evaluate_cached_batch(
         expected_sha = rep.integrity.entry_sha256 if rep.integrity else None
         t_dl = time.monotonic()
         try:
-            cached = cache.fetch(entry, rep, offline=False, verify_integrity=True)
+            cached = _fetch_with_deadline(cache, entry, rep, fetch_timeout_seconds)
             dl_elapsed = round(time.monotonic() - t_dl, 3)
             dl_status = "cached_reused" if was_cached else "downloaded"
             slot_bytes = _dir_size_bytes(cached.checkout_root)
@@ -287,6 +313,7 @@ def main() -> int:
     parser.add_argument("--max-cache-mb", type=int, default=8192)
     parser.add_argument("--batch-size", type=int, default=60)
     parser.add_argument("--timeout", type=int, default=120)
+    parser.add_argument("--fetch-timeout", type=int, default=120)
     parser.add_argument("--memory-mib", type=int, default=4096)
     parser.add_argument("--workers", type=int, default=10)
     parser.add_argument(
@@ -340,6 +367,7 @@ def main() -> int:
                 "max_cache_mb": args.max_cache_mb,
                 "memory_mib_per_worker": args.memory_mib,
                 "timeout_seconds_per_worker": args.timeout,
+                "fetch_timeout_seconds": args.fetch_timeout,
                 "workers": args.workers,
                 "batch_size": args.batch_size,
             }
@@ -378,6 +406,7 @@ def main() -> int:
                 batch,
                 cache=cache,
                 timeout_seconds=args.timeout,
+                fetch_timeout_seconds=args.fetch_timeout,
                 memory_mib=args.memory_mib,
                 workers=args.workers,
                 render_enabled=not args.no_render,
@@ -467,6 +496,7 @@ def _build_summary(
             "max_cache_mb": args.max_cache_mb,
             "memory_mib_per_worker": args.memory_mib,
             "timeout_seconds_per_worker": args.timeout,
+            "fetch_timeout_seconds": args.fetch_timeout,
             "workers": args.workers,
             "batch_size": args.batch_size,
             "allow_restricted_downloads_in_benchmark": False,
