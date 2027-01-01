@@ -13,6 +13,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+import yaml
 
 from robotdiff.analysis import compute_jacobian, sweep_workspace
 from robotdiff.coordinates import build_joint_coordinate_map
@@ -307,6 +308,12 @@ def test_release_claims_identify_historical_evidence() -> None:
     ):
         report = (ROOT / "validation" / name).read_text(encoding="utf-8")
         assert "**Historical evidence:**" in report
+
+
+def test_candidate_citation_version_has_no_unpublished_release_date() -> None:
+    citation = yaml.safe_load((ROOT / "CITATION.cff").read_text(encoding="utf-8"))
+    assert citation["version"] == "1.5.1"
+    assert "date-released" not in citation
 
 
 def test_package_only_quickstart_is_self_contained(tmp_path: Path) -> None:
