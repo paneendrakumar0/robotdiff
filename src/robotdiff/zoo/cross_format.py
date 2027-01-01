@@ -10,12 +10,42 @@ from typing import Any
 import numpy as np
 
 from robotdiff.analysis import compute_jacobian, find_default_ee_link
+from robotdiff.coordinates import JointCoordinateMap, build_joint_coordinate_map
 from robotdiff.kinematics import compute_kinematics
 from robotdiff.models import JointType, RobotModel
 from robotdiff.zoo.cache import CachedModel, load_cached_robot
 
 _ACTUATED_TYPES = frozenset({JointType.REVOLUTE, JointType.CONTINUOUS, JointType.PRISMATIC})
 _NORM_STRIP_RE = re.compile(r"(?:_link|_joint|_body|link_|joint_)+")
+
+
+def _project_reference_jacobian(
+    physical: np.ndarray,
+    independent: list[str],
+    coordinates: JointCoordinateMap,
+    columns: dict[str, int],
+) -> np.ndarray:
+    projected = np.zeros((physical.shape[0], len(independent)), dtype=np.float64)
+    for col, root in enumerate(independent):
+        for name, mapped_root in coordinates.roots.items():
+            if mapped_root == root and name in columns:
+                projected[:, col] += coordinates.multipliers[name] * physical[:, columns[name]]
+    return projected
+
+
+def _project_reference_gravity(
+    name: str,
+    coordinates: JointCoordinateMap,
+    columns: dict[str, int],
+    physical: np.ndarray,
+) -> float:
+    if name != coordinates.roots.get(name):
+        return float(physical[columns[name]]) if name in columns else 0.0
+    return sum(
+        coordinates.multipliers[joint] * float(physical[index])
+        for joint, index in columns.items()
+        if coordinates.roots.get(joint) == name
+    )
 
 
 def _canon_name(raw: str) -> str:
@@ -106,6 +136,7 @@ def compare_robot_models(
     pose_b: dict[str, float] = {}
     limit_diffs: list[float] = []
     matched_actuated: list[tuple[str, str]] = []
+    sampled_independent: list[tuple[str, str]] = []
     for ja_name, jb_name in joint_pairs:
         ja = model_a.joints[ja_name]
         jb = model_b.joints[jb_name]
@@ -118,12 +149,18 @@ def compare_robot_models(
                 and jb.upper is not None
             ):
                 limit_diffs.append(max(abs(ja.lower - jb.lower), abs(ja.upper - jb.upper)))
+            if ja.mimic_joint is not None or jb.mimic_joint is not None:
+                continue
+            sampled_independent.append((ja_name, jb_name))
+            if (
+                ja.lower is not None and ja.upper is not None
+                and jb.lower is not None and jb.upper is not None
+            ):
                 lo = max(ja.lower, jb.lower)
                 hi = min(ja.upper, jb.upper)
                 val = (
                     float(rng.uniform(lo + 0.1 * (hi - lo), hi - 0.1 * (hi - lo)))
-                    if hi > lo
-                    else 0.0
+                    if hi > lo else 0.0
                 )
             else:
                 val = float(rng.uniform(-0.3, 0.3))
@@ -150,7 +187,7 @@ def compare_robot_models(
             fk_rot_diffs_pose.append(_rotation_geodesic_deg(tp_a[:3, :3], tp_b[:3, :3]))
 
     gravity_diffs: list[float] = []
-    for ja_name, jb_name in matched_actuated:
+    for ja_name, jb_name in sampled_independent:
         ga = kin_ap.gravity_loads.get(ja_name)
         gb = kin_bp.gravity_loads.get(jb_name)
         if ga is not None and gb is not None:
@@ -207,6 +244,7 @@ def compare_robot_models(
             "actuated_dof_a": len(act_a),
             "actuated_dof_b": len(act_b),
             "matched_actuated_joints": len(matched_actuated),
+            "sampled_independent_joint_pairs": len(sampled_independent),
             "joint_limit_max_diff": round(max(limit_diffs), 6) if limit_diffs else None,
             "fk_zero_pose_max_pos_diff_m": round(max(fk_pos_diffs_zero, default=0.0), 6),
             "fk_zero_pose_max_rot_diff_deg": round(max(fk_rot_diffs_zero, default=0.0), 4),
@@ -264,11 +302,30 @@ def verify_against_mujoco(
     jac_errs: list[float] = []
     grav_errs: list[float] = []
 
-    actuated = [n for n, j in robot.joints.items() if j.joint_type in _ACTUATED_TYPES]
+    actuated = [
+        n for n, j in robot.joints.items()
+        if j.joint_type in _ACTUATED_TYPES and j.mimic_joint is None
+    ]
+    reference_columns = {
+        name: mj_model.jnt_dofadr[jid]
+        for name, joint in robot.joints.items()
+        if joint.joint_type in _ACTUATED_TYPES
+        and (jid := mujoco.mj_name2id(mj_model, mujoco.mjtObj.mjOBJ_JOINT, name)) >= 0
+    }
+    missing_mimic = [
+        name for name, joint in robot.joints.items()
+        if joint.mimic_joint is not None and name not in reference_columns
+    ]
+    if missing_mimic:
+        return {
+            "available": True, "reference": "MuJoCo",
+            "skipped": f"Mimic joints absent from reference coordinates: {missing_mimic}",
+        }
     ee = find_default_ee_link(robot)
 
     for _ in range(num_poses):
         positions: dict[str, float] = {}
+        mj_data.qpos[:] = mj_model.qpos0
         for jname in actuated:
             jnt = robot.joints[jname]
             if jnt.lower is not None and jnt.upper is not None and jnt.upper > jnt.lower:
@@ -280,8 +337,10 @@ def verify_against_mujoco(
             else:
                 val = float(rng.uniform(-math.pi / 2.0, math.pi / 2.0))
             positions[jname] = val
+        coordinates = build_joint_coordinate_map(robot, positions)
+        for jname, val in coordinates.positions.items():
             jid = mujoco.mj_name2id(mj_model, mujoco.mjtObj.mjOBJ_JOINT, jname)
-            if jid >= 0:
+            if jid >= 0 and jname in reference_columns:
                 mj_data.qpos[mj_model.jnt_qposadr[jid]] = val
 
         mujoco.mj_forward(mj_model, mj_data)
@@ -303,20 +362,20 @@ def verify_against_mujoco(
                 lin = np.zeros((3, mj_model.nv))
                 ang = np.zeros((3, mj_model.nv))
                 mujoco.mj_jacBody(mj_model, mj_data, lin, ang, bid)
-                cols = [
-                    mj_model.jnt_dofadr[mujoco.mj_name2id(mj_model, mujoco.mjtObj.mjOBJ_JOINT, n)]
-                    for n in jac.active_joints
-                    if mujoco.mj_name2id(mj_model, mujoco.mjtObj.mjOBJ_JOINT, n) >= 0
-                ]
-                if len(cols) == len(jac.active_joints):
-                    ref_jac = np.vstack((lin[:, cols], ang[:, cols]))
+                if all(name in reference_columns for name in jac.active_joints):
+                    ref_jac = _project_reference_jacobian(
+                        np.vstack((lin, ang)), jac.active_joints,
+                        coordinates, reference_columns,
+                    )
                     jac_errs.append(float(np.max(np.abs(jac.jacobian - ref_jac))))
 
         for jname in actuated:
             load = kin.gravity_loads.get(jname)
-            jid = mujoco.mj_name2id(mj_model, mujoco.mjtObj.mjOBJ_JOINT, jname)
-            if load is not None and jid >= 0:
-                grav_errs.append(abs(load.torque_nm + mj_data.qfrc_bias[mj_model.jnt_dofadr[jid]]))
+            if load is not None and jname in reference_columns:
+                ref_load = _project_reference_gravity(
+                    jname, coordinates, reference_columns, mj_data.qfrc_bias
+                )
+                grav_errs.append(abs(load.torque_nm + ref_load))
 
     metrics = {
         "mass_error_kg_max": max(mass_errs, default=0.0),
@@ -390,7 +449,23 @@ def verify_against_pinocchio(
         n
         for n, j in robot.joints.items()
         if j.joint_type in (JointType.REVOLUTE, JointType.PRISMATIC)
+        and j.mimic_joint is None
     ]
+    reference_columns = {
+        name: pin_model.idx_vs[pin_model.getJointId(name)]
+        for name, joint in robot.joints.items()
+        if joint.joint_type in (JointType.REVOLUTE, JointType.PRISMATIC)
+        and pin_model.existJointName(name)
+    }
+    missing_mimic = [
+        name for name, joint in robot.joints.items()
+        if joint.mimic_joint is not None and name not in reference_columns
+    ]
+    if missing_mimic:
+        return {
+            "available": True, "reference": "Pinocchio",
+            "skipped": f"Mimic joints absent from reference coordinates: {missing_mimic}",
+        }
     ee = find_default_ee_link(robot)
 
     for _ in range(num_poses):
@@ -407,6 +482,10 @@ def verify_against_pinocchio(
             else:
                 val = float(rng.uniform(-math.pi / 2.0, math.pi / 2.0))
             positions[jname] = val
+        coordinates = build_joint_coordinate_map(robot, positions)
+        for jname, val in coordinates.positions.items():
+            if jname not in reference_columns:
+                continue
             jid = pin_model.getJointId(jname)
             if jid > 0 and pin_model.joints[jid].nq == 1:
                 q[pin_model.idx_qs[jid]] = val
@@ -436,13 +515,18 @@ def verify_against_pinocchio(
                     _pin_body_frame_id(pin_model, pin, ee),
                     pin.ReferenceFrame.LOCAL_WORLD_ALIGNED,
                 )
-                cols = [pin_model.idx_vs[pin_model.getJointId(n)] for n in jac.active_joints]
-                jac_errs.append(float(np.max(np.abs(jac.jacobian - ref_jac[:, cols]))))
+                if all(name in reference_columns for name in jac.active_joints):
+                    projected = _project_reference_jacobian(
+                        ref_jac, jac.active_joints, coordinates, reference_columns
+                    )
+                    jac_errs.append(float(np.max(np.abs(jac.jacobian - projected))))
 
         for jname, load in kin.gravity_loads.items():
-            jid = pin_model.getJointId(jname)
-            if jid > 0:
-                grav_errs.append(abs(load.torque_nm + pin_grav[pin_model.idx_vs[jid]]))
+            if jname in reference_columns:
+                ref_load = _project_reference_gravity(
+                    jname, coordinates, reference_columns, pin_grav
+                )
+                grav_errs.append(abs(load.torque_nm + ref_load))
 
     metrics = {
         "mass_error_kg_max": max(mass_errs, default=0.0),

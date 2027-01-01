@@ -26,6 +26,11 @@ from robotdiff.kinematics import compute_kinematics
 from robotdiff.models import JointType
 from robotdiff.parsers import load_robot
 from robotdiff.zoo.cache import ModelCache
+from robotdiff.zoo.cross_format import (
+    _project_reference_gravity,
+    _project_reference_jacobian,
+    compare_robot_models,
+)
 from robotdiff.zoo.schema import ModelRepresentation, ZooModelEntry
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -58,6 +63,36 @@ def test_independent_pinocchio_projection_avoids_double_counting() -> None:
     assert namespace["_pin_gravity_load"](
         robot, fake_pin, physical_gravity, "j2"
     ) == pytest.approx(9.80665)
+
+
+def test_cross_format_mimic_pose_uses_independent_coordinates() -> None:
+    robot = load_robot(MIMIC)
+    compared = compare_robot_models(
+        robot, robot, robot_id="audit_mimic", rep_a_id="a", rep_b_id="b"
+    )
+    physical = compared["physical_comparison"]
+    assert physical["matched_actuated_joints"] == 2
+    assert physical["sampled_independent_joint_pairs"] == 1
+    assert physical["fk_sampled_pose_max_pos_diff_m"] == 0.0
+    assert physical["gravity_torque_max_diff_nm"] == 0.0
+
+
+def test_cross_format_reference_projection_applies_virtual_work_once() -> None:
+    robot = load_robot(MIMIC)
+    mapping = build_joint_coordinate_map(robot, {"j1": 0.0})
+    physical_jacobian = np.zeros((6, 2))
+    physical_jacobian[2] = [-2.0, -1.0]
+    projected = _project_reference_jacobian(
+        physical_jacobian, ["j1"], mapping, {"j1": 0, "j2": 1}
+    )
+    assert projected[2, 0] == pytest.approx(-4.0)
+    physical_gravity = np.array([-19.6133, -9.80665])
+    assert _project_reference_gravity(
+        "j1", mapping, {"j1": 0, "j2": 1}, physical_gravity
+    ) == pytest.approx(-39.2266)
+    assert _project_reference_gravity(
+        "j2", mapping, {"j1": 0, "j2": 1}, physical_gravity
+    ) == pytest.approx(-9.80665)
 
 
 def test_auditor_mimic_jacobian_and_effort_at_100_poses() -> None:
@@ -162,6 +197,12 @@ def test_mimic_mapping_jacobian_and_virtual_work_100_poses(
             virtual_work, abs=1e-7
         )
         assert center.gravity_loads["j2"].effort_limit is None
+
+    compared = compare_robot_models(
+        model, model, robot_id="coupled", rep_a_id="a", rep_b_id="b"
+    )
+    assert compared["physical_comparison"]["sampled_independent_joint_pairs"] == 1
+    assert compared["physical_comparison"]["fk_sampled_pose_max_pos_diff_m"] == 0.0
 
 
 def test_mimic_invalid_graphs_and_overrides() -> None:
