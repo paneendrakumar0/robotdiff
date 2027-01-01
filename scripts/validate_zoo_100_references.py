@@ -475,6 +475,8 @@ def main() -> int:
     parser.add_argument("--num-poses", type=int, default=100)
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--timeout", type=int, default=240)
+    parser.add_argument("--offline", action="store_true", help="Use only cached model assets")
+    parser.add_argument("--resume", action="store_true", help="Resume the same commit's checkpoint")
     parser.add_argument(
         "--output-json",
         type=Path,
@@ -491,6 +493,19 @@ def main() -> int:
     rep_items: list[tuple[ZooModelEntry, ModelRepresentation]] = [
         (model, rep) for model, reps in corpus for rep in reps
     ]
+    commit_sha = _git_head()
+    results_by_id: dict[str, dict[str, Any]] = {}
+    if args.resume and args.output_json.exists():
+        prior = json.loads(args.output_json.read_text(encoding="utf-8"))
+        if prior.get("git_commit") != commit_sha:
+            raise ValueError("Cannot resume reference results from a different commit")
+        if prior.get("requested_poses_per_robot") != args.num_poses:
+            raise ValueError("Cannot resume reference results with a different pose count")
+        selected_ids = {rep.id for _model, rep in rep_items}
+        results_by_id = {
+            row["representation_id"]: row for row in prior["results"]
+            if row["representation_id"] in selected_ids
+        }
     print(
         f"Selected {len(corpus)} unique physical robots ({len(rep_items)} representations)",
         flush=True,
@@ -504,21 +519,21 @@ def main() -> int:
     )
     fetch_errors: dict[str, str] = {}
     t_fetch0 = time.monotonic()
-    for idx, (model, rep) in enumerate(rep_items, start=1):
+    pending_items = [item for item in rep_items if item[1].id not in results_by_id]
+    for idx, (model, rep) in enumerate(pending_items, start=1):
         try:
-            cache.fetch(model, rep, offline=False, verify_integrity=True)
+            cache.fetch(model, rep, offline=args.offline, verify_integrity=True)
         except Exception as exc:
             fetch_errors[rep.id] = f"{type(exc).__name__}: {exc}"
             print(f"[prefetch {idx}/{len(rep_items)}] ERR {rep.id}: {exc}", flush=True)
         else:
-            if idx % 20 == 0 or idx == len(rep_items):
+            if idx % 20 == 0 or idx == len(pending_items):
                 print(
-                    f"[prefetch {idx}/{len(rep_items)}] cached in "
+                    f"[prefetch {idx}/{len(pending_items)}] cached in "
                     f"{time.monotonic() - t_fetch0:.1f}s",
                     flush=True,
                 )
 
-    results_by_id: dict[str, dict[str, Any]] = {}
     for rep_id, err in fetch_errors.items():
         results_by_id[rep_id] = {
             "representation_id": rep_id,
@@ -526,8 +541,7 @@ def main() -> int:
             "error": f"PrefetchError: {err}",
         }
 
-    runnable_reps = [rep.id for _m, rep in rep_items if rep.id not in fetch_errors]
-    commit_sha = _git_head()
+    runnable_reps = [rep.id for _m, rep in pending_items if rep.id not in fetch_errors]
     generated_utc = datetime.now(timezone.utc).isoformat()
 
     def _save_snapshot() -> dict[str, Any]:

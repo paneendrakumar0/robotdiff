@@ -10,6 +10,7 @@ import runpy
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -28,6 +29,34 @@ from robotdiff.zoo.schema import ModelRepresentation, ZooModelEntry
 
 ROOT = Path(__file__).resolve().parents[1]
 MIMIC = ROOT / "tests" / "fixtures" / "audit_mimic_chain.urdf"
+
+
+def test_independent_pinocchio_projection_avoids_double_counting() -> None:
+    """The external reference has physical columns; RobotDiff exposes independent ones."""
+    namespace = runpy.run_path(str(ROOT / "scripts" / "validate_zoo_100_worker.py"))
+    robot = load_robot(MIMIC)
+    names = list(robot.joints)
+    fake_pin = SimpleNamespace(
+        idx_vs=list(range(len(names))),
+        existJointName=lambda name: name in names,
+        getJointId=lambda name: names.index(name),
+    )
+    physical_jacobian = np.zeros((6, len(names)))
+    physical_gravity = np.zeros(len(names))
+    physical_jacobian[2, names.index("j1")] = -2.0
+    physical_jacobian[2, names.index("j2")] = -1.0
+    physical_gravity[names.index("j1")] = -19.6133
+    physical_gravity[names.index("j2")] = -9.80665
+    projected = namespace["_project_pin_jacobian"](
+        robot, fake_pin, physical_jacobian, ["j1"]
+    )
+    assert projected[2, 0] == pytest.approx(-4.0)
+    assert namespace["_pin_gravity_load"](
+        robot, fake_pin, physical_gravity, "j1"
+    ) == pytest.approx(39.2266)
+    assert namespace["_pin_gravity_load"](
+        robot, fake_pin, physical_gravity, "j2"
+    ) == pytest.approx(9.80665)
 
 
 def test_auditor_mimic_jacobian_and_effort_at_100_poses() -> None:
