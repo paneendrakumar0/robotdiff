@@ -16,8 +16,9 @@ import pytest
 
 from robotdiff.analysis import compute_jacobian, sweep_workspace
 from robotdiff.coordinates import build_joint_coordinate_map
-from robotdiff.diff_engine import audit_model
+from robotdiff.diff_engine import audit_model, diff_models
 from robotdiff.exceptions import RobotDiffError
+from robotdiff.impact import engineering_impact
 from robotdiff.kinematics import compute_kinematics
 from robotdiff.models import JointType
 from robotdiff.parsers import load_robot
@@ -180,6 +181,50 @@ def test_branch_master_without_direct_payload_still_reports_coupled_load() -> No
     assert any(load.joint_name == "j1" for load in audit.gravity_loads)
     sweep = sweep_workspace(model, samples=100, seed=20270101, ee_link="ee")
     assert sweep.joint_peaks["j1"].peak_abs_torque > 0
+
+
+def test_mimic_manipulability_matches_finite_difference_100_poses() -> None:
+    model = load_robot(ROOT / "tests" / "fixtures" / "audit_mimic_manipulability.urdf")
+    rng = np.random.default_rng(20270103)
+    observed: list[float] = []
+    eps = 1e-6
+    for values in rng.uniform(-0.5, 0.5, size=(100, 3)):
+        pose = dict(zip(("j1", "j2", "j3"), map(float, values), strict=True))
+        metrics = compute_jacobian(model, ee_link="ee", joint_positions=pose)
+        assert metrics is not None and metrics.active_joints == ["j1", "j2", "j3"]
+        columns = []
+        for name in metrics.active_joints:
+            plus = {**pose, name: pose[name] + eps}
+            minus = {**pose, name: pose[name] - eps}
+            p_plus = compute_kinematics(model, joint_positions=plus).link_transforms["ee"][:3, 3]
+            p_minus = compute_kinematics(model, joint_positions=minus).link_transforms["ee"][:3, 3]
+            columns.append((p_plus - p_minus) / (2 * eps))
+        reference = np.column_stack(columns)
+        reference_manipulability = math.sqrt(
+            max(0.0, float(np.linalg.det(reference @ reference.T)))
+        )
+        assert np.allclose(metrics.jacobian[:3], reference, atol=1e-8, rtol=0)
+        assert metrics.manipulability_trans == pytest.approx(
+            reference_manipulability, abs=1e-8
+        )
+        observed.append(reference_manipulability)
+    assert max(observed) > 0.01
+
+
+def test_engineering_impact_keeps_mimic_change_as_review_prompt() -> None:
+    import copy
+
+    old = load_robot(MIMIC)
+    new = copy.deepcopy(old)
+    new.joints["j2"].mimic_multiplier = 1.0
+    report = diff_models(old, new, joint_positions={"j1": 0.0})
+    master = next(d for d in report.gravity_diffs if d.joint_name == "j1")
+    assert master.torque_old == pytest.approx(39.2266)
+    assert master.torque_new == pytest.approx(29.41995)
+    impact = engineering_impact(report)
+    assert "j2" in impact["verified_structural_changes"]["modified_joints"]
+    assert impact["potential_engineering_consequences"]
+    assert "Physical safety has not been established." in impact["unsupported_conclusions"]
 
 
 def _restricted_entry() -> tuple[ZooModelEntry, ModelRepresentation]:
