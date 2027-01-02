@@ -17,18 +17,24 @@ Small XML or USD edits can quietly shift a robot's center of mass, overload join
 
 ## Installation
 
-Install RobotDiff (`v1.5.0`, Python `3.10+`, no ROS installation required) from PyPI:
+Install RobotDiff (Python `3.10+`, no ROS installation required) in a virtual environment:
 
 ```bash
-pip install robotdiff
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install robotdiff
 
 # Optional COLLADA (.dae) mesh geometry support:
-pip install "robotdiff[collada]"
+python -m pip install "robotdiff[collada]"
 
 # Or install / run with uv:
 uv tool install robotdiff
-uvx --from robotdiff robotdiff old.urdf new.urdf
+uvx --from robotdiff robotdiff --help
 ```
+
+On Ubuntu installations with an externally managed system Python, use the virtual environment
+above or `uv tool install robotdiff`. Do not install into the system Python with `sudo pip`.
+On Windows PowerShell, activate a virtual environment with `.venv\Scripts\Activate.ps1`.
 
 Or install from source:
 
@@ -42,7 +48,46 @@ For binary `.usd`/`.usdc` stages beyond ASCII `.usda`, install `usd-core` separa
 
 ---
 
-## Quick Start
+## Quick Start: installed package
+
+This small URDF is created locally, so no repository checkout or network model download is needed.
+
+<!-- package-only-quickstart -->
+```bash
+cat > example.urdf <<'URDF'
+<robot name="example">
+  <link name="base"/>
+  <link name="tool"/>
+  <joint name="tool_mount" type="fixed">
+    <parent link="base"/><child link="tool"/>
+    <origin xyz="0.1 0 0"/>
+  </joint>
+</robot>
+URDF
+robotdiff example.urdf
+```
+
+Windows PowerShell uses this equivalent package-only example:
+
+<!-- package-only-quickstart-windows -->
+```powershell
+@'
+<robot name="example">
+  <link name="base"/>
+  <link name="tool"/>
+  <joint name="tool_mount" type="fixed">
+    <parent link="base"/><child link="tool"/>
+    <origin xyz="0.1 0 0"/>
+  </joint>
+</robot>
+'@ | Set-Content -Encoding utf8 example.urdf
+robotdiff example.urdf
+```
+
+The following commands use the example files in a **source checkout**. Run the source installation
+steps above first, or provide paths to your own robot descriptions.
+
+## Source checkout examples
 
 ```bash
 # 1. Single-robot structural and physical health audit
@@ -101,10 +146,13 @@ Unsupported constructs are explicitly flagged rather than approximated—most no
 
 ## Measured Compatibility Summary
 
-Benchmarked across the pinned corpus without modifying upstream robot descriptions ([full corpus report](validation/ZOO_REPORT.md), [compatibility matrix](validation/COMPATIBILITY.md)):
+Historical benchmark results across the pinned corpus, without modifying upstream robot
+descriptions, are retained for reproducibility ([full corpus report](validation/ZOO_REPORT.md),
+[compatibility matrix](validation/COMPATIBILITY.md)). They were **not rerun at the v1.5.1
+candidate commit**; the counts below are not release-candidate validation claims.
 
-- **Full Corpus (`645` descriptions / `500` cataloged physical robots, commit `2971c42`):** **`226`** robots passed cleanly and **`179`** are partially supported (`405 / 500` operational robots; `312` passed + `209` partially supported across descriptions; `49` unsupported due to closed loops, zero-link macros, or screw/multi-model limits; `15` upstream-invalid; `60` missing external ROS dependencies or exceeding `250 MiB` storage caps; `0` crashes).
-- **Independent Multi-Engine Reference Validation ([`NUMERICAL_REPORT_100.md`](validation/NUMERICAL_REPORT_100.md)):** Evaluated **`124`** physical robots (`100` configurations each, `seed=20261228`) against **MuJoCo 4.2.0**, **Pinocchio 4.1.0**, and **Coal 3.0.3**, with **`111`** passing every applicable numerical metric and **`116`** multi-format pairs verified in cross-format checks.
+- **Full Corpus (`645` descriptions / `500` cataloged physical robots, commit `2971c4258fce`):** **`226`** robots passed cleanly and **`179`** were partially supported (`312` passed + `209` partially supported across descriptions; `49` unsupported, `15` upstream-invalid, `60` unresolved). This historical benchmark opted into restricted downloads; the v1.5.1 runner blocks them by default.
+- **Independent Multi-Engine Reference Validation (commit `695634ed087c`, [`NUMERICAL_REPORT_100.md`](validation/NUMERICAL_REPORT_100.md)):** **`124`** physical robots were evaluated (`100` configurations each, `seed=20261228`) against **MuJoCo 4.2.0**, **Pinocchio 4.1.0**, and **Coal 3.0.3**, with **`111`** passing every applicable numerical metric. The historical **`116`** multi-format pair comparison used commit `594a154381b4`.
 
 ---
 

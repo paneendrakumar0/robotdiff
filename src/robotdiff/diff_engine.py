@@ -649,7 +649,9 @@ def audit_model(
     attach_source_locations(regressions, model)
 
     gravity_loads = [
-        load for load in kin.gravity_loads.values() if load.downstream_mass_kg > _TOL
+        load
+        for load in kin.gravity_loads.values()
+        if load.downstream_mass_kg > _TOL or abs(load.torque_nm) > _TOL
     ]
 
     return AuditReport(

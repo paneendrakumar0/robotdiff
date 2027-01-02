@@ -2,6 +2,19 @@
 
 All notable changes to `robotdiff` are documented in this file.
 
+## [1.5.1] - release candidate, unpublished
+
+- Correct one-degree-of-freedom mimic-joint FK, Jacobian, static gravity,
+  effort-limit warnings, and sampled workspace peak loads using independent
+  joint coordinates. Invalid mimic references, cycles, incompatible joint types,
+  and inconsistent follower overrides now raise actionable errors.
+- Enforce the restricted-asset consent gate for online retrieval and offline
+  cache reuse. Full-corpus and staged benchmark scripts no longer bypass it.
+- Label older Model Zoo and independent-reference measurements as historical;
+  they are not v1.5.1 validation outcomes.
+- Add a package-only quickstart that works without a source checkout and explain
+  virtual-environment installation on externally managed Python systems.
+
 ## [1.5.0] - 2026-12-30
 
 ### Added & Fixed (Model Zoo & Final Engineering)

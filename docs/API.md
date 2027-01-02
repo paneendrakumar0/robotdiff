@@ -55,6 +55,16 @@ print(len(col.colliding_pairs), col.min_clearance_m)
 
 > **Note:** `sweep_workspace` estimates reach and peak gravity torques using deterministic pseudo-random sampling (`seed=42` by default). Treat sampled maxima as numerical estimates rather than global extrema proofs.
 
+For supported one-degree-of-freedom URDF mimic joints, supply positions for independent
+master joints. A follower uses its multiplier and offset, including nested mimic chains.
+An explicit follower position must agree with the derived value or evaluation raises an
+error. Revolute/continuous joints may mimic one another; prismatic joints may mimic
+prismatic joints. Missing references, cycles, and mixed linear/rotary mimic mechanisms
+raise an error rather than producing numerical results. `jac.active_joints`, master
+gravity loads, workspace peaks, and master effort utilization use independent coordinates.
+The physical follower's gravity load remains available in `kin.gravity_loads` for API
+compatibility, but it has no independent effort-limit utilization.
+
 ## Auditing, Diffing, and Policy Gates
 
 ```python

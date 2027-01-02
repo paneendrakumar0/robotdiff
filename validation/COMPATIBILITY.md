@@ -1,5 +1,10 @@
 # RobotDiff Compatibility Matrix & Known Limitations
 
+> **Historical evidence:** The corpus and cross-format measurements below cite
+> commits `2971c4258fce` and `594a154381b4`. Neither is the v1.5.1 candidate.
+> Format capability descriptions remain useful, but outcome counts are not
+> candidate-specific measurements until rerun.
+
 Updated: 2026-12-30. Combines the Core PR #3 capability baseline ([`manifest.json`](manifest.json), [`manifest_extra.json`](manifest_extra.json)) with the Model Zoo **645-representation full-corpus evaluation** (commit `2971c42`, cross-format commit `594a154`).
 
 ---

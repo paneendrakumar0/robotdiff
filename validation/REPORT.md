@@ -1,5 +1,9 @@
 # RobotDiff v1.5.0 validation evidence
 
+> **Historical evidence:** This report predates the v1.5.1 maintenance candidate.
+> Its outcomes have not been rerun on the v1.5.1 candidate and must not be
+> presented as candidate-specific compatibility or numerical results.
+
 Updated: 2026-12-27. This is a measured engineering report, not a release certificate.
 The original 100-entry pinned [`manifest.json`](manifest.json) is preserved. The
 [`results.json`](results.json) file contains all 100 worker outcomes;

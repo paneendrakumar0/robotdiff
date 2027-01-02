@@ -1,0 +1,22 @@
+<robot name="mimic_chain">
+  <link name="base"/>
+  <link name="arm"><inertial><mass value="0.001"/><inertia ixx="0.001" ixy="0" ixz="0" iyy="0.001" iyz="0" izz="0.001"/></inertial></link>
+  <link name="tip">
+    <inertial><origin xyz="1 0 0"/><mass value="1"/>
+      <inertia ixx="0.01" ixy="0" ixz="0" iyy="0.01" iyz="0" izz="0.01"/>
+    </inertial>
+  </link>
+  <link name="ee"/>
+  <joint name="j1" type="revolute"><parent link="base"/><child link="arm"/>
+    <origin xyz="0 0 0"/><axis xyz="0 1 0"/>
+    <limit lower="-1" upper="1" effort="30" velocity="1"/>
+  </joint>
+  <joint name="j2" type="revolute"><parent link="arm"/><child link="tip"/>
+    <origin xyz="1 0 0"/><axis xyz="0 1 0"/>
+    <limit lower="-2" upper="2" effort="30" velocity="1"/>
+    <mimic joint="j1" multiplier="2" offset="0"/>
+  </joint>
+  <joint name="j3" type="fixed"><parent link="tip"/><child link="ee"/>
+    <origin xyz="1 0 0"/>
+  </joint>
+</robot>

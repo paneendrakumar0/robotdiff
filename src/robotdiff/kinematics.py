@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 from collections import deque
 from collections.abc import Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import lru_cache
 from pathlib import Path
 
@@ -14,6 +14,7 @@ import trimesh
 from numpy.typing import ArrayLike, NDArray
 from scipy.spatial.transform import Rotation
 
+from robotdiff.coordinates import JointCoordinateMap, build_joint_coordinate_map
 from robotdiff.models import Geometry, GeometryKind, Joint, JointType, RobotModel
 from robotdiff.parsers._xml_utils import load_bounded_mesh, rotation_matrix_to_rpy
 
@@ -22,7 +23,7 @@ GRAVITY_VECTOR = np.array([0.0, 0.0, -9.80665], dtype=np.float64)
 
 @dataclass(slots=True)
 class JointGravityLoad:
-    """Static gravity torque (Nm) or force (N) at a 1-DOF actuated joint."""
+    """Static gravity load; a mimic follower has no independent effort utilization."""
 
     joint_name: str
     joint_type: JointType
@@ -179,6 +180,8 @@ def compute_kinematics(
             unreachable_links=list(model.links.keys()),
         )
 
+    coordinates = build_joint_coordinate_map(model, joint_positions)
+
     children_joints: dict[str, list[Joint]] = {name: [] for name in model.links}
     for joint in model.joints.values():
         if joint.parent in children_joints:
@@ -198,21 +201,7 @@ def compute_kinematics(
             if joint.child in link_transforms:
                 cycle_joints.append(joint.name)
                 continue
-            if joint_positions is not None and joint.name in joint_positions:
-                q = float(joint_positions[joint.name])
-            elif joint.mimic_joint is not None:
-                master_q = (
-                    float(joint_positions[joint.mimic_joint])
-                    if joint_positions is not None and joint.mimic_joint in joint_positions
-                    else (
-                        model.joints[joint.mimic_joint].default_q
-                        if joint.mimic_joint in model.joints
-                        else 0.0
-                    )
-                )
-                q = joint.mimic_multiplier * master_q + joint.mimic_offset
-            else:
-                q = joint.default_q
+            q = coordinates.positions[joint.name]
             t_origin = se3_from_xyz_rpy(joint.origin_xyz, joint.origin_rpy)
             t_joint_origin = t_parent @ t_origin
             t_motion = _joint_motion_transform(joint, q)
@@ -296,6 +285,7 @@ def compute_kinematics(
         tree_children=tree_children,
         joint_origin_transforms=joint_origin_transforms,
         link_com_world=link_com_world,
+        coordinates=coordinates,
     )
 
     sensor_poses: dict[str, SensorPose] = {}
@@ -363,6 +353,7 @@ def _compute_gravity_loads(
     tree_children: dict[str, list[str]],
     joint_origin_transforms: dict[str, NDArray[np.float64]],
     link_com_world: dict[str, NDArray[np.float64]],
+    coordinates: JointCoordinateMap,
 ) -> dict[str, JointGravityLoad]:
     descendant_cache: dict[str, list[str]] = {}
     loads: dict[str, JointGravityLoad] = {}
@@ -411,6 +402,34 @@ def _compute_gravity_loads(
             effort_limit=joint.effort,
             utilization_pct=float(util) if util is not None else None,
         )
+
+    physical_loads = loads.copy()
+    for name, load in physical_loads.items():
+        joint = model.joints[name]
+        if joint.mimic_joint is not None:
+            # Retain the physical-joint load for API compatibility, but it has
+            # no independent actuator or effort-limit utilization.
+            loads[name] = replace(load, effort_limit=None, utilization_pct=None)
+
+    for name, load in physical_loads.items():
+        root = coordinates.roots[name]
+        if root == name or root not in loads:
+            continue
+        master = loads[root]
+        loads[root] = replace(
+            master,
+            torque_nm=master.torque_nm + coordinates.multipliers[name] * load.torque_nm,
+        )
+
+    for name, load in list(loads.items()):
+        if model.joints[name].mimic_joint is not None:
+            continue
+        utilization = (
+            abs(load.torque_nm) / load.effort_limit * 100.0
+            if load.effort_limit is not None and load.effort_limit > 0.0
+            else None
+        )
+        loads[name] = replace(load, utilization_pct=utilization)
 
     return loads
 

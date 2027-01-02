@@ -6,12 +6,14 @@ import argparse
 import json
 import math
 import os
-import resource
 import time
 import warnings
 from copy import copy
 from pathlib import Path
 from typing import Any
+
+if os.name == "posix":
+    import resource
 
 for _blas_env in (
     "OPENBLAS_NUM_THREADS",
@@ -30,6 +32,7 @@ from robotdiff.collision import (  # noqa: E402
     _adjacent_and_fixed_cluster_pairs,
     check_self_collisions,
 )
+from robotdiff.coordinates import build_joint_coordinate_map  # noqa: E402
 from robotdiff.kinematics import (  # noqa: E402
     compute_kinematics,
     geometry_to_trimesh,
@@ -178,6 +181,41 @@ def _resolve_mimic_pose(robot: RobotModel, pose: dict[str, float]) -> dict[str, 
         if not changed:
             break
     return full
+
+
+def _project_pin_jacobian(
+    robot: RobotModel, pin_model: Any, full_jacobian: np.ndarray,
+    independent_joints: list[str],
+) -> np.ndarray:
+    """Compare independent coordinates by applying the physical mimic velocity map."""
+    mapping = build_joint_coordinate_map(robot)
+    projected = np.zeros((full_jacobian.shape[0], len(independent_joints)))
+    for column, root in enumerate(independent_joints):
+        for name, mapped_root in mapping.roots.items():
+            if mapped_root != root or not pin_model.existJointName(name):
+                continue
+            if robot.joints[name].joint_type not in _ACTUATED_1DOF:
+                continue
+            index = pin_model.idx_vs[pin_model.getJointId(name)]
+            projected[:, column] += mapping.multipliers[name] * full_jacobian[:, index]
+    return projected
+
+
+def _pin_gravity_load(
+    robot: RobotModel, pin_model: Any, physical_gravity: np.ndarray, name: str,
+) -> float:
+    """Return a generalized master load or the physical load of a follower."""
+    mapping = build_joint_coordinate_map(robot)
+    if robot.joints[name].mimic_joint is None:
+        return sum(
+            -mapping.multipliers[jname]
+            * float(physical_gravity[pin_model.idx_vs[pin_model.getJointId(jname)]])
+            for jname, root in mapping.roots.items()
+            if root == name and pin_model.existJointName(jname)
+            and robot.joints[jname].joint_type in _ACTUATED_1DOF
+        )
+    index = pin_model.idx_vs[pin_model.getJointId(name)]
+    return -float(physical_gravity[index])
 
 
 def _random_se3_pose(rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -462,20 +500,21 @@ def _run_pinocchio_check(
         if ee_jac_link and ee_jac_link in body_fids:
             jac_rd = compute_jacobian(robot, ee_link=ee_jac_link, kinematics=kin)
             if jac_rd is not None and jac_rd.active_joints:
-                cols = [pin_m.idx_vs[pin_m.getJointId(jn)] for jn in jac_rd.active_joints]
-                j_pin = pin.getFrameJacobian(
+                full_j_pin = pin.getFrameJacobian(
                     pin_m,
                     pin_d,
                     body_fids[ee_jac_link],
                     pin.ReferenceFrame.LOCAL_WORLD_ALIGNED,
-                )[:, cols]
+                )
+                j_pin = _project_pin_jacobian(
+                    robot, pin_m, full_j_pin, jac_rd.active_joints
+                )
                 jac_errs.append(float(np.max(np.abs(jac_rd.jacobian - j_pin))))
 
         for jname, gl in kin.gravity_loads.items():
             if not pin_m.existJointName(jname):
                 continue
-            iv = pin_m.idx_vs[pin_m.getJointId(jname)]
-            tau_pin = float(-pin_d.g[iv])
+            tau_pin = _pin_gravity_load(robot, pin_m, pin_d.g, jname)
             scale = max(1.0, abs(tau_pin))
             grav_errs.append(abs(gl.torque_nm - tau_pin) / scale)
 
@@ -535,19 +574,20 @@ def _run_pinocchio_check(
             if ee_jac_link and ee_jac_link in ff_fids:
                 jac_rd = compute_jacobian(mv_robot, ee_link=ee_jac_link, kinematics=mv_kin)
                 if jac_rd is not None and jac_rd.active_joints:
-                    cols_ff = [pin_ff.idx_vs[pin_ff.getJointId(jn)] for jn in jac_rd.active_joints]
-                    j_ff = pin.getFrameJacobian(
+                    full_j_ff = pin.getFrameJacobian(
                         pin_ff,
                         pd_ff,
                         ff_fids[ee_jac_link],
                         pin.ReferenceFrame.LOCAL_WORLD_ALIGNED,
-                    )[:, cols_ff]
+                    )
+                    j_ff = _project_pin_jacobian(
+                        mv_robot, pin_ff, full_j_ff, jac_rd.active_joints
+                    )
                     fb_jac.append(float(np.max(np.abs(jac_rd.jacobian - j_ff))))
             for jname, gl in mv_kin.gravity_loads.items():
                 if not pin_ff.existJointName(jname):
                     continue
-                iv_ff = pin_ff.idx_vs[pin_ff.getJointId(jname)]
-                tau_ff = float(-pd_ff.g[iv_ff])
+                tau_ff = _pin_gravity_load(mv_robot, pin_ff, pd_ff.g, jname)
                 fb_grav.append(abs(gl.torque_nm - tau_ff) / max(1.0, abs(tau_ff)))
 
         all_fb = fb_com + fb_inertia + fb_fk_pos + fb_fk_rot + fb_jac + fb_grav
@@ -1017,8 +1057,9 @@ def _run_coal_check(
             if b_list:
                 link_bvh[lname] = b_list
 
-    # RobotDiff GJK uses 1e-5 m shrink margin (up to 2e-5 m separation shift) and
-    # stops when v^2 - dot(v, w) <= 1e-8 * max(v^2, 1.0) -> ~1.4e-4 m near contact.
+    # Retain the predeclared 2e-4 m boundary band for comparison with prior
+    # runs. Primitive shrink can shift separation by up to 2e-5 m; the stricter
+    # GJK stopping rule may reduce, but has not independently bounded, the rest.
     clearance_tol = 2.0e-4
 
     req_dist = coal.DistanceRequest()
@@ -1109,7 +1150,7 @@ def _run_coal_check(
         clearance_errs,
         tolerance=clearance_tol,
         unit="m",
-        note="GJK separation tolerance (2e-5 m shrink shift + 1.4e-4 m GJK stopping band)",
+        note="Predeclared conservative 2e-4 m boundary band; includes primitive shrink",
     )
     pair_passed = pair_non_boundary_matches == non_boundary_total
     return {

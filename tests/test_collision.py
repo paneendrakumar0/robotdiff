@@ -11,7 +11,12 @@ import trimesh
 from typer.testing import CliRunner
 
 from robotdiff.cli import app
-from robotdiff.collision import check_self_collisions
+from robotdiff.collision import (
+    _geometry_to_convex_shape,
+    _gjk_distance,
+    _origin_in_tetrahedron,
+    check_self_collisions,
+)
 from robotdiff.diff_engine import Severity, diff_models
 from robotdiff.formatters import format_json, format_markdown, format_terminal
 from robotdiff.models import (
@@ -275,6 +280,51 @@ def test_mesh_convex_hull_collision_and_ignore_pair(tmp_path: Path) -> None:
 
     res_ignored = check_self_collisions(model, ignore_pairs=[("b", "a")])
     assert res_ignored.colliding_pairs == []
+
+
+def test_nearly_coplanar_gjk_simplex_does_not_report_remote_collision() -> None:
+    # Captured Minkowski simplex from a Unitree G1 pose where Coal measured
+    # 0.03615 m clearance but the old face-sign test reported a collision.
+    vertices = np.array(
+        [
+            [0.080240485535, 0.070695233346, -0.036148726310],
+            [-0.000078725352, -0.000041137634, -0.036149888600],
+            [0.003079462142, -0.000741838663, -0.036149888600],
+            [-0.003061725481, 0.001171783359, -0.036149888600],
+        ]
+    )
+    assert not _origin_in_tetrahedron(*vertices)
+
+    enclosing = np.array(
+        [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0], [-1.0, -1.0, -1.0]]
+    )
+    assert _origin_in_tetrahedron(*enclosing)
+
+
+def test_gjk_does_not_stop_before_detecting_shallow_box_penetration() -> None:
+    # Independent Coal reports 0.3354 mm penetration. The old absolute GJK
+    # stopping threshold returned a positive clearance of 2.43 micrometers.
+    transform_a = np.array(
+        [
+            [0.992214324917, 0.106633686631, -0.064342756423, 0.0],
+            [-0.111762002503, 0.990328841328, -0.082207303992, 0.0],
+            [0.054954419524, 0.088758339938, 0.994536057097, 0.0],
+            [0.0, 0.0, 0.0, 1.0],
+        ]
+    )
+    transform_b = np.array(
+        [
+            [0.997270172633, 0.048622509233, -0.055570265183, -0.021325757716],
+            [-0.046519810320, 0.998174151688, 0.038526226765, 0.036599762152],
+            [0.057342044125, -0.035835938621, 0.997711218479, 0.013333223821],
+            [0.0, 0.0, 0.0, 1.0],
+        ]
+    )
+    box = Geometry(kind=GeometryKind.BOX, size=(0.1, 0.1, 0.01))
+    shape_a = _geometry_to_convex_shape(box, transform_a)
+    shape_b = _geometry_to_convex_shape(box, transform_b)
+    assert shape_a is not None and shape_b is not None
+    assert _gjk_distance(shape_a, shape_b) == (True, 0.0)
 
 
 def test_cli_fails_on_new_self_collision(tmp_path: Path) -> None:

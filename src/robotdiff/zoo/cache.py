@@ -569,6 +569,17 @@ class ModelCache:
             "enforcement_mechanism": "offline_cache" if offline_mode else "none",
         }
 
+        if not getattr(rep, "auto_download_allowed", True) and not self.allow_restricted_downloads:
+            reason = (
+                getattr(rep, "download_restriction", None)
+                or rep.license_blocker
+                or "Upstream license/asset rights remain unverified or restrict auto-download"
+            )
+            raise RobotDiffError(
+                f"Automatic download blocked for '{rep.id}': {reason}. "
+                "Use --accept-restricted-license only if upstream terms authorize your use."
+            )
+
         if offline_mode:
             if not slot_root.is_dir():
                 raise RobotDiffError(
@@ -582,18 +593,6 @@ class ModelCache:
                     f"Cached entry point missing for '{rep.id}' in offline mode: '{entry_path}'"
                 )
         else:
-            if not getattr(rep, "auto_download_allowed", True) and (
-                not self.allow_restricted_downloads
-            ):
-                reason = (
-                    getattr(rep, "download_restriction", None)
-                    or rep.license_blocker
-                    or "Upstream license/asset rights remain unverified or restrict auto-download"
-                )
-                raise RobotDiffError(
-                    f"Automatic download blocked for '{rep.id}': {reason}. "
-                    "Use --accept-restricted-license only if upstream terms authorize your use."
-                )
             self._ensure_layout()
             self._validate_remote_url(rep.repository)
             self._check_disk_headroom(self.staging_root)

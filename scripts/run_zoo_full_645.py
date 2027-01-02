@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import signal
 import subprocess
 import time
 from collections import Counter
@@ -49,6 +50,21 @@ def _git_head() -> str:
     ).stdout.strip()
 
 
+def _equivalent_packaged_source(previous: str, current: str) -> bool:
+    """Permit checkpoint reuse only when shipped code and registry are unchanged."""
+    ancestor = subprocess.run(
+        ["git", "merge-base", "--is-ancestor", previous, current],
+        check=False, capture_output=True,
+    )
+    if ancestor.returncode != 0:
+        return False
+    changed = subprocess.run(
+        ["git", "diff", "--quiet", previous, current, "--", "src", "pyproject.toml", "uv.lock"],
+        check=False, capture_output=True,
+    )
+    return changed.returncode == 0
+
+
 def _load_phase3_coverage(path: Path) -> dict[str, dict[str, Any]]:
     if not path.is_file():
         return {}
@@ -85,10 +101,36 @@ def _load_phase3_coverage(path: Path) -> dict[str, dict[str, Any]]:
 
 def _classify_download_error(exc: Exception) -> str:
     msg = str(exc).lower()
+    if isinstance(exc, TimeoutError) or "wall-clock fetch limit" in msg:
+        return "fetch_timeout"
+    if "automatic download blocked for" in msg or "restricted asset:" in msg:
+        return "blocked_restricted_license"
     blocked_tokens = ("disallowed", "exceeds", "traversal", "symlink", "submodule", "budget")
     if any(tok in msg for tok in blocked_tokens):
         return "blocked_security_or_budget"
     return "failed"
+
+
+def _fetch_with_deadline(
+    cache: ModelCache, entry: ZooModelEntry, rep: ModelRepresentation,
+    timeout_seconds: int,
+) -> Any:
+    """Bound a network fetch even when a socket keeps delivering slow chunks."""
+    if os.name != "posix":
+        raise RuntimeError("The full-corpus runner requires POSIX fetch timers")
+    if timeout_seconds <= 0:
+        raise ValueError("fetch timeout must be positive")
+
+    def expire(_signum: int, _frame: Any) -> None:
+        raise TimeoutError(f"Fetch exceeded wall-clock fetch limit of {timeout_seconds}s")
+
+    previous_handler = signal.signal(signal.SIGALRM, expire)
+    previous_timer = signal.setitimer(signal.ITIMER_REAL, timeout_seconds)
+    try:
+        return cache.fetch(entry, rep, offline=False, verify_integrity=True)
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, *previous_timer)
+        signal.signal(signal.SIGALRM, previous_handler)
 
 
 def _evaluate_cached_batch(
@@ -96,10 +138,12 @@ def _evaluate_cached_batch(
     *,
     cache: ModelCache,
     timeout_seconds: int,
+    fetch_timeout_seconds: int,
     memory_mib: int,
     workers: int,
     render_enabled: bool,
     phase3_cov: dict[str, dict[str, Any]],
+    source_timeouts: dict[str, str],
 ) -> list[dict[str, Any]]:
     fetched_items: list[
         tuple[
@@ -115,12 +159,17 @@ def _evaluate_cached_batch(
     ] = []
 
     for entry, rep in batch:
-        _, slot_root = cache._slot_dir_and_key(rep)
+        slot_key, slot_root = cache._slot_dir_and_key(rep)
         was_cached = slot_root.is_dir() and (slot_root / rep.entry_point).is_file()
         expected_sha = rep.integrity.entry_sha256 if rep.integrity else None
         t_dl = time.monotonic()
+        inherited_timeout = slot_key in source_timeouts and not was_cached
         try:
-            cached = cache.fetch(entry, rep, offline=False, verify_integrity=True)
+            if inherited_timeout:
+                raise TimeoutError(
+                    f"Pinned source fetch previously timed out: {source_timeouts[slot_key]}"
+                )
+            cached = _fetch_with_deadline(cache, entry, rep, fetch_timeout_seconds)
             dl_elapsed = round(time.monotonic() - t_dl, 3)
             dl_status = "cached_reused" if was_cached else "downloaded"
             slot_bytes = _dir_size_bytes(cached.checkout_root)
@@ -135,13 +184,16 @@ def _evaluate_cached_batch(
             _ = dl_elapsed
         except Exception as exc:
             err_msg = f"{type(exc).__name__}: {exc}"
+            status = _classify_download_error(exc)
+            if status == "fetch_timeout" and not inherited_timeout:
+                source_timeouts[slot_key] = rep.id
             fetched_items.append(
                 (
                     entry,
                     rep,
                     None,
                     err_msg,
-                    _classify_download_error(exc),
+                    "source_fetch_timeout_inherited" if inherited_timeout else status,
                     0,
                     False,
                     expected_sha,
@@ -285,8 +337,16 @@ def main() -> int:
     parser.add_argument("--max-cache-mb", type=int, default=8192)
     parser.add_argument("--batch-size", type=int, default=60)
     parser.add_argument("--timeout", type=int, default=120)
+    parser.add_argument("--fetch-timeout", type=int, default=120)
     parser.add_argument("--memory-mib", type=int, default=4096)
     parser.add_argument("--workers", type=int, default=10)
+    parser.add_argument(
+        "--resume", action="store_true", help="Resume a same-commit batch checkpoint"
+    )
+    parser.add_argument(
+        "--allow-equivalent-checkpoint", action="store_true",
+        help="Accept an ancestor checkpoint only if packaged source and registry are unchanged",
+    )
     parser.add_argument("--no-render", action="store_true")
     parser.add_argument("--update-registry", action="store_true")
     parser.add_argument(
@@ -300,6 +360,8 @@ def main() -> int:
         default=Path("validation/zoo_full_645_results.json"),
     )
     args = parser.parse_args()
+    if args.resume and args.update_registry:
+        parser.error("--resume cannot be combined with --update-registry")
 
     # Keep BLAS single-threaded in workers to respect bounded RLIMIT_AS memory limits.
     os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
@@ -311,7 +373,6 @@ def main() -> int:
         cache_dir=args.cache_dir,
         max_cache_mb=args.max_cache_mb,
         timeout_seconds=args.timeout,
-        allow_restricted_downloads=True,
     )
     lock_handle = _acquire_batch_lock(cache.root)
     try:
@@ -322,19 +383,77 @@ def main() -> int:
         t_all = time.monotonic()
 
         all_rows: list[dict[str, Any]] = []
-        max_observed_cache_bytes = cache.status()["total_bytes"]
+        source_timeouts: dict[str, str] = {}
+        elapsed_prior = 0.0
+        if args.resume and args.output.is_file():
+            prior = json.loads(args.output.read_text(encoding="utf-8"))
+            prior_summary = prior["summary"]
+            all_rows = prior["results"]
+            previous_commit = prior_summary.get("git_commit")
+            if previous_commit != commit_sha and not (
+                args.allow_equivalent_checkpoint
+                and isinstance(previous_commit, str)
+                and _equivalent_packaged_source(previous_commit, commit_sha)
+            ):
+                raise ValueError("Cannot resume full-corpus results from a different commit")
+            for row in all_rows:
+                row.setdefault("benchmark_commit", previous_commit)
+            prior_config = prior_summary.get("bounded_config", {})
+            expected_config = {
+                "max_cache_mb": args.max_cache_mb,
+                "memory_mib_per_worker": args.memory_mib,
+                "timeout_seconds_per_worker": args.timeout,
+                "fetch_timeout_seconds": args.fetch_timeout,
+                "workers": args.workers,
+                "batch_size": args.batch_size,
+            }
+            if any(prior_config.get(k) != v for k, v in expected_config.items()):
+                raise ValueError("Cannot resume full-corpus results with different resource limits")
+            if len(all_rows) % args.batch_size and len(all_rows) != len(all_pairs):
+                raise ValueError("Full-corpus checkpoint ends inside a batch")
+            expected_ids = [rep.id for _entry, rep in all_pairs[:len(all_rows)]]
+            if [row["representation_id"] for row in all_rows] != expected_ids:
+                raise ValueError("Full-corpus checkpoint does not match registry order")
+            started_utc = prior_summary["generated_utc"]
+            elapsed_prior = float(prior_summary["elapsed_seconds"])
 
-        for offset in range(0, len(all_pairs), args.batch_size):
+        # A partial checkpoint must never borrow historical registry statuses.
+        for entry in reg.models:
+            for rep in entry.representations:
+                rep.validation = RepresentationValidation()
+            entry.refresh_summary_fields()
+        restored = {row["representation_id"]: row for row in all_rows}
+        for entry in reg.models:
+            for rep in entry.representations:
+                if rep.id in restored:
+                    row = restored[rep.id]
+                    rep.validation.status = ValidationStatus(row["status"])
+                    rep.validation.metrics.actuated_dof = row.get("actuated_dof")
+                    if row["download_status"] == "fetch_timeout":
+                        slot_key, _slot_root = cache._slot_dir_and_key(rep)
+                        source_timeouts[slot_key] = rep.id
+            entry.refresh_summary_fields()
+        max_observed_cache_bytes = max(
+            cache.status()["total_bytes"],
+            int(prior_summary.get("max_observed_cache_bytes", 0))
+            if args.resume and args.output.is_file() else 0,
+        )
+
+        for offset in range(len(all_rows), len(all_pairs), args.batch_size):
             batch = all_pairs[offset : offset + args.batch_size]
             batch_rows = _evaluate_cached_batch(
                 batch,
                 cache=cache,
                 timeout_seconds=args.timeout,
+                fetch_timeout_seconds=args.fetch_timeout,
                 memory_mib=args.memory_mib,
                 workers=args.workers,
                 render_enabled=not args.no_render,
                 phase3_cov=phase3_cov,
+                source_timeouts=source_timeouts,
             )
+            for row in batch_rows:
+                row["benchmark_commit"] = commit_sha
             all_rows.extend(batch_rows)
             cur_cache_bytes = cache.status()["total_bytes"]
             if cur_cache_bytes > max_observed_cache_bytes:
@@ -350,7 +469,7 @@ def main() -> int:
                 f"[full645 {done_n}/{len(all_pairs)}] "
                 f"passed={ok_n} partial={part_n} "
                 f"cache={cur_cache_bytes / (1024 * 1024):.1f} MiB "
-                f"elapsed={time.monotonic() - t_all:.1f}s",
+                f"elapsed={elapsed_prior + time.monotonic() - t_all:.1f}s",
                 flush=True,
             )
 
@@ -359,7 +478,7 @@ def main() -> int:
                 rows=all_rows,
                 commit_sha=commit_sha,
                 started_utc=started_utc,
-                elapsed_s=round(time.monotonic() - t_all, 3),
+                elapsed_s=round(elapsed_prior + time.monotonic() - t_all, 3),
                 max_cache_bytes=max_observed_cache_bytes,
                 args=args,
             )
@@ -375,6 +494,15 @@ def main() -> int:
             assert not dups, dups
             save_registry(reg, reg.source_path)
 
+        summary = _build_summary(
+            reg=reg,
+            rows=all_rows,
+            commit_sha=commit_sha,
+            started_utc=started_utc,
+            elapsed_s=round(elapsed_prior + time.monotonic() - t_all, 3),
+            max_cache_bytes=max_observed_cache_bytes,
+            args=args,
+        )
         print("FULL645 SUMMARY:", json.dumps(summary, indent=2), flush=True)
     finally:
         lock_handle.close()
@@ -404,14 +532,19 @@ def _build_summary(
     reg_summary = summarize_registry(reg)
     return {
         "git_commit": commit_sha,
+        "benchmark_execution_commits": dict(
+            Counter(row.get("benchmark_commit", commit_sha) for row in rows)
+        ),
         "generated_utc": started_utc,
         "elapsed_seconds": elapsed_s,
         "bounded_config": {
             "max_cache_mb": args.max_cache_mb,
             "memory_mib_per_worker": args.memory_mib,
             "timeout_seconds_per_worker": args.timeout,
+            "fetch_timeout_seconds": args.fetch_timeout,
             "workers": args.workers,
-            "allow_restricted_downloads_in_benchmark": True,
+            "batch_size": args.batch_size,
+            "allow_restricted_downloads_in_benchmark": False,
             "default_cli_restricted_gate_enforced": True,
         },
         "total_representations_evaluated": len(rows),

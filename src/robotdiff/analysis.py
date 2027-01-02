@@ -13,6 +13,7 @@ from numpy.typing import ArrayLike, NDArray
 from scipy.spatial import ConvexHull, QhullError
 from scipy.spatial.transform import Rotation
 
+from robotdiff.coordinates import build_joint_coordinate_map
 from robotdiff.exceptions import RobotDiffError
 from robotdiff.kinematics import (
     GRAVITY_VECTOR,
@@ -300,8 +301,10 @@ def compute_jacobian(
         )
         cols.extend(base_jac[:, col_i] for col_i in range(6))
 
+    coordinates = build_joint_coordinate_map(model, joint_positions)
+    column_by_root: dict[str, int] = {}
     for joint in chain:
-        if joint.joint_type not in _ACTUATED_1DOF or joint.mimic_joint is not None:
+        if joint.joint_type not in _ACTUATED_1DOF:
             continue
         axis_norm = float(np.linalg.norm(joint.axis))
         if axis_norm < _TOL:
@@ -315,8 +318,13 @@ def compute_jacobian(
             col = np.concatenate([z_i, np.zeros(3, dtype=np.float64)])
         else:
             col = np.concatenate([np.cross(z_i, p_ee - p_i), z_i])
-        active_joints.append(joint.name)
-        cols.append(col)
+        root = coordinates.roots[joint.name]
+        multiplier = coordinates.multipliers[joint.name]
+        if root not in column_by_root:
+            column_by_root[root] = len(cols)
+            active_joints.append(root)
+            cols.append(np.zeros(6, dtype=np.float64))
+        cols[column_by_root[root]] += multiplier * col
 
     if not cols:
         return JacobianMetrics(
@@ -516,14 +524,18 @@ def sweep_workspace(
         q_matrix = np.zeros((samples, 0), dtype=np.float64)
 
     joint_index_by_name = {j.name: idx for idx, j in enumerate(traversed_joints)}
+    coordinates = build_joint_coordinate_map(model)
 
     ee_points = np.zeros((samples, 3), dtype=np.float64)
     base_pos = np.zeros(3, dtype=np.float64)
     max_reach_m = 0.0
 
-    peak_abs_map: dict[str, float] = {j.name: -1.0 for _, j, _, _ in actuated_entries}
-    signed_peak_map: dict[str, float] = {j.name: 0.0 for _, j, _, _ in actuated_entries}
-    worst_pose_map: dict[str, dict[str, float]] = {j.name: {} for _, j, _, _ in actuated_entries}
+    independent_entries = [entry for entry in actuated_entries if entry[1].mimic_joint is None]
+    peak_abs_map: dict[str, float] = {j.name: -1.0 for _, j, _, _ in independent_entries}
+    signed_peak_map: dict[str, float] = {j.name: 0.0 for _, j, _, _ in independent_entries}
+    worst_pose_map: dict[str, dict[str, float]] = {
+        j.name: {} for _, j, _, _ in independent_entries
+    }
 
     root_link = model.root_link or ""
     eye4 = np.eye(4, dtype=np.float64)
@@ -538,9 +550,16 @@ def sweep_workspace(
             pose_dict[traversed_joints[j_idx].name] = val
 
         for j_idx, j in enumerate(traversed_joints):
-            if j.mimic_joint is not None and j.mimic_joint in joint_index_by_name:
-                m_idx = joint_index_by_name[j.mimic_joint]
-                q_by_joint[j_idx] = j.mimic_multiplier * q_by_joint[m_idx] + j.mimic_offset
+            if j.mimic_joint is not None:
+                root = coordinates.roots[j.name]
+                root_q = (
+                    q_by_joint[joint_index_by_name[root]]
+                    if root in joint_index_by_name
+                    else coordinates.positions[root]
+                )
+                q_by_joint[j_idx] = coordinates.multipliers[j.name] * root_q + (
+                    coordinates.offsets[j.name]
+                )
 
         link_tf: dict[str, NDArray[np.float64]] = {root_link: eye4} if root_link else {}
         joint_origin_tf: list[NDArray[np.float64]] = [eye4] * len(traversed_joints)
@@ -582,6 +601,7 @@ def sweep_workspace(
             for ln, t_w in link_tf.items()
         }
 
+        generalized_torques: dict[str, float] = {name: 0.0 for name in peak_abs_map}
         for j_idx, j, ax, desc in actuated_entries:
             if not desc:
                 continue
@@ -603,11 +623,16 @@ def sweep_workspace(
                     )
                     for ln in desc
                 )
+            root = coordinates.roots[j.name]
+            if root in generalized_torques:
+                generalized_torques[root] += coordinates.multipliers[j.name] * tau
+
+        for name, tau in generalized_torques.items():
             abs_tau = abs(tau)
-            if abs_tau > peak_abs_map[j.name]:
-                peak_abs_map[j.name] = abs_tau
-                signed_peak_map[j.name] = tau
-                worst_pose_map[j.name] = dict(pose_dict)
+            if abs_tau > peak_abs_map[name]:
+                peak_abs_map[name] = abs_tau
+                signed_peak_map[name] = tau
+                worst_pose_map[name] = dict(pose_dict)
 
     if len(ee_points) > 0:
         bbox_min = ee_points.min(axis=0)
@@ -627,9 +652,18 @@ def sweep_workspace(
             hull_vol = 0.0
 
     peaks: dict[str, JointSweepPeak] = {}
-    for _, j, _, desc in actuated_entries:
+    coupled_mass_roots = {
+        coordinates.roots[dependent.name]
+        for _, dependent, _, dependent_desc in actuated_entries
+        if dependent.mimic_joint is not None
+        and any(model.links[ln].mass > 1e-9 for ln in dependent_desc)
+    }
+    for _, j, _, desc in independent_entries:
         downstream_mass = sum(model.links[ln].mass for ln in desc)
-        if downstream_mass <= 1e-9 or peak_abs_map[j.name] < 0.0:
+        if (
+            downstream_mass <= 1e-9
+            and j.name not in coupled_mass_roots
+        ) or peak_abs_map[j.name] < 0.0:
             continue
         peak_abs = peak_abs_map[j.name]
         util = (
