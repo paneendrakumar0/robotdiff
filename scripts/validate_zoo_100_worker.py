@@ -1057,8 +1057,9 @@ def _run_coal_check(
             if b_list:
                 link_bvh[lname] = b_list
 
-    # RobotDiff GJK uses 1e-5 m shrink margin (up to 2e-5 m separation shift) and
-    # stops when v^2 - dot(v, w) <= 1e-8 * max(v^2, 1.0) -> ~1.4e-4 m near contact.
+    # Retain the predeclared 2e-4 m boundary band for comparison with prior
+    # runs. Primitive shrink can shift separation by up to 2e-5 m; the stricter
+    # GJK stopping rule may reduce, but has not independently bounded, the rest.
     clearance_tol = 2.0e-4
 
     req_dist = coal.DistanceRequest()
@@ -1149,7 +1150,7 @@ def _run_coal_check(
         clearance_errs,
         tolerance=clearance_tol,
         unit="m",
-        note="GJK separation tolerance (2e-5 m shrink shift + 1.4e-4 m GJK stopping band)",
+        note="Predeclared conservative 2e-4 m boundary band; includes primitive shrink",
     )
     pair_passed = pair_non_boundary_matches == non_boundary_total
     return {

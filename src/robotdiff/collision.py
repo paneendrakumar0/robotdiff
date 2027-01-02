@@ -373,8 +373,9 @@ def _gjk_distance(a: _ConvexShape, b: _ConvexShape) -> tuple[bool, float]:
             return True, 0.0
         search_dir = -v
         w = a.support(search_dir) - b.support(-search_dir)
-        # Convergence test: no further progress possible toward origin.
-        if v_sq - float(np.dot(v, w)) <= 1e-8 * max(v_sq, 1.0):
+        # Near contact, a coarse absolute threshold can stop before a shallow
+        # penetration is enclosed by the simplex (a false negative collision).
+        if v_sq - float(np.dot(v, w)) <= 1e-12 * max(v_sq, 1.0):
             return False, math.sqrt(v_sq)
         if any(float(np.linalg.norm(w - s)) < 1e-10 for s in simplex):
             return False, math.sqrt(v_sq)
